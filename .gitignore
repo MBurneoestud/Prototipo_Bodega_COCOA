@@ -7,6 +7,7 @@ dist/
 Thumbs.db
 *.log
 Link Repo.txt
+supabase_Cred.txt
 
 # Documentos del proyecto (no versionar)
 Avance #1 - Preguntas para el cliente.pdf
