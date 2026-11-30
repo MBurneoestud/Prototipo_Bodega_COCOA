@@ -13,6 +13,9 @@ supabase_Cred.txt
 .claude/settings.local.json
 .claude/estado/
 
+# Sesiones guardadas de Playwright para las capturas (tienen tokens)
+.auth/
+
 # Documentos del proyecto (no versionar)
 Avance #1 - Preguntas para el cliente.pdf
 Preguntas_PF_WEB3.m4a

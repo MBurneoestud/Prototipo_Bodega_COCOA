@@ -9,9 +9,11 @@
   },
   "scripts": {
     "test": "node --test",
-    "dev": "node --watch src/index.js"
+    "dev": "node --watch src/index.js",
+    "captura": "node scripts/captura.js"
   },
   "devDependencies": {
+    "playwright": "^1.65.1",
     "prettier": "^3.10.1"
   }
 }

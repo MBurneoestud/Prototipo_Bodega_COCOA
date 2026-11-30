@@ -1,0 +1,170 @@
+# E2 · Catálogo e inventario: historias de usuario
+
+Épica: [epicas.md](epicas.md#e2--catálogo-e-inventario). Fuente: [PRD](../prd/PRD.md). Los ids de alcance (§3), reglas (RN), supuestos (S) y decisiones de diseño (DD) son los del PRD. Datos: [catálogo demo](../../catalogo_demo_estudiantes/LEEME.md) y [migración 001](../../supabase/migrations/001_extension_catalogo.sql).
+
+### HU-2.1 · Ver el catálogo por pestañas
+Como estudiante, quiero ver los equipos, kits y espacios agrupados en pestañas, con foto, descripción y estado, para encontrar lo que necesito desde el celular.
+
+- **Estado:** refinada. **2 dic:** Must.
+- **Alcance:** 7, 31. **Reglas:** RN-28, RN-29, RN-30, RN-34, RN-45. **Supuestos y decisiones:** S3, S13, S51, S53; DD-07, DD-08, DD-09.
+- La disponibilidad en un rango de fechas (en uso por otra reserva) es de HU-3.2. Esta historia muestra el catálogo y el estado propio de cada unidad.
+
+**Criterios de aceptación:**
+
+- **CA-2.1.1 · Pestañas (DD-08)**
+  DADO un estudiante en el catálogo,
+  CUANDO lo abre,
+  ENTONCES ve las pestañas Cámaras, Audio, Luces, Otros, Kits y Espacios, en ese orden, y cada producto aparece en la pestaña del `grupo` de su categoría.
+- **CA-2.1.2 · Tarjeta de producto por unidad**
+  DADO el producto «Oculus quest» con unidades #1 y #2 disponibles,
+  CUANDO el estudiante ve su tarjeta,
+  ENTONCES ve la foto, el nombre, la descripción y el selector de unidades «#1», «#2» como tallas (S53), sin costo, serie ni notas internas (S51).
+- **CA-2.1.3 · Unidad en mantenimiento (RN-29, RN-45)**
+  DADO una unidad #2 en `mantenimiento`,
+  CUANDO el estudiante ve la tarjeta,
+  ENTONCES la #2 se ve con la nota «mant.», no se puede elegir y no muestra fecha estimada.
+- **CA-2.1.4 · Unidades que no se muestran (RN-28, S49)**
+  DADO unidades en `dañado`, `extraviado` o `baja`,
+  CUANDO el estudiante ve el catálogo,
+  ENTONCES esas unidades no aparecen en ningún selector, y un producto sin ninguna unidad visible no aparece.
+- **CA-2.1.5 · Ítem por cantidad (S3, DD-09)**
+  DADO «Avenger Steel Baby Stand», que se maneja por cantidad,
+  CUANDO el estudiante ve su tarjeta,
+  ENTONCES ve un selector numérico en lugar del selector de unidades.
+- **CA-2.1.6 · Fotos (RN-34, S13, DD-07)**
+  DADO un producto con tres fotos y otro sin foto,
+  CUANDO el estudiante ve sus tarjetas,
+  ENTONCES el primero muestra solo las dos primeras fotos y el segundo un recuadro «Sin foto», sin iconos.
+- **CA-2.1.7 · Kits y espacios**
+  DADO la pestaña Kits y la pestaña Espacios,
+  CUANDO el estudiante las abre,
+  ENTONCES ve cada kit con su nombre propio («KIT Sony PXW-Z90V #1») y su contenido, y solo los espacios que un estudiante puede reservar (CA-2.4.3).
+- **CA-2.1.8 · Solo vistas del estudiante (S51)**
+  DADO un estudiante con sesión iniciada,
+  CUANDO consulta `assets` o `v_catalogo` directamente con su sesión,
+  ENTONCES no obtiene ninguna fila.
+
+### HU-2.2 · Mantener productos y unidades
+Como admin, quiero crear, editar y dar de baja productos y unidades, y cambiar el estado de cada unidad, para que el catálogo refleje la bodega.
+
+- **Estado:** refinada. **2 dic:** Must.
+- **Alcance:** 22. **Reglas:** RN-27, RN-29, RN-30, RN-34. **Supuestos:** S48, S49, S50, S53.
+
+**Criterios de aceptación:**
+
+- **CA-2.2.1 · Crear un producto**
+  DADO el admin en el catálogo,
+  CUANDO crea un producto con nombre, descripción, categoría y hasta dos fotos,
+  ENTONCES el producto queda creado y aparece en la pestaña de su categoría.
+- **CA-2.2.2 · Agregar una unidad (S53)**
+  DADO «Oculus quest» con unidades #1 y #2,
+  CUANDO el admin agrega una unidad con su número de serie,
+  ENTONCES la nueva unidad recibe el número #3 y queda `disponible`.
+- **CA-2.2.3 · Cambiar el estado (RN-27)**
+  DADO una unidad `disponible`,
+  CUANDO el admin la pone en `mantenimiento`, `dañado` o `extraviado`, o la devuelve a `disponible`,
+  ENTONCES el estado cambia; el admin nunca puede elegir `en uso` a mano.
+- **CA-2.2.4 · Dar de baja (S49)**
+  DADO una unidad con reservas pasadas,
+  CUANDO el admin la da de baja,
+  ENTONCES desaparece de todos los catálogos y su historial se conserva.
+- **CA-2.2.5 · Más de dos fotos (RN-34)**
+  DADO un producto con dos fotos,
+  CUANDO el admin intenta agregar una tercera,
+  ENTONCES no se agrega y se le dice que el máximo son dos.
+- **CA-2.2.6 · Solo el admin (S54)**
+  DADO un estudiante con sesión iniciada,
+  CUANDO intenta crear, editar o cambiar el estado de un producto o unidad,
+  ENTONCES la base de datos lo rechaza.
+
+### HU-2.3 · Mantener kits
+Como admin, quiero crear, editar y separar kits con nombre propio, para ofrecer conjuntos de equipos.
+
+- **Estado:** refinada. **2 dic:** Must.
+- **Alcance:** 22. **Reglas:** RN-31. **Supuestos:** S1.
+
+**Criterios de aceptación:**
+
+- **CA-2.3.1 · Crear un kit**
+  DADO el admin,
+  CUANDO crea «KIT Sony PXW-Z90V #3» con una cámara Sony PXW-Z90V y un trípode Manfrotto 500A,
+  ENTONCES el kit aparece en la pestaña Kits con ese nombre y su contenido.
+- **CA-2.3.2 · Separar un kit**
+  DADO un kit con cámara, trípode y lente,
+  CUANDO el admin le quita el lente,
+  ENTONCES el kit queda con cámara y trípode, y el lente se puede reservar suelto.
+- **CA-2.3.3 · Nombre obligatorio**
+  DADO el admin creando un kit,
+  CUANDO lo deja sin nombre o sin componentes,
+  ENTONCES el kit no se crea y se le dice qué falta.
+
+### HU-2.4 · Mantener espacios
+Como admin, quiero crear y editar espacios y marcar los que son solo para profesores y admin, para que el estudiante no los reserve.
+
+- **Estado:** refinada. **2 dic:** Must.
+- **Alcance:** 22, 23. **Reglas:** RN-32, RN-33. **Supuestos:** S2, S52.
+
+**Criterios de aceptación:**
+
+- **CA-2.4.1 · Crear y editar**
+  DADO el admin en «Espacios»,
+  CUANDO crea o edita un espacio con nombre, descripción y foto,
+  ENTONCES el cambio se ve en la pestaña Espacios.
+- **CA-2.4.2 · Solo profesores y admin**
+  DADO el «Estudio de TV»,
+  CUANDO el admin lo marca como solo para profesores y admin,
+  ENTONCES desaparece del catálogo del estudiante y sigue disponible para las reservas que hace el admin (HU-4.5).
+- **CA-2.4.3 · El estudiante no puede reservarlo**
+  DADO un espacio marcado como solo para profesores y admin,
+  CUANDO un estudiante envía una solicitud que lo incluye por la API,
+  ENTONCES la solicitud se rechaza.
+- **CA-2.4.4 · Computadoras del laboratorio (RN-33)**
+  DADO el «Laboratorio MS-204»,
+  CUANDO el admin le asocia unidades (estación 1, 2…),
+  ENTONCES el estudiante puede reservar una estación como unidad o el espacio completo aparte.
+
+### HU-2.5 · Cargar el catálogo inicial
+Como admin, quiero tener cargado el catálogo de la bodega, para no ingresarlo a mano.
+
+- **Estado:** bloqueada por el cliente para el catálogo completo (S46). **2 dic:** Must, con el catálogo demo.
+- **Alcance:** 24. **Supuestos:** S46, S48.
+
+**Criterios de aceptación:**
+
+- **CA-2.5.1 · Catálogo demo**
+  DADO un proyecto de Supabase nuevo,
+  CUANDO se siguen los pasos del README (catálogo demo y migraciones en orden),
+  ENTONCES el catálogo tiene 30 productos, 100 unidades, 10 ítems por cantidad y 5 kits, y las fotos se ven.
+- **CA-2.5.2 · Restaurar**
+  DADO el catálogo con cambios,
+  CUANDO se vuelve a ejecutar `catalogo_demo.sql` y todas las migraciones en orden,
+  ENTONCES el catálogo vuelve a sus datos originales y la app funciona sin errores.
+
+### HU-2.6 · Configurar horarios y feriados
+Como admin, quiero configurar el horario de la bodega, los feriados, el fin de semestre y horarios especiales por equipo o espacio, para que las reservas respeten cuándo se atiende.
+
+- **Estado:** refinada. **2 dic:** Must.
+- **Alcance:** 33. **Reglas:** RN-08 a RN-11, RN-14. **Supuestos:** S8, S21, S36, S37.
+
+**Criterios de aceptación:**
+
+- **CA-2.6.1 · Horario general por defecto**
+  DADO un sistema recién instalado,
+  CUANDO se consulta el horario,
+  ENTONCES es de lunes a viernes, con franjas de 08:30 a 17:00 cada 30 min (RN-08, RN-09).
+- **CA-2.6.2 · Feriado**
+  DADO el admin,
+  CUANDO marca el `vie 25 dic` como feriado,
+  ENTONCES ese día no se puede elegir ni para retirar ni para devolver (RN-10).
+- **CA-2.6.3 · Fin de semestre (S37)**
+  DADO el admin,
+  CUANDO configura el fin del semestre en curso,
+  ENTONCES ninguna reserva puede terminar después de esa fecha.
+- **CA-2.6.4 · Horario especial (RN-11, S21)**
+  DADO un producto o espacio con horario especial,
+  CUANDO un estudiante elige fechas para él,
+  ENTONCES se validan las franjas de ese horario y no las generales. Si no tiene horario especial, usa el general.
+- **CA-2.6.5 · Franjas no válidas**
+  DADO el admin configurando un horario,
+  CUANDO pone horas que no caen en múltiplos de 30 min o un fin antes del inicio,
+  ENTONCES el horario no se guarda y se le dice por qué.

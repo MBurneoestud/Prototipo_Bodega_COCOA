@@ -19,10 +19,14 @@ Sistema web para que los estudiantes de la USFQ reserven equipos, kits y espacio
 - `supabase/migrations/`: migraciones SQL propias, numeradas (`001_…`, `002_…`).
 - `catalogo_demo_estudiantes/`: catálogo demo del profesor (SQL, CSV y fotos). **Solo lectura.**
 - `docs/prd/`: PRD. `docs/fuentes/`: fuentes del cliente. `docs/diseno/`: brand board.
-- `docs/specs/`: especificaciones de cada funcionalidad.
+- `supabase/verificaciones/`: consultas que comprueban los criterios de cada migración (se ejecutan con el MCP de Supabase).
+- `docs/backlog/`: épicas e historias de usuario con sus criterios.
+- `docs/tablero/tarjetas.md`: tarjetas que `/tablero` carga en Trello (las specs, antes de implementarse).
+- `docs/specs/`: especificaciones de cada funcionalidad, con sus wireframes y capturas.
+- `scripts/captura.js`: capturas de pantalla con Playwright (`npm run captura`).
 - `DESIGN.md`: sistema de diseño.
 
-Lo que todavía no existe (`src/`, `client/`, `test/`, `docs/specs/`) se crea con la primera spec que lo necesite.
+Lo que todavía no existe (`src/`, `client/`, `test/`, `docs/specs/`, `supabase/verificaciones/`) se crea con la primera spec que lo necesite.
 
 ## Comandos
 - `npm test`: ejecuta la batería de tests.
@@ -40,7 +44,7 @@ Si un documento de rango menor contradice a uno de rango mayor, se corrige el de
 - Nombres del dominio en español (`reserva`, `unidad`, `kit`, `espacio`, `franja`). Las tablas del catálogo del profesor conservan sus nombres en inglés (`products`, `assets`, `stock_items`…).
 - camelCase para variables y funciones de JavaScript; snake_case para tablas y columnas SQL.
 - Rutas REST bajo `/api` (p. ej. `/api/reservas`, `/api/reservas/:id`).
-- Horas en formato de 24 h y en hora de Ecuador (`America/Guayaquil`). Nunca AM/PM.
+- Horas en formato de 24 h y en hora de Ecuador (`America/Guayaquil`, S36). Nunca AM/PM.
 - Estados de la reserva y de la unidad con los nombres exactos de RN-16 y RN-27.
 
 ## Reglas
@@ -52,9 +56,15 @@ Si un documento de rango menor contradice a uno de rango mayor, se corrige el de
 - Toda tabla nueva tiene RLS activado y sus políticas en la misma migración. El admin se reconoce con `public.es_admin()` (S54).
 - El estudiante solo lee el catálogo por `v_catalogo_estudiante`, `v_unidades_estudiante` y `v_kits`. Nunca `assets` ni `v_catalogo` (S51).
 - Las reglas de negocio (horario, franjas de 30 min, separación entre reservas, cancelación hasta 1 h antes, transiciones de estado) se validan en el servidor o en la base de datos, no solo en el frontend.
+- **MCP de Supabase** (proyecto `rgpfrliyodnpnurmxztu`, el del avance con el catálogo demo):
+  - El esquema solo cambia con `apply_migration`, usando el contenido exacto de un archivo de `supabase/migrations/`. Nunca con `execute_sql`.
+  - `execute_sql` solo para consultas de lectura y para las verificaciones. Las que escriben datos de prueba van dentro de una transacción que termina en `rollback`.
+  - Nunca borrar ni modificar datos del catálogo o de usuarios reales fuera de una spec que lo pida.
+  - Si una consulta devuelve claves, tokens o datos personales que no hacen falta, no los repitas en la respuesta.
+  - Los tests de `npm test` no se conectan a Supabase.
 - Ninguna funcionalidad se implementa sin una spec en `docs/specs/`.
 - Ejecutar `npm test` antes de dar una tarea por terminada.
-- Cuando Claude haga un trabajo importante del proyecto, se agrega una línea en PRD §11 (Uso de IA), en el avance que corresponda.
+- El uso de IA se registra en PRD §11 al cerrar cada avance, no dentro de una spec.
 
 ## Frontend
 - El frontend vive en `client/` (React + Vite) y llama a la API con rutas relativas `/api/...` a través del proxy de Vite.
@@ -66,5 +76,11 @@ Si un documento de rango menor contradice a uno de rango mayor, se corrige el de
 - Si la spec tiene wireframes (sección «Pantallas»), son la referencia de estructura: qué hay en cada pantalla, en qué orden y con qué textos. Colores, tipografía y componentes salen de DESIGN.md; el comportamiento, de los criterios de la spec.
 
 ## Flujo de trabajo
-- Los commits se hacen con la skill `/commit` (Conventional Commits, en español). No hagas `git push` salvo que el usuario lo pida.
-- **En preparación (fase 2 del harness):** tablero de Trello, specs desde `/siguiente-spec`, una rama por spec y PR automático después de la revisión adversarial. Hasta que esté listo, no uses `/tablero`, `/siguiente-spec` ni `/wireframes`.
+- **Backlog:** las épicas están en `docs/backlog/epicas.md` y las historias de cada épica, con sus criterios DADO / CUANDO / ENTONCES, en `docs/backlog/E<n>-<slug>.md`.
+- **De historia a spec:** historia con criterios → `/wireframes HU-x.y` si tiene pantallas → spec en `docs/tablero/tarjetas.md` (lista «Por hacer») → `/tablero` la sube a Trello → `/siguiente-spec` la implementa.
+- Las tareas viven en el tablero de Trello **Bodega COCOA**: Backlog → Por hacer → En curso → En revisión → Hecho.
+- Cada spec se implementa en su propia rama `spec/<número>-<slug>`, creada desde `main`. Nunca se hace commit directo en `main` de código de la app; los cambios de documentos y del harness sí pueden ir directo a `main`.
+- Una tarjeta del Backlog sin spec no se implementa.
+- No hagas push ni abras PR a mano: al terminar una spec, el hook de revisión adversarial la revisa y, si aprueba, abre el PR.
+- Solo una persona mueve una tarjeta a «Hecho», después de revisar el PR.
+- Los commits fuera de una spec se hacen con la skill `/commit` (Conventional Commits, en español). No hagas `git push` salvo que el usuario lo pida.

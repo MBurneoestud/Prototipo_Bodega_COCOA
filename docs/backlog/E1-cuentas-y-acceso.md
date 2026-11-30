@@ -1,0 +1,133 @@
+# E1 · Cuentas y acceso: historias de usuario
+
+Épica: [epicas.md](epicas.md#e1--cuentas-y-acceso). Fuente: [PRD](../prd/PRD.md). Los ids de alcance (§3), reglas (RN), supuestos (S) y decisiones de diseño (DD) son los del PRD. Los textos de pantalla salen de [DESIGN.md](../../DESIGN.md).
+
+**Vía de login para el 2 dic (S16, S25):** mientras no se confirme el conector de Microsoft, se construye la alternativa que aceptó el cliente: el admin crea la cuenta, al estudiante le llega una invitación por correo y crea su clave. Si Microsoft se confirma, HU-1.1 y HU-1.3 se revisan.
+
+### HU-1.1 · Iniciar sesión con el correo institucional
+Como estudiante o admin, quiero entrar con mi correo institucional, para usar el sistema sin crear una cuenta yo mismo.
+
+- **Estado:** refinada. **2 dic:** Must.
+- **Alcance:** 1, 3. **Reglas:** RN-01, RN-02, RN-04, RN-05, RN-06. **Supuestos:** S16, S25, S28, S54.
+
+**Criterios de aceptación:**
+
+- **CA-1.1.1 · Estudiante dado de alta**
+  DADO un estudiante con cuenta activa `ana.perez@estud.usfq.edu.ec` y su clave,
+  CUANDO entra con ese correo y esa clave,
+  ENTONCES llega a la pantalla de fechas del catálogo con su sesión iniciada.
+- **CA-1.1.2 · Admin**
+  DADO un admin con cuenta `santiago@usfq.edu.ec`,
+  CUANDO entra con su correo y su clave,
+  ENTONCES llega al «Panel de la bodega».
+- **CA-1.1.3 · Sin registro público**
+  DADO cualquier persona en la pantalla de entrada,
+  CUANDO la recorre,
+  ENTONCES no hay ningún botón ni enlace para crear una cuenta.
+- **CA-1.1.4 · Dominio no permitido**
+  DADO un correo `ana@gmail.com` (o cualquier dominio que no sea `@estud.usfq.edu.ec` ni `@usfq.edu.ec`),
+  CUANDO intenta entrar,
+  ENTONCES se rechaza con «Usa tu correo que termina en @estud.usfq.edu.ec.» y no se inicia sesión.
+- **CA-1.1.5 · Correo no dado de alta**
+  DADO un correo `@estud.usfq.edu.ec` que el admin no dio de alta,
+  CUANDO intenta entrar,
+  ENTONCES no se inicia sesión y el mensaje no revela si la cuenta existe.
+- **CA-1.1.6 · Cuenta bloqueada**
+  DADO un estudiante bloqueado hasta el `vie 18 dic`,
+  CUANDO intenta entrar antes de esa fecha,
+  ENTONCES no se inicia sesión y se le dice que su cuenta está bloqueada hasta el viernes 18 de diciembre.
+- **CA-1.1.7 · Mayúsculas y espacios**
+  DADO el correo `  Ana.Perez@ESTUD.usfq.edu.ec ` con la clave correcta,
+  CUANDO entra,
+  ENTONCES se reconoce como `ana.perez@estud.usfq.edu.ec`.
+- **CA-1.1.8 · Rol por dominio (S54)**
+  DADO un estudiante con sesión iniciada,
+  CUANDO intenta abrir una ruta del panel admin o llamar a la API del admin,
+  ENTONCES se le niega el acceso.
+- **CA-1.1.9 · Aviso de privacidad (S28)**
+  DADO un estudiante que entra por primera vez,
+  CUANDO inicia sesión,
+  ENTONCES ve el aviso de privacidad antes de usar el catálogo, y no vuelve a verlo en las siguientes entradas.
+
+### HU-1.2 · Crear una cuenta de estudiante
+Como admin, quiero dar de alta a un estudiante con su correo institucional y su semestre, para que solo entren los estudiantes del COCOA.
+
+- **Estado:** refinada. **2 dic:** Must.
+- **Alcance:** 2, 3. **Reglas:** RN-01 a RN-03. **Supuestos:** S6, S42, S43.
+
+**Criterios de aceptación:**
+
+- **CA-1.2.1 · Alta válida**
+  DADO el admin en «Cuentas»,
+  CUANDO crea la cuenta de `ana.perez@estud.usfq.edu.ec`, nombre «Ana Pérez», semestre 5,
+  ENTONCES la cuenta queda creada como estudiante y a ese correo le llega una invitación para crear su clave.
+- **CA-1.2.2 · Dominio del estudiante (RN-02, RN-03)**
+  DADO el admin creando una cuenta de estudiante,
+  CUANDO usa `ana@gmail.com` o `ana@usfq.edu.ec`,
+  ENTONCES la cuenta no se crea y se le dice que el estudiante necesita un correo `@estud.usfq.edu.ec`.
+- **CA-1.2.3 · Correo repetido**
+  DADO una cuenta que ya existe para `ana.perez@estud.usfq.edu.ec`,
+  CUANDO el admin intenta crearla otra vez (también con otras mayúsculas),
+  ENTONCES no se crea una segunda cuenta y se le dice que ya existe.
+- **CA-1.2.4 · Datos obligatorios**
+  DADO el formulario de alta,
+  CUANDO falta el correo, el nombre o el semestre,
+  ENTONCES la cuenta no se crea y se marca qué dato falta.
+- **CA-1.2.5 · Invitación de un solo uso (S42)**
+  DADO un enlace de invitación,
+  CUANDO se usa una vez para crear la clave,
+  ENTONCES el mismo enlace ya no sirve; y un enlace vencido tampoco sirve.
+- **CA-1.2.6 · Solo el admin crea cuentas (RN-01)**
+  DADO un estudiante con sesión iniciada,
+  CUANDO llama a la API de alta de cuentas,
+  ENTONCES se le niega el acceso y no se crea nada.
+
+### HU-1.3 · Restablecer la clave
+Como estudiante, quiero restablecer mi clave desde mi correo, para volver a entrar si la olvido.
+
+- **Estado:** refinada. **2 dic:** Must.
+- **Alcance:** 4. **Reglas:** RN-02, RN-04. **Supuestos:** S42.
+
+**Criterios de aceptación:**
+
+- **CA-1.3.1 · Pedir el enlace**
+  DADO un estudiante con cuenta activa,
+  CUANDO pide restablecer la clave con su correo,
+  ENTONCES le llega un enlace a ese correo y la pantalla dice que revise su bandeja.
+- **CA-1.3.2 · Correo desconocido**
+  DADO un correo que no tiene cuenta,
+  CUANDO se pide restablecer la clave,
+  ENTONCES la pantalla muestra el mismo mensaje que en CA-1.3.1 (no revela si la cuenta existe) y no se envía nada.
+- **CA-1.3.3 · Enlace de un solo uso (S42)**
+  DADO un enlace de recuperación,
+  CUANDO se usa para crear una clave nueva,
+  ENTONCES la clave nueva sirve para entrar, la anterior no, y el enlace ya no sirve otra vez.
+
+### HU-1.4 · Bloquear o dar de baja una cuenta
+Como admin, quiero bloquear a un estudiante por un tiempo o dar de baja su cuenta, para aplicar las reglas de la bodega.
+
+- **Estado:** refinada. **2 dic:** Must.
+- **Alcance:** 5. **Reglas:** RN-06, RN-07. **Supuestos:** S4 (el bloqueo lo aplica el admin a mano, con fecha de fin).
+
+**Criterios de aceptación:**
+
+- **CA-1.4.1 · Bloquear con fecha de fin**
+  DADO un estudiante activo,
+  CUANDO el admin lo bloquea hasta el `vie 18 dic`,
+  ENTONCES el estudiante no puede entrar ni enviar solicitudes hasta esa fecha (CA-1.1.6), y desde el sábado 19 vuelve a entrar sin que el admin haga nada.
+- **CA-1.4.2 · Fecha de fin no válida**
+  DADO el admin bloqueando una cuenta,
+  CUANDO elige una fecha de fin pasada o no elige ninguna,
+  ENTONCES el bloqueo no se aplica y se le dice por qué.
+- **CA-1.4.3 · Desbloquear**
+  DADO un estudiante bloqueado,
+  CUANDO el admin quita el bloqueo,
+  ENTONCES el estudiante puede entrar de inmediato.
+- **CA-1.4.4 · Dar de baja**
+  DADO un estudiante activo con reservas en su historial,
+  CUANDO el admin da de baja su cuenta,
+  ENTONCES el estudiante ya no puede entrar, y sus reservas pasadas se conservan para el admin.
+- **CA-1.4.5 · Sesión abierta**
+  DADO un estudiante con sesión iniciada,
+  CUANDO el admin lo bloquea o lo da de baja,
+  ENTONCES su siguiente acción en la API se rechaza.

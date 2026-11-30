@@ -7,6 +7,7 @@
       "Read(**/.env.production)",
       "Read(./supabase_Cred.txt)",
       "Read(./Link Repo.txt)",
+      "Read(./.auth/**)",
       "Edit(**/.env)",
       "Edit(**/.env.local)",
       "Edit(**/.env.*.local)",

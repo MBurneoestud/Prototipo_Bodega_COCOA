@@ -77,9 +77,18 @@ const rutaSpec = path.join(dir, estado.spec);
 const spec = fs.existsSync(rutaSpec)
   ? fs.readFileSync(rutaSpec, "utf8")
   : "(no se encontró la spec)";
-const diff = git("diff", `${base}...HEAD`).salida.slice(0, 60000);
+// Wireframes y capturas fuera del diff: el revisor los lee del repositorio.
+const diff = git(
+  "diff",
+  `${base}...HEAD`,
+  "--",
+  ".",
+  ":(exclude)*.svg",
+  ":(exclude)*.png",
+).salida.slice(0, 60000);
 
 const prompt = `Revisa la implementación de esta spec. Puedes leer el repositorio y ejecutar npm test.
+Lee AGENTS.md y las reglas del PRD (docs/prd/PRD.md) que la spec cita. Los wireframes (.svg) y las capturas (.png) no van en el diff: léelos en docs/specs/.
 
 ## Spec (${estado.spec})
 ${spec}
@@ -148,7 +157,7 @@ ${veredicto.resumen || ""}
 Hallazgos:
 ${lista(hallazgos)}
 
-Corrige los hallazgos de severidad alta sin salirte de la spec ${estado.spec}, ejecuta npm test, haz commit y termina. Los de severidad media o baja anótalos en la sección "Pendientes" de la spec.`,
+Corrige los hallazgos de severidad alta sin salirte de la spec ${estado.spec}, ejecuta npm test (si cambiaste SQL, pide al usuario que vuelva a ejecutar la migración y las verificaciones), haz commit y termina. Los de severidad media o baja anótalos en la sección "Pendientes" de la spec.`,
   });
 }
 
@@ -171,7 +180,9 @@ Hallazgos que no bloquean:
 ${lista(hallazgos)}
 
 ---
-PR abierto automáticamente por el hook \`revision-adversarial\` después de la revisión.`;
+PR abierto automáticamente por el hook \`revision-adversarial\` después de la revisión.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)`;
 const rutaCuerpo = path.join(dir, ".claude", "estado", "cuerpo-pr.md");
 fs.writeFileSync(rutaCuerpo, cuerpo);
 
