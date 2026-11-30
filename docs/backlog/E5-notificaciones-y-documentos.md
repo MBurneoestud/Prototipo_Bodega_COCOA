@@ -2,7 +2,7 @@
 
 Épica: [epicas.md](epicas.md#e5--notificaciones-documentos-y-reportes). Fuente: [PRD](../prd/PRD.md). Los ids de alcance (§3), reglas (RN), supuestos (S) y decisiones de diseño (DD) son los del PRD. Los correos siguen el tono y los textos de [DESIGN.md](../../DESIGN.md) (DD-01).
 
-**Proveedor de correo:** el que permita el plan gratis (S12). Se elige en la primera spec de esta épica, cuidando que el correo llegue a la bandeja de entrada de una cuenta `@estud.usfq.edu.ec` (criterio de éxito 8).
+**Proveedor de correo:** el SMTP propio que el equipo configura en Supabase Auth para E1 (S12). La primera spec de esta épica decide si la API envía con ese mismo proveedor, cuidando que el correo llegue a la bandeja de entrada de una cuenta `@estud.usfq.edu.ec` (criterio de éxito 8).
 
 ### HU-5.1 · Avisar al admin de una nueva solicitud
 Como admin, quiero recibir un correo por cada solicitud nueva, para no tener que revisar el sistema varias veces al día.

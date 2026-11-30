@@ -123,11 +123,11 @@ Como admin, quiero crear y editar espacios y marcar los que son solo para profes
   CUANDO el admin le asocia unidades (estación 1, 2…),
   ENTONCES el estudiante puede reservar una estación como unidad o el espacio completo aparte.
 
-### HU-2.5 · Cargar el catálogo inicial
-Como admin, quiero tener cargado el catálogo de la bodega, para no ingresarlo a mano.
+### HU-2.5 · Cargar el catálogo demo
+Como equipo, queremos el catálogo demo del profesor cargado en Supabase, para desarrollar y presentar el avance con datos reales.
 
-- **Estado:** bloqueada por el cliente para el catálogo completo (S46). **2 dic:** Must, con el catálogo demo.
-- **Alcance:** 24. **Supuestos:** S46, S48.
+- **Estado:** refinada. **2 dic:** Must. El catálogo completo se carga con la importación desde el Excel (HU-2.7).
+- **Alcance:** 24 (parte del 2 dic, S31). **Supuestos:** S46, S48.
 
 **Criterios de aceptación:**
 
@@ -138,7 +138,7 @@ Como admin, quiero tener cargado el catálogo de la bodega, para no ingresarlo a
 - **CA-2.5.2 · Restaurar**
   DADO el catálogo con cambios,
   CUANDO se vuelve a ejecutar `catalogo_demo.sql` y todas las migraciones en orden,
-  ENTONCES el catálogo vuelve a sus datos originales y la app funciona sin errores.
+  ENTONCES el catálogo vuelve a sus datos originales y la app funciona sin errores. Restaurar es solo para desarrollo (S48).
 
 ### HU-2.6 · Configurar horarios y feriados
 Como admin, quiero configurar el horario de la bodega, los feriados, el fin de semestre y horarios especiales por equipo o espacio, para que las reservas respeten cuándo se atiende.
@@ -168,3 +168,36 @@ Como admin, quiero configurar el horario de la bodega, los feriados, el fin de s
   DADO el admin configurando un horario,
   CUANDO pone horas que no caen en múltiplos de 30 min o un fin antes del inicio,
   ENTONCES el horario no se guarda y se le dice por qué.
+
+### HU-2.7 · Importar el catálogo desde el Excel
+Como admin, quiero subir el Excel del catálogo y que el sistema lo cargue, para tener el catálogo completo sin saber SQL.
+
+- **Estado:** criterios parciales; falta que el cliente responda las preguntas de la [revisión de catálogos](../revision-catalogos.md) y confirme el formato del Excel. **2 dic:** después (S31).
+- **Alcance:** 24. **Reglas:** RN-27, RN-30, RN-32, RN-34. **Supuestos:** S3, S46, S48, S49. Cumple el criterio de éxito 10.
+
+**Criterios de aceptación (parte ya decidida):**
+
+- **CA-2.7.1 · Carga desde el Excel**
+  DADO el admin con el Excel del catálogo,
+  CUANDO lo sube en la app,
+  ENTONCES el sistema carga productos, unidades, ítems por cantidad y kits sin que nadie escriba SQL.
+- **CA-2.7.2 · Actualiza, no recrea (S46)**
+  DADO un catálogo ya cargado,
+  CUANDO el admin vuelve a importar,
+  ENTONCES cada unidad, ítem por cantidad y kit se reconoce por su `legacy_id`, y cada producto por su `slug`: los que ya existen se actualizan y conservan su id, y los nuevos se agregan.
+- **CA-2.7.3 · Las reservas sobreviven (S46)**
+  DADO una reserva de «Oculus quest #2»,
+  CUANDO el admin importa el Excel completo,
+  ENTONCES la reserva sigue apuntando a la misma unidad, con sus fechas y su estado.
+- **CA-2.7.4 · Unidades que ya no están (S49)**
+  DADO una unidad del catálogo que no aparece en el Excel nuevo,
+  CUANDO se importa,
+  ENTONCES pasa a `baja` y conserva su historial; nunca se borra.
+- **CA-2.7.5 · Errores por fila**
+  DADO un Excel con filas que no se pueden cargar (sin nombre, con un `legacy_id` repetido…),
+  CUANDO se importa,
+  ENTONCES no se carga ninguna fila (todo o nada), el catálogo queda como estaba y el admin ve qué filas fallaron y por qué, para corregir el Excel y volver a subirlo.
+- **CA-2.7.6 · Solo el admin**
+  DADO un estudiante con sesión iniciada,
+  CUANDO llama a la importación por la API,
+  ENTONCES se le niega el acceso y no se cambia nada.

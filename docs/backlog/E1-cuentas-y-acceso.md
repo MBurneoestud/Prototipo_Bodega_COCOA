@@ -2,7 +2,9 @@
 
 Épica: [epicas.md](epicas.md#e1--cuentas-y-acceso). Fuente: [PRD](../prd/PRD.md). Los ids de alcance (§3), reglas (RN), supuestos (S) y decisiones de diseño (DD) son los del PRD. Los textos de pantalla salen de [DESIGN.md](../../DESIGN.md).
 
-**Vía de login para el 2 dic (S16, S25):** mientras no se confirme el conector de Microsoft, se construye la alternativa que aceptó el cliente: el admin crea la cuenta, al estudiante le llega una invitación por correo y crea su clave. Si Microsoft se confirma, HU-1.1 y HU-1.3 se revisan.
+**Vía de login para el 2 dic (S16, S25):** el corte se fijó el 30 nov y el 2 dic usa la alternativa que aceptó el cliente: el admin crea la cuenta, al estudiante le llega una invitación por correo y crea su clave. Microsoft se prueba después del avance; si se confirma, HU-1.1 y HU-1.3 se revisan, y un hook de Auth rechaza los correos que el admin no dio de alta (S16).
+
+**Requisito previo (S12):** un SMTP propio configurado en Supabase Auth. El correo por defecto de Supabase solo envía a los miembros del equipo del proyecto, así que sin SMTP no llegan la invitación (CA-1.2.1, CA-1.2.5) ni la recuperación de clave (HU-1.3). Lo configura el equipo en el panel de Supabase; no es una spec.
 
 ### HU-1.1 · Iniciar sesión con el correo institucional
 Como estudiante o admin, quiero entrar con mi correo institucional, para usar el sistema sin crear una cuenta yo mismo.

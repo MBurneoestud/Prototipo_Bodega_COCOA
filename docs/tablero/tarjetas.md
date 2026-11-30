@@ -144,15 +144,20 @@ Lista: Backlog
 
 E2 · Catálogo e inventario. Criterios CA-2.4.1 a CA-2.4.4 en `docs/backlog/E2-catalogo-e-inventario.md`. 2 dic: Must. Tiene pantallas: pasa por `/wireframes`.
 
-## HU-2.5 · Cargar el catálogo inicial
+## HU-2.5 · Cargar el catálogo demo
 Lista: Backlog
 
-E2 · Catálogo e inventario. Criterios CA-2.5.1 y CA-2.5.2 en `docs/backlog/E2-catalogo-e-inventario.md`. 2 dic: Must, con el catálogo demo. El catálogo completo está bloqueado por el cliente (S46).
+E2 · Catálogo e inventario. Criterios CA-2.5.1 y CA-2.5.2 en `docs/backlog/E2-catalogo-e-inventario.md`. 2 dic: Must. El catálogo completo se carga con la importación desde el Excel (HU-2.7, S46).
 
 ## HU-2.6 · Configurar horarios y feriados
 Lista: Backlog
 
 E2 · Catálogo e inventario. Criterios CA-2.6.1 a CA-2.6.5 en `docs/backlog/E2-catalogo-e-inventario.md`. 2 dic: Must. Usa el dominio de la Spec 02. Tiene pantallas: pasa por `/wireframes`.
+
+## HU-2.7 · Importar el catálogo desde el Excel
+Lista: Backlog
+
+E2 · Catálogo e inventario. Criterios parciales CA-2.7.1 a CA-2.7.6 en `docs/backlog/E2-catalogo-e-inventario.md`. Después del 2 dic (S31, S46). Falta el formato del Excel y las respuestas del cliente a la revisión de catálogos. Tiene pantallas: pasa por `/wireframes`.
 
 ## HU-3.1 · Elegir las fechas primero
 Lista: Backlog

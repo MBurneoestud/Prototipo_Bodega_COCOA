@@ -10,7 +10,8 @@ Las historias de cada épica, con sus criterios, están en su archivo: [E1](E1-c
 
 - **Alcance:** 1 a 5.
 - **Reglas:** RN-01 a RN-07.
-- **Supuestos:** S4 (bloqueo manual), S6 (semestre al crear la cuenta), S16 y S25 (login con Microsoft o invitación), S28 (aviso de privacidad), S42 (enlaces de un solo uso), S43 (sin carga masiva), S54 (admin = `@usfq.edu.ec`).
+- **Requisito previo:** SMTP propio configurado en Supabase Auth (S12). Sin él, las invitaciones y la recuperación de clave solo llegan a los miembros del equipo.
+- **Supuestos:** S4 (bloqueo manual), S6 (semestre al crear la cuenta), S12 (SMTP propio), S16 y S25 (el 2 dic usa invitación y clave propia), S28 (aviso de privacidad), S42 (enlaces de un solo uso), S43 (sin carga masiva), S54 (admin = `@usfq.edu.ec`).
 
 ## E2 · Catálogo e inventario
 
@@ -76,7 +77,7 @@ Las historias de cada épica, con sus criterios, están en su archivo: [E1](E1-c
 | 21 Score del estudiante | E4 | HU-4.8 | Después |
 | 22 Mantener el catálogo | E2 | HU-2.2, HU-2.3, HU-2.4 | Must |
 | 23 Espacios solo para profesores y admin | E2 | HU-2.4 | Must |
-| 24 Importar el catálogo del Excel | E2 | HU-2.5 | Must (catálogo demo, S46) |
+| 24 Importar el catálogo del Excel | E2 | HU-2.5 (demo), HU-2.7 (Excel) | Must con el catálogo demo; la importación desde el Excel, después (S46) |
 | 25 Correos al admin | E5 | HU-5.1 (nueva solicitud) | Must; aprobación y cancelación, después |
 | 26 Correos de aprobación y rechazo | E5 | HU-5.2 | Must |
 | 27 PDF, Excel y correo a seguridad | E5 | HU-5.3 | Should, parcial |
