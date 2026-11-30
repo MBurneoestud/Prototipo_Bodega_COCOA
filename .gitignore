@@ -6,6 +6,7 @@ dist/
 .DS_Store
 Thumbs.db
 *.log
+Link Repo.txt
 
 # Documentos del proyecto (no versionar)
 Avance #1 - Preguntas para el cliente.pdf
