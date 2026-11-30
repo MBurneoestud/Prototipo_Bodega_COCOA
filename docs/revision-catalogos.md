@@ -1,6 +1,6 @@
 # Revisión de los catálogos de la bodega
 
-Revisión de los cuatro Excel que el cliente entregó el 24 nov 2026 en `docs/fuentes/`. Este documento registra los problemas encontrados y las preguntas que hay que resolver con el cliente antes de importar el catálogo (alcance 24 del PRD). El PRD no se ha modificado todavía.
+Revisión de los cuatro Excel que el cliente entregó el 24 nov 2026 en `docs/fuentes/`. Este documento registra los problemas encontrados y las preguntas que hay que resolver con el cliente antes de importar el catálogo (alcance 24 del PRD). La sección 4 registra qué resuelve el catálogo demo que entregó el profesor el 30 nov; lo que de ahí pasa al PRD está en su versión 1.5 (S1, S3, S13, S46 y S48 a S54).
 
 ## 1. Archivos recibidos
 
@@ -106,3 +106,38 @@ Los cuatro archivos son exportaciones directas de EZRentOut, con sus nombres de 
 22. ¿Qué categorías quiere ver en el catálogo (por ejemplo: cámaras, lentes, audio, iluminación, grip, computadoras, espacios)?
 23. Las 117 unidades con costo 0: ¿cuál es su valor real? Sin él no se puede saber si pasan el umbral de 500 USD.
 24. ¿Se usa el número "Associated carts" (reservas históricas en EZRentOut) para algo, o se descarta junto con el resto del sistema anterior?
+
+## 4. Catálogo demo del profesor (30 nov 2026)
+
+El profesor del curso entregó [catalogo_demo_estudiantes/](../catalogo_demo_estudiantes/LEEME.md): un SQL para Supabase con 30 productos, 100 unidades con serie, 10 ítems por cantidad, 13 categorías, 5 kits con 19 componentes y 34 fotos, generado desde estos mismos exportes y la tienda web pública. Según su LEEME, el catálogo completo usa el mismo esquema. Ya está cargado en el proyecto de Supabase del equipo, con las fotos en el bucket público `catalogo`.
+
+**Verificación (30 nov 2026).** Los conteos coinciden con el LEEME. No hay llaves foráneas rotas ni slugs, `legacy_id` o series repetidos. Cada producto con fotos tiene exactamente una principal. Las 34 fotos responden desde el bucket y son idénticas a los archivos locales. La consulta de `v_catalogo` la verificó el equipo desde el navegador.
+
+### 4.1 Qué resuelve
+
+| Problema | Estado con el demo |
+|---|---|
+| P1. Fotos no descargables | Resuelto para el demo: las fotos vienen de la tienda web pública y ya están en Supabase (S13 del PRD). |
+| P2. Fotos sin asociar | Resuelto para el demo: `product_images` y `kits.image_path` las asocian. 6 productos siguen sin foto (DD-07). |
+| P3. Kits sin componentes | En parte: `kit_items` dice qué productos y cuántos lleva cada kit, pero no qué unidades. Regla provisional en S1. |
+| P6. Stock por cantidad | Decidido por el equipo: los `stock_items` se piden por cantidad (S3, DD-09). Falta que el cliente lo valide. |
+| P7. Equipos contados dos veces | En el demo, ningún producto está a la vez en `assets` y en `stock_items`. |
+| P9. Número dentro del nombre | Resuelto con un número correlativo por producto (S53). |
+| P13. Sin categorías | Resuelto: 13 categorías, agrupadas en pestañas (DD-08). |
+| P14. Datos sobrantes | `daily_rate`, `discount_pct` y `legacy_carts_count` no se muestran (S48). |
+
+### 4.2 Qué sigue abierto
+
+- **P4, P5 y preguntas 9 a 12:** el demo no trae espacios ni la marca «solo profesores y admin». La migración 001 crea los 5 espacios del Excel (S52).
+- **P8:** 19 de las 100 unidades no tienen serie, y hay series con formato libre («EMISOR 113400», «HEAD: … TRIPOD: …»).
+- **P10:** los dos KIT GODOX foto estudio siguen con `total_count = 2`.
+- **P12:** no hay textos en inglés (S50).
+- **P15:** siguen notas internas en las unidades, por ejemplo «Se sugiere dar de baja» (Sony VPLL) o «SERIAL CORRECTO R0247898» (Manfrotto MVH500A). Por eso el estudiante no lee las unidades directamente (S51).
+- **Fotos de más:** Sony UWP-V1, Tascam DR-40 y Manfrotto MVH502A tienen 3 fotos, y RN-34 permite dos (S13).
+- **Estados:** el demo tiene `disponible`, `mantenimiento` y `baja`. La migración 001 agrega `dañado` y `extraviado` (S49).
+
+### 4.3 Preguntas nuevas para el cliente
+
+25. Los KIT GODOX foto estudio dicen en su descripción «3 x Godox MS300 Monolight» y «2 x Softbox», pero sus componentes son 3 SK 400 II GODOX y 1 softbox. ¿Cuál es el contenido real?
+26. ¿Acepta que los ítems sin serie (soportes, sombrillas, baterías, triggers) se pidan por cantidad, sin elegir unidad (S3 del PRD)?
+27. ¿Qué unidades exactas forman los kits del demo (Sony PXW-Z90V #1 y #2, GODOX foto estudio #1 y #2, ikan Onyx-Periodismo)? Mientras no se sepa, el admin las asigna al aprobar (S1).

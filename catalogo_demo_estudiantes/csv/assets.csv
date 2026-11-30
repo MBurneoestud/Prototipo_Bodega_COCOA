@@ -1,0 +1,116 @@
+﻿id,legacy_id,product_id,name,serial_number,cost_price,purchased_on,daily_rate,vendor,model_number,ain,notes,published_on_web
+1,1108,3,Atomos Disco duro Mastercaddy 4k,170226424935,349.95,2019-08-15,0.0,,0G05220,,,True
+2,1109,3,Atomos Disco duro Mastercaddy 4k,170225423484,349.95,2019-08-15,0.0,,,,,False
+3,670,4,"Atomos Ninja Flame 7""",K10A94NJF50E08,748.0,,0.0,,,,"Monitor de grabación en cámara de 920 x 1200 que combina grabación 4K con un panel FRC de 10 bits que admite la visualización nativa de metraje HDR (log), así como la visualización de alto brillo de Rec.709. Utiliza una entrada HDMI para admitir señales de salida limpias a resoluciones de hasta UHD 4K, grabándolas en SSD de 2,5""con codecs Apple ProRes y Avid DNxHR de 10 bits, 4: 2: 2.
+
+Pertenece al KIT FS7 #1.",False
+4,671,4,"Atomos Ninja Flame 7""",K10A94NJF50E09,748.0,,0.0,,,,"Monitor de grabación en cámara de 920 x 1200 que combina grabación 4K con un panel FRC de 10 bits que admite la visualización nativa de metraje HDR (log), así como la visualización de alto brillo de Rec.709. Utiliza una entrada HDMI para admitir señales de salida limpias a resoluciones de hasta UHD 4K, grabándolas en SSD de 2,5""con codecs Apple ProRes y Avid DNxHR de 10 bits, 4: 2: 2.
+
+Pertenece al KIT FS7.",False
+5,672,4,"Atomos Ninja Flame 7""",K10A94NJF50E07,748.0,,0.0,Atom,,,,True
+6,673,4,"Atomos Ninja Flame 7""",K10A94NJF50E06,748.0,,0.0,Atom,,,,True
+7,1179,7,Boya lavalier,BY1812030453,24.55,,0.0,Boya,BY-M1,,,True
+8,1180,7,Boya lavalier,BY1812032057,24.55,,0.0,Boya,BY-M1,,,True
+9,1181,7,Boya lavalier,BY1812032233,24.55,,0.0,Boya,BY-M1,,,True
+10,1182,7,Boya lavalier,BY1812030425,24.55,,0.0,Boya,BY-M1,,,True
+11,527,8,Fotómetro Spectra,075338,569.94,,0.0,,075338,L126/USFQ,,True
+12,528,8,Fotómetro Spectra,07544,569.94,,0.0,,075344,,,True
+13,260,10,Grabadora portátil Tascam DR-05,17X4913,109.0,,0.0,TASCAM,TCDR0501,GA501TA02S,Notas: #2 Buen estado.,True
+14,261,10,Grabadora portátil Tascam DR-05,0674786,109.0,,0.0,TASCAM,TCDR0501,GA501TA03S,Notas: #3. Buen estado.,True
+15,1050,10,Grabadora portátil Tascam DR-05,17X7738,89.9,,0.0,TASCAM,TCDTR0501,17X7738,,True
+16,637,12,Ikan F200,R15192401,1270.0,,0.0,IKAN,,,,True
+17,638,12,Ikan F200,R15192404,1270.0,,0.0,IKAN,,,,True
+18,639,12,Ikan F200,Q04192405,1270.0,,0.0,IKAN,,,,True
+19,640,12,Ikan F200,R15202401,1270.0,,0.0,IKAN,,,,True
+20,641,12,Ikan F200,R15192410,1270.0,,0.0,IKAN,,,,True
+21,642,12,Ikan F200,R15202405,1270.0,,0.0,IKAN,,,,True
+22,643,12,Ikan F200,R15192408,1270.0,,0.0,IKAN,,,,True
+23,1348,15,Insta360 X3 360° Camera,JAQEB2303EYM6B,499.0,,0.0,B&h,360X,,,True
+24,964,16,LUME CUBE,,79.99,,0.0,Lume cube,5523900602,0104801,,True
+25,965,16,LUME CUBE,,79.99,,0.0,Lume cube,5523900602,0104841,"Periodismo mobil.
+Incluye cable USB.",True
+26,1041,16,LUME CUBE,,79.99,,0.0,Lume cube,,,,True
+27,1052,16,LUME CUBE,,79.99,,0.0,Lume cube,,,"Incluye:
+Cable USB",True
+28,404,17,Luz Led individual,,69.95,,0.0,Limo,Sin Modelo,LULI02S,"#2. LED marca Limo: Viene con estuche cargador, batería, adaptador para cámara y 3 filtros (naranja, azul y violeta).",True
+29,405,17,Luz Led individual,,69.95,,0.0,Limo,Sin Modelo,LULI03S,"#3. LED marca Limo: Viene con estuche cargador, batería, adaptador para cámara y 4 filtros (naranja, azul  transparentey violeta).",True
+30,406,17,Luz Led individual,,69.95,,0.0,Limo,Sin Modelo,LULI04S,"#4. LED marca Limo: Viene con estuche cargador, batería, adaptador para cámara y 4 filtros (naranja, azul  tranpsrente y violeta).",True
+31,408,17,Luz Led individual,,69.95,,0.0,Limo,Sin Modelo,LULI06S,"#6. LED marca Limo: Viene con estuche cargador, batería, adaptador para cámara y 4 filtros (transparente, naranja, azul y violeta).",True
+32,410,17,Luz Led individual,,69.95,,0.0,Limo,Sin Modelo,LULI08S,"#8. LED marca Limo: Viene con estuche cargador, batería, adaptador para cámara y 4 filtros (naranja, azul  transparente y violeta).",True
+33,413,17,Luz Led individual,,69.95,,0.0,Limo,Sin Modelo,LULI11S,,True
+34,414,17,Luz Led individual,,69.95,,0.0,,,,"#12. LED marca Limo: Viene con estuche cargador, batería, adaptador para cámara y 2filtros (blanco y violeta).",False
+35,415,17,Luz Led individual,,69.95,,0.0,Limo,Sin Modelo,LULI13S,"#13. LED marca Limo: Viene con estuche cargador, batería, adaptador para cámara y 4 filtros (naranja, azul  transparente y violeta).",True
+36,416,17,Luz Led individual,,69.95,,0.0,Limo,Sin Modelo,LULI14S,"#14. LED marca Limo: Viene con estuche cargador, batería, adaptador para cámara y 4 filtros (naranja, azul  transparente y violeta).",True
+37,417,17,Luz Led individual,,69.95,,0.0,Limo,Sin Modelo,LULI15S,"#15. LED marca Limo: Viene con estuche cargador, batería, adaptador para cámara y 4 filtros (naranja, azul  transparente y violeta).",True
+38,418,17,Luz Led individual,,69.95,,0.0,Limo,Sin Modelo,LULI16S,"#16. LED marca Limo: Viene con estuche cargador, batería, adaptador para cámara y 4 filtros (naranja, azul y violeta).",True
+39,419,17,Luz Led individual,,69.95,,0.0,Limo,Sin Modelo,LULI17S,"#17. LED marca Limo: Viene con estuche cargador, batería, adaptador para cámara y 3 filtros (naranja, azul y violeta).",True
+40,1166,18,Oculus quest #6,HMX9476,749.0,,0.0,Oculus,1PASH9A,,,True
+41,1275,19,Onyx Half x 1 Bi-Color LED 3-Point Light,,449.0,,0.0,IKAN,,,,True
+42,1276,19,Onyx Half x 1 Bi-Color LED 3-Point Light,,449.0,,0.0,IKAN,,,,True
+43,1277,19,Onyx Half x 1 Bi-Color LED 3-Point Light,,449.0,,0.0,IKAN,,,,True
+44,1255,20,Samsung Galaxy S21 5G #1,R5CR3243STR-IMEI 1: 352859304988614,1000.0,,0.0,Samsung,Galaxy S21 5G,,,True
+45,1284,20,Samsung Galaxy S21 5G #2,R5CR3243RTN-IMEI 1: 352859304988283,1000.0,,0.0,Samsung,Galaxy S21 5G,,,True
+46,1254,20,Samsung Galaxy S21 5G #3,R5CR3243B8A-IMEI 1: 35285304983474,1000.0,,0.0,Samsung,Galaxy S21 5G,,,True
+47,1258,20,Samsung Galaxy S21 5G #4,R5CR3243Z7R-IMEI 1: 352859304990396,1000.0,,0.0,Samsung,Galaxy S21 5G,,,True
+48,1256,20,Samsung Galaxy S21 5G #5,R5CR3243RCA-IMEI 1: 352859304988135,1000.0,,0.0,Samsung,Galaxy S21 5G,,,True
+49,1257,20,Samsung Galaxy S21 5G #6,R5CR3243S0B-IMEI 1: 352859304988341,1000.0,,0.0,Samsung,Galaxy S21 5G,,,True
+50,1253,20,Samsung Galaxy S21 5G #7,R5CR3243BFV-IMEI 1: 352859304983540,1000.0,,0.0,Samsung,Galaxy S21 5G,,,True
+51,1252,20,Samsung Galaxy S21 5G #8,R5CR3243WZW-IMEI 1: 352859304989653,1000.0,,0.0,Samsung,Galaxy S21 5G,,,True
+52,307,22,Sony lavalier UWP-D11,RECEPTOR: 115341 EMISOR: n/a,648.91,2014-05-22,0.0,Sony,UWP-D11,MID11SY02K,Kit completo.,True
+53,800,22,Sony Lavalier UWP-D11,EMISOR 113400,600.0,,0.0,,,,,False
+54,801,22,Sony Lavalier UWP-D11,EMISOR 113404 RECEPTOR 115328,600.0,,0.0,,,,,False
+55,802,22,Sony Lavalier UWP-D11,EMISOR 113402 RECEPTOR 115339,600.0,,0.0,,,,"Tienen pantallas LCD fáciles de leer, ancho de banda de RF amplio, alimentación y carga USB, escaneo de canales automático, sincronización infrarroja entre transmisor y receptor, entrada conmutable Mic/Line en el transmisor bodypack, un verdadero receptor de diversidad, sintonización sintetizada PLL, salida de auriculares en el receptor, controles de ganancia de salida en el receptor para optimizar el nivel de entrada en una cámara.
+
+Pertenece al Kit Ficción F8 #2",False
+56,803,22,Sony Lavalier UWP-D11,RECEPTOR:s /n. EMISOR: 100580,600.0,,0.0,,,,"Tienen pantallas LCD fáciles de leer, ancho de banda de RF amplio, alimentación y carga USB, escaneo de canales automático, sincronización infrarroja entre transmisor y receptor, entrada conmutable Mic/Line en el transmisor bodypack, un verdadero receptor de diversidad, sintonización sintetizada PLL, salida de auriculares en el receptor, controles de ganancia de salida en el receptor para optimizar el nivel de entrada en una cámara.
+
+Pertenece al Kit Ficción F8 #2",False
+57,804,22,Sony Lavalier UWP-D11,EMISOR 100570 RECEPTOR 103425,600.0,,0.0,,,,"Tienen pantallas LCD fáciles de leer, ancho de banda de RF amplio, alimentación y carga USB, escaneo de canales automático, sincronización infrarroja entre transmisor y receptor, entrada conmutable Mic/Line en el transmisor bodypack, un verdadero receptor de diversidad, sintonización sintetizada PLL, salida de auriculares en el receptor, controles de ganancia de salida en el receptor para optimizar el nivel de entrada en una cámara.
+
+Pertenece al Kit Ficción F8 #3",False
+58,805,22,Sony Lavalier UWP-D11,E 113406 R 115337,600.0,,0.0,,,,"Tienen pantallas LCD fáciles de leer, ancho de banda de RF amplio, alimentación y carga USB, escaneo de canales automático, sincronización infrarroja entre transmisor y receptor, entrada conmutable Mic/Line en el transmisor bodypack, un verdadero receptor de diversidad, sintonización sintetizada PLL, salida de auriculares en el receptor, controles de ganancia de salida en el receptor para optimizar el nivel de entrada en una cámara.
+
+Pertenece al Kit Ficción F8 #3",False
+59,806,22,Sony Lavalier UWP-D11,EMISOR 113339 RECEPTOR 115326,600.0,,0.0,,,,,False
+60,807,22,Sony Lavalier UWP-D11,EMISOR N/A RECEPTOR 115336,600.0,,0.0,,,,,False
+61,808,22,Sony Lavalier UWP-D11,UTX-B03: 115343 URX-P03: 100583,600.0,,0.0,,,,"Tienen pantallas LCD fáciles de leer, ancho de banda de RF amplio, alimentación y carga USB, escaneo de canales automático, sincronización infrarroja entre transmisor y receptor, entrada conmutable Mic/Line en el transmisor bodypack, un verdadero receptor de diversidad, sintonización sintetizada PLL, salida de auriculares en el receptor, controles de ganancia de salida en el receptor para optimizar el nivel de entrada en una cámara.",False
+62,810,22,Sony Lavalier UWP-D11,EMISOR 113397 RECEPTOR 115334,600.0,,0.0,,,,"Pertenece al KIT audio producción. Tienen pantallas LCD fáciles de leer, ancho de banda de RF amplio, alimentación y carga USB, escaneo de canales automático, sincronización infrarroja entre transmisor y receptor, entrada conmutable Mic/Line en el transmisor bodypack, un verdadero receptor de diversidad, sintonización sintetizada PLL, salida de auriculares en el receptor, controles de ganancia de salida en el receptor para optimizar el nivel de entrada en una cámara.",False
+63,811,22,Sony Lavalier UWP-D11,EMISOR 113398 RECEPTOR 115335,600.0,,0.0,,,,"Pertenece al KIT audio producción. Tienen pantallas LCD fáciles de leer, ancho de banda de RF amplio, alimentación y carga USB, escaneo de canales automático, sincronización infrarroja entre transmisor y receptor, entrada conmutable Mic/Line en el transmisor bodypack, un verdadero receptor de diversidad, sintonización sintetizada PLL, salida de auriculares en el receptor, controles de ganancia de salida en el receptor para optimizar el nivel de entrada en una cámara.",False
+64,814,22,Sony Lavalier UWP-D11,EMISOR 113388  RECEPTOR 115325,600.0,,0.0,Sony,,,"Tienen pantallas LCD fáciles de leer, ancho de banda de RF amplio, alimentación y carga USB, escaneo de canales automático, sincronización infrarroja entre transmisor y receptor, entrada conmutable Mic/Line en el transmisor bodypack, un verdadero receptor de diversidad, sintonización sintetizada PLL, salida de auriculares en el receptor, controles de ganancia de salida en el receptor para optimizar el nivel de entrada en una cámara.",True
+65,299,23,Sony lavalier UWP-V1,RECEPTOR: 141638 EMISOR: 140375,958.93,2014-04-03,0.0,Sony,URX-P2,MIV134SY06K,,True
+66,300,23,Sony lavalier UWP-V1,RECEPTOR: 141752  EMISOR: 140373,958.93,2014-04-03,0.0,Sony,URX-P2,MIV134SY07K,,True
+67,301,23,Sony lavalier UWP-V1,EMISOR: 140272 RECEPTOR: 141754,958.93,2014-04-03,0.0,Sony,URX-P2,MIV134SY08K,,True
+68,302,23,Sony lavalier UWP-V1,EMISOR: 131701 RECEPTOR: 131866,958.93,2014-04-03,0.0,Sony,URX-P2,MIV134SY09K,,True
+69,308,23,Sony lavalier UWP-V1,TRASMISOR 115329 RECEPTOR 1133911,648.91,2014-05-22,0.0,Sony,,329832702,,True
+70,1120,24,Sony PXW-Z90V,200319,2598.0,,0.0,,,,,False
+71,1121,24,Sony PXW-Z90V,200327,2598.0,,0.0,,,,,False
+72,1122,24,Sony PXW-Z90V,2000276,2598.0,,0.0,,,,,False
+73,1123,24,Sony PXW-Z90V,2000341,2598.0,,0.0,,,,,False
+74,1124,24,Sony PXW-Z90V,2000035,2598.0,,0.0,,,,,False
+75,1125,24,Sony PXW-Z90V,2000383,2598.0,,0.0,,,,,False
+76,1288,24,Sony PXW-Z90V,2005183,2598.0,,0.0,,,,,False
+77,1289,24,Sony PXW-Z90V,20005176,2598.0,,0.0,,,,,False
+78,62,25,Sony VPLL - Converter,432,2080.0,2003-01-27,0.0,Sony,VPLL-CW10,OP10SY01S,,True
+79,258,26,Tascam DR-40,1650545,190.0,,0.0,TASCAM,TCDR401,GA401TA03S,Notas: #3. Buen estado.,True
+80,262,26,Tascam DR-40,1681721,190.0,,0.0,TASCAM,DR-40,GA40TA01S,Notas: Grabadora portatil marca Tascam DR-40 es nueva,True
+81,819,26,Tascam DR-40,1822641,187.0,,0.0,TASCAM,,,,True
+82,820,26,Tascam DR-40,1971509,187.0,,0.0,TASCAM,,,,True
+83,821,26,Tascam DR-40,1822643,187.0,,0.0,TASCAM,,,,True
+84,822,26,Tascam DR-40,1971516,187.0,,0.0,TASCAM,,,,True
+85,823,26,Tascam DR-40,1822645,187.0,,0.0,TASCAM,,,,True
+86,824,26,Tascam DR-40,1822646,187.0,,0.0,TASCAM,,,,True
+87,825,26,Tascam DR-40,1822642,187.0,,0.0,TASCAM,,,,True
+88,1245,27,Trípode Manfrotto MH804,HEAD: F1629395 TRIPOD: A5512625,0.0,,0.0,Manfrotto,MH80-3WUS,MT290XTA3US,,True
+89,1298,27,Trípode Manfrotto MH804,HEAD: F1586039 TRIPOD: A5455249,0.0,,0.0,Manfrotto,MH80-3WUS,,,True
+90,1299,27,Trípode Manfrotto MH804,HEAD: F11773155 TRIPOD: A5630197,0.0,,0.0,Manfrotto,MH80-3WUS,,,True
+91,1113,28,Trípode Manfrotto MVH500A,Cabeza: SN/F2408031 Tramos: R0247167,307.0,,0.0,,,,,False
+92,1114,28,Trípode Manfrotto MVH500A,Cabeza: SN/F2408032 Tramos: R0247901,307.0,,0.0,,,,,False
+93,1115,28,Trípode Manfrotto MVH500A,Cabeza: SN/F2408034 Tramos: R0247266,307.0,,0.0,,,,,False
+94,1116,28,Trípode Manfrotto MVH500A,Cabeza: SN/F2408052 Tramos: R0247389,307.0,,0.0,,,,,False
+95,1117,28,Trípode Manfrotto MVH500A,Cabeza: SN/F2408053 Tramos: R0247398,307.0,,0.0,,,,,False
+96,1118,28,Trípode Manfrotto MVH500A,Cabeza: SN/F2408054 Tramos: R0247167,307.0,,0.0,,,,La cabeza soporta una carga de peso máxima de 11 libras y tiene un contrapeso precargado con resorte incorporado de 5.3 libras. Cuenta con un rango de inclinación de -70 ° / + 90 ° y proporciona una rotación panorámica de 360 ​​°. (SERIAL CORRECTO R0247898),False
+97,137,29,Trípode Manfrotto MVH502A,HEAD: F-1814153 TRAMOS: A5470016,706.63,2014-04-03,0.0,Manfrotto,546B-A4122335,TR502MA02K,,True
+98,140,29,Trípode Manfrotto MVH502A,CABEZA RE084072 CUERPO A4272601 T-233,706.63,2014-11-19,0.0,Manfrotto,MVH502A,,"Notas: Pertenece al KIT Sony HD #3. En buen estado. Observaciones: El plato esta en la maleta de la cámara.
+Viene con: Cuerpo, brazo, araña y bolsa.",True
+99,141,29,Trípode Manfrotto MVH502A,CABEZA RE089060 TRIPODE A4118683,706.63,,0.0,Manfrotto,MVH502A,546B-A3406377,KIT FICCIÓN Nro. 1,True
+100,144,29,Trípode Manfrotto MVH502A,HEAD: RE084072 TRAMO: A4122335,706.63,2012-03-21,0.0,Manfrotto,MVH502A,,,True

@@ -2,7 +2,7 @@
 
 Sistema de diseño y guía de estilo de la plataforma de reservas de la bodega de equipos del COCOA (USFQ). Léelo antes de crear o modificar cualquier pantalla, componente, correo o PDF (DD-01).
 
-**Fuentes:** [brand board v1.2](docs/diseno/brand-board-cocoa.pdf) (23 nov 2026; fuente editable en [brand-board-cocoa.html](docs/diseno/brand-board-cocoa.html)) y [PRD](docs/prd/PRD.md). Este archivo no contiene decisiones propias: todo sale del brand board o del PRD. Lo poco que no está en el brand board se registra en la [sección 10 del PRD](docs/prd/PRD.md#10-decisiones-de-diseño) con un código `DD-xx`, que se cita aquí. Si las fuentes se contradicen entre sí, manda el PRD (sección 10). Si este archivo contradice a alguna de las fuentes, mandan las fuentes y este archivo se corrige en el mismo commit; una decisión nueva se agrega primero al brand board o al PRD.
+**Fuentes:** [brand board v1.3](docs/diseno/brand-board-cocoa.pdf) (30 nov 2026; fuente editable en [brand-board-cocoa.html](docs/diseno/brand-board-cocoa.html)) y [PRD](docs/prd/PRD.md). Este archivo no contiene decisiones propias: todo sale del brand board o del PRD. Lo poco que no está en el brand board se registra en la [sección 10 del PRD](docs/prd/PRD.md#10-decisiones-de-diseño) con un código `DD-xx`, que se cita aquí. Si las fuentes se contradicen entre sí, manda el PRD (sección 10). Si este archivo contradice a alguna de las fuentes, mandan las fuentes y este archivo se corrige en el mismo commit; una decisión nueva se agrega primero al brand board o al PRD.
 
 ## Concepto
 
@@ -210,7 +210,8 @@ Estas variables van en `styles/tokens.css`, que se importa una sola vez en la en
 | **Foco** | Contorno de 3 px en negro (`--foco`) | En todos los controles |
 | **Campo** | Etiqueta visible arriba, borde de 1 px, ayuda debajo | Ayuda: «Solo correos que terminan en @estud.usfq.edu.ec.» Con error: borde rojo, icono y mensaje en texto negro debajo («Usa tu correo que termina en @estud.usfq.edu.ec.»). Lo opcional se marca en la etiqueta: «Nota para la bodega (opcional)» |
 | **Etiqueta de estado** | Píldora con el par de color del estado | Siempre con texto. Nunca solo un punto de color |
-| **Tarjeta de equipo** | Foto con fondo neutro, nombre en NEXA mayúsculas, descripción, selector de unidades, botón | Las unidades se eligen **como tallas** (#1, #2…) y la elegida va en negro. Las no disponibles se ven, pero no se eligen y dicen por qué («en uso», «mant.»). El botón nombra la unidad: «Agregar #2 a la reserva» |
+| **Tarjeta de equipo** | Foto con fondo neutro, nombre en NEXA mayúsculas, descripción, selector de unidades, botón | Las unidades se eligen **como tallas** (#1, #2…) y la elegida va en negro. Las no disponibles se ven, pero no se eligen y dicen por qué («en uso», «mant.»). El botón nombra la unidad: «Agregar #2 a la reserva». Sin foto: recuadro en `--color-superficie` con «Sin foto» en gris de texto secundario, sin iconos (DD-07) |
+| **Tarjeta de ítem por cantidad** | Como la tarjeta de equipo, con un selector numérico en lugar del de unidades | Botones «−» y «+» de 44 px con el número entre ellos, de 1 hasta lo libre en tus fechas. El botón nombra lo que agrega: «Agregar 3 a la reserva» (DD-09) |
 | **Selector de hora** | Cuadrícula de franjas | Franjas de 30 min, formato 24 h, de 08:30 a 17:00. Inicio y fin en negro con su rótulo. Fines de semana y feriados se ven como «cerrado», pero no se eligen |
 | **Mensaje de carga** | Solo texto, en gris de texto secundario (DD-05) | Sin spinners. Dice qué se está cargando (DD-05): «Buscando equipos libres en tus fechas…». El botón que envía se deshabilita y cambia su texto, «Enviando solicitud…», para evitar envíos dobles (DD-05) |
 | **Mensaje de pendiente** | Par de *pendiente*, icono | Texto del alcance 9 del PRD, que sigue lo que pidió el cliente: «Tu solicitud está siendo procesada. Espera el correo de aprobación.» La etiqueta de estado dice «Pendiente de aprobación» |
@@ -223,7 +224,7 @@ Estas variables van en `styles/tokens.css`, que se importa una sola vez en la en
 ### Estudiante (celular)
 
 - **Fechas primero:** arriba, un bloque «Tus fechas» con el rango (`jue 3 dic · 09:00 – vie 4 dic · 17:00`) y el enlace «Cambiar».
-- **Categorías** en pestañas: Cámaras, Audio, Luces, Kits, Espacios. La activa va en negro.
+- **Categorías** en pestañas: Cámaras, Audio, Luces, Otros, Kits, Espacios. Cada categoría del catálogo cae en una de ellas (DD-08). La activa va en negro.
 - **Catálogo** con tarjetas de equipo y de kit, cada una con su estado.
 - **Barra inferior fija** con el resumen («3 ítems · mismas fechas») y el único botón primario: «Revisar y enviar».
 - Barra superior negra con el logo reducido en negativo y «Mis reservas».
@@ -240,7 +241,7 @@ Estas variables van en `styles/tokens.css`, que se importa una sola vez en la en
 
 - **Fechas:** forma corta con día de la semana, `jue 3 dic`. En mensajes y correos, la larga: «el jueves 3 de diciembre».
 - **Horarios:** siempre 24 h (`17:00`, nunca `5:00 PM`), en franjas de 30 min. Rango: `jue 3 dic · 09:00 – vie 4 dic · 17:00`; si es el mismo día, la fecha una vez: `jue 3 dic · 10:00 – 13:00`.
-- **Cantidades:** no hay cantidades sueltas. Cada unidad con su número («FS5 #2», nunca «cantidad: 2»); dos unidades iguales son dos líneas (RN-13). El total se cuenta en ítems: «1 ítem», «3 ítems».
+- **Cantidades:** no hay cantidades sueltas. Cada unidad con su número («FS5 #2», nunca «cantidad: 2»); dos unidades iguales son dos líneas (RN-13). La única excepción son los ítems sin serie que se piden por cantidad: una sola línea con la cantidad delante, «3 × Avenger Steel Baby Stand» (S3, DD-09). El total se cuenta en ítems, y cada pieza cuenta: «1 ítem», «3 ítems».
 - **Kits y espacios:** con su nombre propio, «KIT FS5 FICCIÓN #2» o «Estudio de fotografía».
 - **Textos:** español por defecto, y toda la página se puede ver en inglés: interfaz, políticas, correos y contenido del catálogo, incluidas las descripciones (alcance 32, RN-42). Los textos van aparte del código.
 
@@ -305,5 +306,5 @@ Como un buen encargado de bodega: directo, amable y exacto con horas y unidades.
 ## Pendientes
 
 - Acceso a la fuente NEXA (ver Tipografía).
-- Fotos de los equipos (supuesto S13 del PRD).
+- Fotos de los equipos del catálogo completo. El catálogo demo ya trae las suyas; los equipos sin foto usan el recuadro «Sin foto» (S13, DD-07).
 - Logo COCOA en archivo, entregado por el cliente.

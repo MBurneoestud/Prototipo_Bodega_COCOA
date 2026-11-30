@@ -193,7 +193,7 @@ td small { display: block; color: var(--color-texto-secundario); font-size: var(
 
   <header class="cabecera">
     <div>
-      <p class="eyebrow">Brand board · v1.2 · noviembre 2026</p>
+      <p class="eyebrow">Brand board · v1.3 · noviembre 2026</p>
       <h1>Bodega <span>COCOA</span></h1>
       <span class="etiqueta-campo">Concepto</span>
       <p class="concepto">Todo el equipo que tu proyecto necesita, en una sola reserva clara de principio a fin.</p>
@@ -312,6 +312,12 @@ td small { display: block; color: var(--color-texto-secundario); font-size: var(
           <span class="btn btn-secundario" style="align-self:flex-start">Agregar #2 a la reserva</span>
         </div></div>
         <p class="nota">Foto con fondo neutro y nombre en NEXA mayúsculas. Las unidades se eligen como tallas (#1, #2…) y la elegida va en negro. Las no disponibles se ven, pero no se eligen y dicen por qué. El botón nombra la unidad.</p>
+        <div class="equipo"><div class="foto">Sin foto</div><div class="datos">
+          <h4>Avenger Steel Baby Stand</h4><p>Soporte para trabajo pesado, perno Baby de 5/8".</p>
+          <div class="unidades"><span class="unidad">−</span><span class="unidad elegida">3</span><span class="unidad">+</span></div>
+          <span class="btn btn-secundario" style="align-self:flex-start">Agregar 3 a la reserva</span>
+        </div></div>
+        <p class="nota">Ítem por cantidad: selector «−» / «+» de 1 hasta lo libre en tus fechas, y el botón nombra lo que agrega. En el carrito va en una línea: «3 × Avenger Steel Baby Stand». Sin foto: recuadro gris claro con «Sin foto», sin iconos.</p>
       </div></div>
       <div class="tarjeta"><h3>Selector de hora</h3><div class="pila">
         <div class="horarios"><span class="hora">08:30</span><span class="hora elegida">09:00<small>inicio</small></span><span class="hora rango">09:30</span><span class="hora rango">10:00</span><span class="hora rango">10:30</span><span class="hora elegida">11:00<small>fin</small></span><span class="hora">11:30</span><span class="hora">12:00</span><span class="hora">16:30</span><span class="hora">17:00</span><span class="hora no">17:30<small>cerrado</small></span><span class="hora no">sáb<small>cerrado</small></span></div>
@@ -338,7 +344,7 @@ td small { display: block; color: var(--color-texto-secundario); font-size: var(
         <div class="cuerpo">
           <div class="rango-fechas"><div><span class="nota">Tus fechas</span><b>jue 3 dic · 09:00 – vie 4 dic · 17:00</b></div><span class="btn btn-texto" style="min-height:44px">Cambiar</span></div>
           <h3>Cámaras</h3>
-          <div class="filtros"><span class="filtro activo">Cámaras</span><span class="filtro">Audio</span><span class="filtro">Luces</span><span class="filtro">Kits</span><span class="filtro">Espacios</span></div>
+          <div class="filtros"><span class="filtro activo">Cámaras</span><span class="filtro">Audio</span><span class="filtro">Luces</span><span class="filtro">Otros</span><span class="filtro">Kits</span><span class="filtro">Espacios</span></div>
           <div class="equipo"><div class="foto">Foto del equipo</div><div class="datos">
             <h4>Cámara Sony FS5</h4><p>Con lente 18–105 mm, dos baterías y cargador.</p>
             <div class="unidades"><span class="unidad">#1</span><span class="unidad elegida">#2</span><span class="unidad no">#3<small>en uso</small></span><span class="unidad no">#4<small>mant.</small></span></div>
@@ -401,7 +407,7 @@ td small { display: block; color: var(--color-texto-secundario); font-size: var(
       <div class="tarjeta"><ul class="lista-datos">
         <li><b>Fechas:</b> forma corta con día de la semana, <code>jue 3 dic</code>. En mensajes y correos, la larga: «el jueves 3 de diciembre».</li>
         <li><b>Horarios:</b> siempre 24 h (<code>17:00</code>, nunca <code>5:00 PM</code>), en franjas de 30 min. Rango: <code>jue 3 dic · 09:00 – vie 4 dic · 17:00</code>; si es el mismo día, la fecha una vez: <code>jue 3 dic · 10:00 – 13:00</code>.</li>
-        <li><b>Cantidades:</b> no hay cantidades sueltas. Cada unidad con su número («FS5 #2», nunca «cantidad: 2»); dos unidades iguales son dos líneas. El total se cuenta en ítems: «1 ítem», «3 ítems».</li>
+        <li><b>Cantidades:</b> no hay cantidades sueltas. Cada unidad con su número («FS5 #2», nunca «cantidad: 2»); dos unidades iguales son dos líneas. Única excepción: los ítems sin serie que se piden por cantidad van en una línea, «3 × Avenger Steel Baby Stand». El total se cuenta en ítems, y cada pieza cuenta: «1 ítem», «3 ítems».</li>
         <li><b>Kits y espacios:</b> con su nombre propio, «KIT FS5 FICCIÓN #2» o «Estudio de fotografía».</li>
         <li><b>Textos:</b> español por defecto, y toda la página se puede ver en inglés, incluidas las descripciones del catálogo. Los textos van aparte del código.</li>
       </ul></div>
@@ -445,13 +451,13 @@ td small { display: block; color: var(--color-texto-secundario); font-size: var(
     </ul></div></div>
     <div class="seccion reglas"><h2>Pendientes</h2><div class="tarjeta"><ul>
       <li>Acceso a la fuente NEXA (ver Tipografía).</li>
-      <li>Fotos de los equipos (supuesto S13 del PRD).</li>
+      <li>Fotos de los equipos del catálogo completo. El catálogo demo ya trae las suyas; los equipos sin foto usan el recuadro «Sin foto» (S13 del PRD).</li>
       <li>Logo COCOA en archivo, entregado por el cliente.</li>
     </ul></div></div>
   </section>
 
   <div class="pie">
-    <p>Fuentes: PRD de la plataforma de reservas (v1.4, 23 nov 2026), manual de marca digital de la USFQ (rojo #ED1C24, NEXA y Roboto) y logo oficial COCOA · USFQ. Pendientes: ver la sección anterior.</p>
+    <p>Fuentes: PRD de la plataforma de reservas (v1.5, 30 nov 2026), manual de marca digital de la USFQ (rojo #ED1C24, NEXA y Roboto) y logo oficial COCOA · USFQ. Pendientes: ver la sección anterior.</p>
     <p>Las mismas decisiones, en texto y como variables CSS (<code>styles/tokens.css</code>), están en <code>DESIGN.md</code>, en la raíz del repositorio.</p>
   </div>
 </div>

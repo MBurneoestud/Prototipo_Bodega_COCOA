@@ -25,3 +25,6 @@ Items contenido + de 1.xlsx
 Items contenido unico.xlsx
 Kits Bodega COCOA.xlsx
 catalogo_fotografias.xlsx
+
+# Fotos del catálogo demo (ya están en el bucket de Supabase)
+catalogo_demo_estudiantes/fotos/
