@@ -1,0 +1,11 @@
+# Documentos: Prettier reformatea las tablas y los saltos de línea
+*.md
+docs/
+
+# Datos del profesor: no se modifican (PRD, S48)
+catalogo_demo_estudiantes/
+
+# Generados
+node_modules/
+dist/
+package-lock.json

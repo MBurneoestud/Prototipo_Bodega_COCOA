@@ -1,0 +1,17 @@
+{
+  "name": "bodega-cocoa",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Plataforma de reservas de la bodega COCOA (USFQ)",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "dev": "node --watch src/index.js"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.1"
+  }
+}

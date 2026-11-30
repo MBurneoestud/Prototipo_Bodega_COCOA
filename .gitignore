@@ -9,6 +9,10 @@ Thumbs.db
 Link Repo.txt
 supabase_Cred.txt
 
+# Harness de Claude Code (personal o temporal)
+.claude/settings.local.json
+.claude/estado/
+
 # Documentos del proyecto (no versionar)
 Avance #1 - Preguntas para el cliente.pdf
 Preguntas_PF_WEB3.m4a
