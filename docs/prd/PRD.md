@@ -336,6 +336,7 @@ La versión 1.3 del brand board (30 nov 2026) se alinea con la versión 1.5 de e
 - **DD-07.** Si un equipo o kit no tiene foto (S13), la tarjeta muestra en su lugar un recuadro del mismo tamaño en `--color-superficie` con el texto «Sin foto» en `--color-texto-secundario`. No se usan iconos, ilustraciones ni fotos de reemplazo.
 - **DD-08.** Las pestañas del catálogo son Cámaras, Audio, Luces, Otros, Kits y Espacios. Cada categoría del catálogo pertenece a una pestaña (columna `grupo`, que el admin puede cambiar): **Cámaras** agrupa Cámaras, Óptica, Accesorios de Cámara, Accesorios de Video y Trípodes; **Audio**, Microfonía y Accesorios y Grabadoras y Mezcladoras; **Luces**, Luces y Accesorios, Foto y Grip; **Otros**, MOJO, Interactividad, Medios interactivos y toda categoría nueva sin grupo.
 - **DD-09.** Un ítem por cantidad (S3) no tiene selector de unidades: su tarjeta muestra un selector numérico (botones «−» y «+» de 44 px con el número entre ellos), de 1 hasta lo libre en las fechas elegidas, y el botón nombra lo que agrega: «Agregar 3 a la reserva». En el carrito y en los documentos va en una sola línea con la cantidad delante del nombre: «3 × Avenger Steel Baby Stand». Cada pieza cuenta como un ítem en el total.
+- **DD-10.** En el panel de la bodega, la barra superior tiene los enlaces «Solicitudes» y «Cuentas». El enlace activo va en negrita y subrayado. En el celular, la barra muestra el logo reducido y los dos enlaces; en escritorio, además, «Panel de la bodega» y la fecha.
 
 ## 11. Uso de IA
 **Herramienta usada:** Claude Code
