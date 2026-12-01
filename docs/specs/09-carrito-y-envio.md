@@ -77,7 +77,16 @@
   - Se capturó con una ventana de 1400 px de alto para que la barra fija quede al pie de la imagen.
   - La estructura, el orden y los textos coinciden con los wireframes.
   - El catálogo con la barra y «Revisar y enviar» con el error miden 390 px de ancho: no hay desplazamiento horizontal.
-- **Recorrido real:** no se comprobó. Ver «Pendientes».
+- **Recorrido real (revisión):** `service_role` no tenía permisos de lectura en el esquema `public`, así que la ruta fallaba contra la base. La migración `006_permisos_api` le da `SELECT` sobre `perfiles`, `feriados`, `configuracion_bodega`, las tres vistas del estudiante, `kits`, `kit_items` y `products` (porque `v_kits` es `security_invoker`), `spaces`, `reservas` y `reserva_items`. Se aplicó dos veces con `apply_migration` en `rgpfrliyodnpnurmxztu`, sin error. Resultados de `supabase/verificaciones/006_permisos_api.sql`:
+  - V1: las 12 tablas y vistas con `lee = true`; `anon_lee_reservas = false` y `authenticated_escribe_reservas = false` (sin cambios).
+  - V2: como `service_role`, dentro de una transacción con `rollback`, se hicieron las mismas lecturas que la ruta y se creó una solicitud con una unidad, un kit y un espacio:
+    - `lee_perfil = 1`, `lee_catalogo = true` y `lee_calendario = 2|2026-12-18`;
+    - `reserva_estado = pendiente` y `reserva_items = espacio,kit,unidad`;
+    - `lee_por_clave = true`.
+
+    Coincide con lo esperado.
+  - `get_advisors` (security): sin avisos nuevos.
+  - El recorrido por HTTP con la sesión de un estudiante real (iniciar sesión → `POST /api/reservas`) no se hizo, porque necesita entrar con una cuenta del equipo. Lo que la ruta lee y escribe sí quedó comprobado con el mismo rol, `service_role`.
 
 Archivos agregados o cambiados durante la implementación:
 
@@ -97,4 +106,14 @@ Archivos agregados o cambiados durante la implementación:
 
 ## Pendientes
 
-- **Permisos de `service_role` en Supabase** (pendiente de la Spec 08). La ruta lee `reservas`, `reserva_items`, las vistas del estudiante y `spaces`, y `service_role` todavía no tiene `SELECT` en ellas. Solo tiene `EXECUTE` en `ocupacion` y `crear_reserva`. Hasta que una migración le dé esos permisos, la fila «Recorrido real» de la verificación queda sin comprobar.
+Hallazgos de la revisión adversarial (intento 1) de severidad media o baja, que quedan para después:
+
+- **[media] Reintento con la clave cuando el inicio ya pasó.** `POST /api/reservas` valida el rango antes de buscar la clave ya usada. Un reintento legítimo después de que pasó la hora de inicio, o tras una caída de red justo antes del inicio, responde 400 en lugar de 200. Arreglo propuesto: buscar primero por `clave` (validada como uuid) y validar el resto solo si la solicitud es nueva.
+- **[media] «Solicitud enviada» con otro estado.** Con un 200 por clave repetida, la API devuelve la reserva con su estado actual (por ejemplo, `aprobada`), pero la pantalla siempre muestra «Pendiente de aprobación». Arreglo propuesto: mostrar la etiqueta según `reserva.estado`, con su test.
+- **[media] Carrera de dos envíos simultáneos con la misma clave.** `crear_reserva` devuelve el mismo `id` a los dos, pero la ruta responde 201 en ambos (no se crean dos reservas). Arreglo propuesto: que la RPC indique si la reserva ya existía, o volver a buscar por clave, y responder 200 en ese caso.
+- **[baja] Diferencias con el wireframe y la spec.**
+  - En `revisar-error`, cada ítem muestra el mensaje completo de la API en vez de un motivo corto (ver «Archivos agregados o cambiados»).
+  - Los textos 409 de kits y espacios («Elige otro kit o cambia las fechas.», sin artículo) no están en la spec.
+
+  Falta aceptarlos explícitamente o actualizar el wireframe y la spec.
+- **Permisos de escritura de `service_role` en `perfiles`.** La 006 da solo lectura. El alta de cuentas (Spec 04), el aviso de privacidad (Spec 03) y el bloqueo y la baja (Spec 06) escriben en `perfiles` con la clave secreta, y `service_role` no tiene `INSERT` ni `UPDATE` ahí. Está fuera del alcance de esta spec: hace falta otra migración.
