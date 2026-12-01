@@ -215,3 +215,184 @@
     padding: var(--espacio-6) var(--espacio-7);
   }
 }
+
+/* ---------------------------------------------------------- barra del panel (DD-10) */
+.barra-panel__titulo,
+.barra-panel__fecha {
+  display: none;
+  margin: 0;
+}
+
+.barra-panel__enlaces {
+  display: flex;
+  gap: var(--espacio-4);
+  margin-left: auto;
+}
+
+.barra-panel__enlace {
+  color: var(--color-fondo);
+  font-size: var(--texto-minimo);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.barra-panel__enlace--activo {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.barra-panel__enlace:focus-visible {
+  outline-color: var(--color-fondo);
+}
+
+/* ---------------------------------------------------------- mensaje de éxito */
+.mensaje-exito {
+  display: flex;
+  gap: var(--espacio-2);
+  align-items: flex-start;
+  margin: 0 0 var(--espacio-5);
+  padding: var(--espacio-4);
+  background: var(--estado-aprobada-fondo);
+  border: 1px solid var(--estado-aprobada);
+  border-radius: var(--radio-tarjeta);
+  color: var(--color-texto);
+  overflow-wrap: anywhere;
+}
+
+.mensaje-exito__icono {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  color: var(--estado-aprobada);
+}
+
+/* ---------------------------------------------------------- cuentas */
+.titulo-seccion {
+  margin: var(--espacio-5) 0 var(--espacio-4);
+  font-size: var(--texto-tarjeta);
+  line-height: var(--interlineado-titulos);
+}
+
+.cuentas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-5);
+}
+
+.cuentas__alta,
+.cuentas__lista {
+  min-width: 0;
+}
+
+.campo-corto .campo__control {
+  max-width: 140px;
+}
+
+.lista-vacia {
+  margin: 0;
+  color: var(--color-texto-secundario);
+}
+
+.tarjetas-cuenta {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.tarjeta-cuenta {
+  padding: var(--espacio-3);
+  border: 1px solid var(--color-superficie);
+  border-radius: var(--radio-tarjeta);
+}
+
+.tarjeta-cuenta p {
+  margin: 0;
+}
+
+.tarjeta-cuenta__fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--espacio-3);
+}
+
+.tarjeta-cuenta__nombre {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.tarjeta-cuenta__semestre {
+  flex: none;
+}
+
+.tarjeta-cuenta__semestre,
+.tarjeta-cuenta__correo {
+  font-size: var(--texto-minimo);
+  color: var(--color-texto-secundario);
+}
+
+.tarjeta-cuenta__correo {
+  overflow-wrap: anywhere;
+}
+
+.tabla-cuentas {
+  display: none;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabla-cuentas th {
+  padding: var(--espacio-3) var(--espacio-4);
+  background: var(--color-superficie);
+  font-size: var(--texto-minimo);
+  text-align: left;
+}
+
+.tabla-cuentas td {
+  padding: var(--espacio-3) var(--espacio-4);
+  border-bottom: 1px solid var(--color-superficie);
+}
+
+.tabla-cuentas__correo {
+  color: var(--color-texto-secundario);
+  overflow-wrap: anywhere;
+}
+
+.tabla-cuentas th.tabla-cuentas__numero,
+.tabla-cuentas td.tabla-cuentas__numero {
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (min-width: 1024px) {
+  .barra-panel__titulo {
+    display: block;
+    font-size: var(--texto-boton);
+    font-weight: 700;
+  }
+
+  .barra-panel__fecha {
+    display: block;
+  }
+
+  .cuentas {
+    display: grid;
+    grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+    gap: var(--espacio-7);
+    align-items: start;
+  }
+
+  .tarjetas-cuenta {
+    display: none;
+  }
+
+  .tabla-cuentas {
+    display: table;
+  }
+}

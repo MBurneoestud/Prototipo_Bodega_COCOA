@@ -1,6 +1,6 @@
 import { texto } from "../textos/index.js";
 import { navegar } from "../navegacion.js";
-import { BarraSuperior } from "./Comunes.jsx";
+import { BarraPanel, BarraSuperior } from "./Comunes.jsx";
 
 // Provisional: la pantalla real de fechas llega con HU-3.1.
 export function Fechas() {
@@ -18,7 +18,7 @@ export function Fechas() {
 export function Panel() {
   return (
     <>
-      <BarraSuperior />
+      <BarraPanel activa="solicitudes" />
       <main className="contenido">
         <h1 className="titulo-pantalla">{texto("panel.titulo")}</h1>
       </main>

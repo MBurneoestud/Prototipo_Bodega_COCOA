@@ -63,6 +63,13 @@ export async function entrar({ correo, clave }, { auth, pedirSesion }) {
   const token = data?.session?.access_token;
   if (!token) return { error: texto("entrar.error.credenciales") };
 
+  return continuarConSesion(token, { auth, pedirSesion });
+}
+
+// Con la sesión de Supabase ya abierta: pide GET /api/sesion y devuelve
+// { destino, sesion } o { error }. Si la API rechaza la cuenta, cierra la sesión.
+// Lo usan `entrar` y `guardarClave` (Spec 04).
+export async function continuarConSesion(token, { auth, pedirSesion }) {
   let sesion;
   try {
     sesion = await pedirSesion(token);

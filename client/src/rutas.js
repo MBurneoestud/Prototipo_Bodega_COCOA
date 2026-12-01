@@ -8,6 +8,10 @@ const esRutaDelPanel = (ruta) =>
   ruta === "/admin" || ruta.startsWith("/admin/");
 
 export function resolverRuta(ruta, sesion) {
+  // El enlace de la invitación (Spec 04) abre esta pantalla con o sin sesión:
+  // ella misma decide si el enlace sirve.
+  if (ruta === "/crear-clave") return { pantalla: "crearClave" };
+
   if (!sesion) {
     return ruta === "/entrar"
       ? { pantalla: "entrar" }
@@ -15,7 +19,8 @@ export function resolverRuta(ruta, sesion) {
   }
 
   if (sesion.rol === "admin") {
-    // Las pantallas reales del panel llegan con HU-4.1.
+    if (ruta === "/admin/cuentas") return { pantalla: "cuentas" };
+    // Las demás pantallas del panel llegan con HU-4.1.
     return esRutaDelPanel(ruta)
       ? { pantalla: "panel" }
       : { redirigir: "/admin" };

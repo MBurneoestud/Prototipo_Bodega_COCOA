@@ -1,0 +1,13 @@
+[
+  {
+    "url": "**/api/admin/cuentas",
+    "metodo": "POST",
+    "status": 409,
+    "cuerpo": {
+      "error": "Ya existe una cuenta con ana.perez@estud.usfq.edu.ec.",
+      "detalles": {
+        "correo": "Ya existe una cuenta con ana.perez@estud.usfq.edu.ec."
+      }
+    }
+  }
+]

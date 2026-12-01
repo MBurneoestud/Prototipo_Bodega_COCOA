@@ -56,9 +56,70 @@ function mensajeBloqueo(bloqueadoHasta) {
   return `Tu cuenta está bloqueada hasta el ${fechaLarga(bloqueadoHasta)}. Si crees que es un error, habla con la bodega.`;
 }
 
+const MENSAJES_ALTA = {
+  correoVacio: "Escribe el correo institucional.",
+  dominio:
+    "El estudiante necesita un correo que termine en @estud.usfq.edu.ec.",
+  nombre: "Escribe el nombre.",
+  semestreVacio: "Escribe el semestre.",
+  semestre: "Escribe el semestre como un número entero, por ejemplo 5.",
+};
+
+// Solo dígitos, sin signo ni decimales ni notación científica.
+const ENTERO = /^\d+$/;
+
+// Semestre como entero de 1 en adelante, sin máximo (CA-1.2.4).
+// Devuelve { valor } o { error }.
+function leerSemestre(semestre) {
+  if (semestre === undefined || semestre === null) {
+    return { error: MENSAJES_ALTA.semestreVacio };
+  }
+  let texto;
+  if (typeof semestre === "number") texto = String(semestre);
+  else if (typeof semestre === "string") texto = semestre.trim();
+  else return { error: MENSAJES_ALTA.semestre };
+  if (texto === "") return { error: MENSAJES_ALTA.semestreVacio };
+  if (!ENTERO.test(texto)) return { error: MENSAJES_ALTA.semestre };
+  const valor = Number(texto);
+  if (!Number.isSafeInteger(valor) || valor < 1) {
+    return { error: MENSAJES_ALTA.semestre };
+  }
+  return { valor };
+}
+
+// Alta de una cuenta de estudiante (HU-1.2; RN-02, RN-03).
+// Devuelve { datos, detalles }: `detalles` tiene un mensaje por campo con problema,
+// todos a la vez; si está vacío, `datos` está listo para guardar.
+function validarAlta(cuerpo) {
+  const { correo, nombre, semestre } = cuerpo ?? {};
+  const detalles = {};
+
+  const correoNormalizado = normalizarCorreo(correo);
+  if (!correoNormalizado) detalles.correo = MENSAJES_ALTA.correoVacio;
+  else if (rolPorCorreo(correoNormalizado) !== "estudiante") {
+    detalles.correo = MENSAJES_ALTA.dominio;
+  }
+
+  const nombreLimpio = typeof nombre === "string" ? nombre.trim() : "";
+  if (!nombreLimpio) detalles.nombre = MENSAJES_ALTA.nombre;
+
+  const leido = leerSemestre(semestre);
+  if (leido.error) detalles.semestre = leido.error;
+
+  return {
+    datos: {
+      correo: correoNormalizado,
+      nombre: nombreLimpio,
+      semestre: leido.valor ?? null,
+    },
+    detalles,
+  };
+}
+
 module.exports = {
   normalizarCorreo,
   rolPorCorreo,
   bloqueoVigente,
   mensajeBloqueo,
+  validarAlta,
 };

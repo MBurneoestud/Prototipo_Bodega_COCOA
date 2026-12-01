@@ -94,7 +94,8 @@ if (!opciones.salida) throw new Error("Falta --salida <archivo.png>");
       await objetivo.click();
     } else {
       const [etiqueta, ...resto] = paso.valor.split("=");
-      await pagina.getByLabel(etiqueta).fill(resto.join("="));
+      // Etiqueta exacta: «Clave» no debe coincidir con «Repite la clave».
+      await pagina.getByLabel(etiqueta, { exact: true }).fill(resto.join("="));
     }
     await pagina.waitForTimeout(300);
   }
