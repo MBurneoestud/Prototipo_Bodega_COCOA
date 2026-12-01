@@ -11,7 +11,9 @@ import {
 import { BarraSuperior, MensajeCarga } from "./pantallas/Comunes.jsx";
 import { Entrar } from "./pantallas/Entrar.jsx";
 import { Privacidad } from "./pantallas/Privacidad.jsx";
-import { Fechas, Panel, SinAcceso } from "./pantallas/Provisionales.jsx";
+import { Panel, SinAcceso } from "./pantallas/Provisionales.jsx";
+import { Fechas } from "./pantallas/Fechas.jsx";
+import { Catalogo } from "./pantallas/Catalogo.jsx";
 import { Cuentas } from "./pantallas/Cuentas.jsx";
 import { CrearClave } from "./pantallas/CrearClave.jsx";
 import { Recuperar } from "./pantallas/Recuperar.jsx";
@@ -149,6 +151,8 @@ export default function App() {
       return <Privacidad alContinuar={alContinuarAviso} />;
     case "fechas":
       return <Fechas />;
+    case "catalogo":
+      return <Catalogo />;
     case "panel":
       return <Panel />;
     case "cuentas":

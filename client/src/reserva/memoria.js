@@ -1,0 +1,19 @@
+// La última respuesta 200 del catálogo, en memoria. «Tus fechas» la pide para
+// validar el rango (los 400 se muestran debajo de cada campo) y el catálogo la
+// usa al abrirse, sin volver a pedirla. Si el rango no coincide, se ignora.
+// No se borra al leerla: React (StrictMode) puede llamar dos veces al
+// inicializador del estado. Se reemplaza con la siguiente respuesta.
+
+let ultima = null;
+
+export function recordarCatalogo(rango, respuesta) {
+  ultima = { rango, respuesta };
+}
+
+// Respuesta guardada para ese rango, o null.
+export function tomarCatalogo(rango) {
+  if (!ultima || !rango) return null;
+  const coincide =
+    ultima.rango.inicio === rango.inicio && ultima.rango.fin === rango.fin;
+  return coincide ? ultima.respuesta : null;
+}

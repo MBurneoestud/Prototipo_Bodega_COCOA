@@ -1,0 +1,144 @@
+// Catálogo disponible en un rango (HU-2.1, HU-3.2; RN-17, RN-18, RN-28, RN-29,
+// RN-34; S3, S17, S51; DD-08, DD-09).
+// Función pura: recibe las filas de las vistas del estudiante, de `spaces` y de
+// `ocupacion(inicio, fin)` y arma las seis pestañas en el formato de la API.
+// Solo copia los campos públicos: nunca costo, serie, AIN ni notas (S51).
+// `ocupacion` ya trae solo reservas aprobadas o retiradas que chocan con el
+// rango, con los 30 min de separación (Spec 07): una pendiente nunca llega.
+
+const PESTANAS = ["camaras", "audio", "luces", "otros", "kits", "espacios"];
+const GRUPOS = new Set(["camaras", "audio", "luces", "otros"]);
+const UNIDAD_VISIBLE = new Set(["disponible", "mantenimiento"]); // RN-28
+const ESPACIO_VISIBLE = new Set(["disponible", "mantenimiento"]); // sin «baja»
+
+const porNombre = (a, b) => a.nombre.localeCompare(b.nombre, "es");
+
+// RN-34: como máximo dos fotos, sin null.
+const fotosDe = (fila) => [fila.image_url, fila.image_url_2].filter(Boolean);
+
+function resumirOcupacion(ocupacion) {
+  const unidades = new Set();
+  const kits = new Set();
+  const espacios = new Set();
+  const cantidades = new Map();
+  for (const fila of ocupacion ?? []) {
+    if (fila.tipo === "unidad") unidades.add(fila.asset_id);
+    else if (fila.tipo === "kit") kits.add(fila.kit_id);
+    else if (fila.tipo === "espacio") espacios.add(fila.space_id);
+    else if (fila.tipo === "cantidad") {
+      const previo = cantidades.get(fila.product_id) ?? 0;
+      cantidades.set(fila.product_id, previo + Number(fila.cantidad ?? 0));
+    }
+  }
+  return { unidades, kits, espacios, cantidades };
+}
+
+function unidadesPorProducto(unidades, ocupadas) {
+  const mapa = new Map();
+  for (const u of unidades ?? []) {
+    if (!UNIDAD_VISIBLE.has(u.status)) continue;
+    // El estado propio manda: una unidad en mantenimiento se ve «mant.» (RN-29).
+    const estado =
+      u.status === "mantenimiento"
+        ? "mantenimiento"
+        : ocupadas.has(u.id)
+          ? "en uso"
+          : "disponible";
+    const lista = mapa.get(u.product_id) ?? [];
+    lista.push({
+      numero: u.unit_number,
+      id: u.id,
+      etiqueta: u.etiqueta,
+      estado,
+    });
+    mapa.set(u.product_id, lista);
+  }
+  for (const lista of mapa.values()) lista.sort((a, b) => a.numero - b.numero);
+  return mapa;
+}
+
+// Un kit trae una línea por componente; las del mismo producto se suman.
+function contenidoDe(items) {
+  const lineas = new Map();
+  for (const item of items ?? []) {
+    const clave = item.product_id ?? item.product;
+    const linea = lineas.get(clave);
+    if (linea) linea.cantidad += Number(item.quantity ?? 1);
+    else
+      lineas.set(clave, {
+        producto: item.product,
+        cantidad: Number(item.quantity ?? 1),
+      });
+  }
+  return [...lineas.values()];
+}
+
+/**
+ * @param {{ productos: object[], unidades: object[], kits: object[], espacios: object[], ocupacion: object[] }} datos
+ * @returns {{ camaras: object[], audio: object[], luces: object[], otros: object[], kits: object[], espacios: object[] }}
+ */
+function armarCatalogo({ productos, unidades, kits, espacios, ocupacion }) {
+  const pestanas = Object.fromEntries(PESTANAS.map((p) => [p, []]));
+  const ocupado = resumirOcupacion(ocupacion);
+  const unidadesDe = unidadesPorProducto(unidades, ocupado.unidades);
+
+  for (const p of productos ?? []) {
+    const grupo = GRUPOS.has(p.grupo) ? p.grupo : "otros";
+    const comun = {
+      id: p.id,
+      nombre: p.name,
+      descripcion: p.description ?? null,
+      fotos: fotosDe(p),
+    };
+    if (p.tipo === "cantidad") {
+      const total = Number(p.cantidad_total ?? 0);
+      const libres = Math.max(0, total - (ocupado.cantidades.get(p.id) ?? 0));
+      pestanas[grupo].push({ ...comun, tipo: "cantidad", libres });
+    } else {
+      const lista = unidadesDe.get(p.id) ?? [];
+      if (lista.length === 0) continue; // CA-2.1.4
+      pestanas[grupo].push({
+        ...comun,
+        tipo: "unidad",
+        unidades: lista.map(({ id, etiqueta, estado }) => ({
+          id,
+          etiqueta,
+          estado,
+        })),
+      });
+    }
+  }
+
+  for (const k of kits ?? []) {
+    pestanas.kits.push({
+      id: k.id,
+      nombre: k.name,
+      descripcion: k.description ?? null,
+      foto: k.image_url ?? null,
+      contenido: contenidoDe(k.items),
+      // Recorte del 2 dic: un kit choca solo con otra reserva del mismo kit.
+      estado: ocupado.kits.has(k.id) ? "en uso" : "disponible",
+    });
+  }
+
+  for (const e of espacios ?? []) {
+    if (e.solo_profesores_admin || !ESPACIO_VISIBLE.has(e.status)) continue;
+    pestanas.espacios.push({
+      id: e.id,
+      nombre: e.name,
+      descripcion: e.description ?? null,
+      foto: null,
+      estado:
+        e.status === "mantenimiento"
+          ? "mantenimiento"
+          : ocupado.espacios.has(e.id)
+            ? "en uso"
+            : "disponible",
+    });
+  }
+
+  for (const lista of Object.values(pestanas)) lista.sort(porNombre);
+  return pestanas;
+}
+
+module.exports = { armarCatalogo, PESTANAS };
