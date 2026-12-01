@@ -169,7 +169,10 @@ describe("GET /api/sesion", () => {
     const base = await levantar({ supabase });
     const r = await fetch(`${base}/api/sesion`, conToken("token-gmail"));
     assert.equal(r.status, 403);
-    assert.deepEqual(await r.json(), { error: MSG.dominio });
+    assert.deepEqual(await r.json(), {
+      error: MSG.dominio,
+      codigo: "dominio_no_permitido",
+    });
     assert.deepEqual(registro, [], "no consulta perfiles");
   });
 
@@ -200,7 +203,10 @@ describe("GET /api/sesion", () => {
         const r = await fetch(`${base}/api/sesion`, conToken("token-ana"));
         assert.equal(r.status, status);
         if (status === 403) {
-          assert.deepEqual(await r.json(), { error: MSG.bloqueo });
+          assert.deepEqual(await r.json(), {
+            error: MSG.bloqueo,
+            codigo: "cuenta_bloqueada",
+          });
         }
       });
     }

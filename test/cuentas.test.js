@@ -478,6 +478,7 @@ describe("GET /api/admin/cuentas", () => {
         nombre: "Ana Pérez",
         semestre: 5,
         creadoEn: "2026-11-30T10:00:00Z",
+        estado: "activa",
       },
       {
         id: "id-3",
@@ -485,6 +486,7 @@ describe("GET /api/admin/cuentas", () => {
         nombre: "María Vega",
         semestre: 8,
         creadoEn: "2026-11-29T10:00:00Z",
+        estado: "activa",
       },
       {
         id: "id-1",
@@ -492,6 +494,7 @@ describe("GET /api/admin/cuentas", () => {
         nombre: "Luis Andrade",
         semestre: 3,
         creadoEn: "2026-11-28T10:00:00Z",
+        estado: "activa",
       },
     ]);
   });

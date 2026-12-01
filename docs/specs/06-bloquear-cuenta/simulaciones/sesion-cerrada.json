@@ -1,0 +1,50 @@
+[
+  {
+    "url": "**/api/salud",
+    "status": 200,
+    "cuerpo": {
+      "estado": "ok"
+    }
+  },
+  {
+    "url": "**/auth/v1/token?grant_type=password",
+    "metodo": "POST",
+    "status": 200,
+    "cuerpo": {
+      "access_token": "token-simulado",
+      "token_type": "bearer",
+      "expires_in": 3600,
+      "expires_at": 4102444800,
+      "refresh_token": "refresco-simulado",
+      "user": {
+        "id": "00000000-0000-4000-8000-0000000000b1",
+        "aud": "authenticated",
+        "role": "authenticated",
+        "email": "bruno.andrade@estud.usfq.edu.ec"
+      }
+    }
+  },
+  {
+    "url": "**/auth/v1/logout**",
+    "status": 204
+  },
+  {
+    "url": "**/api/sesion",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "correo": "bruno.andrade@estud.usfq.edu.ec",
+      "rol": "estudiante",
+      "avisoPrivacidadPendiente": true
+    }
+  },
+  {
+    "url": "**/api/sesion/aviso-privacidad",
+    "metodo": "POST",
+    "status": 403,
+    "cuerpo": {
+      "error": "Tu cuenta está bloqueada hasta el viernes 18 de diciembre. Si crees que es un error, habla con la bodega.",
+      "codigo": "cuenta_bloqueada"
+    }
+  }
+]

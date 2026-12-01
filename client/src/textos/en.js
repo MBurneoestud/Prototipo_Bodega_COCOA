@@ -55,6 +55,33 @@ export default {
     "Nov",
     "Dec",
   ],
+  // Long date for messages: «Friday, December 18».
+  "fecha.larga": "{dia}, {mes} {numero}",
+  // Day after a block (Spec 06): «Saturday 19».
+  "fecha.diaYNumero": "{dia} {numero}",
+  "fecha.diasLargos": [
+    "Sunday",
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+  ],
+  "fecha.mesesLargos": [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ],
 
   "barraPanel.titulo": "Equipment room panel",
   "barraPanel.solicitudes": "Requests",
@@ -77,6 +104,44 @@ export default {
   "cuentas.cargando": "Loading the accounts…",
   "cuentas.vacia": "There are no student accounts yet.",
   "cuentas.semestreTexto": "Semester {n}",
+  "cuentas.columnaSemestre": "Sem.",
+  "cuentas.columnaEstado": "Status",
+  "cuentas.columnaAcciones": "Actions",
+  "cuentas.estado.activa": "Active",
+  "cuentas.estado.bloqueada": "Blocked until {fecha}",
+  "cuentas.estado.baja": "Deactivated",
+  "cuentas.bloquear": "Block",
+  "cuentas.quitarBloqueo": "Remove block",
+  "cuentas.quitandoBloqueo": "Removing block…",
+  "cuentas.darDeBaja": "Deactivate",
+  "cuentas.desbloqueada":
+    "We removed the block on {nombre}. They can sign in now.",
+  "cuentas.noEncontrada": "We couldn't find that account.",
+  "cuentas.cargandoCuenta": "Loading the account…",
+
+  "bloquear.titulo": "Block {nombre}'s account",
+  "bloquear.datos": "{correo} · {semestre}",
+  "bloquear.miga": "Block",
+  "bloquear.hasta": "Blocked until",
+  "bloquear.ayuda":
+    "They can sign in again the next day. Equipment room rule: 1 day late = 2 weeks without the system.",
+  "bloquear.boton": "Block",
+  "bloquear.enviando": "Blocking…",
+  "bloquear.cancelar": "Cancel",
+  "bloquear.exito":
+    "We blocked {nombre}'s account until {fecha}. They can sign in again on {siguiente}.",
+
+  "baja.titulo": "Deactivate this account?",
+  "baja.etiquetaCorreo": "Account email",
+  "baja.datos": "{nombre} · {semestre}",
+  "baja.texto":
+    "They won't be able to sign in. Their past reservations are kept for the equipment room.",
+  "baja.definitiva": "Deactivation can't be undone.",
+  "baja.boton": "Deactivate this account",
+  "baja.enviando": "Deactivating…",
+  "baja.cancelar": "Cancel",
+  "baja.exito":
+    "We deactivated the account for {correo}. Their past reservations are kept.",
 
   "crearClave.titulo": "Create your password",
   "crearClave.subtitulo":

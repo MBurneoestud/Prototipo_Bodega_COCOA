@@ -22,6 +22,9 @@
 //
 // --ir <ruta> navega dentro de la app sin recargar (pushState + popstate), por
 // ejemplo para abrir /admin con la sesión que se acaba de iniciar.
+//
+// --idioma <locale> es el idioma del navegador (por defecto es-EC). Cambia, por
+// ejemplo, el formato del campo de fecha (dd/mm/aaaa) (Spec 06).
 
 const fs = require("node:fs");
 const { chromium } = require("playwright");
@@ -33,6 +36,7 @@ const opciones = {
   alto: 844,
   salida: null,
   sesion: undefined,
+  idioma: "es-EC",
   simulaciones: [],
   pasos: [],
 };
@@ -40,6 +44,7 @@ for (let i = 0; i < args.length; i += 2) {
   const [clave, valor] = [args[i], args[i + 1]];
   if (clave === "--url") opciones.url = valor;
   else if (clave === "--sesion") opciones.sesion = valor;
+  else if (clave === "--idioma") opciones.idioma = valor;
   else if (clave === "--ancho") opciones.ancho = Number(valor);
   else if (clave === "--alto") opciones.alto = Number(valor);
   else if (clave === "--salida") opciones.salida = valor;
@@ -54,10 +59,13 @@ for (let i = 0; i < args.length; i += 2) {
 if (!opciones.salida) throw new Error("Falta --salida <archivo.png>");
 
 (async () => {
-  const navegador = await chromium.launch();
+  const navegador = await chromium.launch({
+    args: [`--lang=${opciones.idioma}`],
+  });
   const pagina = await navegador.newPage({
     viewport: { width: opciones.ancho, height: opciones.alto },
     storageState: opciones.sesion,
+    locale: opciones.idioma,
   });
   // Playwright prueba primero la última ruta registrada: así gana la última simulación.
   for (const simulada of opciones.simulaciones) {

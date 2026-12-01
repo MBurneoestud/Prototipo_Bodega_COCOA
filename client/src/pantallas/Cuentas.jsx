@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { texto, textoCon } from "../textos/index.js";
-import { supabase } from "../supabase.js";
-import { crearCuenta, pedirCuentas } from "../sesion/api.js";
+import { crearCuenta, pedirCuentas, quitarBloqueo } from "../sesion/api.js";
+import { tokenActual } from "../sesion/token.js";
+import { navegar, alHacerClic } from "../navegacion.js";
+import { fechaCortaDia } from "../formato.js";
 import {
   BarraPanel,
   Campo,
@@ -12,13 +14,11 @@ import {
 
 const VACIO = { correo: "", nombre: "", semestre: "" };
 
-async function tokenActual() {
-  const { data } = await supabase.auth.getSession();
-  return data?.session?.access_token ?? "";
-}
-
-// Pantalla «Cuentas» del panel (HU-1.2): alta de estudiantes y lista de solo lectura.
-export function Cuentas() {
+// Pantalla «Cuentas» del panel: alta de estudiantes (HU-1.2) y lista con el
+// estado y las acciones de cada cuenta (HU-1.4, Spec 06).
+// `aviso` es el mensaje de éxito con el que se vuelve de «Bloquear» o de
+// «Confirmar la baja»; `alLeerAviso` lo borra para que no se repita.
+export function Cuentas({ aviso = null, alLeerAviso }) {
   // undefined = cargando; null = no se pudo cargar; arreglo = cuentas.
   const [cuentas, setCuentas] = useState(undefined);
   const [errorLista, setErrorLista] = useState(null);
@@ -27,6 +27,15 @@ export function Cuentas() {
   const [errores, setErrores] = useState({});
   const [error, setError] = useState(null);
   const [exito, setExito] = useState(null);
+  // Mensajes de las acciones de la lista (bloqueo, desbloqueo, baja).
+  const [exitoAccion, setExitoAccion] = useState(aviso);
+  const [errorAccion, setErrorAccion] = useState(null);
+  const [quitando, setQuitando] = useState(null);
+
+  useEffect(() => {
+    if (aviso) alLeerAviso?.();
+    // Solo al montar: el aviso ya se copió en exitoAccion.
+  }, []);
 
   useEffect(() => {
     let activo = true;
@@ -79,7 +88,11 @@ export function Cuentas() {
       setCuentas((lista) =>
         Array.isArray(lista)
           ? [
-              { ...cuenta, creadoEn: new Date().toISOString() },
+              {
+                ...cuenta,
+                creadoEn: new Date().toISOString(),
+                estado: "activa",
+              },
               ...lista.filter((c) => c.id !== cuenta.id),
             ]
           : lista,
@@ -94,11 +107,40 @@ export function Cuentas() {
     setError(r?.cuerpo?.error ?? texto("conexion.error"));
   }
 
+  // Quitar el bloqueo no pide confirmación (CA-1.4.3).
+  async function alQuitarBloqueo(cuenta) {
+    if (quitando) return;
+    setQuitando(cuenta.id);
+    setExitoAccion(null);
+    setErrorAccion(null);
+    let r;
+    try {
+      r = await quitarBloqueo(await tokenActual(), cuenta.id);
+    } catch {
+      r = null;
+    }
+    setQuitando(null);
+    if (r?.status === 200) {
+      setCuentas((lista) =>
+        Array.isArray(lista)
+          ? lista.map((c) => (c.id === r.cuerpo.id ? r.cuerpo : c))
+          : lista,
+      );
+      setExitoAccion(
+        textoCon("cuentas.desbloqueada", { nombre: r.cuerpo.nombre }),
+      );
+      return;
+    }
+    setErrorAccion(r?.cuerpo?.error ?? texto("conexion.error"));
+  }
+
   return (
     <>
       <BarraPanel activa="cuentas" />
       <main className="contenido">
         <h1 className="titulo-pantalla">{texto("cuentas.titulo")}</h1>
+        {exitoAccion && <MensajeExito>{exitoAccion}</MensajeExito>}
+        {errorAccion && <MensajeError>{errorAccion}</MensajeError>}
         <div className="cuentas">
           <section className="cuentas__alta" aria-labelledby="titulo-alta">
             <h2 className="titulo-seccion" id="titulo-alta">
@@ -153,7 +195,12 @@ export function Cuentas() {
           </section>
 
           <section className="cuentas__lista" aria-labelledby="titulo-lista">
-            <ListaCuentas cuentas={cuentas} error={errorLista} />
+            <ListaCuentas
+              cuentas={cuentas}
+              error={errorLista}
+              quitando={quitando}
+              alQuitarBloqueo={alQuitarBloqueo}
+            />
           </section>
         </div>
       </main>
@@ -161,7 +208,63 @@ export function Cuentas() {
   );
 }
 
-function ListaCuentas({ cuentas, error }) {
+// Etiqueta de estado (DESIGN.md): píldora siempre con texto.
+function EtiquetaEstado({ cuenta }) {
+  const textoEstado =
+    cuenta.estado === "bloqueada"
+      ? textoCon("cuentas.estado.bloqueada", {
+          fecha: fechaCortaDia(cuenta.bloqueadoHasta),
+        })
+      : cuenta.estado === "baja"
+        ? texto("cuentas.estado.baja")
+        : texto("cuentas.estado.activa");
+  return (
+    <span className={`estado-cuenta estado-cuenta--${cuenta.estado}`}>
+      {textoEstado}
+    </span>
+  );
+}
+
+// Acciones según el estado: activa → «Bloquear»; bloqueada → «Quitar bloqueo»;
+// las dos con el enlace «Dar de baja». Una cuenta dada de baja no tiene acciones.
+function AccionesCuenta({ cuenta, quitando, alQuitarBloqueo }) {
+  if (cuenta.estado === "baja") return null;
+  const id = encodeURIComponent(cuenta.id);
+  const quitandoEsta = quitando === cuenta.id;
+  return (
+    <div className="acciones-cuenta">
+      {cuenta.estado === "bloqueada" ? (
+        <button
+          className="boton boton--secundario acciones-cuenta__boton"
+          type="button"
+          disabled={Boolean(quitando)}
+          onClick={() => alQuitarBloqueo(cuenta)}
+        >
+          {quitandoEsta
+            ? texto("cuentas.quitandoBloqueo")
+            : texto("cuentas.quitarBloqueo")}
+        </button>
+      ) : (
+        <button
+          className="boton boton--secundario acciones-cuenta__boton"
+          type="button"
+          onClick={() => navegar(`/admin/cuentas/${id}/bloquear`)}
+        >
+          {texto("cuentas.bloquear")}
+        </button>
+      )}
+      <a
+        className="enlace acciones-cuenta__enlace"
+        href={`/admin/cuentas/${id}/baja`}
+        onClick={alHacerClic}
+      >
+        {texto("cuentas.darDeBaja")}
+      </a>
+    </div>
+  );
+}
+
+function ListaCuentas({ cuentas, error, quitando, alQuitarBloqueo }) {
   if (cuentas === undefined) {
     return (
       <>
@@ -182,6 +285,7 @@ function ListaCuentas({ cuentas, error }) {
       </>
     );
   }
+  const acciones = { quitando, alQuitarBloqueo };
   return (
     <>
       <h2 className="titulo-seccion" id="titulo-lista">
@@ -194,7 +298,14 @@ function ListaCuentas({ cuentas, error }) {
           {/* Celular: tarjetas. */}
           <ul className="tarjetas-cuenta">
             {cuentas.map((c) => (
-              <li className="tarjeta-cuenta" key={c.id}>
+              <li
+                className={
+                  c.estado === "baja"
+                    ? "tarjeta-cuenta tarjeta-cuenta--baja"
+                    : "tarjeta-cuenta"
+                }
+                key={c.id}
+              >
                 <p className="tarjeta-cuenta__fila">
                   <span className="tarjeta-cuenta__nombre">{c.nombre}</span>
                   <span className="tarjeta-cuenta__semestre">
@@ -202,27 +313,42 @@ function ListaCuentas({ cuentas, error }) {
                   </span>
                 </p>
                 <p className="tarjeta-cuenta__correo">{c.correo}</p>
+                <p className="tarjeta-cuenta__estado">
+                  <EtiquetaEstado cuenta={c} />
+                </p>
+                <AccionesCuenta cuenta={c} {...acciones} />
               </li>
             ))}
           </ul>
-          {/* Escritorio: tabla. */}
+          {/* Escritorio: tabla a todo el ancho. */}
           <table className="tabla-cuentas">
             <thead>
               <tr>
                 <th scope="col">{texto("cuentas.nombre")}</th>
                 <th scope="col">{texto("cuentas.columnaCorreo")}</th>
                 <th scope="col" className="tabla-cuentas__numero">
-                  {texto("cuentas.semestre")}
+                  {texto("cuentas.columnaSemestre")}
+                </th>
+                <th scope="col">{texto("cuentas.columnaEstado")}</th>
+                <th scope="col" className="tabla-cuentas__acciones">
+                  {texto("cuentas.columnaAcciones")}
                 </th>
               </tr>
             </thead>
             <tbody>
               {cuentas.map((c) => (
-                <tr key={c.id}>
-                  <td>{c.nombre}</td>
+                <tr
+                  key={c.id}
+                  className={c.estado === "baja" ? "fila-baja" : undefined}
+                >
+                  <td className="tabla-cuentas__nombre">{c.nombre}</td>
                   <td className="tabla-cuentas__correo">{c.correo}</td>
-                  <td className="tabla-cuentas__numero">
-                    {textoCon("cuentas.semestreTexto", { n: c.semestre })}
+                  <td className="tabla-cuentas__numero">{c.semestre}</td>
+                  <td>
+                    <EtiquetaEstado cuenta={c} />
+                  </td>
+                  <td className="tabla-cuentas__acciones">
+                    <AccionesCuenta cuenta={c} {...acciones} />
                   </td>
                 </tr>
               ))}

@@ -1,0 +1,13 @@
+[
+  {
+    "url": "**/api/admin/cuentas/*/bloqueo",
+    "metodo": "POST",
+    "status": 400,
+    "cuerpo": {
+      "error": "Elige una fecha que todavía no haya pasado.",
+      "detalles": {
+        "hasta": "Elige una fecha que todavía no haya pasado."
+      }
+    }
+  }
+]

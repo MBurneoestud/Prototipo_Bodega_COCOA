@@ -3,7 +3,11 @@ import { texto } from "./textos/index.js";
 import { navegar, useRuta } from "./navegacion.js";
 import { resolverRuta } from "./rutas.js";
 import { supabase } from "./supabase.js";
-import { guardarAvisoPrivacidad, pedirSesion } from "./sesion/api.js";
+import {
+  alPerderSesion,
+  guardarAvisoPrivacidad,
+  pedirSesion,
+} from "./sesion/api.js";
 import { BarraSuperior, MensajeCarga } from "./pantallas/Comunes.jsx";
 import { Entrar } from "./pantallas/Entrar.jsx";
 import { Privacidad } from "./pantallas/Privacidad.jsx";
@@ -12,6 +16,8 @@ import { Cuentas } from "./pantallas/Cuentas.jsx";
 import { CrearClave } from "./pantallas/CrearClave.jsx";
 import { Recuperar } from "./pantallas/Recuperar.jsx";
 import { NuevaClave } from "./pantallas/NuevaClave.jsx";
+import { Bloquear } from "./pantallas/Bloquear.jsx";
+import { ConfirmarBaja } from "./pantallas/ConfirmarBaja.jsx";
 import "./App.css";
 
 // Comprueba que la API responde (Spec 01). Devuelve el mensaje de error o null.
@@ -47,6 +53,27 @@ export default function App() {
   // undefined = cargando; null = sin sesión; objeto = respuesta de /api/sesion.
   const [sesion, setSesion] = useState(undefined);
   const [mensajeEntrada, setMensajeEntrada] = useState(null);
+  // Mensaje de éxito con el que se vuelve a «Cuentas» (Spec 06).
+  const [avisoCuentas, setAvisoCuentas] = useState(null);
+
+  // Si una llamada a la API corta la sesión (401, cuenta bloqueada o dada de
+  // baja), se cierra la de Supabase y se vuelve a /entrar con el mensaje de la
+  // API (Spec 06, CA-1.4.5). Sin sesión, resolverRuta redirige a /entrar.
+  useEffect(
+    () =>
+      alPerderSesion(async (mensaje) => {
+        // El mensaje va antes que signOut: signOut dispara SIGNED_OUT, que monta
+        // «Entrar», y «Entrar» lee el mensaje solo al montarse.
+        setMensajeEntrada(mensaje);
+        try {
+          await supabase.auth.signOut({ scope: "local" });
+        } catch {
+          // Aunque falle la red, la sesión local se descarta.
+        }
+        setSesion(null);
+      }),
+    [],
+  );
 
   useEffect(() => {
     let activo = true;
@@ -76,6 +103,12 @@ export default function App() {
     setSesion(nuevaSesion);
     navegar(destino);
   }, []);
+
+  const volverACuentas = useCallback((mensaje) => {
+    setAvisoCuentas(mensaje);
+    navegar("/admin/cuentas");
+  }, []);
+  const leerAvisoCuentas = useCallback(() => setAvisoCuentas(null), []);
 
   const alContinuarAviso = useCallback(async () => {
     try {
@@ -119,7 +152,23 @@ export default function App() {
     case "panel":
       return <Panel />;
     case "cuentas":
-      return <Cuentas />;
+      return <Cuentas aviso={avisoCuentas} alLeerAviso={leerAvisoCuentas} />;
+    case "bloquear":
+      return (
+        <Bloquear
+          key={resultado.id}
+          id={resultado.id}
+          alTerminar={volverACuentas}
+        />
+      );
+    case "baja":
+      return (
+        <ConfirmarBaja
+          key={resultado.id}
+          id={resultado.id}
+          alTerminar={volverACuentas}
+        />
+      );
     case "crearClave":
       return <CrearClave alGuardar={alEntrar} />;
     case "recuperar":

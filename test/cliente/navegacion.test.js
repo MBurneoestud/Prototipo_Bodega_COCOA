@@ -97,6 +97,42 @@ describe("resolverRuta", () => {
     });
   });
 
+  test("Spec 06: el admin ve «Bloquear» y «Confirmar la baja» con el id de la cuenta", () => {
+    const id = "11111111-1111-4111-8111-111111111111";
+    assert.deepEqual(resolverRuta(`/admin/cuentas/${id}/bloquear`, ADMIN), {
+      pantalla: "bloquear",
+      id,
+    });
+    assert.deepEqual(resolverRuta(`/admin/cuentas/${id}/baja`, ADMIN), {
+      pantalla: "baja",
+      id,
+    });
+    assert.deepEqual(resolverRuta(`/admin/cuentas/${id}/otra`, ADMIN), {
+      pantalla: "panel",
+    });
+    assert.deepEqual(resolverRuta("/admin/cuentas//bloquear", ADMIN), {
+      pantalla: "panel",
+    });
+    assert.deepEqual(resolverRuta("/admin/cuentas/%E0%A4%A/bloquear", ADMIN), {
+      pantalla: "panel",
+    });
+  });
+
+  test("Spec 06: un estudiante en bloquear o baja ve «sin acceso»", () => {
+    const id = "11111111-1111-4111-8111-111111111111";
+    for (const ruta of [
+      `/admin/cuentas/${id}/bloquear`,
+      `/admin/cuentas/${id}/baja`,
+    ]) {
+      assert.deepEqual(resolverRuta(ruta, ESTUDIANTE), {
+        pantalla: "sinAcceso",
+      });
+    }
+    assert.deepEqual(resolverRuta(`/admin/cuentas/${id}/baja`, null), {
+      redirigir: "/entrar",
+    });
+  });
+
   test("Spec 05: /recuperar se muestra sin sesión", () => {
     assert.deepEqual(resolverRuta("/recuperar", null), {
       pantalla: "recuperar",

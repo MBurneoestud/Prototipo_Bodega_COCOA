@@ -1,0 +1,81 @@
+[
+  {
+    "url": "**/api/salud",
+    "status": 200,
+    "cuerpo": {
+      "estado": "ok"
+    }
+  },
+  {
+    "url": "**/auth/v1/token?grant_type=password",
+    "metodo": "POST",
+    "status": 200,
+    "cuerpo": {
+      "access_token": "token-simulado",
+      "token_type": "bearer",
+      "expires_in": 3600,
+      "expires_at": 4102444800,
+      "refresh_token": "refresco-simulado",
+      "user": {
+        "id": "00000000-0000-4000-8000-0000000000ad",
+        "aud": "authenticated",
+        "role": "authenticated",
+        "email": "santiago@usfq.edu.ec"
+      }
+    }
+  },
+  {
+    "url": "**/auth/v1/logout**",
+    "status": 204
+  },
+  {
+    "url": "**/api/sesion",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "correo": "santiago@usfq.edu.ec",
+      "rol": "admin",
+      "avisoPrivacidadPendiente": false
+    }
+  },
+  {
+    "url": "**/api/admin/cuentas",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": [
+      {
+        "id": "00000000-0000-4000-8000-0000000000a1",
+        "correo": "ana.perez@estud.usfq.edu.ec",
+        "nombre": "Ana Pérez",
+        "semestre": 5,
+        "creadoEn": "2026-11-30T15:00:00Z",
+        "estado": "activa"
+      },
+      {
+        "id": "00000000-0000-4000-8000-0000000000b1",
+        "correo": "bruno.andrade@estud.usfq.edu.ec",
+        "nombre": "Bruno Andrade",
+        "semestre": 4,
+        "creadoEn": "2026-11-29T15:00:00Z",
+        "estado": "activa"
+      },
+      {
+        "id": "00000000-0000-4000-8000-0000000000c1",
+        "correo": "carla.mena@estud.usfq.edu.ec",
+        "nombre": "Carla Mena",
+        "semestre": 8,
+        "creadoEn": "2026-11-28T15:00:00Z",
+        "estado": "bloqueada",
+        "bloqueadoHasta": "2026-12-18"
+      },
+      {
+        "id": "00000000-0000-4000-8000-0000000000d1",
+        "correo": "diego.salazar@estud.usfq.edu.ec",
+        "nombre": "Diego Salazar",
+        "semestre": 9,
+        "creadoEn": "2026-11-27T15:00:00Z",
+        "estado": "baja"
+      }
+    ]
+  }
+]

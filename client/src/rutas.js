@@ -7,6 +7,9 @@ import { destinoDeSesion } from "./sesion/entrar.js";
 const esRutaDelPanel = (ruta) =>
   ruta === "/admin" || ruta.startsWith("/admin/");
 
+// /admin/cuentas/<id>/bloquear y /admin/cuentas/<id>/baja (Spec 06).
+const ACCION_CUENTA = /^\/admin\/cuentas\/([^/]+)\/(bloquear|baja)$/;
+
 export function resolverRuta(ruta, sesion) {
   // El enlace de la invitación (Spec 04) abre esta pantalla con o sin sesión:
   // ella misma decide si el enlace sirve.
@@ -22,6 +25,14 @@ export function resolverRuta(ruta, sesion) {
 
   if (sesion.rol === "admin") {
     if (ruta === "/admin/cuentas") return { pantalla: "cuentas" };
+    const accion = ACCION_CUENTA.exec(ruta);
+    if (accion) {
+      try {
+        return { pantalla: accion[2], id: decodeURIComponent(accion[1]) };
+      } catch {
+        return { pantalla: "panel" }; // un % mal formado en la URL
+      }
+    }
     // Las demás pantallas del panel llegan con HU-4.1.
     return esRutaDelPanel(ruta)
       ? { pantalla: "panel" }
