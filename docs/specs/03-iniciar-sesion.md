@@ -99,8 +99,11 @@
 
 ### Pendientes
 
-- **Registro público en Supabase Auth (RN-01):** el cliente no llama a `signUp`, pero con la clave publicable cualquiera podría llamarlo directo. Hay que desactivar «Allow new users to sign up» en Authentication → Sign In / Providers. Lo hace el equipo en el panel.
 - **«Mis reservas»** de la barra del estudiante lleva a `/mis-reservas`, que mientras no exista su spec redirige a `/fechas`.
 - **Mensajes de la API en inglés (RN-42):** los 401 y 403 de `requerirSesion` (bloqueo, dominio, sesión) llegan solo en español y se muestran tal cual. Se resuelve con el selector de idioma (alcance 32).
 - **`security_definer_view`** de `v_catalogo_estudiante` y `v_unidades_estudiante` (de la 001): es a propósito (S51), pero el linter de Supabase lo marca como error. Conviene registrarlo en el PRD o pasar las vistas a funciones `security definer`.
-- **Entorno local:** no hay `.env` ni `client/.env`. Para usar la app con Supabase real hay que crearlos desde los `.env.example`.
+
+#### Resuelto fuera del código (1 dic 2026)
+
+- **Registro público (RN-01):** el equipo desactivó «Allow new users to sign up» en Supabase Auth, así que nadie puede crearse una cuenta llamando a `signUp` con la clave publicable.
+- **Entorno local:** el equipo creó `.env` y `client/.env`; la API y el cliente arrancan contra Supabase real.
