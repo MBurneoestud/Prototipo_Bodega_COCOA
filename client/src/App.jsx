@@ -14,6 +14,8 @@ import { Privacidad } from "./pantallas/Privacidad.jsx";
 import { Panel, SinAcceso } from "./pantallas/Provisionales.jsx";
 import { Fechas } from "./pantallas/Fechas.jsx";
 import { Catalogo } from "./pantallas/Catalogo.jsx";
+import { Revisar } from "./pantallas/Revisar.jsx";
+import { Enviada } from "./pantallas/Enviada.jsx";
 import { Cuentas } from "./pantallas/Cuentas.jsx";
 import { CrearClave } from "./pantallas/CrearClave.jsx";
 import { Recuperar } from "./pantallas/Recuperar.jsx";
@@ -153,6 +155,10 @@ export default function App() {
       return <Fechas />;
     case "catalogo":
       return <Catalogo />;
+    case "revisar":
+      return <Revisar />;
+    case "enviada":
+      return <Enviada />;
     case "panel":
       return <Panel />;
     case "cuentas":

@@ -3,6 +3,7 @@ const { manejarErrores, rutaNoEncontrada } = require("./errores");
 const { rutasSesion } = require("./routes/sesion");
 const { rutasCuentas } = require("./routes/cuentas");
 const { rutasCatalogo } = require("./routes/catalogo");
+const { rutasReservas } = require("./routes/reservas");
 
 const URL_CLIENTE_POR_DEFECTO = "http://localhost:5173";
 
@@ -32,6 +33,7 @@ function crearApp({
   api.use("/sesion", rutasSesion());
   api.use("/admin/cuentas", rutasCuentas());
   api.use(rutasCatalogo());
+  api.use("/reservas", rutasReservas());
   if (rutasExtra) api.use(rutasExtra);
   api.use(rutaNoEncontrada);
 

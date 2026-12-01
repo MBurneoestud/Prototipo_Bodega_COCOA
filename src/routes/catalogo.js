@@ -103,4 +103,5 @@ function rutasCatalogo() {
   return router;
 }
 
-module.exports = { rutasCatalogo };
+// La Spec 09 (POST /api/reservas) usa las mismas fuentes y el mismo calendario.
+module.exports = { rutasCatalogo, leerCalendario, datosDe, COLUMNAS };

@@ -76,6 +76,37 @@ export default {
   "catalogo.sinLibres": "No quedan libres en tus fechas.",
   "catalogo.incluye": "Incluye",
   "catalogo.lineaKit": "{cantidad} × {producto}",
+  "catalogo.boton.unidad": "Agregar {etiqueta} a la reserva",
+  "catalogo.boton.cantidad": "Agregar {n} a la reserva",
+  "catalogo.boton.entero": "Agregar a la reserva",
+  "catalogo.boton.elige": "Elige una unidad",
+  "catalogo.boton.yaEsta": "Ya está en tu reserva",
+  "catalogo.boton.enUso": "En uso en tus fechas",
+  "catalogo.boton.mant": "En mantenimiento",
+  "catalogo.boton.sinLibres": "No quedan libres",
+
+  "carrito.resumen": "{n} ítems · mismas fechas",
+  "carrito.resumenUno": "1 ítem · mismas fechas",
+  "carrito.revisar": "Revisar y enviar",
+
+  "revisar.titulo": "Revisar y enviar",
+  "revisar.tuReserva": "Tu reserva · {total}",
+  "revisar.total": "{n} ítems",
+  "revisar.totalUno": "1 ítem",
+  "revisar.quitar": "Quitar",
+  "revisar.quitarItem": "Quitar {etiqueta}",
+  "revisar.nota": "Nota para la bodega (opcional)",
+  "revisar.notaAyuda": "Hasta 500 caracteres.",
+  "revisar.boton": "Enviar solicitud",
+  "revisar.enviando": "Enviando solicitud…",
+
+  "enviada.titulo": "Solicitud enviada",
+  "enviada.mensaje":
+    "Tu solicitud está siendo procesada. Espera el correo de aprobación.",
+  "enviada.estado": "Pendiente de aprobación",
+  "enviada.fechas": "Fechas",
+  "enviada.nota": "Nota para la bodega",
+  "enviada.otra": "Hacer otra reserva",
 
   "panel.titulo": "Panel de la bodega",
 

@@ -29,6 +29,10 @@
 // --local "<clave>=<valor>" guarda un valor en localStorage antes de abrir la
 // página, por ejemplo el rango de la reserva (Spec 08):
 //   --local 'cocoa.reserva={"rango":{"inicio":"…","fin":"…"}}'
+// Solo en la primera carga: al recargar no pisa lo que la página guardó (Spec 09).
+//
+// --recargar (sin valor) recarga la página, por ejemplo para comprobar que el
+// carrito sigue igual (Spec 09, CA-3.3.5).
 //
 // --clic busca primero un botón, enlace o pestaña con ese nombre exacto y, si no
 // hay, uno cuyo nombre lo contenga: «jue 3 dic» elige el día y no el campo
@@ -51,7 +55,10 @@ const opciones = {
 };
 for (let i = 0; i < args.length; i += 2) {
   const [clave, valor] = [args[i], args[i + 1]];
-  if (clave === "--url") opciones.url = valor;
+  if (clave === "--recargar") {
+    opciones.pasos.push({ tipo: "recargar" });
+    i -= 1; // no lleva valor
+  } else if (clave === "--url") opciones.url = valor;
   else if (clave === "--sesion") opciones.sesion = valor;
   else if (clave === "--idioma") opciones.idioma = valor;
   else if (clave === "--ancho") opciones.ancho = Number(valor);
@@ -97,13 +104,18 @@ if (!opciones.salida) throw new Error("Falta --salida <archivo.png>");
   }
   if (opciones.locales.length > 0) {
     await pagina.addInitScript((pares) => {
+      if (sessionStorage.getItem("captura.local")) return;
+      sessionStorage.setItem("captura.local", "1");
       for (const [nombre, valor] of pares) localStorage.setItem(nombre, valor);
     }, opciones.locales);
   }
   await pagina.goto(opciones.url);
   await pagina.waitForLoadState("networkidle");
   for (const paso of opciones.pasos) {
-    if (paso.tipo === "ir") {
+    if (paso.tipo === "recargar") {
+      await pagina.reload();
+      await pagina.waitForLoadState("networkidle");
+    } else if (paso.tipo === "ir") {
       await pagina.evaluate((ruta) => {
         window.history.pushState(null, "", ruta);
         window.dispatchEvent(new PopStateEvent("popstate"));

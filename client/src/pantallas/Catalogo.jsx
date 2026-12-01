@@ -3,18 +3,27 @@ import { texto, textoCon } from "../textos/index.js";
 import { alHacerClic, navegar } from "../navegacion.js";
 import { pedirCatalogo } from "../sesion/api.js";
 import { tokenActual } from "../sesion/token.js";
-import { leerRango } from "../reserva/almacen.js";
+import { guardarCarrito, leerCarrito, leerRango } from "../reserva/almacen.js";
 import { tomarCatalogo } from "../reserva/memoria.js";
 import { formatoRango } from "../reserva/fechas.js";
+import { agregarItem, estaEnCarrito } from "../reserva/carrito.js";
 import { BarraSuperior, MensajeCarga, MensajeError } from "./Comunes.jsx";
+import { BarraCarrito } from "./BarraCarrito.jsx";
 
-// Catálogo disponible en tus fechas (Spec 08; HU-2.1, HU-3.2; wireframes
-// catalogo-*-movil.svg). Sin botón de agregar ni carrito: llegan con la Spec 09.
+// Catálogo disponible en tus fechas (Spec 08; HU-2.1, HU-3.2) con el carrito
+// (Spec 09; HU-3.3). Wireframes: catalogo-*-movil.svg (Spec 08) y
+// tarjeta-*-movil.svg y carrito-barra-movil.svg (Spec 09).
+// El botón de cada tarjeta es secundario: el único primario es «Revisar y
+// enviar», en la barra inferior.
 
 // DD-08: este orden.
 const PESTANAS = ["camaras", "audio", "luces", "otros", "kits", "espacios"];
 
 const MOTIVO = { "en uso": "catalogo.enUso", mantenimiento: "catalogo.mant" };
+const MOTIVO_BOTON = {
+  "en uso": "catalogo.boton.enUso",
+  mantenimiento: "catalogo.boton.mant",
+};
 
 function Fotos({ nombre, fotos }) {
   if (fotos.length === 0) {
@@ -58,10 +67,36 @@ function Encabezado({ nombre, descripcion, estado }) {
   );
 }
 
+// Botón de la tarjeta: nombra lo que agrega o, deshabilitado, dice por qué.
+function BotonAgregar({ etiqueta, deshabilitado, alAgregar }) {
+  return (
+    <button
+      type="button"
+      className="boton boton--secundario tarjeta__boton"
+      disabled={deshabilitado}
+      onClick={alAgregar}
+    >
+      {etiqueta}
+    </button>
+  );
+}
+
 // Unidades como tallas (S53): las no elegibles se ven, con su motivo.
-function TarjetaUnidad({ producto }) {
+function TarjetaUnidad({ producto, carrito, alAgregar }) {
   const [elegida, setElegida] = useState(null);
   const idRotulo = `unidad-${producto.id}`;
+  const unidad = producto.unidades.find((u) => u.id === elegida);
+  const enCarrito = unidad && estaEnCarrito(carrito, "unidad", unidad.id);
+  const boton = !unidad
+    ? { etiqueta: texto("catalogo.boton.elige"), deshabilitado: true }
+    : enCarrito
+      ? { etiqueta: texto("catalogo.boton.yaEsta"), deshabilitado: true }
+      : {
+          etiqueta: textoCon("catalogo.boton.unidad", {
+            etiqueta: unidad.etiqueta,
+          }),
+          deshabilitado: false,
+        };
   return (
     <article className="tarjeta">
       <Fotos nombre={producto.nombre} fotos={producto.fotos} />
@@ -87,15 +122,41 @@ function TarjetaUnidad({ producto }) {
           );
         })}
       </div>
+      <BotonAgregar
+        {...boton}
+        alAgregar={() =>
+          alAgregar({
+            tipo: "unidad",
+            id: unidad.id,
+            nombre: producto.nombre,
+            etiqueta: unidad.etiqueta,
+          })
+        }
+      />
     </article>
   );
 }
 
-// Selector numérico de 1 a lo libre en tus fechas (DD-09).
-function TarjetaCantidad({ producto }) {
+// Selector numérico de 1 a lo libre en tus fechas (DD-09). Lo que ya está en
+// el carrito descuenta de lo que se puede agregar.
+function TarjetaCantidad({ producto, carrito, alAgregar }) {
   const [n, setN] = useState(1);
   const idRotulo = `cantidad-${producto.id}`;
+  const enCarrito =
+    carrito.find((i) => i.tipo === "cantidad" && i.id === producto.id)
+      ?.cantidad ?? 0;
+  const disponibles = Math.max(0, producto.libres - enCarrito);
   const sinLibres = producto.libres < 1;
+  const tope = Math.max(1, disponibles);
+  const elegido = Math.min(n, tope);
+  const boton = sinLibres
+    ? { etiqueta: texto("catalogo.boton.sinLibres"), deshabilitado: true }
+    : disponibles < 1
+      ? { etiqueta: texto("catalogo.boton.yaEsta"), deshabilitado: true }
+      : {
+          etiqueta: textoCon("catalogo.boton.cantidad", { n: elegido }),
+          deshabilitado: false,
+        };
   return (
     <article className="tarjeta">
       <Fotos nombre={producto.nombre} fotos={producto.fotos} />
@@ -108,20 +169,20 @@ function TarjetaCantidad({ producto }) {
           type="button"
           className="contador__boton"
           aria-label={texto("catalogo.menos")}
-          disabled={sinLibres || n <= 1}
-          onClick={() => setN(n - 1)}
+          disabled={disponibles < 1 || elegido <= 1}
+          onClick={() => setN(elegido - 1)}
         >
           −
         </button>
         <output className="contador__numero" aria-live="polite">
-          {sinLibres ? 0 : n}
+          {sinLibres ? 0 : elegido}
         </output>
         <button
           type="button"
           className="contador__boton"
           aria-label={texto("catalogo.mas")}
-          disabled={sinLibres || n >= producto.libres}
-          onClick={() => setN(n + 1)}
+          disabled={disponibles < 1 || elegido >= disponibles}
+          onClick={() => setN(elegido + 1)}
         >
           +
         </button>
@@ -131,11 +192,38 @@ function TarjetaCantidad({ producto }) {
           ? texto("catalogo.sinLibres")
           : textoCon("catalogo.libres", { n: producto.libres })}
       </p>
+      <BotonAgregar
+        {...boton}
+        alAgregar={() => {
+          alAgregar(
+            {
+              tipo: "cantidad",
+              id: producto.id,
+              nombre: producto.nombre,
+              cantidad: elegido,
+            },
+            { maximo: producto.libres },
+          );
+          setN(1);
+        }}
+      />
     </article>
   );
 }
 
-function TarjetaKit({ kit }) {
+// Kits y espacios: se agregan enteros. Ocupados o en mantenimiento, el botón
+// dice por qué no se pueden agregar.
+function botonEntero(tipo, item, carrito) {
+  if (MOTIVO_BOTON[item.estado]) {
+    return { etiqueta: texto(MOTIVO_BOTON[item.estado]), deshabilitado: true };
+  }
+  if (estaEnCarrito(carrito, tipo, item.id)) {
+    return { etiqueta: texto("catalogo.boton.yaEsta"), deshabilitado: true };
+  }
+  return { etiqueta: texto("catalogo.boton.entero"), deshabilitado: false };
+}
+
+function TarjetaKit({ kit, carrito, alAgregar }) {
   return (
     <article className="tarjeta">
       <Fotos nombre={kit.nombre} fotos={kit.foto ? [kit.foto] : []} />
@@ -150,11 +238,17 @@ function TarjetaKit({ kit }) {
           <li key={linea.producto}>{textoCon("catalogo.lineaKit", linea)}</li>
         ))}
       </ul>
+      <BotonAgregar
+        {...botonEntero("kit", kit, carrito)}
+        alAgregar={() =>
+          alAgregar({ tipo: "kit", id: kit.id, nombre: kit.nombre })
+        }
+      />
     </article>
   );
 }
 
-function TarjetaEspacio({ espacio }) {
+function TarjetaEspacio({ espacio, carrito, alAgregar }) {
   return (
     <article className="tarjeta">
       <Fotos nombre={espacio.nombre} fotos={[]} />
@@ -163,15 +257,23 @@ function TarjetaEspacio({ espacio }) {
         descripcion={espacio.descripcion}
         estado={espacio.estado}
       />
+      <BotonAgregar
+        {...botonEntero("espacio", espacio, carrito)}
+        alAgregar={() =>
+          alAgregar({ tipo: "espacio", id: espacio.id, nombre: espacio.nombre })
+        }
+      />
     </article>
   );
 }
 
-function Tarjeta({ pestana, item }) {
-  if (pestana === "kits") return <TarjetaKit kit={item} />;
-  if (pestana === "espacios") return <TarjetaEspacio espacio={item} />;
-  if (item.tipo === "cantidad") return <TarjetaCantidad producto={item} />;
-  return <TarjetaUnidad producto={item} />;
+function Tarjeta({ pestana, item, ...resto }) {
+  if (pestana === "kits") return <TarjetaKit kit={item} {...resto} />;
+  if (pestana === "espacios")
+    return <TarjetaEspacio espacio={item} {...resto} />;
+  if (item.tipo === "cantidad")
+    return <TarjetaCantidad producto={item} {...resto} />;
+  return <TarjetaUnidad producto={item} {...resto} />;
 }
 
 const cambiarFechas = () => navegar("/fechas");
@@ -181,6 +283,7 @@ export function Catalogo() {
   const [catalogo, setCatalogo] = useState(() => tomarCatalogo(rango));
   const [error, setError] = useState(null);
   const [activa, setActiva] = useState(PESTANAS[0]);
+  const [carrito, setCarrito] = useState(leerCarrito);
 
   useEffect(() => {
     if (!rango) navegar("/fechas", { reemplazar: true });
@@ -210,6 +313,12 @@ export function Catalogo() {
     };
   }, [rango, catalogo]);
 
+  function alAgregar(item, opciones) {
+    const nuevo = agregarItem(carrito, item, opciones);
+    setCarrito(nuevo);
+    guardarCarrito(nuevo);
+  }
+
   if (!rango) return <BarraSuperior misReservas />;
 
   const lista = catalogo?.pestanas?.[activa] ?? [];
@@ -217,7 +326,13 @@ export function Catalogo() {
   return (
     <>
       <BarraSuperior misReservas />
-      <main className="contenido contenido--angosto">
+      <main
+        className={
+          carrito.length > 0
+            ? "contenido contenido--angosto contenido--con-barra"
+            : "contenido contenido--angosto"
+        }
+      >
         <h1 className="oculto">{texto("catalogo.titulo")}</h1>
         <section className="bloque-fechas" aria-labelledby="tus-fechas">
           <div className="bloque-fechas__fila">
@@ -292,10 +407,13 @@ export function Catalogo() {
               key={`${activa}-${item.id}`}
               pestana={activa}
               item={item}
+              carrito={carrito}
+              alAgregar={alAgregar}
             />
           ))}
         </div>
       </main>
+      <BarraCarrito items={carrito} />
     </>
   );
 }

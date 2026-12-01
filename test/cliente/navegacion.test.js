@@ -190,3 +190,20 @@ describe("Spec 08: /catalogo", () => {
     assert.deepEqual(resolverRuta("/catalogo", null), { redirigir: "/entrar" });
   });
 });
+
+describe("Spec 09: /revisar y /enviada", () => {
+  for (const [ruta, pantalla] of [
+    ["/revisar", "revisar"],
+    ["/enviada", "enviada"],
+  ]) {
+    test(`un estudiante abre ${ruta}`, () => {
+      assert.deepEqual(resolverRuta(ruta, ESTUDIANTE), { pantalla });
+    });
+    test(`un admin en ${ruta} va a /admin`, () => {
+      assert.deepEqual(resolverRuta(ruta, ADMIN), { redirigir: "/admin" });
+    });
+    test(`sin sesión, ${ruta} va a /entrar`, () => {
+      assert.deepEqual(resolverRuta(ruta, null), { redirigir: "/entrar" });
+    });
+  }
+});

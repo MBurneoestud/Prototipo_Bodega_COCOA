@@ -883,3 +883,171 @@
   border: 1px solid var(--color-acento);
   border-radius: var(--radio-control);
 }
+
+/* ---------------------------------------------------------- carrito (Spec 09) */
+.tarjeta__boton {
+  margin-top: var(--espacio-2);
+}
+
+/* Espacio para que la barra fija no tape la última tarjeta. */
+.contenido--con-barra {
+  padding-bottom: calc(76px + var(--espacio-5));
+}
+
+/* Barra inferior fija (DESIGN.md): resumen y el único botón primario. */
+.barra-carrito {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  padding: var(--espacio-3) var(--espacio-4);
+  background: var(--color-fondo);
+  border-top: 1px solid var(--color-texto-secundario);
+}
+
+.barra-carrito__resumen {
+  margin: 0;
+  font-size: var(--texto-minimo);
+  font-weight: 700;
+}
+
+.barra-carrito__boton {
+  width: auto;
+  flex: none;
+  padding: var(--espacio-3) var(--espacio-4);
+}
+
+/* ---------------------------------------------------------- revisar y enviar */
+.titulo-lista {
+  margin: var(--espacio-5) 0 var(--espacio-2);
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-base);
+  font-weight: 700;
+}
+
+.lista-items {
+  margin: 0 0 var(--espacio-5);
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-superficie);
+}
+
+.lista-items__fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--espacio-3);
+  padding: var(--espacio-2) 0;
+  border-bottom: 1px solid var(--color-superficie);
+}
+
+.lista-items__texto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  padding: var(--espacio-2) 0;
+  overflow-wrap: anywhere;
+}
+
+.lista-items__fila--fallo .lista-items__nombre {
+  font-weight: 700;
+}
+
+.lista-items__fallo {
+  display: flex;
+  gap: var(--espacio-1);
+  align-items: flex-start;
+  font-size: var(--texto-minimo);
+}
+
+/* Enlace «Quitar»: un <button> que se ve como enlace, con zona táctil de 44 px. */
+.boton-enlace {
+  flex: none;
+  min-height: 44px;
+  padding: 0;
+  font: inherit;
+  font-size: var(--texto-minimo);
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.boton-enlace:disabled {
+  color: var(--color-texto-secundario);
+  cursor: default;
+}
+
+.campo-nota {
+  margin-bottom: var(--espacio-5);
+}
+
+.campo__control--area {
+  min-height: 96px;
+  resize: vertical;
+}
+
+/* ---------------------------------------------------------- solicitud enviada */
+/* Mensaje de pendiente (DESIGN.md): par de color de «pendiente» e icono. */
+.mensaje-pendiente {
+  display: flex;
+  gap: var(--espacio-2);
+  align-items: flex-start;
+  margin: 0 0 var(--espacio-4);
+  padding: var(--espacio-4);
+  background: var(--estado-pendiente-fondo);
+  border: 1px solid var(--estado-pendiente);
+  border-radius: var(--radio-tarjeta);
+  color: var(--color-texto);
+}
+
+.mensaje-pendiente__icono {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  color: var(--estado-pendiente);
+}
+
+/* Etiqueta de estado (DESIGN.md): píldora con el par de color del estado. */
+.estado-reserva {
+  display: inline-block;
+  padding: var(--espacio-1) var(--espacio-3);
+  font-size: var(--texto-minimo);
+  border-radius: var(--radio-pildora);
+  white-space: nowrap;
+}
+
+.estado-reserva--pendiente {
+  color: var(--estado-pendiente);
+  background: var(--estado-pendiente-fondo);
+  border: 1px solid var(--estado-pendiente);
+}
+
+.resumen-reserva {
+  margin: var(--espacio-4) 0 var(--espacio-5);
+}
+
+.resumen-reserva dt {
+  margin-top: var(--espacio-4);
+  font-size: var(--texto-minimo);
+  color: var(--color-texto-secundario);
+}
+
+.resumen-reserva dd {
+  margin: var(--espacio-1) 0 0;
+}
+
+.resumen-reserva__items {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.resumen-reserva__nota {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

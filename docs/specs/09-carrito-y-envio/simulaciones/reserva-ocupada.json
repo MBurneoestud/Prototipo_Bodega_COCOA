@@ -1,0 +1,13 @@
+[
+  {
+    "url": "**/api/reservas",
+    "metodo": "POST",
+    "status": 409,
+    "cuerpo": {
+      "error": "La Oculus quest #2 ya no está libre de 10:00 a 13:00. Elige otra unidad o cambia las fechas.",
+      "detalles": {
+        "unidad-182": "La Oculus quest #2 ya no está libre de 10:00 a 13:00. Elige otra unidad o cambia las fechas."
+      }
+    }
+  }
+]

@@ -77,6 +77,37 @@ export default {
   "catalogo.sinLibres": "None left on your dates.",
   "catalogo.incluye": "Includes",
   "catalogo.lineaKit": "{cantidad} × {producto}",
+  "catalogo.boton.unidad": "Add {etiqueta} to the booking",
+  "catalogo.boton.cantidad": "Add {n} to the booking",
+  "catalogo.boton.entero": "Add to the booking",
+  "catalogo.boton.elige": "Choose a unit",
+  "catalogo.boton.yaEsta": "Already in your booking",
+  "catalogo.boton.enUso": "In use on your dates",
+  "catalogo.boton.mant": "Under maintenance",
+  "catalogo.boton.sinLibres": "None left",
+
+  "carrito.resumen": "{n} items · same dates",
+  "carrito.resumenUno": "1 item · same dates",
+  "carrito.revisar": "Review and send",
+
+  "revisar.titulo": "Review and send",
+  "revisar.tuReserva": "Your booking · {total}",
+  "revisar.total": "{n} items",
+  "revisar.totalUno": "1 item",
+  "revisar.quitar": "Remove",
+  "revisar.quitarItem": "Remove {etiqueta}",
+  "revisar.nota": "Note for the equipment room (optional)",
+  "revisar.notaAyuda": "Up to 500 characters.",
+  "revisar.boton": "Send request",
+  "revisar.enviando": "Sending request…",
+
+  "enviada.titulo": "Request sent",
+  "enviada.mensaje":
+    "Your request is being processed. Wait for the approval email.",
+  "enviada.estado": "Pending approval",
+  "enviada.fechas": "Dates",
+  "enviada.nota": "Note for the equipment room",
+  "enviada.otra": "Make another booking",
 
   "panel.titulo": "Equipment room panel",
 
