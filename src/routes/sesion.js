@@ -1,9 +1,45 @@
 const express = require("express");
 const { requerirSesion } = require("../sesion");
+const { ErrorApi } = require("../errores");
+const { normalizarCorreo, rolPorCorreo } = require("../dominio/cuentas");
 
-// Rutas de la sesión del usuario: /api/sesion (HU-1.1).
+const MENSAJE_CORREO_VACIO = "Escribe tu correo institucional.";
+const MENSAJE_DOMINIO = "Usa tu correo que termina en @estud.usfq.edu.ec.";
+
+function errorDeCorreo(mensaje) {
+  return new ErrorApi(400, mensaje, { correo: mensaje });
+}
+
+// Supabase Auth responde 429 (code "over_email_send_rate_limit") si se vuelve a
+// pedir el enlace antes de tiempo.
+function esLimiteDeEnvios(error) {
+  return error.status === 429 || error.code === "over_email_send_rate_limit";
+}
+
+// Rutas de la sesión del usuario: /api/sesion (HU-1.1, HU-1.3).
 function rutasSesion() {
   const router = express.Router();
+
+  // Pide el enlace para crear una clave nueva (HU-1.3, Spec 05). Sin sesión:
+  // quien la usa no puede entrar. Responde lo mismo exista o no la cuenta, y
+  // no consulta `perfiles` (CA-1.3.2).
+  router.post("/recuperar", async (req, res) => {
+    const { supabase, urlCliente } = req.app.locals;
+    const correo = normalizarCorreo(req.body?.correo);
+    if (!correo) throw errorDeCorreo(MENSAJE_CORREO_VACIO);
+    if (rolPorCorreo(correo) === null) throw errorDeCorreo(MENSAJE_DOMINIO);
+
+    const { error } = await supabase.auth.resetPasswordForEmail(correo, {
+      redirectTo: `${urlCliente}/nueva-clave`,
+    });
+    if (error && !esLimiteDeEnvios(error)) {
+      throw new Error(
+        `Supabase Auth no envió el enlace de recuperación: ${error.message}`,
+      );
+    }
+
+    res.status(202).json({});
+  });
 
   router.get("/", requerirSesion, (req, res) => {
     const { correo, rol, avisoPrivacidadVisto } = req.usuario;

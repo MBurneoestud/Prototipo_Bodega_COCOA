@@ -10,6 +10,8 @@ import { Privacidad } from "./pantallas/Privacidad.jsx";
 import { Fechas, Panel, SinAcceso } from "./pantallas/Provisionales.jsx";
 import { Cuentas } from "./pantallas/Cuentas.jsx";
 import { CrearClave } from "./pantallas/CrearClave.jsx";
+import { Recuperar } from "./pantallas/Recuperar.jsx";
+import { NuevaClave } from "./pantallas/NuevaClave.jsx";
 import "./App.css";
 
 // Comprueba que la API responde (Spec 01). Devuelve el mensaje de error o null.
@@ -120,6 +122,10 @@ export default function App() {
       return <Cuentas />;
     case "crearClave":
       return <CrearClave alGuardar={alEntrar} />;
+    case "recuperar":
+      return <Recuperar />;
+    case "nuevaClave":
+      return <NuevaClave alGuardar={alEntrar} />;
     default:
       return <SinAcceso />;
   }

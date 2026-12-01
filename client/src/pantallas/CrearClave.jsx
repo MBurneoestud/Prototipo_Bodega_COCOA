@@ -11,10 +11,21 @@ import {
   MensajeError,
 } from "./Comunes.jsx";
 
+// Claves de texto de la pantalla. La invitación (Spec 04) usa estas; el enlace de
+// recuperación (Spec 05, NuevaClave.jsx) pasa las suyas.
+export const TEXTOS_INVITACION = {
+  titulo: "crearClave.titulo",
+  subtitulo: "crearClave.subtitulo",
+  clave: "crearClave.clave",
+  vencidoTexto: "enlaceVencido.texto",
+  vencidoBoton: "enlaceVencido.boton",
+  vencidoDestino: "/entrar",
+};
+
 // Pantalla a la que lleva el enlace de la invitación (HU-1.2, CA-1.2.5).
 // Supabase abre la sesión del enlace (detectSessionInUrl); si el enlace ya se
 // usó o venció, la URL trae un error y no hay sesión.
-export function CrearClave({ alGuardar }) {
+export function CrearClave({ alGuardar, textos: t = TEXTOS_INVITACION }) {
   // undefined = revisando el enlace; null = vencido; texto = correo de la cuenta.
   const [correo, setCorreo] = useState(undefined);
   const [clave, setClave] = useState("");
@@ -83,13 +94,13 @@ export function CrearClave({ alGuardar }) {
         <BarraSuperior />
         <main className="contenido contenido--angosto">
           <h1 className="titulo-pantalla">{texto("enlaceVencido.titulo")}</h1>
-          <p className="subtitulo">{texto("enlaceVencido.texto")}</p>
+          <p className="subtitulo">{texto(t.vencidoTexto)}</p>
           <button
             className="boton boton--secundario"
             type="button"
-            onClick={() => navegar("/entrar")}
+            onClick={() => navegar(t.vencidoDestino)}
           >
-            {texto("enlaceVencido.boton")}
+            {texto(t.vencidoBoton)}
           </button>
         </main>
       </>
@@ -100,8 +111,8 @@ export function CrearClave({ alGuardar }) {
     <>
       <BarraSuperior />
       <main className="contenido contenido--angosto">
-        <h1 className="titulo-pantalla">{texto("crearClave.titulo")}</h1>
-        <p className="subtitulo">{texto("crearClave.subtitulo")}</p>
+        <h1 className="titulo-pantalla">{texto(t.titulo)}</h1>
+        <p className="subtitulo">{texto(t.subtitulo)}</p>
 
         {error && <MensajeError>{error}</MensajeError>}
 
@@ -116,7 +127,7 @@ export function CrearClave({ alGuardar }) {
           />
           <Campo
             id="clave"
-            etiqueta={texto("crearClave.clave")}
+            etiqueta={texto(t.clave)}
             ayuda={texto("crearClave.claveAyuda")}
             error={errores.clave}
             type="password"

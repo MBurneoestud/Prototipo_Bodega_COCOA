@@ -8,19 +8,10 @@
 //   { destino, sesion }               ruta a la que ir y la respuesta de /api/sesion
 
 import { texto } from "../textos/index.js";
+import { errorDeCorreo, normalizarCorreo } from "./correo.js";
 
-// Mismos dominios que src/dominio/cuentas.js (S54). El servidor vuelve a validarlo.
-const DOMINIO_USFQ = /^[^@\s]+@(estud\.)?usfq\.edu\.ec$/;
-
-export function normalizarCorreo(valor) {
-  return typeof valor === "string" ? valor.trim().toLowerCase() : "";
-}
-
-export function errorDeCorreo(correo) {
-  if (!correo) return texto("entrar.error.correoVacio");
-  if (!DOMINIO_USFQ.test(correo)) return texto("entrar.error.dominio");
-  return null;
-}
+// Se extrajeron a correo.js (Spec 05); se vuelven a exportar para quien ya las usa.
+export { errorDeCorreo, normalizarCorreo };
 
 // Destino según la respuesta 200 de GET /api/sesion.
 export function destinoDeSesion(sesion) {

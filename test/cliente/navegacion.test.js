@@ -97,6 +97,34 @@ describe("resolverRuta", () => {
     });
   });
 
+  test("Spec 05: /recuperar se muestra sin sesión", () => {
+    assert.deepEqual(resolverRuta("/recuperar", null), {
+      pantalla: "recuperar",
+    });
+  });
+
+  test("Spec 05: con sesión, /recuperar lleva al destino del rol", () => {
+    assert.deepEqual(resolverRuta("/recuperar", ESTUDIANTE), {
+      redirigir: "/fechas",
+    });
+    assert.deepEqual(resolverRuta("/recuperar", NUEVO), {
+      redirigir: "/privacidad",
+    });
+    assert.deepEqual(resolverRuta("/recuperar", ADMIN), {
+      redirigir: "/admin",
+    });
+  });
+
+  test("Spec 05: /nueva-clave se muestra con o sin sesión, también con el aviso pendiente", () => {
+    for (const sesion of [null, NUEVO, ESTUDIANTE, ADMIN]) {
+      assert.deepEqual(
+        resolverRuta("/nueva-clave", sesion),
+        { pantalla: "nuevaClave" },
+        JSON.stringify(sesion),
+      );
+    }
+  });
+
   test("Spec 04: /crear-clave se muestra con o sin sesión, también con el aviso pendiente", () => {
     for (const sesion of [null, NUEVO, ESTUDIANTE, ADMIN]) {
       assert.deepEqual(

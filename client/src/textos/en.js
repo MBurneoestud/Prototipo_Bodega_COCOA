@@ -97,6 +97,26 @@ export default {
     "You may have already used it or it may have expired. Ask the equipment room to send you another invitation.",
   "enlaceVencido.boton": "Go to sign in",
 
+  "recuperar.titulo": "Reset your password",
+  "recuperar.subtitulo":
+    "We'll send a link to your email so you can create a new password.",
+  "recuperar.correo": "University email",
+  "recuperar.correoAyuda": "Only emails ending in @estud.usfq.edu.ec.",
+  "recuperar.boton": "Send link",
+  "recuperar.enviando": "Sending link…",
+  "recuperar.volver": "Back to sign in",
+  "recuperar.enviado.titulo": "Check your email",
+  "recuperar.enviado.texto":
+    "If there is an account for {correo}, we sent you a link to create a new password. Check your inbox and your spam folder.",
+
+  "nuevaClave.titulo": "Create a new password",
+  "nuevaClave.subtitulo":
+    "You will use it to sign in to the equipment room from now on.",
+  "nuevaClave.clave": "New password",
+  "nuevaClave.vencido.texto":
+    "You may have already used it or it may have expired.",
+  "nuevaClave.vencido.boton": "Request another link",
+
   "sinAcceso.titulo": "You don't have access to the equipment room panel",
   "sinAcceso.texto": "This section is only for administrators.",
   "sinAcceso.boton": "Go to the catalog",

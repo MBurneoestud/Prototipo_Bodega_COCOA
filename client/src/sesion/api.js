@@ -15,6 +15,17 @@ async function pedir(ruta, token, { cuerpo, ...opciones } = {}) {
 
 export const pedirSesion = (token) => pedir("/api/sesion", token);
 
+// Pedir el enlace de recuperación (Spec 05): sin sesión, por eso sin token.
+export async function pedirRecuperacion(correo) {
+  const respuesta = await fetch("/api/sesion/recuperar", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ correo }),
+  });
+  const json = await respuesta.json().catch(() => null);
+  return { status: respuesta.status, cuerpo: json };
+}
+
 export const guardarAvisoPrivacidad = (token) =>
   pedir("/api/sesion/aviso-privacidad", token, { method: "POST" });
 

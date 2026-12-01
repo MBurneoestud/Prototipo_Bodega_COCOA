@@ -1,0 +1,25 @@
+[
+  { "url": "**/api/salud", "status": 200, "cuerpo": { "estado": "ok" } },
+  {
+    "url": "**/auth/v1/user",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "id": "00000000-0000-4000-8000-0000000000a1",
+      "aud": "authenticated",
+      "role": "authenticated",
+      "email": "ana.perez@estud.usfq.edu.ec"
+    }
+  },
+  { "url": "**/auth/v1/logout**", "status": 204 },
+  {
+    "url": "**/api/sesion",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "correo": "ana.perez@estud.usfq.edu.ec",
+      "rol": "estudiante",
+      "avisoPrivacidadPendiente": false
+    }
+  }
+]
