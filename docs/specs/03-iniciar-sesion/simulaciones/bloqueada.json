@@ -1,0 +1,10 @@
+[
+  {
+    "url": "**/api/sesion",
+    "metodo": "GET",
+    "status": 403,
+    "cuerpo": {
+      "error": "Tu cuenta está bloqueada hasta el viernes 18 de diciembre. Si crees que es un error, habla con la bodega."
+    }
+  }
+]

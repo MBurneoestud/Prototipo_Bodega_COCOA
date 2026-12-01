@@ -13,7 +13,17 @@
 //   npx playwright codegen --save-storage=.auth/estudiante.json http://localhost:5173
 //   npx playwright codegen --save-storage=.auth/admin.json http://localhost:5173
 // La carpeta .auth/ tiene tokens de sesión: está en .gitignore y nunca se sube.
+//
+// --simular <archivo.json> responde con page.route las peticiones que coinciden, sin
+// red ni cuentas reales. El archivo es una lista de respuestas:
+//   [{ "url": "**/api/sesion", "metodo": "GET", "status": 200, "cuerpo": {...}, "retraso": 0 }]
+// `url` es un patrón de Playwright; `metodo` y `retraso` (ms) son opcionales.
+// Se puede repetir --simular; si dos respuestas coinciden, gana la última.
+//
+// --ir <ruta> navega dentro de la app sin recargar (pushState + popstate), por
+// ejemplo para abrir /admin con la sesión que se acaba de iniciar.
 
+const fs = require("node:fs");
 const { chromium } = require("playwright");
 
 const args = process.argv.slice(2);
@@ -23,6 +33,7 @@ const opciones = {
   alto: 844,
   salida: null,
   sesion: undefined,
+  simulaciones: [],
   pasos: [],
 };
 for (let i = 0; i < args.length; i += 2) {
@@ -32,6 +43,9 @@ for (let i = 0; i < args.length; i += 2) {
   else if (clave === "--ancho") opciones.ancho = Number(valor);
   else if (clave === "--alto") opciones.alto = Number(valor);
   else if (clave === "--salida") opciones.salida = valor;
+  else if (clave === "--simular")
+    opciones.simulaciones.push(...JSON.parse(fs.readFileSync(valor, "utf8")));
+  else if (clave === "--ir") opciones.pasos.push({ tipo: "ir", valor });
   else if (clave === "--clic") opciones.pasos.push({ tipo: "clic", valor });
   else if (clave === "--rellenar")
     opciones.pasos.push({ tipo: "rellenar", valor });
@@ -45,10 +59,31 @@ if (!opciones.salida) throw new Error("Falta --salida <archivo.png>");
     viewport: { width: opciones.ancho, height: opciones.alto },
     storageState: opciones.sesion,
   });
+  // Playwright prueba primero la última ruta registrada: así gana la última simulación.
+  for (const simulada of opciones.simulaciones) {
+    await pagina.route(simulada.url, async (ruta) => {
+      const metodo = simulada.metodo ?? ruta.request().method();
+      if (ruta.request().method() !== metodo) return ruta.fallback();
+      if (simulada.retraso) {
+        await new Promise((r) => setTimeout(r, simulada.retraso));
+      }
+      const conCuerpo = simulada.cuerpo !== undefined;
+      return ruta.fulfill({
+        status: simulada.status ?? 200,
+        contentType: conCuerpo ? "application/json" : undefined,
+        body: conCuerpo ? JSON.stringify(simulada.cuerpo) : "",
+      });
+    });
+  }
   await pagina.goto(opciones.url);
   await pagina.waitForLoadState("networkidle");
   for (const paso of opciones.pasos) {
-    if (paso.tipo === "clic") {
+    if (paso.tipo === "ir") {
+      await pagina.evaluate((ruta) => {
+        window.history.pushState(null, "", ruta);
+        window.dispatchEvent(new PopStateEvent("popstate"));
+      }, paso.valor);
+    } else if (paso.tipo === "clic") {
       const porRol = pagina
         .getByRole("button", { name: paso.valor })
         .or(pagina.getByRole("link", { name: paso.valor }));

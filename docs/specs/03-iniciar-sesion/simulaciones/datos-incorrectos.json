@@ -1,0 +1,12 @@
+[
+  {
+    "url": "**/auth/v1/token?grant_type=password",
+    "metodo": "POST",
+    "status": 400,
+    "cuerpo": {
+      "code": 400,
+      "error_code": "invalid_credentials",
+      "msg": "Invalid login credentials"
+    }
+  }
+]

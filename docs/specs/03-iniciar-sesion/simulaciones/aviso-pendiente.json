@@ -1,0 +1,13 @@
+[
+  {
+    "url": "**/api/sesion",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "correo": "ana.perez@estud.usfq.edu.ec",
+      "rol": "estudiante",
+      "avisoPrivacidadPendiente": true
+    }
+  },
+  { "url": "**/api/sesion/aviso-privacidad", "metodo": "POST", "status": 204 }
+]

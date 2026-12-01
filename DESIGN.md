@@ -231,7 +231,7 @@ Estas variables van en `styles/tokens.css`, que se importa una sola vez en la en
 
 ### Admin (panel de la bodega)
 
-- Barra superior negra con el logo en negativo, «Panel de la bodega» y la fecha.
+- Barra superior negra con el logo en negativo, «Panel de la bodega» y la fecha, y los enlaces «Solicitudes» y «Cuentas», con el activo en negrita y subrayado. En el celular, solo el logo reducido y los dos enlaces (DD-10).
 - **Contadores** en píldoras: Pendientes, Hoy, Retiradas, Atrasadas.
 - **Tabla de solicitudes:** estudiante (con semestre e incidencias), ítems, fechas y estado. Los **conflictos se marcan** en la fila con icono y texto («FS5 #2 choca con la reserva de Ana») (S35).
 - Acciones: primario «Aprobar la de Ana», secundario «Editar unidades», enlace «Rechazar».
