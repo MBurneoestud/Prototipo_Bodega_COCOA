@@ -5,6 +5,7 @@ const {
   rolPorCorreo,
   bloqueoVigente,
   mensajeBloqueo,
+  validarAlta,
 } = require("../../src/dominio/cuentas");
 const { fechaLarga } = require("../../src/dominio/horario");
 
@@ -106,5 +107,116 @@ describe("fechaLarga", () => {
   test("se exporta sin cambiar su comportamiento", () => {
     assert.equal(fechaLarga("2026-12-18"), "viernes 18 de diciembre");
     assert.equal(fechaLarga("2026-12-03"), "jueves 3 de diciembre");
+  });
+});
+
+describe("validarAlta (Spec 04)", () => {
+  const MSG = {
+    correoVacio: "Escribe el correo institucional.",
+    dominio:
+      "El estudiante necesita un correo que termine en @estud.usfq.edu.ec.",
+    nombre: "Escribe el nombre.",
+    semestreVacio: "Escribe el semestre.",
+    semestre: "Escribe el semestre como un número entero, por ejemplo 5.",
+  };
+  const valido = {
+    correo: "ana.perez@estud.usfq.edu.ec",
+    nombre: "Ana Pérez",
+    semestre: 5,
+  };
+
+  test("CA-04.1: normaliza el correo, recorta el nombre y pasa el semestre a entero", () => {
+    const r = validarAlta({
+      correo: " Ana.Perez@estud.usfq.edu.ec",
+      nombre: " Ana Pérez ",
+      semestre: "5",
+    });
+    assert.deepEqual(r, {
+      datos: {
+        correo: "ana.perez@estud.usfq.edu.ec",
+        nombre: "Ana Pérez",
+        semestre: 5,
+      },
+      detalles: {},
+    });
+  });
+
+  test("CA-04.2: rechaza @gmail.com y @usfq.edu.ec con el mismo mensaje", () => {
+    for (const correo of [
+      "ana@gmail.com",
+      "ana@usfq.edu.ec",
+      "ANA@USFQ.EDU.EC",
+    ]) {
+      assert.deepEqual(
+        validarAlta({ ...valido, correo }).detalles,
+        { correo: MSG.dominio },
+        correo,
+      );
+    }
+  });
+
+  test("CA-04.4: un cuerpo vacío marca los tres campos a la vez", () => {
+    assert.deepEqual(validarAlta({}).detalles, {
+      correo: MSG.correoVacio,
+      nombre: MSG.nombre,
+      semestre: MSG.semestreVacio,
+    });
+    assert.deepEqual(validarAlta(undefined).detalles, {
+      correo: MSG.correoVacio,
+      nombre: MSG.nombre,
+      semestre: MSG.semestreVacio,
+    });
+  });
+
+  test("CA-04.4: nombre y semestre solo con espacios cuentan como vacíos", () => {
+    const r = validarAlta({ correo: "   ", nombre: "   ", semestre: "  " });
+    assert.deepEqual(r.detalles, {
+      correo: MSG.correoVacio,
+      nombre: MSG.nombre,
+      semestre: MSG.semestreVacio,
+    });
+    assert.deepEqual(validarAlta({ ...valido, semestre: null }).detalles, {
+      semestre: MSG.semestreVacio,
+    });
+  });
+
+  test("CA-04.4: semestres que no son un entero de 1 en adelante", () => {
+    for (const semestre of [
+      0,
+      -1,
+      5.5,
+      "quinto",
+      "5a",
+      "0",
+      "-1",
+      "5.5",
+      "1e1",
+      "0x5",
+      true,
+      [5],
+      {},
+      Infinity,
+      NaN,
+    ]) {
+      assert.deepEqual(
+        validarAlta({ ...valido, semestre }).detalles,
+        { semestre: MSG.semestre },
+        String(semestre),
+      );
+    }
+  });
+
+  test('CA-04.4: 5 y "5" son válidos, y no hay máximo', () => {
+    for (const semestre of [5, "5", " 5 ", 1, 12, "20"]) {
+      const r = validarAlta({ ...valido, semestre });
+      assert.deepEqual(r.detalles, {}, String(semestre));
+      assert.equal(r.datos.semestre, Number(String(semestre).trim()));
+    }
+  });
+
+  test("un correo que no es texto cuenta como vacío", () => {
+    assert.deepEqual(validarAlta({ ...valido, correo: 5 }).detalles, {
+      correo: MSG.correoVacio,
+    });
   });
 });

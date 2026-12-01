@@ -1,0 +1,13 @@
+[
+  {
+    "url": "**/api/admin/cuentas",
+    "metodo": "POST",
+    "status": 201,
+    "cuerpo": {
+      "id": "00000000-0000-4000-8000-0000000000a1",
+      "correo": "ana.perez@estud.usfq.edu.ec",
+      "nombre": "Ana Pérez",
+      "semestre": 5
+    }
+  }
+]

@@ -81,4 +81,29 @@ describe("resolverRuta", () => {
       redirigir: "/admin",
     });
   });
+
+  test("Spec 04: el admin ve «Cuentas» en /admin/cuentas", () => {
+    assert.deepEqual(resolverRuta("/admin/cuentas", ADMIN), {
+      pantalla: "cuentas",
+    });
+    assert.deepEqual(resolverRuta("/admin/otra", ADMIN), {
+      pantalla: "panel",
+    });
+  });
+
+  test("Spec 04: un estudiante en /admin/cuentas ve «sin acceso»", () => {
+    assert.deepEqual(resolverRuta("/admin/cuentas", ESTUDIANTE), {
+      pantalla: "sinAcceso",
+    });
+  });
+
+  test("Spec 04: /crear-clave se muestra con o sin sesión, también con el aviso pendiente", () => {
+    for (const sesion of [null, NUEVO, ESTUDIANTE, ADMIN]) {
+      assert.deepEqual(
+        resolverRuta("/crear-clave", sesion),
+        { pantalla: "crearClave" },
+        JSON.stringify(sesion),
+      );
+    }
+  });
 });

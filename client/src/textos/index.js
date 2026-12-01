@@ -13,3 +13,10 @@ export function texto(clave) {
   }
   return valor;
 }
+
+// Texto con valores: «Estudiantes ({n})» + { n: 3 } → «Estudiantes (3)».
+export function textoCon(clave, valores) {
+  return texto(clave).replace(/\{(\w+)\}/g, (marca, nombre) =>
+    Object.hasOwn(valores, nombre) ? String(valores[nombre]) : marca,
+  );
+}

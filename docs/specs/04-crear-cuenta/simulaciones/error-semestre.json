@@ -1,0 +1,13 @@
+[
+  {
+    "url": "**/api/admin/cuentas",
+    "metodo": "POST",
+    "status": 400,
+    "cuerpo": {
+      "error": "Revisa los datos marcados.",
+      "detalles": {
+        "semestre": "Escribe el semestre como un número entero, por ejemplo 5."
+      }
+    }
+  }
+]

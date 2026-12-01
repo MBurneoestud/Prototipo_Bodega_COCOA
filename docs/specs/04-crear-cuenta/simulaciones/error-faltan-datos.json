@@ -1,0 +1,15 @@
+[
+  {
+    "url": "**/api/admin/cuentas",
+    "metodo": "POST",
+    "status": 400,
+    "cuerpo": {
+      "error": "Revisa los datos marcados.",
+      "detalles": {
+        "correo": "Escribe el correo institucional.",
+        "nombre": "Escribe el nombre.",
+        "semestre": "Escribe el semestre."
+      }
+    }
+  }
+]

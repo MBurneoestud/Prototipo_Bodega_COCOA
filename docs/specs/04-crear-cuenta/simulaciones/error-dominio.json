@@ -1,0 +1,13 @@
+[
+  {
+    "url": "**/api/admin/cuentas",
+    "metodo": "POST",
+    "status": 400,
+    "cuerpo": {
+      "error": "Revisa los datos marcados.",
+      "detalles": {
+        "correo": "El estudiante necesita un correo que termine en @estud.usfq.edu.ec."
+      }
+    }
+  }
+]

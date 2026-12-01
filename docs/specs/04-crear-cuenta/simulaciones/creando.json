@@ -1,0 +1,9 @@
+[
+  {
+    "url": "**/api/admin/cuentas",
+    "metodo": "POST",
+    "retraso": 10000,
+    "status": 201,
+    "cuerpo": {}
+  }
+]

@@ -1,5 +1,6 @@
 import { texto } from "../textos/index.js";
 import { alHacerClic } from "../navegacion.js";
+import { fechaCorta } from "../formato.js";
 
 // Icono mínimo en SVG en línea (DESIGN.md, «No hacemos»).
 export function IconoError({ className }) {
@@ -33,6 +34,40 @@ export function MensajeError({ children }) {
   );
 }
 
+// Icono de visto en SVG en línea, para el mensaje de éxito.
+function IconoVisto({ className }) {
+  return (
+    <svg className={className} viewBox="0 0 20 20" aria-hidden="true">
+      <circle
+        cx="10"
+        cy="10"
+        r="9"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+      <path
+        d="M6 10.5l2.5 2.5L14 7.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+// Mensaje de éxito (DESIGN.md): par de color de «aprobada» e icono de visto (DD-06).
+export function MensajeExito({ children }) {
+  return (
+    <p className="mensaje-exito" role="status">
+      <IconoVisto className="mensaje-exito__icono" />
+      <span>{children}</span>
+    </p>
+  );
+}
+
 // Mensaje de carga (DD-05): solo texto en gris, sin spinners.
 export function MensajeCarga({ children }) {
   return (
@@ -59,6 +94,40 @@ export function BarraSuperior({ misReservas = false }) {
           </a>
         </nav>
       )}
+    </header>
+  );
+}
+
+// Barra del panel de la bodega (DD-10): logo y los enlaces «Solicitudes» y
+// «Cuentas», con el activo en negrita y subrayado. En escritorio, además,
+// «Panel de la bodega» y la fecha de hoy en Ecuador.
+export function BarraPanel({ activa }) {
+  const enlaces = [
+    { id: "solicitudes", href: "/admin", clave: "barraPanel.solicitudes" },
+    { id: "cuentas", href: "/admin/cuentas", clave: "barraPanel.cuentas" },
+  ];
+  return (
+    <header className="barra-superior barra-panel">
+      <p className="barra-superior__nombre">{texto("barra.logo")}</p>
+      <p className="barra-panel__titulo">{texto("barraPanel.titulo")}</p>
+      <nav className="barra-panel__enlaces">
+        {enlaces.map((enlace) => (
+          <a
+            key={enlace.id}
+            className={
+              enlace.id === activa
+                ? "barra-panel__enlace barra-panel__enlace--activo"
+                : "barra-panel__enlace"
+            }
+            href={enlace.href}
+            aria-current={enlace.id === activa ? "page" : undefined}
+            onClick={alHacerClic}
+          >
+            {texto(enlace.clave)}
+          </a>
+        ))}
+      </nav>
+      <p className="barra-panel__fecha">{fechaCorta(new Date())}</p>
     </header>
   );
 }

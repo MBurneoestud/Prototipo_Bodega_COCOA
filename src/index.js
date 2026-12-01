@@ -20,7 +20,9 @@ const supabase = createClient(
 );
 
 const puerto = Number(process.env.PORT) || 3000;
+// URL del frontend, para los enlaces de las invitaciones (Spec 04).
+const urlCliente = process.env.URL_CLIENTE || "http://localhost:5173";
 
-crearApp({ supabase }).listen(puerto, () => {
+crearApp({ supabase, urlCliente }).listen(puerto, () => {
   console.log(`API de la bodega COCOA escuchando en el puerto ${puerto}`);
 });
