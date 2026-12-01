@@ -55,3 +55,53 @@ describe("textoCon", () => {
     );
   });
 });
+
+// Fechas de un día "AAAA-MM-DD" (Spec 06): etiqueta de estado y mensajes de éxito.
+describe("fechas de un día (Spec 06)", () => {
+  let formato;
+  before(async () => {
+    const raiz = path.join(__dirname, "..", "..", "client", "src");
+    formato = await import(pathToFileURL(path.join(raiz, "formato.js")).href);
+  });
+
+  test("hoyEnEcuador da el día de Ecuador como AAAA-MM-DD", () => {
+    assert.equal(
+      formato.hoyEnEcuador(new Date("2026-12-01T15:00:00Z")),
+      "2026-12-01",
+    );
+    // 2 dic 03:00 UTC = 1 dic 22:00 en Ecuador.
+    assert.equal(
+      formato.hoyEnEcuador(new Date("2026-12-02T03:00:00Z")),
+      "2026-12-01",
+    );
+  });
+
+  test("fechaCortaDia: «vie 18 dic» para la etiqueta de estado", () => {
+    assert.equal(formato.fechaCortaDia("2026-12-18"), "vie 18 dic");
+  });
+
+  test("fechaLargaDia: «viernes 18 de diciembre» (DESIGN.md, mensajes)", () => {
+    assert.equal(
+      formato.fechaLargaDia("2026-12-18"),
+      "viernes 18 de diciembre",
+    );
+    assert.equal(formato.fechaLargaDia("2026-12-01"), "martes 1 de diciembre");
+  });
+
+  test("diaSiguiente: «sábado 19», también al cambiar de mes y de año", () => {
+    assert.equal(formato.diaSiguiente("2026-12-18"), "sábado 19");
+    assert.equal(formato.diaSiguiente("2026-11-30"), "martes 1");
+    assert.equal(formato.diaSiguiente("2026-12-31"), "viernes 1");
+  });
+
+  test("el mensaje de bloqueo usa las dos fechas (DD-06)", () => {
+    assert.equal(
+      textoCon("bloquear.exito", {
+        nombre: "Bruno Andrade",
+        fecha: formato.fechaLargaDia("2026-12-18"),
+        siguiente: formato.diaSiguiente("2026-12-18"),
+      }),
+      "Bloqueamos la cuenta de Bruno Andrade hasta el viernes 18 de diciembre. Desde el sábado 19 puede volver a entrar.",
+    );
+  });
+});

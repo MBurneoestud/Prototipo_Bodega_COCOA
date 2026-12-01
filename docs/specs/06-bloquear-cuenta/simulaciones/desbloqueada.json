@@ -1,0 +1,15 @@
+[
+  {
+    "url": "**/api/admin/cuentas/*/bloqueo",
+    "metodo": "DELETE",
+    "status": 200,
+    "cuerpo": {
+      "id": "00000000-0000-4000-8000-0000000000c1",
+      "correo": "carla.mena@estud.usfq.edu.ec",
+      "nombre": "Carla Mena",
+      "semestre": 8,
+      "creadoEn": "2026-11-28T15:00:00Z",
+      "estado": "activa"
+    }
+  }
+]

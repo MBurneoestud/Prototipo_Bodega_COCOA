@@ -6,6 +6,8 @@ const {
   bloqueoVigente,
   mensajeBloqueo,
   validarAlta,
+  validarBloqueo,
+  estadoCuenta,
 } = require("../../src/dominio/cuentas");
 const { fechaLarga } = require("../../src/dominio/horario");
 
@@ -218,5 +220,103 @@ describe("validarAlta (Spec 04)", () => {
     assert.deepEqual(validarAlta({ ...valido, correo: 5 }).detalles, {
       correo: MSG.correoVacio,
     });
+  });
+});
+
+// Spec 06 (HU-1.4): bloqueo con fecha de fin y estado de la cuenta.
+const BLOQUEO = {
+  vacio: "Elige hasta qué fecha queda bloqueada.",
+  pasada: "Elige una fecha que todavía no haya pasado.",
+};
+// 1 dic 2026, 10:00 en Ecuador.
+const UNO_DIC = new Date("2026-12-01T15:00:00Z");
+
+describe("validarBloqueo", () => {
+  test("CA-06.2: sin fecha pide elegirla", () => {
+    assert.equal(validarBloqueo(undefined, UNO_DIC), BLOQUEO.vacio);
+    assert.equal(validarBloqueo(null, UNO_DIC), BLOQUEO.vacio);
+    assert.equal(validarBloqueo("", UNO_DIC), BLOQUEO.vacio);
+    assert.equal(validarBloqueo("   ", UNO_DIC), BLOQUEO.vacio);
+  });
+
+  test("CA-06.2: un texto que no es una fecha real AAAA-MM-DD pide elegirla", () => {
+    for (const valor of [
+      "2026-02-30",
+      "2026-13-01",
+      "2026-12-00",
+      "18/12/2026",
+      "2026-12-18T00:00:00Z",
+      "2026-1-18",
+      20261218,
+      {},
+    ]) {
+      assert.equal(
+        validarBloqueo(valor, UNO_DIC),
+        BLOQUEO.vacio,
+        String(valor),
+      );
+    }
+  });
+
+  test("CA-06.2: una fecha anterior a hoy en Ecuador no vale", () => {
+    assert.equal(validarBloqueo("2026-11-30", UNO_DIC), BLOQUEO.pasada);
+    assert.equal(validarBloqueo("2025-12-18", UNO_DIC), BLOQUEO.pasada);
+  });
+
+  test("CA-06.2: hoy y fechas futuras son válidas", () => {
+    assert.equal(validarBloqueo("2026-12-01", UNO_DIC), null);
+    assert.equal(validarBloqueo("2026-12-18", UNO_DIC), null);
+    assert.equal(validarBloqueo("2028-02-29", UNO_DIC), null);
+  });
+
+  test("S36: «hoy» es el día de Ecuador, no el de UTC", () => {
+    // 2 dic 02:00 UTC = 1 dic 21:00 en Ecuador: el 1 dic todavía vale.
+    const nocheEc = new Date("2026-12-02T02:00:00Z");
+    assert.equal(validarBloqueo("2026-12-01", nocheEc), null);
+    // 2 dic 05:30 UTC = 2 dic 00:30 en Ecuador: el 1 dic ya pasó.
+    const madrugadaEc = new Date("2026-12-02T05:30:00Z");
+    assert.equal(validarBloqueo("2026-12-01", madrugadaEc), BLOQUEO.pasada);
+  });
+});
+
+describe("estadoCuenta", () => {
+  test("CA-06.4: con dado_de_baja_en es «baja», aunque tenga bloqueo", () => {
+    assert.equal(
+      estadoCuenta(
+        {
+          dado_de_baja_en: "2026-12-01T15:00:00Z",
+          bloqueado_hasta: "2026-12-18",
+        },
+        UNO_DIC,
+      ),
+      "baja",
+    );
+  });
+
+  test("CA-06.1: con un bloqueo vigente es «bloqueada»", () => {
+    assert.equal(
+      estadoCuenta(
+        { dado_de_baja_en: null, bloqueado_hasta: "2026-12-18" },
+        UNO_DIC,
+      ),
+      "bloqueada",
+    );
+    assert.equal(
+      estadoCuenta({ bloqueado_hasta: "2026-12-01" }, UNO_DIC),
+      "bloqueada",
+    );
+  });
+
+  test("CA-06.1: un bloqueo con fecha pasada da «activa»", () => {
+    const sabado19 = new Date("2026-12-19T05:30:00Z"); // 00:30 en Ecuador
+    assert.equal(
+      estadoCuenta({ bloqueado_hasta: "2026-12-18" }, sabado19),
+      "activa",
+    );
+  });
+
+  test("sin bloqueo ni baja es «activa»", () => {
+    assert.equal(estadoCuenta({ bloqueado_hasta: null }, UNO_DIC), "activa");
+    assert.equal(estadoCuenta({}, UNO_DIC), "activa");
   });
 });

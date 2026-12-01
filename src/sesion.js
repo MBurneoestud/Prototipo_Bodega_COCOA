@@ -1,4 +1,4 @@
-// Middlewares de sesión (HU-1.1; RN-02, RN-05, RN-06; S54).
+// Middlewares de sesión (HU-1.1, HU-1.4; RN-02, RN-05, RN-06; S54).
 // La sesión la emite Supabase Auth; la API la comprueba en cada petición,
 // así que un bloqueo corta el acceso aunque el token siga vigente.
 
@@ -14,6 +14,15 @@ const MENSAJES = {
   sesion: "Tu sesión terminó. Vuelve a entrar.",
   dominio: "Usa tu correo que termina en @estud.usfq.edu.ec.",
   admin: "No tienes acceso al panel de la bodega.",
+  baja: "Tu cuenta ya no está activa. Si crees que es un error, habla con la bodega.",
+};
+
+// Códigos de los 403 que cierran la sesión en el cliente (Spec 06, CA-1.4.5).
+// El 403 de requerirAdmin no lleva código: la sesión sigue siendo válida.
+const CODIGOS = {
+  baja: "cuenta_de_baja",
+  bloqueo: "cuenta_bloqueada",
+  dominio: "dominio_no_permitido",
 };
 
 const BEARER = /^Bearer ([^\s]+)$/;
@@ -37,11 +46,13 @@ async function requerirSesion(req, _res, next) {
 
   const correo = normalizarCorreo(user.email);
   const rol = rolPorCorreo(correo);
-  if (!rol) throw new ErrorApi(403, MENSAJES.dominio);
+  if (!rol) {
+    throw new ErrorApi(403, MENSAJES.dominio, undefined, CODIGOS.dominio);
+  }
 
   const perfil = await supabase
     .from("perfiles")
-    .select("bloqueado_hasta, aviso_privacidad_visto_en")
+    .select("bloqueado_hasta, aviso_privacidad_visto_en, dado_de_baja_en")
     .eq("id", user.id)
     .maybeSingle();
   if (perfil.error) {
@@ -49,8 +60,17 @@ async function requerirSesion(req, _res, next) {
   }
   const fila = perfil.data;
 
+  // La baja va antes que el bloqueo (Spec 06): es definitiva.
+  if (fila && fila.dado_de_baja_en != null) {
+    throw new ErrorApi(403, MENSAJES.baja, undefined, CODIGOS.baja);
+  }
   if (fila && bloqueoVigente(fila.bloqueado_hasta, reloj())) {
-    throw new ErrorApi(403, mensajeBloqueo(fila.bloqueado_hasta));
+    throw new ErrorApi(
+      403,
+      mensajeBloqueo(fila.bloqueado_hasta),
+      undefined,
+      CODIGOS.bloqueo,
+    );
   }
 
   req.usuario = {

@@ -56,6 +56,39 @@ function mensajeBloqueo(bloqueadoHasta) {
   return `Tu cuenta está bloqueada hasta el ${fechaLarga(bloqueadoHasta)}. Si crees que es un error, habla con la bodega.`;
 }
 
+const MENSAJES_BLOQUEO = {
+  vacio: "Elige hasta qué fecha queda bloqueada.",
+  pasada: "Elige una fecha que todavía no haya pasado.",
+};
+
+// true si "AAAA-MM-DD" es un día que existe (descarta 2026-02-30, 2026-13-01…).
+function esFechaReal(texto) {
+  if (typeof texto !== "string" || !FECHA.test(texto)) return false;
+  const [anio, mes, dia] = texto.split("-").map(Number);
+  const instante = new Date(Date.UTC(anio, mes - 1, dia));
+  return (
+    instante.getUTCFullYear() === anio &&
+    instante.getUTCMonth() === mes - 1 &&
+    instante.getUTCDate() === dia
+  );
+}
+
+// Fecha de fin de un bloqueo (HU-1.4, CA-1.4.2). Devuelve el mensaje del
+// problema, o null si la fecha sirve. Hoy (en Ecuador) es válido.
+function validarBloqueo(hasta, ahora) {
+  if (!esFechaReal(hasta)) return MENSAJES_BLOQUEO.vacio;
+  const hoy = hoyEnEcuador(ahora);
+  if (!hoy || hasta < hoy) return MENSAJES_BLOQUEO.pasada;
+  return null;
+}
+
+// "baja", "bloqueada" o "activa" a partir de una fila de `perfiles` (CA-1.4.1).
+function estadoCuenta(perfil, ahora) {
+  if (perfil?.dado_de_baja_en != null) return "baja";
+  if (bloqueoVigente(perfil?.bloqueado_hasta, ahora)) return "bloqueada";
+  return "activa";
+}
+
 const MENSAJES_ALTA = {
   correoVacio: "Escribe el correo institucional.",
   dominio:
@@ -122,4 +155,6 @@ module.exports = {
   bloqueoVigente,
   mensajeBloqueo,
   validarAlta,
+  validarBloqueo,
+  estadoCuenta,
 };

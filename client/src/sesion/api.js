@@ -1,5 +1,23 @@
 // Llamadas a la API con sesión. Devuelven { status, cuerpo } y lanzan si no
 // hay conexión, para que quien llama decida el mensaje.
+//
+// Toda llamada con sesión pasa por debeCerrarSesion (Spec 06, CA-1.4.5): si la
+// API dice que la sesión ya no sirve (401, cuenta bloqueada o dada de baja), se
+// avisa a quien se registró con alPerderSesion, que cierra la sesión de Supabase
+// y lleva a /entrar con el mensaje de la API.
+
+import { debeCerrarSesion } from "./respuestaApi.js";
+
+let avisarSesionPerdida = null;
+
+// App registra aquí qué hacer cuando la API corta la sesión. Devuelve la
+// función para quitar el registro.
+export function alPerderSesion(funcion) {
+  avisarSesionPerdida = funcion;
+  return () => {
+    if (avisarSesionPerdida === funcion) avisarSesionPerdida = null;
+  };
+}
 
 async function pedir(ruta, token, { cuerpo, ...opciones } = {}) {
   const headers = { Authorization: `Bearer ${token}` };
@@ -10,6 +28,9 @@ async function pedir(ruta, token, { cuerpo, ...opciones } = {}) {
     body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
   });
   const json = await respuesta.json().catch(() => null);
+  if (debeCerrarSesion(respuesta.status, json) && avisarSesionPerdida) {
+    await avisarSesionPerdida(json?.error ?? null);
+  }
   return { status: respuesta.status, cuerpo: json };
 }
 
@@ -34,3 +55,19 @@ export const pedirCuentas = (token) => pedir("/api/admin/cuentas", token);
 
 export const crearCuenta = (token, datos) =>
   pedir("/api/admin/cuentas", token, { method: "POST", cuerpo: datos });
+
+// Bloqueo y baja (Spec 06): solo el admin.
+const rutaCuenta = (id, accion) =>
+  `/api/admin/cuentas/${encodeURIComponent(id)}/${accion}`;
+
+export const bloquearCuenta = (token, id, hasta) =>
+  pedir(rutaCuenta(id, "bloqueo"), token, {
+    method: "POST",
+    cuerpo: { hasta },
+  });
+
+export const quitarBloqueo = (token, id) =>
+  pedir(rutaCuenta(id, "bloqueo"), token, { method: "DELETE" });
+
+export const darDeBajaCuenta = (token, id) =>
+  pedir(rutaCuenta(id, "baja"), token, { method: "POST" });
