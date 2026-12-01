@@ -199,4 +199,4 @@ function validarRango(rango, contexto = {}) {
   return errores;
 }
 
-module.exports = { HORARIO_GENERAL, validarRango };
+module.exports = { HORARIO_GENERAL, validarRango, fechaLarga };

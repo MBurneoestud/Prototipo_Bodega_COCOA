@@ -1,0 +1,9 @@
+[
+  {
+    "url": "**/auth/v1/token?grant_type=password",
+    "metodo": "POST",
+    "status": 200,
+    "retraso": 15000,
+    "cuerpo": {}
+  }
+]

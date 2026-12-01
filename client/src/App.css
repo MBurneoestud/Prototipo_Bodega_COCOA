@@ -1,29 +1,75 @@
+/* Estilos de la app. Solo variables de tokens.css (DD-02) y componentes de DESIGN.md. */
+
+/* ---------------------------------------------------------- barra superior */
 .barra-superior {
   background: var(--color-acento);
   color: var(--color-fondo);
   padding: var(--espacio-3) var(--espacio-4);
-  min-height: 44px;
+  min-height: 56px;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-4);
 }
 
 .barra-superior__nombre {
   margin: 0;
   font-family: var(--fuente-titulos);
-  font-size: var(--texto-tarjeta);
+  font-size: var(--texto-minimo);
   line-height: var(--interlineado-titulos);
   text-transform: uppercase;
 }
 
+.barra-superior__enlace {
+  color: var(--color-fondo);
+  font-size: var(--texto-minimo);
+  text-decoration: underline;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.barra-superior__enlace:focus-visible {
+  outline-color: var(--color-fondo);
+}
+
+/* ---------------------------------------------------------- contenido */
 .contenido {
   padding: var(--espacio-4);
 }
 
+.contenido--angosto {
+  max-width: 480px;
+}
+
+.titulo-pantalla {
+  margin: var(--espacio-5) 0 var(--espacio-2);
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-tarjeta);
+  line-height: var(--interlineado-titulos);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.subtitulo {
+  margin: 0 0 var(--espacio-5);
+  color: var(--color-texto-secundario);
+}
+
+.texto-largo {
+  margin-bottom: var(--espacio-5);
+}
+
+.texto-largo p {
+  margin: 0 0 var(--espacio-4);
+}
+
+/* ---------------------------------------------------------- mensajes */
 .mensaje-error {
   display: flex;
   gap: var(--espacio-2);
   align-items: flex-start;
-  margin: 0;
+  margin: 0 0 var(--espacio-5);
   padding: var(--espacio-4);
   background: var(--color-error-fondo);
   border: 1px solid var(--color-error-borde);
@@ -37,6 +83,127 @@
   height: 20px;
   margin-top: 2px;
   color: var(--color-error-borde);
+}
+
+.mensaje-carga {
+  margin: 0;
+  color: var(--color-texto-secundario);
+}
+
+/* ---------------------------------------------------------- formulario */
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.campo__etiqueta {
+  font-size: var(--texto-minimo);
+  font-weight: 700;
+}
+
+.campo__control {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--espacio-2) var(--espacio-3);
+  font: inherit;
+  font-size: var(--texto-base);
+  color: var(--color-texto);
+  background: var(--color-fondo);
+  border: 1px solid var(--color-texto-secundario);
+  border-radius: var(--radio-control);
+}
+
+.campo__control:disabled {
+  background: var(--color-superficie);
+  color: var(--color-texto-secundario);
+}
+
+.campo__control--error {
+  border-color: var(--color-error-borde);
+}
+
+.campo__ayuda {
+  margin: 0;
+  font-size: var(--texto-minimo);
+  color: var(--color-texto-secundario);
+}
+
+.campo__error {
+  display: flex;
+  gap: var(--espacio-1);
+  align-items: flex-start;
+  margin: 0;
+  font-size: var(--texto-minimo);
+  color: var(--color-texto);
+}
+
+.campo__icono {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  color: var(--color-error-borde);
+}
+
+/* ---------------------------------------------------------- botones y enlaces */
+.boton {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: var(--espacio-3);
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-boton);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--color-texto);
+  border-radius: var(--radio-control);
+  cursor: pointer;
+}
+
+.formulario .boton {
+  margin-top: var(--espacio-4);
+}
+
+.boton--primario {
+  background: var(--color-primario);
+  border: 1px solid var(--color-primario);
+}
+
+.boton--secundario {
+  background: var(--color-fondo);
+  border: 1px solid var(--color-acento);
+  font-weight: 400;
+}
+
+/* Deshabilitado: gris, sin rojo (DESIGN.md). */
+.boton:disabled {
+  background: var(--color-superficie);
+  border-color: var(--color-superficie);
+  color: var(--color-texto-secundario);
+  cursor: default;
+}
+
+.enlace {
+  color: var(--color-acento);
+  text-decoration: underline;
+}
+
+.enlace-pie {
+  margin: var(--espacio-5) 0 0;
+  text-align: center;
+}
+
+.enlace-pie .enlace {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 @media (min-width: 768px) {

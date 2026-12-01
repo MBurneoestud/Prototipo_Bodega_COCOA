@@ -1,0 +1,84 @@
+const { test, describe, before } = require("node:test");
+const assert = require("node:assert/strict");
+const path = require("node:path");
+const { pathToFileURL } = require("node:url");
+
+let resolverRuta;
+before(async () => {
+  const archivo = path.join(__dirname, "..", "..", "client", "src", "rutas.js");
+  ({ resolverRuta } = await import(pathToFileURL(archivo).href));
+});
+
+const ESTUDIANTE = { rol: "estudiante", avisoPrivacidadPendiente: false };
+const NUEVO = { rol: "estudiante", avisoPrivacidadPendiente: true };
+const ADMIN = { rol: "admin", avisoPrivacidadPendiente: false };
+
+describe("resolverRuta", () => {
+  test("sin sesión, cualquier ruta lleva a /entrar", () => {
+    for (const ruta of ["/", "/fechas", "/admin", "/privacidad", "/x"]) {
+      assert.deepEqual(
+        resolverRuta(ruta, null),
+        { redirigir: "/entrar" },
+        ruta,
+      );
+    }
+    assert.deepEqual(resolverRuta("/entrar", null), { pantalla: "entrar" });
+  });
+
+  test("con sesión, /entrar y / llevan al destino del rol", () => {
+    assert.deepEqual(resolverRuta("/entrar", ESTUDIANTE), {
+      redirigir: "/fechas",
+    });
+    assert.deepEqual(resolverRuta("/", ADMIN), { redirigir: "/admin" });
+    assert.deepEqual(resolverRuta("/entrar", NUEVO), {
+      redirigir: "/privacidad",
+    });
+  });
+
+  test("CA-1.1.9: un estudiante con el aviso pendiente que abre /fechas va a /privacidad", () => {
+    assert.deepEqual(resolverRuta("/fechas", NUEVO), {
+      redirigir: "/privacidad",
+    });
+    assert.deepEqual(resolverRuta("/privacidad", NUEVO), {
+      pantalla: "privacidad",
+    });
+  });
+
+  test("un estudiante que ya vio el aviso no vuelve a verlo", () => {
+    assert.deepEqual(resolverRuta("/privacidad", ESTUDIANTE), {
+      redirigir: "/fechas",
+    });
+    assert.deepEqual(resolverRuta("/fechas", ESTUDIANTE), {
+      pantalla: "fechas",
+    });
+  });
+
+  test("CA-1.1.8: un estudiante en una ruta del panel ve «sin acceso»", () => {
+    for (const ruta of ["/admin", "/admin/", "/admin/cuentas"]) {
+      assert.deepEqual(
+        resolverRuta(ruta, ESTUDIANTE),
+        { pantalla: "sinAcceso" },
+        ruta,
+      );
+      assert.deepEqual(
+        resolverRuta(ruta, NUEVO),
+        { pantalla: "sinAcceso" },
+        ruta,
+      );
+    }
+  });
+
+  test("/administrar no es una ruta del panel", () => {
+    assert.deepEqual(resolverRuta("/administrar", ESTUDIANTE), {
+      redirigir: "/fechas",
+    });
+  });
+
+  test("el admin ve el panel y cualquier otra ruta lo lleva a /admin", () => {
+    assert.deepEqual(resolverRuta("/admin", ADMIN), { pantalla: "panel" });
+    assert.deepEqual(resolverRuta("/fechas", ADMIN), { redirigir: "/admin" });
+    assert.deepEqual(resolverRuta("/privacidad", ADMIN), {
+      redirigir: "/admin",
+    });
+  });
+});
