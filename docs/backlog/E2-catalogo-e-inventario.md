@@ -47,7 +47,7 @@ Como estudiante, quiero ver los equipos, kits y espacios agrupados en pestañas,
 ### HU-2.2 · Mantener productos y unidades
 Como admin, quiero crear, editar y dar de baja productos y unidades, y cambiar el estado de cada unidad, para que el catálogo refleje la bodega.
 
-- **Estado:** refinada. **2 dic:** Must.
+- **Estado:** refinada. **2 dic:** sale (PRD §7, «Recorte del primer avance»).
 - **Alcance:** 22. **Reglas:** RN-27, RN-29, RN-30, RN-34. **Supuestos:** S48, S49, S50, S53.
 
 **Criterios de aceptación:**
@@ -80,7 +80,7 @@ Como admin, quiero crear, editar y dar de baja productos y unidades, y cambiar e
 ### HU-2.3 · Mantener kits
 Como admin, quiero crear, editar y separar kits con nombre propio, para ofrecer conjuntos de equipos.
 
-- **Estado:** refinada. **2 dic:** Must.
+- **Estado:** refinada. **2 dic:** sale (PRD §7, «Recorte del primer avance»).
 - **Alcance:** 22. **Reglas:** RN-31. **Supuestos:** S1.
 
 **Criterios de aceptación:**
@@ -101,7 +101,7 @@ Como admin, quiero crear, editar y separar kits con nombre propio, para ofrecer 
 ### HU-2.4 · Mantener espacios
 Como admin, quiero crear y editar espacios y marcar los que son solo para profesores y admin, para que el estudiante no los reserve.
 
-- **Estado:** refinada. **2 dic:** Must.
+- **Estado:** refinada. **2 dic:** sale, salvo CA-2.4.3, que cubre la Spec 09 (PRD §7, «Recorte del primer avance»).
 - **Alcance:** 22, 23. **Reglas:** RN-32, RN-33. **Supuestos:** S2, S52.
 
 **Criterios de aceptación:**
@@ -143,7 +143,7 @@ Como equipo, queremos el catálogo demo del profesor cargado en Supabase, para d
 ### HU-2.6 · Configurar horarios y feriados
 Como admin, quiero configurar el horario de la bodega, los feriados, el fin de semestre y horarios especiales por equipo o espacio, para que las reservas respeten cuándo se atiende.
 
-- **Estado:** refinada. **2 dic:** Must.
+- **Estado:** refinada. **2 dic:** Must en parte: feriados y fin de semestre por migración, sin la pantalla de configuración ni los horarios especiales (PRD §7, «Recorte del primer avance»).
 - **Alcance:** 33. **Reglas:** RN-08 a RN-11, RN-14. **Supuestos:** S8, S21, S36, S37.
 
 **Criterios de aceptación:**

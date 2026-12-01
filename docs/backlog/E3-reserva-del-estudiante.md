@@ -48,7 +48,7 @@ Como estudiante, quiero elegir primero el inicio y el fin de mi reserva, para ve
 ### HU-3.2 · Ver lo disponible en mis fechas
 Como estudiante, quiero ver qué unidades, kits y espacios están libres en mis fechas, para no pedir algo que ya está prestado.
 
-- **Estado:** refinada. **2 dic:** Must.
+- **Estado:** refinada. **2 dic:** Must, sin CA-3.2.5 ni CA-3.2.6 (PRD §7, «Recorte del primer avance»).
 - **Alcance:** 6, 7. **Reglas:** RN-17, RN-18, RN-45. **Supuestos:** S1, S2, S3, S17.
 
 **Criterios de aceptación:**
@@ -85,7 +85,7 @@ Como estudiante, quiero ver qué unidades, kits y espacios están libres en mis 
 ### HU-3.3 · Armar el carrito
 Como estudiante, quiero agregar varias unidades, kits y espacios a una misma reserva, para pedir todo de una vez sin que se borre.
 
-- **Estado:** refinada. **2 dic:** Must.
+- **Estado:** refinada. **2 dic:** Must, sin CA-3.3.6 ni CA-3.3.7 (PRD §7, «Recorte del primer avance»).
 - **Alcance:** 8. **Reglas:** RN-12, RN-13. **Supuestos:** S3, S5; DD-09.
 
 **Criterios de aceptación:**
@@ -212,7 +212,7 @@ Como estudiante, quiero cancelar mi reserva hasta 1 h antes de que empiece, para
 ### HU-3.7 · Leer las políticas de la bodega
 Como estudiante, quiero leer las políticas básicas antes de enviar, para saber a qué me comprometo.
 
-- **Estado:** refinada. **2 dic:** Should, entra.
+- **Estado:** refinada. **2 dic:** solo si sobra tiempo (PRD §7, «Recorte del primer avance»).
 - **Alcance:** 13. **Reglas:** RN-07, RN-08, RN-10, RN-22, RN-23.
 - **Pendiente del cliente:** el texto de las políticas. Mientras tanto se arma con las reglas del PRD citadas.
 

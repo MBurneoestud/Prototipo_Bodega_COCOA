@@ -7,7 +7,7 @@
 ### HU-5.1 · Avisar al admin de una nueva solicitud
 Como admin, quiero recibir un correo por cada solicitud nueva, para no tener que revisar el sistema varias veces al día.
 
-- **Estado:** refinada. **2 dic:** Must.
+- **Estado:** refinada. **2 dic:** Must, sin CA-5.1.3 (PRD §7, «Recorte del primer avance»).
 - **Alcance:** 25 (nueva solicitud). **Reglas:** RN-35. **Supuestos:** S12, S30, S47.
 
 **Criterios de aceptación:**
@@ -53,7 +53,7 @@ Como estudiante, quiero recibir un correo cuando aprueban o rechazan mi reserva,
 ### HU-5.3 · Enviar la reserva aprobada a seguridad
 Como admin, quiero que al aprobar se genere el PDF y el Excel de la reserva y se envíen a seguridad, para dejar de imprimir papel.
 
-- **Estado:** por refinar. **2 dic:** Should, parcial.
+- **Estado:** por refinar. **2 dic:** parcial: solo un correo de texto a seguridad al aprobar, sin PDF ni Excel (PRD §7, «Recorte del primer avance»).
 - **Alcance:** 27. **Reglas:** RN-36. **Supuestos:** S7, S39.
 
 ### HU-5.4 · Recordatorio y aviso de retraso

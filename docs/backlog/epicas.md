@@ -1,6 +1,6 @@
 # Bodega COCOA: épicas del MVP
 
-Fuente: [PRD](../prd/PRD.md), sección 8. Los números de alcance (§3), reglas (RN), supuestos (S) y decisiones de diseño (DD) son los del PRD. La columna «2 dic» sigue el supuesto S31 (propuesta MoSCoW del [diagnóstico](../diagnostico.md), sección 3).
+Fuente: [PRD](../prd/PRD.md), sección 8. Los números de alcance (§3), reglas (RN), supuestos (S) y decisiones de diseño (DD) son los del PRD. La columna «2 dic» sigue el supuesto S31 (propuesta MoSCoW del [diagnóstico](../diagnostico.md), sección 3), con el recorte del 1 dic 2026 (PRD §7, «Recorte del primer avance (2 dic)»).
 
 Las historias de cada épica, con sus criterios, están en su archivo: [E1](E1-cuentas-y-acceso.md) · [E2](E2-catalogo-e-inventario.md) · [E3](E3-reserva-del-estudiante.md) · [E4](E4-gestion-de-reservas.md) · [E5](E5-notificaciones-y-documentos.md).
 
@@ -66,26 +66,26 @@ Las historias de cada épica, con sus criterios, están en su archivo: [E1](E1-c
 | 10 Validar horario, franjas y separación | E3 | HU-3.1 (y HU-4.3 la separación) | Must |
 | 11 Mis reservas | E3 | HU-3.5 | Sin clasificar (S29 la sube a Must) |
 | 12 Cancelar hasta 1 h antes | E3 | HU-3.6 | Should, entra |
-| 13 Políticas de la bodega | E3 | HU-3.7 | Should, entra |
+| 13 Políticas de la bodega | E3 | HU-3.7 | Solo si sobra tiempo (PRD §7, «Recorte del primer avance») |
 | 14 Bandeja de pendientes | E4 | HU-4.1 | Must |
-| 15 Modificar una reserva | E4 | HU-4.2 | Must |
+| 15 Modificar una reserva | E4 | HU-4.2 | Sale (PRD §7, «Recorte del primer avance») |
 | 16 Aprobar o rechazar | E4 | HU-4.3 | Must |
 | 17 Retirada, devuelta, no retirada | E4 | HU-4.4 | Must |
-| 18 Reserva para un profesor | E4 | HU-4.5 | Should, entra |
-| 19 Perfil del estudiante | E4 | HU-4.6 | Should, parcial |
-| 20 Historial de incidencias | E4 | HU-4.7 | Should, parcial |
+| 18 Reserva para un profesor | E4 | HU-4.5 | Sale (PRD §7, «Recorte del primer avance») |
+| 19 Perfil del estudiante | E4 | HU-4.6 | Sale (PRD §7, «Recorte del primer avance») |
+| 20 Historial de incidencias | E4 | HU-4.7 | Sale (PRD §7, «Recorte del primer avance») |
 | 21 Score del estudiante | E4 | HU-4.8 | Después |
-| 22 Mantener el catálogo | E2 | HU-2.2, HU-2.3, HU-2.4 | Must |
-| 23 Espacios solo para profesores y admin | E2 | HU-2.4 | Must |
+| 22 Mantener el catálogo | E2 | HU-2.2, HU-2.3, HU-2.4 | Sale: se usa el catálogo demo (PRD §7, «Recorte del primer avance») |
+| 23 Espacios solo para profesores y admin | E2 | HU-2.4 | En parte: la marca se respeta, pero el admin no la cambia desde la app (PRD §7, «Recorte del primer avance») |
 | 24 Importar el catálogo del Excel | E2 | HU-2.5 (demo), HU-2.7 (Excel) | Must con el catálogo demo; la importación desde el Excel, después (S46) |
 | 25 Correos al admin | E5 | HU-5.1 (nueva solicitud) | Must; aprobación y cancelación, después |
 | 26 Correos de aprobación y rechazo | E5 | HU-5.2 | Must |
-| 27 PDF, Excel y correo a seguridad | E5 | HU-5.3 | Should, parcial |
+| 27 PDF, Excel y correo a seguridad | E5 | HU-5.3 | En parte: correo de texto, sin PDF ni Excel (PRD §7, «Recorte del primer avance») |
 | 28 Recordatorio y aviso de retraso | E5 | HU-5.4 | Después |
 | 29 Resumen diario | E5 | HU-5.5 | Después |
 | 30 Reporte semestral | E5 | HU-5.6 | Después |
 | 31 Celular y diseño COCOA | Transversal | Todas las de pantalla | Must |
 | 32 Inglés completo | Transversal | Después | Después |
-| 33 Horario general y especiales | E2 | HU-2.6 | Must |
+| 33 Horario general y especiales | E2 | HU-2.6 | En parte: horario general y feriados por migración, sin pantalla ni horarios especiales (PRD §7, «Recorte del primer avance») |
 
 Todos los puntos del alcance tienen épica. Ninguna historia agrega funciones fuera del PRD (S43).
