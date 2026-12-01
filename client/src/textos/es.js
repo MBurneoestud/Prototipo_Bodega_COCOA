@@ -97,6 +97,24 @@ export default {
     "Puede que ya lo hayas usado o que haya vencido. Pide a la bodega que te envíe otra invitación.",
   "enlaceVencido.boton": "Ir a entrar",
 
+  "recuperar.titulo": "Restablece tu clave",
+  "recuperar.subtitulo":
+    "Te enviamos un enlace a tu correo para crear una clave nueva.",
+  "recuperar.correo": "Correo institucional",
+  "recuperar.correoAyuda": "Solo correos que terminan en @estud.usfq.edu.ec.",
+  "recuperar.boton": "Enviar enlace",
+  "recuperar.enviando": "Enviando enlace…",
+  "recuperar.volver": "Volver a entrar",
+  "recuperar.enviado.titulo": "Revisa tu correo",
+  "recuperar.enviado.texto":
+    "Si hay una cuenta con {correo}, te enviamos un enlace para crear una clave nueva. Revisa tu bandeja de entrada y la carpeta de correo no deseado.",
+
+  "nuevaClave.titulo": "Crea una clave nueva",
+  "nuevaClave.subtitulo": "Con ella vas a entrar a la bodega desde ahora.",
+  "nuevaClave.clave": "Clave nueva",
+  "nuevaClave.vencido.texto": "Puede que ya lo hayas usado o que haya vencido.",
+  "nuevaClave.vencido.boton": "Pedir otro enlace",
+
   "sinAcceso.titulo": "No tienes acceso al panel de la bodega",
   "sinAcceso.texto": "Esta sección es solo para los administradores.",
   "sinAcceso.boton": "Ir al catálogo",

@@ -11,11 +11,13 @@ export function resolverRuta(ruta, sesion) {
   // El enlace de la invitación (Spec 04) abre esta pantalla con o sin sesión:
   // ella misma decide si el enlace sirve.
   if (ruta === "/crear-clave") return { pantalla: "crearClave" };
+  // Lo mismo con el enlace de recuperación (Spec 05).
+  if (ruta === "/nueva-clave") return { pantalla: "nuevaClave" };
 
   if (!sesion) {
-    return ruta === "/entrar"
-      ? { pantalla: "entrar" }
-      : { redirigir: "/entrar" };
+    if (ruta === "/entrar") return { pantalla: "entrar" };
+    if (ruta === "/recuperar") return { pantalla: "recuperar" };
+    return { redirigir: "/entrar" };
   }
 
   if (sesion.rol === "admin") {
