@@ -1,0 +1,61 @@
+@font-face {
+  font-family: "Nexa";
+  src: url("../fonts/Nexa-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  /* Marca */
+  --color-primario: #ed1c24;
+  --color-acento: #000000;
+  --color-texto: #1a1a1a;
+  --color-texto-secundario: #5c5c5c;
+  --color-fondo: #ffffff;
+  --color-superficie: #eeeeed;
+  --color-logo: #7a7a7a;
+
+  /* Error */
+  --color-error-borde: #ed1c24;
+  --color-error-fondo: #fbecea;
+
+  /* Estados (funcionales, no de marca) */
+  --estado-pendiente: #8a5300;
+  --estado-pendiente-fondo: #fbf1df;
+  --estado-aprobada: #2f6b3f;
+  --estado-aprobada-fondo: #e4f1e6;
+  --estado-retirada: #2e5e8c;
+  --estado-retirada-fondo: #e3ecf5;
+  --estado-cerrada: #4a4a4a;        /* devuelta, cancelada */
+  --estado-cerrada-fondo: #ededeb;
+
+  /* Tipografía */
+  --fuente-titulos: "Nexa", "Arial Black", system-ui, sans-serif;
+  --fuente-texto: "Roboto", system-ui, sans-serif;
+
+  --texto-pagina: 64px;
+  --texto-pagina-celular: 40px;     /* se aplica con un media query */
+  --texto-seccion: 32px;
+  --texto-tarjeta: 22px;
+  --texto-boton: 19px;
+  --texto-base: 16px;
+  --texto-minimo: 14px;
+  --interlineado-titulos: 1.1;
+  --interlineado-texto: 1.5;
+
+  /* Espacio */
+  --espacio-1: 4px;
+  --espacio-2: 8px;
+  --espacio-3: 12px;
+  --espacio-4: 16px;
+  --espacio-5: 24px;
+  --espacio-6: 32px;
+  --espacio-7: 48px;
+
+  /* Forma */
+  --radio-control: 4px;
+  --radio-tarjeta: 8px;
+  --radio-pildora: 999px;
+
+  --foco: 3px solid var(--color-acento);
+}

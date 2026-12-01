@@ -1,0 +1,50 @@
+.barra-superior {
+  background: var(--color-acento);
+  color: var(--color-fondo);
+  padding: var(--espacio-3) var(--espacio-4);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.barra-superior__nombre {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: var(--texto-tarjeta);
+  line-height: var(--interlineado-titulos);
+  text-transform: uppercase;
+}
+
+.contenido {
+  padding: var(--espacio-4);
+}
+
+.mensaje-error {
+  display: flex;
+  gap: var(--espacio-2);
+  align-items: flex-start;
+  margin: 0;
+  padding: var(--espacio-4);
+  background: var(--color-error-fondo);
+  border: 1px solid var(--color-error-borde);
+  border-radius: var(--radio-tarjeta);
+  color: var(--color-texto);
+}
+
+.mensaje-error__icono {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  color: var(--color-error-borde);
+}
+
+@media (min-width: 768px) {
+  .barra-superior {
+    padding: var(--espacio-3) var(--espacio-7);
+  }
+
+  .contenido {
+    padding: var(--espacio-6) var(--espacio-7);
+  }
+}

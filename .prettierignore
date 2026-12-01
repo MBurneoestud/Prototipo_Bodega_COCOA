@@ -9,3 +9,6 @@ catalogo_demo_estudiantes/
 node_modules/
 dist/
 package-lock.json
+
+# Copia exacta del bloque «Tokens en CSS» de DESIGN.md (spec 01, DD-02)
+client/src/styles/tokens.css

@@ -1,0 +1,20 @@
+/* Estilos base de la página. Solo variables de los tokens (DD-02). */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-fondo);
+  color: var(--color-texto);
+  font-family: var(--fuente-texto);
+  font-size: var(--texto-base);
+  line-height: var(--interlineado-texto);
+}
+
+:focus-visible {
+  outline: var(--foco);
+  outline-offset: 2px;
+}
