@@ -87,7 +87,7 @@
 - **CA-03.10** (`supabase/verificaciones/002_perfiles.sql`):
   - V1: `rls = true`, `politicas = 1` (`SELECT`), `escritura_authenticated = false`, `escritura_anon = false`. ✔
   - V2: `ve_a1 = 1`, `ve_a2_desde_a1 = 0`, `update_propio = 0`, `bloqueo_intacto = true`, `ve_admin = 2`. ✔ Después del `rollback` no quedan usuarios ni perfiles de prueba (0 y 0).
-  - V3 (`on delete cascade`): no se ejecutó; el borrado en `auth.users` se rechazó en el aviso de permiso, aunque iba dentro de un `rollback`.
+  - V3 (`on delete cascade`): `perfiles_restantes = 0`. ✔ La ejecutó el equipo en el SQL Editor, dentro de una transacción que termina en `rollback`.
 - **`get_advisors` (seguridad):** sin avisos de `perfiles`. Quedan dos `security_definer_view` de `v_catalogo_estudiante` y `v_unidades_estudiante`, que vienen de la 001 y son a propósito (S51): ver «Pendientes».
 - **CA-03.11:** `grep -rniE "signUp|crear cuenta|regístrate" client/src` → sin resultados. ✔
 - **Clave secreta:** `grep -rn "SECRET" client/ --exclude-dir=node_modules` → sin resultados. ✔ (Sin excluir `node_modules`, aparecen textos de las dependencias, no del proyecto.)
@@ -103,5 +103,4 @@
 - **«Mis reservas»** de la barra del estudiante lleva a `/mis-reservas`, que mientras no exista su spec redirige a `/fechas`.
 - **Mensajes de la API en inglés (RN-42):** los 401 y 403 de `requerirSesion` (bloqueo, dominio, sesión) llegan solo en español y se muestran tal cual. Se resuelve con el selector de idioma (alcance 32).
 - **`security_definer_view`** de `v_catalogo_estudiante` y `v_unidades_estudiante` (de la 001): es a propósito (S51), pero el linter de Supabase lo marca como error. Conviene registrarlo en el PRD o pasar las vistas a funciones `security definer`.
-- **Verificación V3** (`on delete cascade`) sin ejecutar: se rechazó en el aviso de permiso.
 - **Entorno local:** no hay `.env` ni `client/.env`. Para usar la app con Supabase real hay que crearlos desde los `.env.example`.
