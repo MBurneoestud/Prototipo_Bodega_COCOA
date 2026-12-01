@@ -1,0 +1,227 @@
+[
+  {
+    "url": "**/api/catalogo?**",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "rango": {
+        "inicio": "2026-12-03T16:00:00.000Z",
+        "fin": "2026-12-03T17:00:00.000Z"
+      },
+      "pestanas": {
+        "camaras": [
+          {
+            "id": 24,
+            "nombre": "Sony PXW-Z90V",
+            "descripcion": "Viene con: plato, tapa de lente y handle.",
+            "fotos": [],
+            "tipo": "unidad",
+            "unidades": [
+              {
+                "id": 241,
+                "etiqueta": "#1",
+                "estado": "disponible"
+              },
+              {
+                "id": 242,
+                "etiqueta": "#2",
+                "estado": "disponible"
+              },
+              {
+                "id": 243,
+                "etiqueta": "#3",
+                "estado": "disponible"
+              },
+              {
+                "id": 244,
+                "etiqueta": "#4",
+                "estado": "disponible"
+              }
+            ]
+          }
+        ],
+        "audio": [
+          {
+            "id": 27,
+            "nombre": "Tascam DR-40",
+            "descripcion": "Con dos entradas XLR y phantom power.",
+            "fotos": [
+              "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23d9d9d9%22%2F%3E%3Ctext%20x%3D%22200%22%20y%3D%22160%22%20font-family%3D%22sans-serif%22%20font-size%3D%2228%22%20text-anchor%3D%22middle%22%20fill%3D%22%23616161%22%3EFoto%3C%2Ftext%3E%3C%2Fsvg%3E"
+            ],
+            "tipo": "unidad",
+            "unidades": [
+              {
+                "id": 271,
+                "etiqueta": "#1",
+                "estado": "disponible"
+              },
+              {
+                "id": 272,
+                "etiqueta": "#2",
+                "estado": "disponible"
+              },
+              {
+                "id": 273,
+                "etiqueta": "#3",
+                "estado": "disponible"
+              }
+            ]
+          }
+        ],
+        "luces": [
+          {
+            "id": 5,
+            "nombre": "Avenger Steel Baby Stand",
+            "descripcion": "Soporte para trabajo pesado.",
+            "fotos": [
+              "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23d9d9d9%22%2F%3E%3Ctext%20x%3D%22200%22%20y%3D%22160%22%20font-family%3D%22sans-serif%22%20font-size%3D%2228%22%20text-anchor%3D%22middle%22%20fill%3D%22%23616161%22%3EFoto%3C%2Ftext%3E%3C%2Fsvg%3E"
+            ],
+            "tipo": "cantidad",
+            "libres": 13
+          }
+        ],
+        "otros": [
+          {
+            "id": 18,
+            "nombre": "Oculus quest",
+            "descripcion": "Viene con:\n- Visor y dos controles.\n- Cable de carga USB-C.",
+            "fotos": [
+              "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23d9d9d9%22%2F%3E%3Ctext%20x%3D%22200%22%20y%3D%22160%22%20font-family%3D%22sans-serif%22%20font-size%3D%2228%22%20text-anchor%3D%22middle%22%20fill%3D%22%23616161%22%3EFoto%201%3C%2Ftext%3E%3C%2Fsvg%3E",
+              "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23d9d9d9%22%2F%3E%3Ctext%20x%3D%22200%22%20y%3D%22160%22%20font-family%3D%22sans-serif%22%20font-size%3D%2228%22%20text-anchor%3D%22middle%22%20fill%3D%22%23616161%22%3EFoto%202%3C%2Ftext%3E%3C%2Fsvg%3E"
+            ],
+            "tipo": "unidad",
+            "unidades": [
+              {
+                "id": 181,
+                "etiqueta": "#1",
+                "estado": "disponible"
+              },
+              {
+                "id": 182,
+                "etiqueta": "#2",
+                "estado": "en uso"
+              }
+            ]
+          },
+          {
+            "id": 25,
+            "nombre": "Samsung Galaxy S21 5G",
+            "descripcion": "Dual-SIM 128 GB 5G.",
+            "fotos": [
+              "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23d9d9d9%22%2F%3E%3Ctext%20x%3D%22200%22%20y%3D%22160%22%20font-family%3D%22sans-serif%22%20font-size%3D%2228%22%20text-anchor%3D%22middle%22%20fill%3D%22%23616161%22%3EFoto%3C%2Ftext%3E%3C%2Fsvg%3E"
+            ],
+            "tipo": "unidad",
+            "unidades": [
+              {
+                "id": 251,
+                "etiqueta": "#1",
+                "estado": "disponible"
+              },
+              {
+                "id": 252,
+                "etiqueta": "#2",
+                "estado": "disponible"
+              },
+              {
+                "id": 253,
+                "etiqueta": "#3",
+                "estado": "mantenimiento"
+              },
+              {
+                "id": 254,
+                "etiqueta": "#4",
+                "estado": "disponible"
+              },
+              {
+                "id": 255,
+                "etiqueta": "#5",
+                "estado": "disponible"
+              },
+              {
+                "id": 256,
+                "etiqueta": "#6",
+                "estado": "disponible"
+              },
+              {
+                "id": 257,
+                "etiqueta": "#7",
+                "estado": "disponible"
+              },
+              {
+                "id": 258,
+                "etiqueta": "#8",
+                "estado": "disponible"
+              }
+            ]
+          }
+        ],
+        "kits": [
+          {
+            "id": 4,
+            "nombre": "KIT Sony PXW-Z90V #1",
+            "descripcion": null,
+            "foto": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23d9d9d9%22%2F%3E%3Ctext%20x%3D%22200%22%20y%3D%22160%22%20font-family%3D%22sans-serif%22%20font-size%3D%2228%22%20text-anchor%3D%22middle%22%20fill%3D%22%23616161%22%3EFoto%3C%2Ftext%3E%3C%2Fsvg%3E",
+            "contenido": [
+              {
+                "producto": "Sony PXW-Z90V",
+                "cantidad": 1
+              },
+              {
+                "producto": "Trípode Manfrotto MVH500A",
+                "cantidad": 1
+              }
+            ],
+            "estado": "disponible"
+          },
+          {
+            "id": 5,
+            "nombre": "KIT Sony PXW-Z90V #2",
+            "descripcion": null,
+            "foto": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23d9d9d9%22%2F%3E%3Ctext%20x%3D%22200%22%20y%3D%22160%22%20font-family%3D%22sans-serif%22%20font-size%3D%2228%22%20text-anchor%3D%22middle%22%20fill%3D%22%23616161%22%3EFoto%3C%2Ftext%3E%3C%2Fsvg%3E",
+            "contenido": [
+              {
+                "producto": "Sony PXW-Z90V",
+                "cantidad": 1
+              },
+              {
+                "producto": "Trípode Manfrotto MVH500A",
+                "cantidad": 1
+              }
+            ],
+            "estado": "en uso"
+          }
+        ],
+        "espacios": [
+          {
+            "id": 2,
+            "nombre": "Estudio Podcast",
+            "descripcion": null,
+            "foto": null,
+            "estado": "en uso"
+          },
+          {
+            "id": 3,
+            "nombre": "H104",
+            "descripcion": null,
+            "foto": null,
+            "estado": "disponible"
+          },
+          {
+            "id": 4,
+            "nombre": "Laboratorio MS-204",
+            "descripcion": null,
+            "foto": null,
+            "estado": "disponible"
+          },
+          {
+            "id": 5,
+            "nombre": "Sala de sonido",
+            "descripcion": null,
+            "foto": null,
+            "estado": "disponible"
+          }
+        ]
+      }
+    }
+  }
+]

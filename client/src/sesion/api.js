@@ -71,3 +71,14 @@ export const quitarBloqueo = (token, id) =>
 
 export const darDeBajaCuenta = (token, id) =>
   pedir(rutaCuenta(id, "baja"), token, { method: "POST" });
+
+// Horario, feriados y fin de semestre (Spec 08).
+export const pedirHorario = (token) => pedir("/api/horario", token);
+
+// Catálogo disponible en un rango (Spec 08). 400 con `detalles` si las fechas
+// no sirven.
+export const pedirCatalogo = (token, { inicio, fin }) =>
+  pedir(
+    `/api/catalogo?inicio=${encodeURIComponent(inicio)}&fin=${encodeURIComponent(fin)}`,
+    token,
+  );

@@ -25,6 +25,14 @@
 //
 // --idioma <locale> es el idioma del navegador (por defecto es-EC). Cambia, por
 // ejemplo, el formato del campo de fecha (dd/mm/aaaa) (Spec 06).
+//
+// --local "<clave>=<valor>" guarda un valor en localStorage antes de abrir la
+// página, por ejemplo el rango de la reserva (Spec 08):
+//   --local 'cocoa.reserva={"rango":{"inicio":"…","fin":"…"}}'
+//
+// --clic busca primero un botón, enlace o pestaña con ese nombre exacto y, si no
+// hay, uno cuyo nombre lo contenga: «jue 3 dic» elige el día y no el campo
+// «Retiro jue 3 dic · 13:00» (Spec 08).
 
 const fs = require("node:fs");
 const { chromium } = require("playwright");
@@ -38,6 +46,7 @@ const opciones = {
   sesion: undefined,
   idioma: "es-EC",
   simulaciones: [],
+  locales: [],
   pasos: [],
 };
 for (let i = 0; i < args.length; i += 2) {
@@ -50,7 +59,10 @@ for (let i = 0; i < args.length; i += 2) {
   else if (clave === "--salida") opciones.salida = valor;
   else if (clave === "--simular")
     opciones.simulaciones.push(...JSON.parse(fs.readFileSync(valor, "utf8")));
-  else if (clave === "--ir") opciones.pasos.push({ tipo: "ir", valor });
+  else if (clave === "--local") {
+    const [nombre, ...resto] = valor.split("=");
+    opciones.locales.push([nombre, resto.join("=")]);
+  } else if (clave === "--ir") opciones.pasos.push({ tipo: "ir", valor });
   else if (clave === "--clic") opciones.pasos.push({ tipo: "clic", valor });
   else if (clave === "--rellenar")
     opciones.pasos.push({ tipo: "rellenar", valor });
@@ -83,6 +95,11 @@ if (!opciones.salida) throw new Error("Falta --salida <archivo.png>");
       });
     });
   }
+  if (opciones.locales.length > 0) {
+    await pagina.addInitScript((pares) => {
+      for (const [nombre, valor] of pares) localStorage.setItem(nombre, valor);
+    }, opciones.locales);
+  }
   await pagina.goto(opciones.url);
   await pagina.waitForLoadState("networkidle");
   for (const paso of opciones.pasos) {
@@ -92,13 +109,19 @@ if (!opciones.salida) throw new Error("Falta --salida <archivo.png>");
         window.dispatchEvent(new PopStateEvent("popstate"));
       }, paso.valor);
     } else if (paso.tipo === "clic") {
-      const porRol = pagina
-        .getByRole("button", { name: paso.valor })
-        .or(pagina.getByRole("link", { name: paso.valor }));
+      const porRol = (exact) =>
+        pagina
+          .getByRole("button", { name: paso.valor, exact })
+          .or(pagina.getByRole("link", { name: paso.valor, exact }))
+          .or(pagina.getByRole("tab", { name: paso.valor, exact }));
+      const exacto = porRol(true);
+      const parecido = porRol(false);
       const objetivo =
-        (await porRol.count()) > 0
-          ? porRol.first()
-          : pagina.getByText(paso.valor).first();
+        (await exacto.count()) > 0
+          ? exacto.first()
+          : (await parecido.count()) > 0
+            ? parecido.first()
+            : pagina.getByText(paso.valor).first();
       await objetivo.click();
     } else {
       const [etiqueta, ...resto] = paso.valor.split("=");

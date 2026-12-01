@@ -171,3 +171,22 @@ describe("resolverRuta", () => {
     }
   });
 });
+
+describe("Spec 08: /catalogo", () => {
+  test("un estudiante abre /catalogo", () => {
+    assert.deepEqual(resolverRuta("/catalogo", ESTUDIANTE), {
+      pantalla: "catalogo",
+    });
+  });
+  test("con el aviso pendiente, /catalogo va a /privacidad", () => {
+    assert.deepEqual(resolverRuta("/catalogo", NUEVO), {
+      redirigir: "/privacidad",
+    });
+  });
+  test("un admin en /catalogo va a /admin", () => {
+    assert.deepEqual(resolverRuta("/catalogo", ADMIN), { redirigir: "/admin" });
+  });
+  test("sin sesión, /catalogo va a /entrar", () => {
+    assert.deepEqual(resolverRuta("/catalogo", null), { redirigir: "/entrar" });
+  });
+});

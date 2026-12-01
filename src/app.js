@@ -2,6 +2,7 @@ const express = require("express");
 const { manejarErrores, rutaNoEncontrada } = require("./errores");
 const { rutasSesion } = require("./routes/sesion");
 const { rutasCuentas } = require("./routes/cuentas");
+const { rutasCatalogo } = require("./routes/catalogo");
 
 const URL_CLIENTE_POR_DEFECTO = "http://localhost:5173";
 
@@ -30,6 +31,7 @@ function crearApp({
   });
   api.use("/sesion", rutasSesion());
   api.use("/admin/cuentas", rutasCuentas());
+  api.use(rutasCatalogo());
   if (rutasExtra) api.use(rutasExtra);
   api.use(rutaNoEncontrada);
 

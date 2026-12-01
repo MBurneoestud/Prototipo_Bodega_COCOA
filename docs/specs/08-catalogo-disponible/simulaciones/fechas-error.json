@@ -1,0 +1,13 @@
+[
+  {
+    "url": "**/api/catalogo?**",
+    "metodo": "GET",
+    "status": 400,
+    "cuerpo": {
+      "error": "Revisa tus fechas.",
+      "detalles": {
+        "rango": "La devolución tiene que ser después del retiro."
+      }
+    }
+  }
+]

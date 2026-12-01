@@ -1,0 +1,463 @@
+const { test, describe, after } = require("node:test");
+const assert = require("node:assert/strict");
+const { crearApp } = require("../src/app");
+const { HORARIO_GENERAL } = require("../src/dominio/horario");
+
+// Rutas GET /api/horario y GET /api/catalogo (Spec 08, CA-08.1 a CA-08.8).
+
+const MSG = {
+  revisa: "Revisa tus fechas.",
+  sesion: "Tu sesión terminó. Vuelve a entrar.",
+  franja: "Elige una hora en punto o y media.",
+  horario: "La bodega atiende de 08:30 a 17:00.",
+  feriado: "La bodega no atiende ese día porque es feriado.",
+  finSemestre: "Puedes reservar hasta el viernes 18 de diciembre.",
+  inesperado: "Algo salió mal. Vuelve a intentarlo en unos minutos.",
+};
+
+// mar 1 dic 2026, 10:00 en Ecuador.
+const AHORA = new Date("2026-12-01T15:00:00Z");
+const ec = (fechaHora) => `${fechaHora}:00-05:00`;
+const INICIO = ec("2026-12-03T09:00");
+const FIN = ec("2026-12-04T17:00");
+
+const USUARIOS = {
+  "token-ana": { id: "id-ana", email: "ana.perez@estud.usfq.edu.ec" },
+};
+
+// Filas que devuelve cada tabla o vista. Traen a propósito columnas internas
+// (cost_price, serial_number, ain, notes) para comprobar que no se filtran.
+function tablasBase() {
+  return {
+    perfiles: [{ id: "id-ana", bloqueado_hasta: null, dado_de_baja_en: null }],
+    feriados: [
+      { fecha: "2026-12-25", nombre: "Navidad" },
+      { fecha: "2027-01-01", nombre: "Año Nuevo" },
+    ],
+    configuracion_bodega: [{ id: 1, fin_semestre: "2026-12-18" }],
+    v_catalogo_estudiante: [
+      {
+        id: 18,
+        name: "Oculus quest",
+        description: "Viene con visor",
+        grupo: "otros",
+        tipo: "unidad",
+        cantidad_total: 0,
+        image_url: "https://f/oculus.jpg",
+        image_url_2: null,
+        cost_price: 400,
+        notes: "interna",
+      },
+      {
+        id: 5,
+        name: "Avenger Steel Baby Stand",
+        description: null,
+        grupo: "luces",
+        tipo: "cantidad",
+        cantidad_total: 18,
+        image_url: null,
+        image_url_2: null,
+      },
+      {
+        id: 24,
+        name: "Sony PXW-Z90V",
+        description: null,
+        grupo: "camaras",
+        tipo: "unidad",
+        cantidad_total: 0,
+        image_url: null,
+        image_url_2: null,
+      },
+    ],
+    v_unidades_estudiante: [
+      {
+        id: 101,
+        product_id: 18,
+        unit_number: 1,
+        etiqueta: "#1",
+        status: "disponible",
+        serial_number: "S-1",
+        ain: "A-1",
+      },
+      {
+        id: 102,
+        product_id: 18,
+        unit_number: 2,
+        etiqueta: "#2",
+        status: "disponible",
+      },
+      {
+        id: 201,
+        product_id: 24,
+        unit_number: 1,
+        etiqueta: "#1",
+        status: "mantenimiento",
+      },
+    ],
+    v_kits: [
+      {
+        id: 1,
+        name: "KIT Sony PXW-Z90V #1",
+        description: null,
+        image_url: null,
+        items: [{ product_id: 24, product: "Sony PXW-Z90V", quantity: 1 }],
+      },
+      {
+        id: 2,
+        name: "KIT Sony PXW-Z90V #2",
+        description: null,
+        image_url: null,
+        items: [{ product_id: 24, product: "Sony PXW-Z90V", quantity: 1 }],
+      },
+    ],
+    spaces: [
+      {
+        id: 1,
+        name: "Estudio de TV",
+        description: null,
+        status: "disponible",
+        solo_profesores_admin: true,
+      },
+      {
+        id: 2,
+        name: "Estudio Podcast",
+        description: null,
+        status: "disponible",
+        solo_profesores_admin: false,
+      },
+    ],
+  };
+}
+
+// Doble de Supabase: Auth (getUser), tablas en memoria con select().eq().order()
+// y maybeSingle(), y la RPC `ocupacion`, que devuelve las filas configuradas
+// (la base ya filtra aprobadas y retiradas en el rango; Spec 07).
+function crearSupabaseFalso({
+  tablas = tablasBase(),
+  ocupacion = [],
+  falla = null,
+} = {}) {
+  const llamadas = { tablas: [], rpc: [] };
+
+  function from(nombre) {
+    assert.ok(nombre in tablas, `tabla inesperada: ${nombre}`);
+    const filtros = [];
+    let columnas = null;
+    const ejecutar = (unica) => {
+      llamadas.tablas.push({ nombre, columnas, filtros: [...filtros] });
+      if (falla === nombre) {
+        return { data: null, error: { message: `${nombre} falló` } };
+      }
+      const filas = tablas[nombre]
+        .filter((f) => filtros.every(([col, v]) => f[col] === v))
+        .map((f) => ({ ...f }));
+      return { data: unica ? (filas[0] ?? null) : filas, error: null };
+    };
+    const c = {
+      select(cols) {
+        columnas = cols;
+        return c;
+      },
+      eq(col, valor) {
+        filtros.push([col, valor]);
+        return c;
+      },
+      order() {
+        return c;
+      },
+      maybeSingle: async () => ejecutar(true),
+      then(resolver, rechazar) {
+        return Promise.resolve(ejecutar(false)).then(resolver, rechazar);
+      },
+    };
+    return c;
+  }
+
+  const supabase = {
+    auth: {
+      async getUser(token) {
+        const user = USUARIOS[token];
+        if (!user) {
+          return {
+            data: { user: null },
+            error: { status: 403, message: "invalid JWT" },
+          };
+        }
+        return { data: { user }, error: null };
+      },
+    },
+    from,
+    async rpc(nombre, args) {
+      llamadas.rpc.push({ nombre, args });
+      if (falla === "ocupacion")
+        return { data: null, error: { message: "rpc falló" } };
+      return { data: ocupacion, error: null };
+    },
+  };
+  return { supabase, llamadas };
+}
+
+const servidores = [];
+after(() => servidores.forEach((s) => s.close()));
+
+async function levantar(doble) {
+  const app = crearApp({ supabase: doble.supabase, reloj: () => AHORA });
+  const servidor = app.listen(0);
+  servidores.push(servidor);
+  await new Promise((r) => servidor.once("listening", r));
+  return `http://127.0.0.1:${servidor.address().port}`;
+}
+
+async function pedir(base, ruta, token = "token-ana") {
+  const headers = token ? { authorization: `Bearer ${token}` } : {};
+  const r = await fetch(`${base}${ruta}`, { headers });
+  return { status: r.status, cuerpo: await r.json().catch(() => null) };
+}
+
+const rutaCatalogo = (inicio, fin) =>
+  `/api/catalogo?inicio=${encodeURIComponent(inicio)}&fin=${encodeURIComponent(fin)}`;
+
+describe("GET /api/horario", () => {
+  test("responde el horario general, los feriados y el fin de semestre", async () => {
+    const base = await levantar(crearSupabaseFalso());
+    const r = await pedir(base, "/api/horario");
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.cuerpo, {
+      horario: { ...HORARIO_GENERAL },
+      feriados: ["2026-12-25", "2027-01-01"],
+      finSemestre: "2026-12-18",
+    });
+  });
+
+  test("sin sesión responde 401 (CA-08.8)", async () => {
+    const base = await levantar(crearSupabaseFalso());
+    const r = await pedir(base, "/api/horario", null);
+    assert.equal(r.status, 401);
+    assert.equal(r.cuerpo.error, MSG.sesion);
+  });
+
+  test("si la base no responde, 500 con el mensaje genérico", async (t) => {
+    t.mock.method(console, "error", () => {});
+    const base = await levantar(crearSupabaseFalso({ falla: "feriados" }));
+    const r = await pedir(base, "/api/horario");
+    assert.equal(r.status, 500);
+    assert.equal(r.cuerpo.error, MSG.inesperado);
+  });
+});
+
+describe("GET /api/catalogo · fechas (CA-08.1, CA-08.2)", () => {
+  const casosInicio = [
+    ["09:15", ec("2026-12-03T09:15"), MSG.franja],
+    ["08:00", ec("2026-12-03T08:00"), MSG.horario],
+    ["13:00 UTC (08:00 en Ecuador)", "2026-12-03T13:00:00Z", MSG.horario],
+  ];
+  for (const [nombre, inicio, mensaje] of casosInicio) {
+    test(`un inicio a las ${nombre} responde 400 con detalles.inicio`, async () => {
+      const doble = crearSupabaseFalso();
+      const base = await levantar(doble);
+      const r = await pedir(base, rutaCatalogo(inicio, FIN));
+      assert.equal(r.status, 400);
+      assert.equal(r.cuerpo.error, MSG.revisa);
+      assert.equal(r.cuerpo.detalles.inicio, mensaje);
+      assert.equal(doble.llamadas.rpc.length, 0, "no consulta la ocupación");
+    });
+  }
+
+  test("jue 3 dic · 09:00 – vie 4 dic · 17:00 responde 200", async () => {
+    const doble = crearSupabaseFalso();
+    const base = await levantar(doble);
+    const r = await pedir(base, rutaCatalogo(INICIO, FIN));
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.cuerpo.rango, {
+      inicio: "2026-12-03T14:00:00.000Z",
+      fin: "2026-12-04T22:00:00.000Z",
+    });
+    assert.deepEqual(doble.llamadas.rpc, [
+      {
+        nombre: "ocupacion",
+        args: {
+          p_inicio: "2026-12-03T14:00:00.000Z",
+          p_fin: "2026-12-04T22:00:00.000Z",
+        },
+      },
+    ]);
+  });
+
+  test("un fin en feriado (vie 25 dic) responde 400 con el mensaje de feriado", async () => {
+    const base = await levantar(crearSupabaseFalso());
+    const r = await pedir(base, rutaCatalogo(INICIO, ec("2026-12-25T17:00")));
+    assert.equal(r.status, 400);
+    assert.equal(r.cuerpo.detalles.fin, MSG.feriado);
+  });
+
+  test("un fin después del fin de semestre (lun 21 dic) responde 400 con hasta cuándo", async () => {
+    const base = await levantar(crearSupabaseFalso());
+    const r = await pedir(base, rutaCatalogo(INICIO, ec("2026-12-21T17:00")));
+    assert.equal(r.status, 400);
+    assert.equal(r.cuerpo.detalles.rango, MSG.finSemestre);
+  });
+
+  test("sin inicio ni fin responde 400 con los dos campos", async () => {
+    const base = await levantar(crearSupabaseFalso());
+    const r = await pedir(base, "/api/catalogo");
+    assert.equal(r.status, 400);
+    assert.ok(r.cuerpo.detalles.inicio);
+    assert.ok(r.cuerpo.detalles.fin);
+  });
+
+  test("un parámetro repetido (?inicio=a&inicio=b) responde 400", async () => {
+    const base = await levantar(crearSupabaseFalso());
+    const r = await pedir(
+      base,
+      `/api/catalogo?inicio=${encodeURIComponent(INICIO)}&inicio=${encodeURIComponent(INICIO)}&fin=${encodeURIComponent(FIN)}`,
+    );
+    assert.equal(r.status, 400);
+    assert.ok(r.cuerpo.detalles.inicio);
+  });
+});
+
+describe("GET /api/catalogo · disponibilidad", () => {
+  test("la unidad de una aprobada viene «en uso» y la otra «disponible» (CA-08.3)", async () => {
+    // La #1 está solo en una pendiente: `ocupacion` no la devuelve (RN-17).
+    const doble = crearSupabaseFalso({
+      ocupacion: [
+        {
+          tipo: "unidad",
+          asset_id: 102,
+          product_id: null,
+          kit_id: null,
+          space_id: null,
+          cantidad: 1,
+        },
+      ],
+    });
+    const base = await levantar(doble);
+    const r = await pedir(
+      base,
+      rutaCatalogo(ec("2026-12-03T11:00"), ec("2026-12-03T12:00")),
+    );
+    assert.equal(r.status, 200);
+    const oculus = r.cuerpo.pestanas.otros.find(
+      (p) => p.nombre === "Oculus quest",
+    );
+    assert.deepEqual(oculus.unidades, [
+      { id: 101, etiqueta: "#1", estado: "disponible" },
+      { id: 102, etiqueta: "#2", estado: "en uso" },
+    ]);
+  });
+
+  test("la unidad en mantenimiento viene con su estado (CA-08.4)", async () => {
+    const base = await levantar(crearSupabaseFalso());
+    const r = await pedir(base, rutaCatalogo(INICIO, FIN));
+    assert.deepEqual(r.cuerpo.pestanas.camaras[0].unidades, [
+      { id: 201, etiqueta: "#1", estado: "mantenimiento" },
+    ]);
+  });
+
+  test("18 Avenger con 5 ocupados vienen con libres: 13 (CA-08.5)", async () => {
+    const doble = crearSupabaseFalso({
+      ocupacion: [
+        {
+          tipo: "cantidad",
+          asset_id: null,
+          product_id: 5,
+          kit_id: null,
+          space_id: null,
+          cantidad: 5,
+        },
+      ],
+    });
+    const base = await levantar(doble);
+    const r = await pedir(base, rutaCatalogo(INICIO, FIN));
+    const avenger = r.cuerpo.pestanas.luces[0];
+    assert.equal(avenger.tipo, "cantidad");
+    assert.equal(avenger.libres, 13);
+  });
+
+  test("sin el «Estudio de TV» y con el kit ocupado «en uso» (CA-08.6)", async () => {
+    const doble = crearSupabaseFalso({
+      ocupacion: [
+        {
+          tipo: "kit",
+          asset_id: null,
+          product_id: null,
+          kit_id: 2,
+          space_id: null,
+          cantidad: 1,
+        },
+      ],
+    });
+    const base = await levantar(doble);
+    const r = await pedir(base, rutaCatalogo(INICIO, FIN));
+    assert.deepEqual(
+      r.cuerpo.pestanas.espacios.map((e) => e.nombre),
+      ["Estudio Podcast"],
+    );
+    assert.deepEqual(
+      r.cuerpo.pestanas.kits.map((k) => [k.nombre, k.estado]),
+      [
+        ["KIT Sony PXW-Z90V #1", "disponible"],
+        ["KIT Sony PXW-Z90V #2", "en uso"],
+      ],
+    );
+  });
+
+  test("la respuesta no trae costo, serie, AIN ni notas (CA-08.7)", async () => {
+    const base = await levantar(crearSupabaseFalso());
+    const r = await pedir(base, rutaCatalogo(INICIO, FIN));
+    const json = JSON.stringify(r.cuerpo);
+    for (const campo of ["cost_price", "serial_number", "ain", "notes"]) {
+      assert.equal(json.includes(campo), false, campo);
+    }
+  });
+
+  test("las seis pestañas vienen siempre, en el orden de DD-08", async () => {
+    const base = await levantar(crearSupabaseFalso());
+    const r = await pedir(base, rutaCatalogo(INICIO, FIN));
+    assert.deepEqual(Object.keys(r.cuerpo.pestanas), [
+      "camaras",
+      "audio",
+      "luces",
+      "otros",
+      "kits",
+      "espacios",
+    ]);
+  });
+
+  test("solo lee las vistas del estudiante, spaces, feriados y configuración (S51)", async () => {
+    const doble = crearSupabaseFalso();
+    const base = await levantar(doble);
+    await pedir(base, rutaCatalogo(INICIO, FIN));
+    const leidas = new Set(doble.llamadas.tablas.map((l) => l.nombre));
+    assert.deepEqual([...leidas].sort(), [
+      "configuracion_bodega",
+      "feriados",
+      "perfiles",
+      "spaces",
+      "v_catalogo_estudiante",
+      "v_kits",
+      "v_unidades_estudiante",
+    ]);
+    for (const l of doble.llamadas.tablas) {
+      assert.ok(
+        l.columnas && l.columnas !== "*",
+        `${l.nombre} pide columnas explícitas`,
+      );
+    }
+  });
+
+  test("sin sesión responde 401 (CA-08.8)", async () => {
+    const base = await levantar(crearSupabaseFalso());
+    const r = await pedir(base, rutaCatalogo(INICIO, FIN), null);
+    assert.equal(r.status, 401);
+    assert.equal(r.cuerpo.error, MSG.sesion);
+  });
+
+  test("si la ocupación falla, 500 con el mensaje genérico", async (t) => {
+    t.mock.method(console, "error", () => {});
+    const base = await levantar(crearSupabaseFalso({ falla: "ocupacion" }));
+    const r = await pedir(base, rutaCatalogo(INICIO, FIN));
+    assert.equal(r.status, 500);
+    assert.equal(r.cuerpo.error, MSG.inesperado);
+  });
+});
