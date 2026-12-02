@@ -98,7 +98,7 @@ Decisión del equipo del 2 dic 2026 (S31). Criterios, en este orden: (1) lo que 
 
 | # | Historia | Prioridad | Por qué en este lugar | Bloqueo |
 | --- | --- | --- | --- | --- |
-| 1 | HU-2.8 · Fechas y categorías fijas | Demo (D5) | Pedido del cliente, solo CSS, sin preguntas abiertas | — |
+| 1 | HU-2.8 · Fechas y categorías fijas (Spec 17) | Demo (D5) | Pedido del cliente, solo CSS, sin preguntas abiertas | — |
 | 2 | HU-1.5 · Cerrar sesión | Equipo (S61) | Chica; sin ella no se puede cambiar de cuenta sin borrar el navegador | Lugar del enlace en DESIGN.md (wireframes) |
 | 3 | HU-4.9 · Canceladas a la vista del admin | Demo (D1) | Pedido del cliente; amplía la bandeja de las Specs 10 y 13 | — (S58 tiene supuesto) |
 | 4 | HU-4.2 · Modificar una reserva | Must | Lo más importante del recorte: el admin resuelve choques sin rechazar (RN-19) | — |

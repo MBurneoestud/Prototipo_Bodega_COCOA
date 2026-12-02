@@ -965,10 +965,53 @@ Se vio en la URL pública el 2 dic 2026:
 
 `client/src/App.css` · y, solo si hace falta una clase contenedora para la grilla o el ancho de 1200 px: `client/src/pantallas/Catalogo.jsx`, `Solicitudes.jsx` y `Cuentas.jsx`
 
-## HU-2.8 · Fechas y categorías fijas al bajar por el catálogo
-Lista: Backlog
+## Spec 17 · Fijar las fechas y las categorías arriba del catálogo
+Lista: Por hacer
 
-E2 · Catálogo e inventario. Criterios CA-2.8.1 a CA-2.8.4 en `docs/backlog/E2-catalogo-e-inventario.md`. Pedido del cliente en la demo del 2 dic (D5, DD-12): «Tus fechas» y las pestañas de categoría quedan fijas arriba al bajar, en el celular y en la computadora. Amplía las Specs 08 y 16; solo CSS y, si hace falta, un contenedor.
+- **Historia:** HU-2.8 · Fechas y categorías fijas al bajar por el catálogo (backlog de E2, CA-2.8.1 a CA-2.8.4). **Reglas:** DD-12; DD-11 (grilla y ancho del catálogo); DD-02 (solo variables de `tokens.css`); AGENTS.md («CSS plano, sin librerías»). **Fuente:** demo del 2 dic, pedido D5.
+- **Objetivo:** que el estudiante pueda bajar por el catálogo y cambiar de categoría sin volver a subir: el bloque «Tus fechas» y la fila de pestañas se quedan pegados arriba de la pantalla, en el celular y en la computadora.
+- **Depende de:** la Spec 08 (catálogo y pestañas), la Spec 09 (barra del carrito) y la Spec 16 (grilla y ancho de 1200 px).
+- **Pantallas:** no tiene wireframes nuevos. La estructura, el orden y los textos del catálogo no cambian: siguen los wireframes de las Specs 08 y 09 y DD-11. Lo nuevo es solo el comportamiento al bajar (DD-12 y DESIGN.md, «Estudiante (celular)», «Fechas y categorías fijas»).
+
+### Reglas
+
+- **DEBE** envolver, en `client/src/pantallas/Catalogo.jsx`, el bloque «Tus fechas» (`.bloque-fechas`) y la fila de pestañas (`.pestanas`) en un solo contenedor, `.catalogo__cabecera`, sin cambiar su orden, sus textos ni sus roles de accesibilidad (`tablist`, `tab`, `aria-selected`, `aria-controls`).
+- **DEBE** fijar `.catalogo__cabecera` con `position: sticky` y `top: 0`, con fondo `var(--color-fondo)` y por encima de las tarjetas (`z-index` propio), para que al bajar quede pegada al borde superior de la ventana y las tarjetas pasen por debajo sin verse a través.
+- **DEBE** mantener sin cambios el espacio que hoy se ve arriba y abajo de la cabecera en la posición inicial, pero ese espacio va dentro del contenedor (relleno), no como margen de sus hijos: así, cuando está fija, no queda un hueco entre la cabecera y las tarjetas por el que se vean.
+- **DEBE** funcionar igual en el celular y desde 768 px. En la computadora, la cabecera fija mide lo mismo que la grilla (ancho máximo de 1200 px, centrada, con los mismos bordes, DD-11).
+- **NO DEBE** fijar la barra superior negra (logo y «Mis reservas»): se va con el scroll y vuelve al subir (DD-12).
+- **DEBE**, al tocar otra pestaña con la página bajada (el comienzo de la lista ya pasó por debajo de la cabecera), llevar la vista al comienzo de la nueva lista, justo debajo de la cabecera. Si la lista todavía no pasó por debajo de la cabecera, la página no se mueve. El cálculo va en una función pura sin React ni DOM, `desplazamientoAlCambiarPestana({ scrollY, inicioLista, altoCabecera })`, en `client/src/catalogo/desplazamiento.js`, donde `inicioLista` es la posición del comienzo de la lista en la página (no en la ventana). Devuelve `inicioLista - altoCabecera` si `scrollY` es mayor que ese valor, y `null` si no (la lista todavía no pasó por debajo de la cabecera).
+- **DEBE** evitar que un elemento que recibe el foco con el teclado (una unidad, un botón «Agregar…») quede tapado por la cabecera: el alto de la cabecera se guarda en la variable CSS `--alto-cabecera-catalogo` (medida con `ResizeObserver`), y las tarjetas usan `scroll-margin-top` con ese alto más `var(--espacio-2)`.
+- **DEBE** seguir dejando ver completa la última tarjeta entre la cabecera fija y la barra del carrito (`.contenido--con-barra`, Spec 09).
+- **NO DEBE** cambiar nada más: ni la grilla de la Spec 16, ni la barra del carrito, ni otras pantallas.
+- **NO DEBE** agregar librerías, colores ni espacios fuera de `tokens.css`. El valor de `z-index` va en el CSS.
+
+### Criterios de aceptación
+
+- **CA-17.1 (CA-2.8.1, fija al bajar):** DADO el catálogo con 5 tarjetas en la pestaña Cámaras, a 390 px y a 1280 px, CUANDO el estudiante baja 1000 px, ENTONCES `.catalogo__cabecera` tiene `top` 0 (con 1 px de tolerancia), y en un punto dentro de la cabecera `document.elementFromPoint` devuelve un elemento de la cabecera, no una tarjeta.
+- **CA-17.2 (CA-2.8.3, la barra superior se va):** DADO el mismo catálogo bajado 1000 px, CUANDO se mide la barra superior, ENTONCES su borde inferior está por encima del borde superior de la ventana; y al volver arriba, la página se ve igual que antes de bajar.
+- **CA-17.3 (CA-2.8.2, cambiar de categoría desde abajo):** DADO `desplazamientoAlCambiarPestana`, CUANDO recibe `{ scrollY: 1200, inicioLista: 300, altoCabecera: 160 }`, ENTONCES devuelve `140` (inicio de la lista menos el alto de la cabecera); y con `{ scrollY: 0, inicioLista: 300, altoCabecera: 160 }`, devuelve `null`. En el navegador, con la página bajada, tocar «Audio» deja la primera tarjeta de Audio justo debajo de la cabecera.
+- **CA-17.4 (CA-2.8.4, sin tapar nada):** DADO un ítem en el carrito a 390 px, CUANDO el estudiante baja hasta el final, ENTONCES la última tarjeta se ve entera entre la cabecera y la barra del carrito; y al recorrer las unidades con Tab desde arriba, cada elemento con foco queda visible debajo de la cabecera.
+- **CA-17.5 (sin cambios arriba):** DADO el catálogo sin bajar, a 390, 768 y 1280 px, CUANDO se compara con las capturas de las Specs 08, 09 y 16, ENTONCES la estructura, el orden, los textos y los espacios son los mismos.
+
+### Verificación
+
+| Criterio | Cómo se comprueba |
+| --- | --- |
+| CA-17.3 (función) | `test/cliente/desplazamiento.test.js`: los dos casos del criterio, la lista justo en el borde (`scrollY` igual a `inicioLista - altoCabecera`: devuelve `null`) y un `scrollY` negativo (rebote en iOS: devuelve `null`) |
+| CA-17.1 a CA-17.4 | Medición con Playwright (`getBoundingClientRect`, `elementFromPoint`, foco con Tab) a 390 y 1280 px, con el catálogo simulado de `docs/specs/16-pantallas-computadora/simulaciones/`, y la salida copiada en la spec |
+| CA-17.1, CA-17.5 | Capturas con `npm run captura` en `docs/specs/17-cabecera-fija-catalogo/capturas/`: el catálogo arriba y bajado, a 390 y 1280 px, y con el carrito a 390 px |
+| Todos | `npm test` en verde |
+
+### Fuera de alcance
+
+- Fijar la barra superior negra o la barra del panel del admin.
+- Buscar en el catálogo (HU-3.8) y cualquier cambio de las tarjetas.
+- Un comportamiento distinto en celulares en horizontal de poca altura: si la cabecera fija ocupa demasiado, se anota en «Pendientes» para decidirlo con el cliente.
+
+### Archivos
+
+`client/src/pantallas/Catalogo.jsx` · `client/src/App.css` · `client/src/catalogo/desplazamiento.js` · `test/cliente/desplazamiento.test.js`
 
 ## HU-1.5 · Cerrar sesión
 Lista: Backlog

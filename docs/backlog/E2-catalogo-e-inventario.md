@@ -222,7 +222,7 @@ Como admin, quiero subir el Excel del catálogo y que el sistema lo cargue, para
 ### HU-2.8 · Fechas y categorías fijas al bajar por el catálogo
 Como estudiante, quiero que mis fechas y las categorías se queden arriba mientras bajo por el catálogo, para cambiar de categoría sin volver a subir.
 
-- **Estado:** refinada. **Prioridad:** la pidió el cliente en la demo del 2 dic (D5); después del primer avance.
+- **Estado:** refinada; spec escrita: Spec 17 (Por hacer). **Prioridad:** la pidió el cliente en la demo del 2 dic (D5); primera del avance 3.
 - **Alcance:** 7, 31. **Decisiones:** DD-11, DD-12.
 - **Amplía:** HU-2.1 (el catálogo de la Spec 08, con la grilla de la Spec 16).
 
