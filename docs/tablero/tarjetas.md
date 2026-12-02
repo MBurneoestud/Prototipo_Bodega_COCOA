@@ -1013,10 +1013,66 @@ Lista: Por hacer
 
 `client/src/pantallas/Catalogo.jsx` · `client/src/App.css` · `client/src/catalogo/desplazamiento.js` · `test/cliente/desplazamiento.test.js`
 
-## HU-1.5 · Cerrar sesión
-Lista: Backlog
+## Spec 18 · Cerrar sesión
+Lista: Por hacer
 
-E1 · Cuentas y acceso. Criterios CA-1.5.1 a CA-1.5.4 en `docs/backlog/E1-cuentas-y-acceso.md`. Después del 2 dic: se encontró al preparar la demo (sin «Salir», una sesión iniciada no deja volver a «Entra a la bodega» sin borrar los datos del navegador). Toca la barra superior y la del panel. Decisión del equipo en S61; falta el lugar del enlace en DESIGN.md.
+- **Historia:** HU-1.5 · Cerrar sesión (backlog de E1, CA-1.5.1 a CA-1.5.4). **Reglas:** RN-01; S61 (decisión del equipo: enlace «Salir»); DD-15 (lugar y forma del enlace); DD-10 (barra del panel); RN-42 (español e inglés). **Origen:** al preparar la demo del 2 dic, una sesión iniciada no dejaba volver a «Entra a la bodega» sin borrar los datos del navegador.
+- **Objetivo:** que el estudiante y el admin puedan cerrar su sesión desde la barra superior, y que al salir no quede en ese navegador nada de la sesión anterior (ni la sesión ni las fechas ni el carrito), para que otra persona pueda entrar con su cuenta.
+- **Depende de:** la Spec 03 (sesión, enrutador y «Entra a la bodega»), las Specs 08 y 09 (`client/src/reserva/almacen.js`, clave `cocoa.reserva`) y la Spec 04 (barra del panel).
+- **Pantallas:** wireframes aprobados en `docs/specs/18-cerrar-sesion/wireframes/` (su README tiene los estados y las decisiones). Son la referencia de estructura, orden y textos.
+
+### Reglas
+
+**Cliente: salir sin React ni DOM**
+
+- **DEBE** crear `client/src/sesion/salir.js` con `salir({ auth, almacen })`, una función sin React ni DOM que: (1) borra todo lo guardado en `cocoa.reserva` (fechas y carrito); (2) cierra la sesión en ese navegador con `auth.signOut({ scope: "local" })`; (3) devuelve `{ destino: "/entrar" }`. Si `signOut` falla, igual borra lo guardado y devuelve el mismo destino: quien la llama da la sesión por cerrada.
+- **DEBE** agregar a `client/src/reserva/almacen.js` la función `borrarReserva(almacen)`, que quita la clave `cocoa.reserva` completa. Sin `localStorage`, no hace nada y no falla, como las demás funciones del archivo.
+
+**Cliente: las barras**
+
+- **DEBE** mostrar «Salir» en `BarraSuperior` y en `BarraPanel` (`client/src/pantallas/Comunes.jsx`) como el último elemento de la barra (DD-15): después de «Mis reservas» en la barra del estudiante; en el panel, después de «Cuentas» en el celular y después de la fecha desde 1024 px, donde se ve la fecha (DD-10).
+- **DEBE** ser un `<button type="button">` con el aspecto de los enlaces de la barra (texto subrayado, sin caja), porque es una acción y no lleva a otra página (DESIGN.md, «Accesibilidad»), con zona táctil de 44 px y el foco visible de `--foco`.
+- **DEBE** aparecer en todas las pantallas con sesión iniciada: Tus fechas, catálogo, Revisar y enviar, Solicitud enviada y Mis reservas; el aviso de privacidad, donde va solo «Salir» (sin «Mis reservas»); y Solicitudes, Cuentas, Bloquear y Confirmar baja. **NO DEBE** aparecer en Entrar, Recuperar, Crear clave ni Crear una clave nueva. Para eso, `BarraSuperior` recibe la prop `salir` (como hoy recibe `misReservas`), y `BarraPanel` lo muestra siempre.
+- **DEBE**, al tocar «Salir», llamar a `salir`, dejar la sesión de la app en `null` y llevar a `/entrar` reemplazando la entrada del historial, para que «atrás» no vuelva a una pantalla con sesión. La acción llega a las barras desde `App.jsx` (por ejemplo, con un contexto de React), sin que cada pantalla la pase a mano.
+- **NO DEBE** pedir confirmación ni mostrar un mensaje de éxito: «Entra a la bodega», con los campos vacíos, muestra que salió (DD-15).
+- **DEBE** poner el texto en `client/src/textos/es.js` («Salir») y `en.js` («Sign out»), con la clave `barra.salir`.
+- **DEBE** caber en la barra sin desplazamiento horizontal desde 320 px de ancho, en la barra del estudiante y en la del panel. Si hace falta, el espacio entre los enlaces se achica con las variables de `tokens.css`; no se quita ningún enlace.
+
+**Fuera del cliente**
+
+- **NO DEBE** cambiar la API ni la base de datos: cerrar la sesión en el navegador no necesita al servidor.
+
+### Criterios de aceptación
+
+- **CA-18.1 (`salir`):** DADO un doble de `auth` y un almacén con `cocoa.reserva` (rango y 2 ítems), CUANDO se llama `salir`, ENTONCES `cocoa.reserva` ya no existe, `auth.signOut` recibió `{ scope: "local" }` y devuelve `{ destino: "/entrar" }`; y si `signOut` lanza un error, `cocoa.reserva` igual se borra y devuelve el mismo destino.
+- **CA-18.2 (`borrarReserva`):** DADO un almacén con `cocoa.reserva` y otra clave, CUANDO se llama `borrarReserva`, ENTONCES solo desaparece `cocoa.reserva`; y sin almacén, no falla.
+- **CA-18.3 (CA-1.5.1, salir como estudiante):** DADO el estudiante con sesión en el catálogo, CUANDO toca «Salir», ENTONCES ve «Entra a la bodega» en `/entrar`; y si después abre `/fechas` o vuelve atrás, sigue en `/entrar`.
+- **CA-18.4 (CA-1.5.2, salir como admin):** DADO el admin con sesión en Solicitudes, a 390 px y a 1280 px, CUANDO toca «Salir», ENTONCES ve «Entra a la bodega» en `/entrar`.
+- **CA-18.5 (CA-1.5.3, lo guardado):** DADO el estudiante con fechas elegidas y 2 ítems en el carrito, CUANDO sale y vuelve a entrar en ese navegador, ENTONCES ve «Tus fechas» con los campos vacíos y sin la barra del carrito.
+- **CA-18.6 (CA-1.5.4, otra cuenta):** DADO que un estudiante salió, CUANDO el admin entra en el mismo navegador, ENTONCES ve Solicitudes, y en el navegador ya no queda `cocoa.reserva` ni la sesión del estudiante.
+- **CA-18.7 (dónde aparece):** DADO cada pantalla de la regla, CUANDO se abre, ENTONCES «Salir» aparece (como último elemento de la barra) en las que tienen sesión, solo «Salir» en el aviso de privacidad, y no aparece en Entrar, Recuperar, Crear clave ni Crear una clave nueva.
+- **CA-18.8 (accesibilidad y ancho):** DADO la barra del estudiante y la del panel a 320 px, CUANDO se miden, ENTONCES no hay desplazamiento horizontal (`scrollWidth` igual al ancho de la ventana), «Salir» es un botón de al menos 44 px de alto que se alcanza con Tab y muestra el foco, y en inglés dice «Sign out».
+- **CA-18.9 (pantallas):** DADO los wireframes de `docs/specs/18-cerrar-sesion/wireframes/`, CUANDO se capturan sus estados a 390 px (y el panel también a 1280 px), ENTONCES la estructura, el orden y los textos coinciden.
+
+### Verificación
+
+| Criterio | Cómo se comprueba |
+| --- | --- |
+| CA-18.1, CA-18.2 | `test/cliente/salir.test.js`, que importa `client/src/sesion/salir.js` y `client/src/reserva/almacen.js` con `import()` y les pasa un doble de `auth` y un almacén en memoria |
+| CA-18.3 a CA-18.6 | Recorrido con Playwright y las simulaciones de las Specs 09 y 10 (`--simular`), comprobando la URL, el texto de la pantalla y `localStorage` después de salir, con la salida copiada en la spec |
+| CA-18.7, CA-18.8 | Medición con Playwright: presencia y posición de «Salir» en cada pantalla, `scrollWidth` a 320 px, alto del botón y foco con Tab |
+| CA-18.9 | Capturas con `npm run captura` en `docs/specs/18-cerrar-sesion/capturas/`, una por wireframe |
+| Todos | `npm test` en verde |
+
+### Fuera de alcance
+
+- Cerrar la sesión en todos los dispositivos (`scope: "global"`) o desde el servidor.
+- Cerrar la sesión sola después de un tiempo sin uso.
+- Cambiar otros enlaces o el diseño de las barras, más allá de hacer lugar a «Salir».
+
+### Archivos
+
+`client/src/sesion/salir.js` · `client/src/reserva/almacen.js` · `client/src/pantallas/Comunes.jsx` · las pantallas que usan `BarraSuperior` (prop `salir`) · `client/src/App.jsx` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `test/cliente/salir.test.js`
 
 ## HU-4.9 · Ver las reservas aprobadas que el estudiante canceló
 Lista: Backlog

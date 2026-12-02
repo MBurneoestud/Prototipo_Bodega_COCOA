@@ -228,7 +228,7 @@ Estas variables van en `styles/tokens.css`, que se importa una sola vez en la en
 - **Fechas y categorías fijas:** al bajar por el catálogo, el bloque «Tus fechas» y la fila de pestañas quedan fijos arriba de la pantalla, sobre fondo blanco, para cambiar de categoría sin volver a subir. La barra superior se va con el scroll (DD-12).
 - **Catálogo** con tarjetas de equipo y de kit, cada una con su estado.
 - **Barra inferior fija** con el resumen («3 ítems · mismas fechas») y el único botón primario: «Revisar y enviar».
-- Barra superior negra con el logo reducido en negativo y «Mis reservas».
+- Barra superior negra con el logo reducido en negativo, «Mis reservas» y «Salir», el último (DD-15). En el aviso de privacidad, solo «Salir».
 
 ### Estudiante (computadora, desde 768 px)
 
@@ -240,7 +240,7 @@ La misma estructura que en el celular, adaptada al ancho (DD-11). Ninguna pantal
 
 ### Admin (panel de la bodega)
 
-- Barra superior negra con el logo en negativo, «Panel de la bodega» y la fecha, y los enlaces «Solicitudes» y «Cuentas», con el activo en negrita y subrayado. En el celular, solo el logo reducido y los dos enlaces (DD-10).
+- Barra superior negra con el logo en negativo, «Panel de la bodega» y la fecha, y los enlaces «Solicitudes» y «Cuentas», con el activo en negrita y subrayado. En el celular, solo el logo reducido y los dos enlaces (DD-10). Al final, «Salir»: después de «Cuentas» en el celular y después de la fecha en la computadora (DD-15).
 - **Contadores** en píldoras: Pendientes, Hoy, Retiradas, Atrasadas.
 - **Tabla de solicitudes:** estudiante (con semestre e incidencias), ítems, fechas y estado. Los **conflictos se marcan** en la fila con icono y texto («FS5 #2 choca con la reserva de Ana») (S35).
 - Acciones: primario «Aprobar la de Ana», secundario «Editar unidades», enlace «Rechazar».

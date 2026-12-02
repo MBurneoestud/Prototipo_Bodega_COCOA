@@ -137,8 +137,8 @@ Como admin, quiero bloquear a un estudiante por un tiempo o dar de baja su cuent
 ### HU-1.5 · Cerrar sesión
 Como estudiante o admin, quiero cerrar mi sesión, para que otra persona pueda entrar con su cuenta en el mismo equipo y nadie use la mía.
 
-- **Estado:** refinada. **2 dic:** después (se encontró al preparar la demo del 2 dic: no hay forma de salir sin borrar los datos del navegador).
-- **Alcance:** 1. **Reglas:** RN-01. **Supuestos:** S61 (decisión del equipo: enlace «Salir» en la barra superior). **Por decidir:** el lugar exacto del enlace en cada barra va a DESIGN.md con los wireframes.
+- **Estado:** refinada; spec escrita: Spec 18 (Por hacer). **Avance 3:** segunda del orden (se encontró al preparar la demo del 2 dic: no había forma de salir sin borrar los datos del navegador).
+- **Alcance:** 1. **Reglas:** RN-01. **Supuestos:** S61 (decisión del equipo: enlace «Salir» en la barra superior). **Decisiones:** DD-15 (lugar y forma del enlace, wireframes aprobados en `docs/specs/18-cerrar-sesion/wireframes/`).
 
 **Criterios de aceptación:**
 
