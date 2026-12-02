@@ -233,7 +233,7 @@ Estas variables van en `styles/tokens.css`, que se importa una sola vez en la en
 
 La misma estructura que en el celular, adaptada al ancho (DD-11). Ninguna pantalla queda pegada a la izquierda:
 
-- **Formularios y listas de una columna** (Entrar, Recuperar, Crear clave, Aviso de privacidad, Tus fechas, Revisar y enviar, Solicitud enviada, Mis reservas): ancho máximo de 480 px, **centrados**.
+- **Formularios y listas de una columna** (Entrar, Recuperar, Crear clave, Aviso de privacidad, Tus fechas, Revisar y enviar, Solicitud enviada, Mis reservas): ancho máximo de 480 px, **centrados** en cuanto la pantalla es más ancha que la columna (desde unos 512 px), no solo desde 768 px.
 - **Catálogo:** centrado en un ancho máximo de 1200 px. «Tus fechas» y las pestañas arriba; las tarjetas en una **grilla** de columnas de al menos 260 px (2 columnas a 768 px, 4 a 1280 px).
 - **Barra inferior del carrito:** sigue a todo el ancho, con el resumen y «Revisar y enviar» alineados a los bordes del catálogo.
 
@@ -251,7 +251,7 @@ Las pantallas del panel también se centran (DD-11):
 
 - **Solicitudes:** centrada en un ancho máximo de 1200 px. De 768 a 1023 px, las tarjetas van en una **grilla de 2 columnas**. Desde 1024 px, la tabla, dentro de ese ancho.
 - **Cuentas:** centrada en un ancho máximo de 1200 px. Desde 1024 px, el formulario «Nueva cuenta de estudiante» va en una **columna de 320 px a la izquierda** y la tabla de estudiantes a su derecha.
-- **Bloquear y Confirmar baja:** ancho máximo de 480 px, centrados.
+- **Bloquear y Confirmar baja:** ancho máximo de 480 px, centrados a cualquier ancho, como los formularios del estudiante.
 
 ## Datos y textos
 

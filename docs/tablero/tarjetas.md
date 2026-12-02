@@ -917,13 +917,13 @@ Se vio en la URL pública el 2 dic 2026:
 
 **Estudiante y acceso**
 
-- **DEBE** centrar `.contenido--angosto` (`margin-inline: auto`) desde 768 px de ancho, sin cambiar su `max-width: 480px`. Aplica a Entrar, Recuperar, Crear clave, Aviso de privacidad, Tus fechas, Revisar y enviar, Solicitud enviada y Mis reservas.
+- **DEBE** centrar `.contenido--angosto` (`margin-inline: auto`) a cualquier ancho, sin media query y sin cambiar su `max-width: 480px`: en cuanto la pantalla es más ancha que la columna (unos 512 px con el margen), la columna va centrada. Aplica a Entrar, Recuperar, Crear clave, Aviso de privacidad, Tus fechas, Revisar y enviar, Solicitud enviada y Mis reservas.
 - **DEBE** mostrar el catálogo, desde 768 px, centrado en un ancho máximo de 1200 px: el bloque «Tus fechas», las pestañas y la lista de tarjetas comparten ese ancho y sus bordes.
 - **DEBE** poner las tarjetas del catálogo, desde 768 px, en una grilla CSS (`grid-template-columns: repeat(auto-fill, minmax(260px, 1fr))`) con separación `var(--espacio-4)`. Resultado: 2 columnas a 768 px y 4 a 1280 px. La lista vacía («No hay equipos libres…» y «Cambiar fechas») no entra en la grilla: ocupa todo el ancho.
 - **DEBE** mantener la barra inferior del carrito a todo el ancho y alinear, desde 768 px, su resumen y su botón con los bordes del catálogo (mismo ancho máximo de 1200 px, centrado).
 **Panel de la bodega**
 
-- **DEBE** centrar Bloquear y Confirmar baja desde 768 px: su formulario mantiene los 480 px y va centrado.
+- **DEBE** centrar Bloquear y Confirmar baja a cualquier ancho, igual que `.contenido--angosto`: su formulario mantiene los 480 px y va centrado.
 - **DEBE** centrar Solicitudes desde 768 px en un ancho máximo de 1200 px (título, contadores, secciones y tabla o tarjetas comparten ese ancho).
 - **DEBE** poner las tarjetas de solicitud, de 768 a 1023 px, en una grilla de 2 columnas con separación `var(--espacio-4)`. Desde 1024 px sigue la tabla de la Spec 10, dentro de los 1200 px.
 - **DEBE** centrar Cuentas desde 768 px en un ancho máximo de 1200 px. Desde 1024 px, el formulario «Nueva cuenta de estudiante» va en una columna de 320 px a la izquierda y la tabla de estudiantes a su derecha, alineados arriba, con separación `var(--espacio-6)`. Esto reemplaza la regla de la Spec 06 «la tabla a todo el ancho, debajo del formulario de alta» (DD-11). Por debajo de 1024 px, el formulario sigue arriba y las tarjetas debajo.
@@ -937,6 +937,7 @@ Se vio en la URL pública el 2 dic 2026:
 
 ### Criterios de aceptación
 
+- **CA-16.0 (login centrado):** DADO la pantalla Entrar sin sesión, CUANDO se abre a 600, 768, 1024 y 1280 px de ancho, ENTONCES el formulario (480 px) queda centrado en los cuatro: la distancia a los dos bordes de la ventana es la misma (con 1 px de tolerancia). A 390 px se ve igual que en las capturas de la Spec 03.
 - **CA-16.1 (formularios centrados):** DADO una ventana de 1280 px, CUANDO se abren Entrar, Tus fechas, Revisar y enviar, Mis reservas, Bloquear y Confirmar baja, ENTONCES la columna de 480 px queda centrada: la distancia a los dos bordes de la ventana es la misma (con 1 px de tolerancia).
 - **CA-16.2 (catálogo en grilla):** DADO el catálogo con al menos 4 equipos en la pestaña, CUANDO se abre a 1280 px, ENTONCES hay 4 tarjetas por fila y el bloque de tarjetas mide como máximo 1200 px y va centrado; y a 768 px hay 2 por fila.
 - **CA-16.3 (barra del carrito):** DADO el catálogo con un ítem en el carrito a 1280 px, CUANDO se mira la barra inferior, ENTONCES ocupa todo el ancho y su resumen y su botón quedan alineados con los bordes izquierdo y derecho de la grilla.
@@ -948,8 +949,9 @@ Se vio en la URL pública el 2 dic 2026:
 
 | Criterio | Cómo se comprueba |
 | --- | --- |
+| CA-16.0 | Capturas de Entrar a 390, 600, 768, 1024 y 1280 px, y la medición con Playwright de la posición del formulario en cada ancho, con la salida copiada en la spec |
 | CA-16.1 a CA-16.5 | Capturas a 1280 px (el catálogo también a 768 px, Solicitudes a 900 y 1920 px, Cuentas a 1024 px) con `npm run captura` en `docs/specs/16-pantallas-computadora/capturas/`, y una medición con Playwright de las posiciones (`getBoundingClientRect`) y de `scrollWidth`, con la salida copiada en la spec |
-| CA-16.6 | Capturas a 390 px comparadas con las de `docs/specs/06-…`, `08-…`, `09-…`, `10-…` y `12-…/capturas/` |
+| CA-16.6 | Capturas a 390 px comparadas con las de `docs/specs/03-…`, `06-…`, `08-…`, `09-…`, `10-…` y `12-…/capturas/` |
 | Todos | `npm test` en verde (la spec no cambia lógica) |
 
 ### Fuera de alcance
