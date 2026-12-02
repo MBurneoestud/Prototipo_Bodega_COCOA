@@ -52,7 +52,7 @@ services:
       # Vite. Si Render asigna otro subdominio a la API, se corrige esta línea.
       - type: rewrite
         source: /api/*
-        destination: https://bodega-cocoa-api.onrender.com/api/*
+        destination: https://prototipo-bodega-cocoa.onrender.com/api/*
       # Rutas del cliente (/admin/solicitudes, /crear-clave…) al abrirlas o recargar.
       - type: rewrite
         source: /*

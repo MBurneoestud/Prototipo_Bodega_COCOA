@@ -173,7 +173,7 @@ test("CA-14.3: las routes del Static Site son dos rewrite, primero /api/* y desp
     {
       type: "rewrite",
       source: "/api/*",
-      destination: "https://bodega-cocoa-api.onrender.com/api/*",
+      destination: "https://prototipo-bodega-cocoa.onrender.com/api/*",
     },
     { type: "rewrite", source: "/*", destination: "/index.html" },
   ]);
