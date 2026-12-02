@@ -57,15 +57,51 @@
 | --- | --- |
 | CA-14.1 | `test/despliegue.test.js` pasa: solo están `bodega-cocoa-api` y `bodega-cocoa-web`, con el plan `free` y los campos de la spec. |
 | CA-14.2 | Pasa: la API tiene las 11 variables (con `NODE_VERSION: "20"`) y el Static Site solo `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`. Todas las demás llevan solo `sync: false`, y `SUPABASE_SECRET_KEY` aparece una sola vez en el archivo. |
-| CA-14.3 | Pasa: `routes` = `rewrite` de `/api/*` a `https://bodega-cocoa-api.onrender.com/api/*` y después `rewrite` de `/*` a `/index.html`. |
+| CA-14.3 | Pasa: `routes` = `rewrite` de `/api/*` a la API y después `rewrite` de `/*` a `/index.html`. Render asignó a la API `prototipo-bodega-cocoa.onrender.com` y no `bodega-cocoa-api.onrender.com`, así que el destino de `/api/*` se corrigió a `https://prototipo-bodega-cocoa.onrender.com/api/*`, como prevé la spec. |
 | CA-14.4 | Pasa el test sobre `client/src`. Después de `npm run build` en `client/`, `grep -rnE "SECRET\|localhost:3000" client/dist` no devuelve nada (código de salida 1). La única coincidencia de `sb_secret_` en el bundle es la función de supabase-js que reconoce el prefijo de una clave (`r.startsWith("sb_secret_")`), no una clave. |
-| CA-14.5 a CA-14.7 | **Pendiente de despliegue.** Render lee `render.yaml` desde GitHub, así que se comprueban cuando la rama esté publicada y el Blueprint creado (pasos manuales del README). La salida de `curl -i` y las capturas se agregan en un commit aparte. |
+| CA-14.5 | Pasa (ver la salida de `curl` abajo): `/api/salud` responde 200 con `{"estado":"ok"}` y `/api/no-existe` responde 404 con el JSON de la API, ambos a través del Static Site. |
+| CA-14.6 | Pasa: `/admin/solicitudes` y `/catalogo` responden 200 con el `index.html` (`text/html`). |
+| CA-14.7 | Pasa. Con las cuentas de prueba (sesiones en `.auth/estudiante.json` y `.auth/admin.json`, guardadas en la URL pública): el estudiante entra, ve el catálogo del jueves 3 dic 10:00–12:00 y envía una solicitud con 1 batería IKAN NP-F750. En la base queda la reserva 19 en `pendiente`. El admin la ve en la bandeja y la aprueba, y la reserva 19 pasa a `aprobada`. El estudiante la ve como «Aprobada» en «Mis reservas». Los `POST` con `Authorization` (`/api/reservas` y la aprobación) pasan por el `rewrite` y llegan a la API. Capturas a 390 px en [14-desplegar-render/capturas/](14-desplegar-render/capturas/): `01-estudiante-entrada`, `02-estudiante-catalogo`, `03-estudiante-pendiente`, `04-admin-solicitudes`, `05-admin-aprobada` y `06-estudiante-aprobada`. |
 
 `npm test`: 488 tests, 488 pasan.
 
+#### Salida de `curl -i` contra la URL pública (2 dic 2026)
+
+Static Site: `https://prototipo-bodega-cocoa-1.onrender.com` · Web Service: `https://prototipo-bodega-cocoa.onrender.com`. Se muestran la línea de estado, `Content-Type` y el comienzo del cuerpo.
+
+```
+=== GET https://prototipo-bodega-cocoa-1.onrender.com/api/salud
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+{"estado":"ok"}
+
+=== GET https://prototipo-bodega-cocoa-1.onrender.com/api/no-existe
+HTTP/1.1 404 Not Found
+Content-Type: application/json; charset=utf-8
+{"error":"No encontramos esa ruta."}
+
+=== GET https://prototipo-bodega-cocoa-1.onrender.com/admin/solicitudes
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+<!doctype html>
+
+=== GET https://prototipo-bodega-cocoa-1.onrender.com/catalogo
+HTTP/1.1 200 OK
+Content-Type: text/html; charset=utf-8
+<!doctype html>
+
+=== POST https://prototipo-bodega-cocoa-1.onrender.com/api/reservas (Authorization: Bearer token-invalido)
+HTTP/1.1 401 Unauthorized
+Content-Type: application/json; charset=utf-8
+{"error":"Tu sesión terminó. Vuelve a entrar."}
+```
+
+Antes de corregir la regla, `/api/*` a través del Static Site devolvía 404 `text/plain` «Not Found» porque apuntaba a `bodega-cocoa-api.onrender.com`, que no existe (`x-render-routing: no-server`).
+
 ### Pendientes
 
-- CA-14.5, CA-14.6 y CA-14.7: comprobar contra la URL pública cuando se despliegue (ver «Resultados»).
+- Al probar el CA-14.7, el estudiante se quedaba trabado en el aviso de privacidad: `service_role` no tiene `INSERT` ni `UPDATE` sobre `perfiles` (migración 006), así que la API recibe 403 al guardar el aviso, crear una cuenta o bloquear y dar de baja. No viene del despliegue: pasa igual en local. Para la prueba, el aviso de la cuenta de prueba se marcó a mano en el SQL Editor. El arreglo es la Spec 15 (`docs/tablero/tarjetas.md`).
+- La reserva 19 de la cuenta de prueba quedó `aprobada` en la base, como dato de prueba.
 - La documentación de Blueprints de Render dice que `plan` no aplica a los Static Sites. Se dejó `plan: free` en `bodega-cocoa-web` porque la spec lo pide. Si Render rechaza el Blueprint por ese campo, hay que quitarlo de ese servicio y ajustar el CA-14.1.
 
 ### Fuera de alcance
