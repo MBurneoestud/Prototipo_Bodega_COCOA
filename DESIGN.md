@@ -231,7 +231,7 @@ Estas variables van en `styles/tokens.css`, que se importa una sola vez en la en
 
 ### Estudiante (computadora, desde 768 px)
 
-La misma estructura que en el celular, adaptada al ancho (DD-11):
+La misma estructura que en el celular, adaptada al ancho (DD-11). Ninguna pantalla queda pegada a la izquierda:
 
 - **Formularios y listas de una columna** (Entrar, Recuperar, Crear clave, Aviso de privacidad, Tus fechas, Revisar y enviar, Solicitud enviada, Mis reservas): ancho máximo de 480 px, **centrados**.
 - **Catálogo:** centrado en un ancho máximo de 1200 px. «Tus fechas» y las pestañas arriba; las tarjetas en una **grilla** de columnas de al menos 260 px (2 columnas a 768 px, 4 a 1280 px).
@@ -244,6 +244,14 @@ La misma estructura que en el celular, adaptada al ancho (DD-11):
 - **Tabla de solicitudes:** estudiante (con semestre e incidencias), ítems, fechas y estado. Los **conflictos se marcan** en la fila con icono y texto («FS5 #2 choca con la reserva de Ana») (S35).
 - Acciones: primario «Aprobar la de Ana», secundario «Editar unidades», enlace «Rechazar».
 - **En el celular, la tabla pasa a tarjetas:** nombre y semestre con incidencias arriba, etiqueta de estado, ítems, fechas, el conflicto marcado y las acciones debajo. Una solicitud con conflicto no ofrece «Aprobar», porque no se puede aprobar (RN-18, S35): solo «Editar unidades» y «Rechazar».
+
+### Admin (computadora, desde 768 px)
+
+Las pantallas del panel también se centran (DD-11):
+
+- **Solicitudes:** centrada en un ancho máximo de 1200 px. De 768 a 1023 px, las tarjetas van en una **grilla de 2 columnas**. Desde 1024 px, la tabla, dentro de ese ancho.
+- **Cuentas:** centrada en un ancho máximo de 1200 px. Desde 1024 px, el formulario «Nueva cuenta de estudiante» va en una **columna de 320 px a la izquierda** y la tabla de estudiantes a su derecha.
+- **Bloquear y Confirmar baja:** ancho máximo de 480 px, centrados.
 
 ## Datos y textos
 
