@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 520" width="1280" height="520" font-family="system-ui, sans-serif">
+  <rect width="1280" height="520" fill="#FFFFFF"/>
+  <!-- Anotación -->
+  <rect width="1280" height="44" fill="#F2F2F2"/>
+  <text x="24" y="27" font-size="14" fill="#212121">Panel con sesión (computadora) · CA-1.5.2, CA-1.5.4</text>
+
+  <!-- Barra del panel: logo, «Panel de la bodega», enlaces, fecha y Salir (DD-10) -->
+  <rect y="44" width="1280" height="64" fill="#212121"/>
+  <text x="48" y="82" font-size="16" font-weight="700" fill="#FFFFFF">COCOA · USFQ</text>
+  <text x="176" y="82" font-size="20" font-weight="700" fill="#FFFFFF">Panel de la bodega</text>
+  <text x="952" y="82" font-size="14" font-weight="700" fill="#FFFFFF" text-decoration="underline">Solicitudes</text>
+  <text x="1040" y="82" font-size="14" fill="#FFFFFF">Cuentas</text>
+  <text x="1112" y="82" font-size="16" fill="#FFFFFF">mié 2 dic</text>
+  <text x="1196" y="82" font-size="14" fill="#FFFFFF" text-decoration="underline">Salir</text>
+  <rect x="1188" y="62" width="50" height="28" fill="none" stroke="#9E9E9E" stroke-width="1" stroke-dasharray="3 3"/>
+
+  <!-- Contenido centrado en 1200 px (DD-11) -->
+  <text x="88" y="160" font-size="24" font-weight="700" fill="#212121">SOLICITUDES</text>
+  <rect x="88" y="176" width="112" height="32" rx="16" fill="none" stroke="#616161"/>
+  <text x="144" y="197" font-size="14" fill="#212121" text-anchor="middle">Pendientes · 1</text>
+  <rect x="208" y="176" width="68" height="32" rx="16" fill="none" stroke="#616161"/>
+  <text x="242" y="197" font-size="14" fill="#212121" text-anchor="middle">Hoy · 2</text>
+  <rect x="284" y="176" width="104" height="32" rx="16" fill="none" stroke="#616161"/>
+  <text x="336" y="197" font-size="14" fill="#212121" text-anchor="middle">Retiradas · 0</text>
+  <rect x="396" y="176" width="104" height="32" rx="16" fill="none" stroke="#616161"/>
+  <text x="448" y="197" font-size="14" fill="#212121" text-anchor="middle">Atrasadas · 0</text>
+
+  <!-- Tabla -->
+  <rect x="88" y="232" width="1104" height="44" fill="#F2F2F2"/>
+  <text x="104" y="259" font-size="14" font-weight="700" fill="#212121">Estudiante</text>
+  <text x="344" y="259" font-size="14" font-weight="700" fill="#212121">Ítems</text>
+  <text x="584" y="259" font-size="14" font-weight="700" fill="#212121">Fechas</text>
+  <text x="824" y="259" font-size="14" font-weight="700" fill="#212121">Estado</text>
+  <text x="1176" y="259" font-size="14" font-weight="700" fill="#212121" text-anchor="end">Acciones</text>
+  <line x1="88" y1="348" x2="1192" y2="348" stroke="#D9D9D9"/>
+  <text x="104" y="304" font-size="16" font-weight="700" fill="#212121">Bruno Andrade</text>
+  <text x="104" y="326" font-size="14" fill="#616161">4.º semestre</text>
+  <text x="344" y="304" font-size="14" fill="#212121">Sony PXW-Z90V #4</text>
+  <text x="584" y="304" font-size="14" fill="#212121">jue 3 dic · 11:00 – 13:00</text>
+  <rect x="824" y="288" width="90" height="28" rx="14" fill="#F2F2F2" stroke="#9E9E9E"/>
+  <text x="869" y="307" font-size="14" fill="#212121" text-anchor="middle">Pendiente</text>
+  <rect x="932" y="284" width="168" height="40" rx="4" fill="#616161"/>
+  <text x="1016" y="309" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="middle">Aprobar la de Bruno</text>
+  <text x="1176" y="309" font-size="16" fill="#212121" text-anchor="end" text-decoration="underline">Rechazar</text>
+
+  <!-- Nota -->
+  <text x="88" y="400" font-size="14" fill="#616161">«Salir» va último en la barra, después de la fecha, con el mismo estilo que los enlaces del panel.</text>
+  <text x="88" y="420" font-size="14" fill="#616161">Igual en Cuentas, Bloquear y Confirmar baja: la barra es la misma en todo el panel.</text>
+</svg>

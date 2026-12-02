@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 640" width="390" height="640" font-family="system-ui, sans-serif">
+  <rect width="390" height="640" fill="#FFFFFF"/>
+  <!-- Anotación -->
+  <rect width="390" height="44" fill="#F2F2F2"/>
+  <text x="16" y="27" font-size="14" fill="#212121">Vuelve a entrar: fechas y carrito vacíos · CA-1.5.3</text>
+
+  <!-- Barra superior -->
+  <rect y="44" width="390" height="56" fill="#212121"/>
+  <text x="16" y="78" font-size="16" font-weight="700" fill="#FFFFFF">COCOA · USFQ</text>
+  <text x="240" y="78" font-size="14" fill="#FFFFFF" text-decoration="underline">Mis reservas</text>
+  <text x="336" y="78" font-size="14" fill="#FFFFFF" text-decoration="underline">Salir</text>
+
+  <text x="16" y="148" font-size="24" font-weight="700" fill="#212121">TUS FECHAS</text>
+  <text x="16" y="176" font-size="16" fill="#616161">Elige cuándo retiras y cuándo devuelves.</text>
+  <text x="16" y="198" font-size="16" fill="#616161">Las fechas valen para toda la reserva.</text>
+
+  <text x="16" y="240" font-size="14" font-weight="700" fill="#212121">Retiro</text>
+  <rect x="16" y="250" width="358" height="44" rx="4" fill="#FFFFFF" stroke="#616161"/>
+  <text x="28" y="278" font-size="16" fill="#9E9E9E">Elige día y hora</text>
+
+  <text x="16" y="324" font-size="14" font-weight="700" fill="#212121">Devolución</text>
+  <rect x="16" y="334" width="358" height="44" rx="4" fill="#FFFFFF" stroke="#616161"/>
+  <text x="28" y="362" font-size="16" fill="#9E9E9E">Elige día y hora</text>
+
+  <rect x="16" y="402" width="358" height="48" rx="4" fill="#616161"/>
+  <text x="195" y="432" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="middle">Ver equipos libres</text>
+  <text x="16" y="474" font-size="14" fill="#616161">Elige el retiro y la devolución.</text>
+
+  <!-- Nota -->
+  <text x="16" y="540" font-size="14" fill="#616161">Ni «jue 3 dic · 10:00 – 13:00» ni los 2 ítems de antes:</text>
+  <text x="16" y="560" font-size="14" fill="#616161">salir borró las fechas y el carrito de este navegador.</text>
+  <text x="16" y="580" font-size="14" fill="#616161">Sin barra del carrito, porque está vacío.</text>
+</svg>
