@@ -921,6 +921,7 @@ Se vio en la URL pública el 2 dic 2026:
 - **DEBE** mostrar el catálogo, desde 768 px, centrado en un ancho máximo de 1200 px: el bloque «Tus fechas», las pestañas y la lista de tarjetas comparten ese ancho y sus bordes.
 - **DEBE** poner las tarjetas del catálogo, desde 768 px, en una grilla CSS (`grid-template-columns: repeat(auto-fill, minmax(260px, 1fr))`) con separación `var(--espacio-4)`. Resultado: 2 columnas a 768 px y 4 a 1280 px. La lista vacía («No hay equipos libres…» y «Cambiar fechas») no entra en la grilla: ocupa todo el ancho.
 - **DEBE** mantener la barra inferior del carrito a todo el ancho y alinear, desde 768 px, su resumen y su botón con los bordes del catálogo (mismo ancho máximo de 1200 px, centrado).
+
 **Panel de la bodega**
 
 - **DEBE** centrar Bloquear y Confirmar baja a cualquier ancho, igual que `.contenido--angosto`: su formulario mantiene los 480 px y va centrado.
