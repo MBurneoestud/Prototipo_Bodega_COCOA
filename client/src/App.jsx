@@ -11,7 +11,8 @@ import {
 import { BarraSuperior, MensajeCarga } from "./pantallas/Comunes.jsx";
 import { Entrar } from "./pantallas/Entrar.jsx";
 import { Privacidad } from "./pantallas/Privacidad.jsx";
-import { Panel, SinAcceso } from "./pantallas/Provisionales.jsx";
+import { SinAcceso } from "./pantallas/Provisionales.jsx";
+import { Solicitudes } from "./pantallas/Solicitudes.jsx";
 import { Fechas } from "./pantallas/Fechas.jsx";
 import { Catalogo } from "./pantallas/Catalogo.jsx";
 import { Revisar } from "./pantallas/Revisar.jsx";
@@ -159,8 +160,8 @@ export default function App() {
       return <Revisar />;
     case "enviada":
       return <Enviada />;
-    case "panel":
-      return <Panel />;
+    case "solicitudes":
+      return <Solicitudes />;
     case "cuentas":
       return <Cuentas aviso={avisoCuentas} alLeerAviso={leerAvisoCuentas} />;
     case "bloquear":

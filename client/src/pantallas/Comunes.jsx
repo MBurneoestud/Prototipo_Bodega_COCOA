@@ -103,7 +103,11 @@ export function BarraSuperior({ misReservas = false }) {
 // «Panel de la bodega» y la fecha de hoy en Ecuador.
 export function BarraPanel({ activa }) {
   const enlaces = [
-    { id: "solicitudes", href: "/admin", clave: "barraPanel.solicitudes" },
+    {
+      id: "solicitudes",
+      href: "/admin/solicitudes",
+      clave: "barraPanel.solicitudes",
+    },
     { id: "cuentas", href: "/admin/cuentas", clave: "barraPanel.cuentas" },
   ];
   return (

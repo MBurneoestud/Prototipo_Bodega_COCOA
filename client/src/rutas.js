@@ -7,6 +7,9 @@ import { destinoDeSesion } from "./sesion/entrar.js";
 const esRutaDelPanel = (ruta) =>
   ruta === "/admin" || ruta.startsWith("/admin/");
 
+// La bandeja del admin (Spec 10): a ella lleva /admin.
+const SOLICITUDES = "/admin/solicitudes";
+
 // /admin/cuentas/<id>/bloquear y /admin/cuentas/<id>/baja (Spec 06).
 const ACCION_CUENTA = /^\/admin\/cuentas\/([^/]+)\/(bloquear|baja)$/;
 
@@ -24,18 +27,19 @@ export function resolverRuta(ruta, sesion) {
   }
 
   if (sesion.rol === "admin") {
+    if (ruta === SOLICITUDES) return { pantalla: "solicitudes" };
     if (ruta === "/admin/cuentas") return { pantalla: "cuentas" };
     const accion = ACCION_CUENTA.exec(ruta);
     if (accion) {
       try {
         return { pantalla: accion[2], id: decodeURIComponent(accion[1]) };
       } catch {
-        return { pantalla: "panel" }; // un % mal formado en la URL
+        return { redirigir: SOLICITUDES }; // un % mal formado en la URL
       }
     }
-    // Las demás pantallas del panel llegan con HU-4.1.
+    // /admin y cualquier otra ruta del panel llevan a la bandeja (Spec 10).
     return esRutaDelPanel(ruta)
-      ? { pantalla: "panel" }
+      ? { redirigir: SOLICITUDES }
       : { redirigir: "/admin" };
   }
 

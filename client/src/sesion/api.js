@@ -87,3 +87,16 @@ export const pedirCatalogo = (token, { inicio, fin }) =>
 // usó, 400 o 409 con `detalles`.
 export const enviarSolicitud = (token, solicitud) =>
   pedir("/api/reservas", token, { method: "POST", cuerpo: solicitud });
+
+// Bandeja del admin (Spec 10): pendientes con sus choques, aprobar y rechazar.
+export const pedirSolicitudes = (token) =>
+  pedir("/api/admin/reservas?estado=pendiente", token);
+
+const rutaReserva = (id, accion) =>
+  `/api/admin/reservas/${encodeURIComponent(id)}/${accion}`;
+
+export const aprobarReserva = (token, id) =>
+  pedir(rutaReserva(id, "aprobar"), token, { method: "POST" });
+
+export const rechazarReserva = (token, id) =>
+  pedir(rutaReserva(id, "rechazar"), token, { method: "POST" });

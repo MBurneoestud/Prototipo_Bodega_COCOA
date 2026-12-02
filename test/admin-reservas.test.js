@@ -1,0 +1,479 @@
+const { test, describe } = require("node:test");
+const assert = require("node:assert/strict");
+const { crearApp } = require("../src/app");
+
+// Bandeja del admin: /api/admin/reservas (Spec 10, CA-10.1 a CA-10.7).
+
+const MSG = {
+  admin: "No tienes acceso al panel de la bodega.",
+  sesion: "Tu sesión terminó. Vuelve a entrar.",
+  estado: "Ese estado no está en la bandeja.",
+  noExiste: "No encontramos esa reserva.",
+  yaNoPendiente: "Esta solicitud ya no está pendiente.",
+  choque:
+    "No se puede aprobar: la Oculus quest #2 choca con la reserva de Ana.",
+  inesperado: "Algo salió mal. Vuelve a intentarlo en unos minutos.",
+};
+
+const AHORA = new Date("2026-12-01T15:00:00Z"); // mar 1 dic, 10:00 en Ecuador
+const ec = (fechaHora) => `${fechaHora}:00-05:00`;
+
+const USUARIOS = {
+  "token-ana": { id: "id-ana", email: "ana.perez@estud.usfq.edu.ec" },
+  "token-admin": { id: "id-admin", email: "santiago@usfq.edu.ec" },
+};
+
+function tablasBase() {
+  return {
+    perfiles: [
+      {
+        id: "id-ana",
+        nombre: "Ana Pérez",
+        correo: "ana.perez@estud.usfq.edu.ec",
+        semestre: 5,
+        bloqueado_hasta: null,
+        dado_de_baja_en: null,
+      },
+      {
+        id: "id-bruno",
+        nombre: "Bruno Andrade",
+        correo: "bruno.andrade@estud.usfq.edu.ec",
+        semestre: 4,
+      },
+      {
+        id: "id-carla",
+        nombre: "Carla Mena",
+        correo: "carla.mena@estud.usfq.edu.ec",
+        semestre: 7,
+      },
+    ],
+    products: [
+      { id: 18, name: "Oculus quest" },
+      { id: 5, name: "Avenger Steel Baby Stand" },
+      { id: 30, name: "Sony FS5" },
+    ],
+    v_unidades_estudiante: [
+      { id: 182, product_id: 18, unit_number: 2 },
+      { id: 302, product_id: 30, unit_number: 2 },
+    ],
+    kits: [{ id: 4, name: "KIT Sony PXW-Z90V #1" }],
+    spaces: [{ id: 2, name: "Estudio Podcast" }],
+    // Desordenadas a propósito: la API las pide por inicio.
+    reservas: [
+      {
+        id: 43,
+        estudiante_id: "id-bruno",
+        estado: "pendiente",
+        inicio: ec("2026-12-07T10:00"),
+        fin: ec("2026-12-07T12:30"),
+        nota: null,
+      },
+      {
+        id: 41,
+        estudiante_id: "id-bruno",
+        estado: "pendiente",
+        inicio: ec("2026-12-03T09:00"),
+        fin: ec("2026-12-03T13:00"),
+        nota: "Para el corto de Cine II",
+      },
+      {
+        id: 7,
+        estudiante_id: "id-ana",
+        estado: "aprobada",
+        inicio: ec("2026-12-03T13:00"),
+        fin: ec("2026-12-03T15:00"),
+        nota: null,
+      },
+      {
+        id: 42,
+        estudiante_id: "id-carla",
+        estado: "pendiente",
+        inicio: ec("2026-12-03T14:00"),
+        fin: ec("2026-12-04T17:00"),
+        nota: null,
+      },
+    ],
+    reserva_items: [
+      { id: 101, reserva_id: 41, tipo: "unidad", asset_id: 182, cantidad: 1 },
+      { id: 102, reserva_id: 41, tipo: "cantidad", product_id: 5, cantidad: 3 },
+      { id: 103, reserva_id: 42, tipo: "kit", kit_id: 4, cantidad: 1 },
+      { id: 104, reserva_id: 42, tipo: "espacio", space_id: 2, cantidad: 1 },
+      { id: 105, reserva_id: 43, tipo: "unidad", asset_id: 302, cantidad: 1 },
+      { id: 70, reserva_id: 7, tipo: "unidad", asset_id: 182, cantidad: 1 },
+    ],
+  };
+}
+
+// Doble de Supabase: Auth, tablas en memoria (select().eq().in().order()
+// .maybeSingle()) y las RPC `conflictos_reserva` (las filas configuradas por
+// reserva) y `cambiar_estado_reserva` (aplica la transición o devuelve el
+// resultado configurado).
+function crearSupabaseFalso({
+  conflictos = {},
+  cambio = null,
+  falla = null,
+  tablas = tablasBase(),
+} = {}) {
+  const llamadas = { rpc: [], tablas: [] };
+
+  function from(nombre) {
+    assert.ok(nombre in tablas, `tabla inesperada: ${nombre}`);
+    const filtros = [];
+    let orden = null;
+    let columnas = null;
+    const ejecutar = (unica) => {
+      llamadas.tablas.push({ nombre, columnas, filtros: [...filtros], orden });
+      if (falla === nombre)
+        return { data: null, error: { message: `${nombre} falló` } };
+      let filas = tablas[nombre]
+        .filter((f) => filtros.every((cumple) => cumple(f)))
+        .map((f) => ({ ...f }));
+      if (orden) {
+        filas.sort(
+          (a, b) =>
+            (Date.parse(a[orden]) || a[orden]) -
+            (Date.parse(b[orden]) || b[orden]),
+        );
+      }
+      return { data: unica ? (filas[0] ?? null) : filas, error: null };
+    };
+    const c = {
+      select(cols) {
+        columnas = cols;
+        return c;
+      },
+      eq(col, valor) {
+        filtros.push((f) => f[col] === valor);
+        return c;
+      },
+      in(col, valores) {
+        filtros.push((f) => valores.includes(f[col]));
+        return c;
+      },
+      order(col) {
+        orden = col;
+        return c;
+      },
+      maybeSingle: async () => ejecutar(true),
+      then(resolver, rechazar) {
+        return Promise.resolve(ejecutar(false)).then(resolver, rechazar);
+      },
+    };
+    return c;
+  }
+
+  async function rpc(nombre, args) {
+    llamadas.rpc.push({ nombre, args });
+    if (falla === nombre)
+      return { data: null, error: { message: `${nombre} falló` } };
+    if (nombre === "conflictos_reserva") {
+      return { data: conflictos[args.p_reserva_id] ?? [], error: null };
+    }
+    assert.equal(nombre, "cambiar_estado_reserva");
+    if (cambio) return { data: cambio, error: null };
+    const fila = tablas.reservas.find((r) => r.id === args.p_reserva_id);
+    if (!fila) return { data: { ok: false, motivo: "no_existe" }, error: null };
+    if (fila.estado !== "pendiente") {
+      return {
+        data: { ok: false, motivo: "transicion", estado: fila.estado },
+        error: null,
+      };
+    }
+    fila.estado = args.p_nuevo;
+    return { data: { ok: true, estado: args.p_nuevo }, error: null };
+  }
+
+  return {
+    llamadas,
+    tablas,
+    auth: {
+      async getUser(token) {
+        const user = USUARIOS[token];
+        return user
+          ? { data: { user }, error: null }
+          : { data: { user: null }, error: { status: 401, message: "no" } };
+      },
+    },
+    from,
+    rpc,
+  };
+}
+
+async function pedir(supabase, metodo, ruta, token = "token-admin") {
+  const app = crearApp({ supabase, reloj: () => AHORA });
+  const servidor = app.listen(0);
+  try {
+    const { port } = servidor.address();
+    const headers = {};
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const r = await fetch(`http://127.0.0.1:${port}/api${ruta}`, {
+      method: metodo,
+      headers,
+    });
+    return { status: r.status, cuerpo: await r.json() };
+  } finally {
+    servidor.close();
+  }
+}
+
+const bandeja = (supabase, token) =>
+  pedir(supabase, "GET", "/admin/reservas?estado=pendiente", token);
+
+describe("GET /api/admin/reservas?estado=pendiente", () => {
+  test("CA-10.1: tres pendientes por inicio, con estudiante, ítems y fechas", async () => {
+    const supabase = crearSupabaseFalso();
+    const r = await bandeja(supabase);
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.cuerpo.contadores, { pendientes: 3 });
+    assert.deepEqual(
+      r.cuerpo.reservas.map((x) => x.id),
+      [41, 42, 43],
+    );
+    assert.deepEqual(r.cuerpo.reservas[0], {
+      id: 41,
+      estado: "pendiente",
+      inicio: "2026-12-03T14:00:00.000Z",
+      fin: "2026-12-03T18:00:00.000Z",
+      nota: "Para el corto de Cine II",
+      vencida: false,
+      estudiante: {
+        nombre: "Bruno Andrade",
+        correo: "bruno.andrade@estud.usfq.edu.ec",
+        semestre: 4,
+      },
+      items: [
+        { tipo: "unidad", etiqueta: "Oculus quest #2", cantidad: 1 },
+        {
+          tipo: "cantidad",
+          etiqueta: "3 × Avenger Steel Baby Stand",
+          cantidad: 3,
+        },
+      ],
+      conflictos: [],
+    });
+    assert.deepEqual(r.cuerpo.reservas[1].items, [
+      { tipo: "kit", etiqueta: "KIT Sony PXW-Z90V #1", cantidad: 1 },
+      { tipo: "espacio", etiqueta: "Estudio Podcast", cantidad: 1 },
+    ]);
+    assert.equal(r.cuerpo.reservas[1].estudiante.semestre, 7);
+
+    // Pide solo las pendientes, ordenadas por inicio.
+    const consulta = supabase.llamadas.tablas.find(
+      (t) => t.nombre === "reservas",
+    );
+    assert.equal(consulta.orden, "inicio");
+    // Nunca columnas de más del perfil (bloqueos, aviso de privacidad).
+    const perfiles = supabase.llamadas.tablas.filter(
+      (t) => t.nombre === "perfiles" && t.columnas.includes("nombre"),
+    );
+    assert.equal(perfiles.length, 1);
+    assert.equal(perfiles[0].columnas, "id, nombre, correo, semestre");
+  });
+
+  test("CA-10.2: la pendiente que choca trae la etiqueta y el primer nombre", async () => {
+    const supabase = crearSupabaseFalso({
+      conflictos: {
+        41: [{ item_id: 101, reserva_id: 7, estudiante_nombre: "Ana Pérez" }],
+      },
+    });
+    const r = await bandeja(supabase);
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.cuerpo.reservas[0].conflictos, [
+      { etiqueta: "Oculus quest #2", reservaId: 7, estudiante: "Ana" },
+    ]);
+    assert.deepEqual(r.cuerpo.reservas[1].conflictos, []);
+    // Una consulta de choques por pendiente.
+    const pedidas = supabase.llamadas.rpc
+      .filter((c) => c.nombre === "conflictos_reserva")
+      .map((c) => c.args.p_reserva_id)
+      .sort();
+    assert.deepEqual(pedidas, [41, 42, 43]);
+  });
+
+  test("CA-10.3: una pendiente cuyo inicio ya pasó viene vencida y sigue pendiente", async () => {
+    const tablas = tablasBase();
+    tablas.reservas.push({
+      id: 40,
+      estudiante_id: "id-carla",
+      estado: "pendiente",
+      inicio: ec("2026-12-01T09:00"),
+      fin: ec("2026-12-01T12:00"),
+      nota: null,
+    });
+    const r = await bandeja(crearSupabaseFalso({ tablas }));
+    assert.equal(r.status, 200);
+    assert.equal(r.cuerpo.contadores.pendientes, 4);
+    const [primera, segunda] = r.cuerpo.reservas;
+    assert.equal(primera.id, 40);
+    assert.equal(primera.vencida, true);
+    assert.equal(primera.estado, "pendiente");
+    assert.equal(segunda.vencida, false);
+  });
+
+  test("sin pendientes, responde una lista vacía sin consultar más", async () => {
+    const tablas = tablasBase();
+    tablas.reservas = tablas.reservas.filter((x) => x.estado !== "pendiente");
+    const supabase = crearSupabaseFalso({ tablas });
+    const r = await bandeja(supabase);
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.cuerpo, { contadores: { pendientes: 0 }, reservas: [] });
+    assert.equal(supabase.llamadas.rpc.length, 0);
+  });
+
+  test("un estado que no es pendiente, o que falta, responde 400", async () => {
+    for (const ruta of [
+      "/admin/reservas?estado=aprobada",
+      "/admin/reservas",
+      "/admin/reservas?estado=pendiente&estado=aprobada",
+    ]) {
+      const r = await pedir(crearSupabaseFalso(), "GET", ruta);
+      assert.equal(r.status, 400, ruta);
+      assert.equal(r.cuerpo.error, MSG.estado);
+    }
+  });
+
+  test("si Supabase falla, responde 500 con el mensaje genérico", async () => {
+    const original = console.error;
+    console.error = () => {};
+    try {
+      for (const falla of ["reservas", "conflictos_reserva", "products"]) {
+        const r = await bandeja(crearSupabaseFalso({ falla }));
+        assert.equal(r.status, 500, falla);
+        assert.equal(r.cuerpo.error, MSG.inesperado);
+      }
+    } finally {
+      console.error = original;
+    }
+  });
+});
+
+describe("POST /api/admin/reservas/:id/aprobar y /rechazar", () => {
+  for (const [accion, estado] of [
+    ["aprobar", "aprobada"],
+    ["rechazar", "rechazada"],
+  ]) {
+    test(`CA-10.4: ${accion} llama a cambiar_estado_reserva con ${estado} y el id del admin`, async () => {
+      const supabase = crearSupabaseFalso();
+      const r = await pedir(supabase, "POST", `/admin/reservas/41/${accion}`);
+      assert.equal(r.status, 200);
+      const llamada = supabase.llamadas.rpc.find(
+        (c) => c.nombre === "cambiar_estado_reserva",
+      );
+      assert.deepEqual(llamada.args, {
+        p_reserva_id: 41,
+        p_nuevo: estado,
+        p_por: "id-admin",
+      });
+      assert.equal(r.cuerpo.reserva.id, 41);
+      assert.equal(r.cuerpo.reserva.estado, estado);
+      assert.equal(r.cuerpo.reserva.estudiante.nombre, "Bruno Andrade");
+      assert.deepEqual(
+        r.cuerpo.reserva.items.map((i) => i.etiqueta),
+        ["Oculus quest #2", "3 × Avenger Steel Baby Stand"],
+      );
+    });
+  }
+
+  test("RN-21: rechazar no lee ni guarda un motivo", async () => {
+    const supabase = crearSupabaseFalso();
+    const app = crearApp({ supabase, reloj: () => AHORA });
+    const servidor = app.listen(0);
+    try {
+      const { port } = servidor.address();
+      const r = await fetch(
+        `http://127.0.0.1:${port}/api/admin/reservas/41/rechazar`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: "Bearer token-admin",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ motivo: "No hay equipos" }),
+        },
+      );
+      assert.equal(r.status, 200);
+    } finally {
+      servidor.close();
+    }
+    const llamada = supabase.llamadas.rpc.find(
+      (c) => c.nombre === "cambiar_estado_reserva",
+    );
+    assert.deepEqual(Object.keys(llamada.args).sort(), [
+      "p_nuevo",
+      "p_por",
+      "p_reserva_id",
+    ]);
+  });
+
+  test("CA-10.5: con conflicto, aprobar responde 409 con el mensaje del choque y detalles por ítem", async () => {
+    const supabase = crearSupabaseFalso({
+      cambio: {
+        ok: false,
+        motivo: "conflicto",
+        conflictos: [
+          { item_id: 101, reserva_id: 7, estudiante_nombre: "Ana Pérez" },
+        ],
+      },
+    });
+    const r = await pedir(supabase, "POST", "/admin/reservas/41/aprobar");
+    assert.equal(r.status, 409);
+    assert.equal(r.cuerpo.error, MSG.choque);
+    assert.deepEqual(r.cuerpo.detalles, {
+      "unidad-182": "Oculus quest #2 choca con la reserva de Ana.",
+    });
+  });
+
+  for (const accion of ["aprobar", "rechazar"]) {
+    test(`CA-10.6: ${accion} una reserva que ya no está pendiente responde 409`, async () => {
+      const r = await pedir(
+        crearSupabaseFalso(),
+        "POST",
+        `/admin/reservas/7/${accion}`,
+      );
+      assert.equal(r.status, 409);
+      assert.equal(r.cuerpo.error, MSG.yaNoPendiente);
+    });
+
+    test(`CA-10.6: ${accion} con un id inexistente o que no es entero responde 404`, async () => {
+      for (const id of ["999", "abc", "0", "1.5"]) {
+        const supabase = crearSupabaseFalso();
+        const r = await pedir(
+          supabase,
+          "POST",
+          `/admin/reservas/${id}/${accion}`,
+        );
+        assert.equal(r.status, 404, id);
+        assert.equal(r.cuerpo.error, MSG.noExiste);
+        if (id !== "999") {
+          assert.equal(supabase.llamadas.rpc.length, 0, id);
+        }
+      }
+    });
+  }
+});
+
+describe("solo el admin", () => {
+  const rutas = [
+    ["GET", "/admin/reservas?estado=pendiente"],
+    ["POST", "/admin/reservas/41/aprobar"],
+    ["POST", "/admin/reservas/41/rechazar"],
+  ];
+
+  test("CA-10.7: un estudiante con sesión recibe 403 en la bandeja, aprobar y rechazar", async () => {
+    for (const [metodo, ruta] of rutas) {
+      const supabase = crearSupabaseFalso();
+      const r = await pedir(supabase, metodo, ruta, "token-ana");
+      assert.equal(r.status, 403, ruta);
+      assert.equal(r.cuerpo.error, MSG.admin);
+      assert.equal(supabase.llamadas.rpc.length, 0, ruta);
+    }
+  });
+
+  test("sin sesión, 401", async () => {
+    for (const [metodo, ruta] of rutas) {
+      const r = await pedir(crearSupabaseFalso(), metodo, ruta, null);
+      assert.equal(r.status, 401, ruta);
+      assert.equal(r.cuerpo.error, MSG.sesion);
+    }
+  });
+});

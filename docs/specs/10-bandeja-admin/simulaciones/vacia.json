@@ -1,0 +1,13 @@
+[
+  {
+    "url": "**/api/admin/reservas?estado=pendiente",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 0
+      },
+      "reservas": []
+    }
+  }
+]
