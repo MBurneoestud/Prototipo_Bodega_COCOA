@@ -1267,3 +1267,103 @@
     display: table;
   }
 }
+
+/* ------------------------------------------------- Mis reservas (Spec 12) */
+.barra-superior__enlace--activo {
+  font-weight: 700;
+}
+
+/* Pares de color de los estados (DESIGN.md, «Estados de una reserva»). */
+.estado-reserva--aprobada {
+  color: var(--estado-aprobada);
+  background: var(--estado-aprobada-fondo);
+  border: 1px solid var(--estado-aprobada);
+}
+
+.estado-reserva--retirada {
+  color: var(--estado-retirada);
+  background: var(--estado-retirada-fondo);
+  border: 1px solid var(--estado-retirada);
+}
+
+.estado-reserva--devuelta,
+.estado-reserva--cancelada {
+  color: var(--estado-cerrada);
+  background: var(--estado-cerrada-fondo);
+  border: 1px solid var(--estado-cerrada);
+}
+
+.estado-reserva--rechazada,
+.estado-reserva--no-retirada {
+  color: var(--color-texto);
+  background: var(--color-error-fondo);
+  border: 1px solid var(--color-error-borde);
+}
+
+.tarjetas-reserva {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+}
+
+.tarjeta-reserva {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  padding: var(--espacio-4);
+  border: 1px solid var(--color-superficie);
+  border-radius: var(--radio-tarjeta);
+}
+
+.tarjeta-reserva p {
+  margin: 0;
+}
+
+.tarjeta-reserva__rango {
+  font-weight: 700;
+}
+
+.tarjeta-reserva__items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tarjeta-reserva__nota {
+  color: var(--color-texto-secundario);
+  overflow-wrap: anywhere;
+}
+
+/* Aviso del límite (CA-3.6.4): gris, encima del botón. */
+.tarjeta-reserva .tarjeta-reserva__limite {
+  margin-top: var(--espacio-2);
+  font-size: var(--texto-minimo);
+  color: var(--color-texto-secundario);
+}
+
+.tarjeta-reserva__boton {
+  margin-top: var(--espacio-2);
+}
+
+/* Confirmar en la misma tarjeta: recuadro gris con la pregunta, el botón
+   primario y el enlace «No». */
+.confirmar-cancelacion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  margin-top: var(--espacio-2);
+  padding: var(--espacio-4);
+  background: var(--color-superficie);
+  border-radius: var(--radio-tarjeta);
+}
+
+.confirmar-cancelacion .confirmar-cancelacion__pregunta {
+  font-weight: 700;
+}
+
+.confirmar-cancelacion__no {
+  align-self: center;
+}

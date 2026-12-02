@@ -5,6 +5,86 @@ const { validarSolicitud, revisarItems } = require("../dominio/solicitud");
 const { leerCalendario, datosDe, COLUMNAS } = require("./catalogo");
 const { avisar } = require("../correos/avisar");
 const { nuevaSolicitud } = require("../correos/plantillas");
+const {
+  limiteCancelacion,
+  puedeCancelar,
+  ordenarMisReservas,
+  transicionValida,
+} = require("../dominio/reservas");
+const { idValido, etiquetasDeItems } = require("../dominio/bandeja");
+const { leerNombres } = require("./adminReservas");
+
+// «Mis reservas» y cancelar (Spec 12; HU-3.5, HU-3.6; RN-16, RN-22, S10).
+//   GET  /api/reservas                solo las del estudiante de la sesión
+//   POST /api/reservas/:id/cancelar   hasta 1 h antes del inicio
+// La API usa la clave secreta, así que cada consulta filtra por
+// `estudiante_id` (CA-3.5.2). Cancelar no envía correo (alcance 25: después).
+
+const MENSAJES_MIAS = {
+  admin: "Solo los estudiantes tienen reservas.",
+  noExiste: "No encontramos esa reserva.",
+  estado: "Esta reserva ya no se puede cancelar.",
+  limite:
+    "Ya no puedes cancelar esta reserva desde el sistema. Habla con la bodega.",
+};
+
+const COLUMNAS_MIA = "id, estudiante_id, estado, inicio, fin, nota";
+const COLUMNAS_ITEM_MIA =
+  "id, reserva_id, tipo, asset_id, product_id, kit_id, space_id, cantidad";
+
+function soloEstudiante(req, _res, next) {
+  if (req.usuario.rol !== "estudiante")
+    throw new ErrorApi(403, MENSAJES_MIAS.admin);
+  next();
+}
+
+// Filas de `reservas` en el formato de «Mis reservas», con sus ítems y etiquetas.
+async function completarMias(supabase, filas, ahora) {
+  if (filas.length === 0) return [];
+  const items = datosDe(
+    await supabase
+      .from("reserva_items")
+      .select(COLUMNAS_ITEM_MIA)
+      .in(
+        "reserva_id",
+        filas.map((f) => f.id),
+      )
+      .order("id"),
+    "los ítems de las reservas",
+  );
+  const nombres = await leerNombres(supabase, items);
+  return filas.map((fila) => {
+    const suyos = items.filter((it) => it.reserva_id === fila.id);
+    const etiquetas = etiquetasDeItems(suyos, nombres);
+    return {
+      id: fila.id,
+      estado: fila.estado,
+      inicio: new Date(fila.inicio).toISOString(),
+      fin: new Date(fila.fin).toISOString(),
+      nota: fila.nota ?? null,
+      items: suyos.map((item, i) => ({
+        tipo: item.tipo,
+        etiqueta: etiquetas[i],
+        cantidad: item.cantidad,
+      })),
+      cancelable: puedeCancelar(fila, ahora),
+      cancelarHasta: limiteCancelacion(fila.inicio).toISOString(),
+    };
+  });
+}
+
+// La reserva `id` si es del estudiante; si no, null (404, sin decir si existe).
+async function leerMia(supabase, id, estudianteId) {
+  return datosDe(
+    await supabase
+      .from("reservas")
+      .select(COLUMNAS_MIA)
+      .eq("id", id)
+      .eq("estudiante_id", estudianteId)
+      .maybeSingle(),
+    "la reserva",
+  );
+}
 
 // Solicitud de reserva del estudiante (Spec 09; HU-3.4, CA-2.4.3).
 //   POST /api/reservas   { inicio, fin, nota, clave, items: [{ tipo, id, cantidad }] }
@@ -97,6 +177,68 @@ async function buscarPorClave(supabase, estudianteId, clave) {
 
 function rutasReservas() {
   const router = express.Router();
+
+  router.get("/", requerirSesion, soloEstudiante, async (req, res) => {
+    const { supabase, reloj } = req.app.locals;
+    const ahora = reloj();
+    const filas = datosDe(
+      await supabase
+        .from("reservas")
+        .select(COLUMNAS_MIA)
+        .eq("estudiante_id", req.usuario.id),
+      "tus reservas",
+    );
+    const reservas = await completarMias(supabase, filas, ahora);
+    res.json({ reservas: ordenarMisReservas(reservas, ahora) });
+  });
+
+  router.post(
+    "/:id/cancelar",
+    requerirSesion,
+    soloEstudiante,
+    async (req, res) => {
+      const { supabase, reloj } = req.app.locals;
+      const id = idValido(req.params.id);
+      if (id === null) throw new ErrorApi(404, MENSAJES_MIAS.noExiste);
+
+      const fila = await leerMia(supabase, id, req.usuario.id);
+      if (!fila) throw new ErrorApi(404, MENSAJES_MIAS.noExiste);
+      if (!transicionValida(fila.estado, "cancelada")) {
+        throw new ErrorApi(409, MENSAJES_MIAS.estado);
+      }
+      if (!puedeCancelar(fila, reloj())) {
+        throw new ErrorApi(409, MENSAJES_MIAS.limite);
+      }
+
+      const resultado = datosDe(
+        await supabase.rpc("cambiar_estado_reserva", {
+          p_reserva_id: id,
+          p_nuevo: "cancelada",
+          p_por: req.usuario.id,
+        }),
+        "el cambio de estado",
+      );
+      if (!resultado?.ok) {
+        if (resultado?.motivo === "no_existe") {
+          throw new ErrorApi(404, MENSAJES_MIAS.noExiste);
+        }
+        // El admin la cambió entre la lectura y la cancelación.
+        if (resultado?.motivo === "transicion") {
+          throw new ErrorApi(409, MENSAJES_MIAS.estado);
+        }
+        throw new Error(
+          `cambiar_estado_reserva respondió algo inesperado: ${resultado?.motivo}`,
+        );
+      }
+
+      const [reserva] = await completarMias(
+        supabase,
+        [{ ...fila, estado: "cancelada" }],
+        reloj(),
+      );
+      res.json({ reserva });
+    },
+  );
 
   router.post("/", requerirSesion, async (req, res) => {
     const { supabase, reloj } = req.app.locals;

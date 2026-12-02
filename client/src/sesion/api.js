@@ -100,3 +100,11 @@ export const aprobarReserva = (token, id) =>
 
 export const rechazarReserva = (token, id) =>
   pedir(rutaReserva(id, "rechazar"), token, { method: "POST" });
+
+// «Mis reservas» y cancelar (Spec 12).
+export const pedirMisReservas = (token) => pedir("/api/reservas", token);
+
+export const cancelarReserva = (token, id) =>
+  pedir(`/api/reservas/${encodeURIComponent(id)}/cancelar`, token, {
+    method: "POST",
+  });

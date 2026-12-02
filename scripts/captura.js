@@ -38,7 +38,12 @@
 //
 // --clic busca primero un botón, enlace o pestaña con ese nombre exacto y, si no
 // hay, uno cuyo nombre lo contenga: «jue 3 dic» elige el día y no el campo
-// «Retiro jue 3 dic · 13:00» (Spec 08).
+// «Retiro jue 3 dic · 13:00» (Spec 08). Con « @n» al final elige la n-ésima
+// coincidencia: --clic "Cancelar reserva @2" toca el segundo botón (Spec 12).
+//
+// --reloj <ISO 8601> fija la hora del navegador (page.clock), por ejemplo
+// --reloj 2026-12-01T10:00:00-05:00, para que «hoy» y los límites de
+// cancelación salgan como en los wireframes (Spec 12).
 
 const fs = require("node:fs");
 const { chromium } = require("playwright");
@@ -54,6 +59,7 @@ const opciones = {
   simulaciones: [],
   locales: [],
   pasos: [],
+  reloj: null,
 };
 for (let i = 0; i < args.length; i += 2) {
   const [clave, valor] = [args[i], args[i + 1]];
@@ -63,6 +69,7 @@ for (let i = 0; i < args.length; i += 2) {
   } else if (clave === "--url") opciones.url = valor;
   else if (clave === "--sesion") opciones.sesion = valor;
   else if (clave === "--idioma") opciones.idioma = valor;
+  else if (clave === "--reloj") opciones.reloj = new Date(valor);
   else if (clave === "--ancho") opciones.ancho = Number(valor);
   else if (clave === "--alto") opciones.alto = Number(valor);
   else if (clave === "--salida") opciones.salida = valor;
@@ -108,6 +115,7 @@ if (!opciones.salida) throw new Error("Falta --salida <archivo.png>");
       simulada.veces ? { times: simulada.veces } : undefined,
     );
   }
+  if (opciones.reloj) await pagina.clock.setFixedTime(opciones.reloj);
   if (opciones.locales.length > 0) {
     await pagina.addInitScript((pares) => {
       if (sessionStorage.getItem("captura.local")) return;
@@ -127,19 +135,24 @@ if (!opciones.salida) throw new Error("Falta --salida <archivo.png>");
         window.dispatchEvent(new PopStateEvent("popstate"));
       }, paso.valor);
     } else if (paso.tipo === "clic") {
+      const conIndice = / @(\d+)$/.exec(paso.valor);
+      const nombre = conIndice
+        ? paso.valor.slice(0, conIndice.index)
+        : paso.valor;
+      const indice = conIndice ? Number(conIndice[1]) - 1 : 0;
       const porRol = (exact) =>
         pagina
-          .getByRole("button", { name: paso.valor, exact })
-          .or(pagina.getByRole("link", { name: paso.valor, exact }))
-          .or(pagina.getByRole("tab", { name: paso.valor, exact }));
+          .getByRole("button", { name: nombre, exact })
+          .or(pagina.getByRole("link", { name: nombre, exact }))
+          .or(pagina.getByRole("tab", { name: nombre, exact }));
       const exacto = porRol(true);
       const parecido = porRol(false);
       const objetivo =
         (await exacto.count()) > 0
-          ? exacto.first()
+          ? exacto.nth(indice)
           : (await parecido.count()) > 0
-            ? parecido.first()
-            : pagina.getByText(paso.valor).first();
+            ? parecido.nth(indice)
+            : pagina.getByText(nombre).nth(indice);
       await objetivo.click();
     } else {
       const [etiqueta, ...resto] = paso.valor.split("=");

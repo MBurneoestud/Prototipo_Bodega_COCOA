@@ -78,16 +78,22 @@ export function MensajeCarga({ children }) {
 }
 
 // Barra negra con el logo reducido. «Mis reservas» solo para el estudiante
-// que ya puede usar el catálogo.
-export function BarraSuperior({ misReservas = false }) {
+// que ya puede usar el catálogo. `activa`: en «Mis reservas» el enlace va en
+// negrita y subrayado, como los del panel (DD-10; Spec 12).
+export function BarraSuperior({ misReservas = false, activa = false }) {
   return (
     <header className="barra-superior">
       <p className="barra-superior__nombre">{texto("barra.logo")}</p>
       {misReservas && (
         <nav>
           <a
-            className="barra-superior__enlace"
+            className={
+              activa
+                ? "barra-superior__enlace barra-superior__enlace--activo"
+                : "barra-superior__enlace"
+            }
             href="/mis-reservas"
+            aria-current={activa ? "page" : undefined}
             onClick={alHacerClic}
           >
             {texto("barra.misReservas")}

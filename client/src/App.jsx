@@ -17,6 +17,7 @@ import { Fechas } from "./pantallas/Fechas.jsx";
 import { Catalogo } from "./pantallas/Catalogo.jsx";
 import { Revisar } from "./pantallas/Revisar.jsx";
 import { Enviada } from "./pantallas/Enviada.jsx";
+import { MisReservas } from "./pantallas/MisReservas.jsx";
 import { Cuentas } from "./pantallas/Cuentas.jsx";
 import { CrearClave } from "./pantallas/CrearClave.jsx";
 import { Recuperar } from "./pantallas/Recuperar.jsx";
@@ -160,6 +161,8 @@ export default function App() {
       return <Revisar />;
     case "enviada":
       return <Enviada />;
+    case "misReservas":
+      return <MisReservas />;
     case "solicitudes":
       return <Solicitudes />;
     case "cuentas":

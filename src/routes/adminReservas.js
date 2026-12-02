@@ -252,4 +252,5 @@ function rutasAdminReservas() {
   return router;
 }
 
-module.exports = { rutasAdminReservas };
+// `leerNombres` también lo usa «Mis reservas» (Spec 12) para las etiquetas.
+module.exports = { rutasAdminReservas, leerNombres };

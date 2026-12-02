@@ -107,6 +107,34 @@ export default {
   "enviada.fechas": "Fechas",
   "enviada.nota": "Nota para la bodega",
   "enviada.otra": "Hacer otra reserva",
+  "enviada.verMias": "Ver mis reservas",
+
+  // Mis reservas (Spec 12)
+  "misReservas.titulo": "Mis reservas",
+  "misReservas.cargando": "Buscando tus reservas…",
+  "misReservas.vacia": "Todavía no tienes reservas.",
+  "misReservas.hacerReserva": "Hacer una reserva",
+  "misReservas.anteriores": "Reservas anteriores",
+  "misReservas.nota": "Nota: {nota}",
+  "misReservas.limiteHoy":
+    "Puedes cancelar hasta las {hora}, una hora antes de que empiece tu reserva.",
+  "misReservas.limiteOtroDia":
+    "Puedes cancelar hasta el {dia} a las {hora}, una hora antes de que empiece tu reserva.",
+  "misReservas.cancelar": "Cancelar reserva",
+  "misReservas.yaNoDisponible": "Cancelar · ya no disponible",
+  "misReservas.confirmar": "¿Cancelar esta reserva?",
+  "misReservas.si": "Sí, cancelar",
+  "misReservas.cancelando": "Cancelando…",
+  "misReservas.no": "No",
+  "misReservas.cancelada": "Cancelaste tu reserva del {fecha}.",
+  // Estados de una reserva: textos exactos de DESIGN.md (RN-16).
+  "misReservas.estado.pendiente": "Pendiente de aprobación",
+  "misReservas.estado.aprobada": "Aprobada",
+  "misReservas.estado.rechazada": "Rechazada",
+  "misReservas.estado.retirada": "Retirada",
+  "misReservas.estado.devuelta": "Devuelta",
+  "misReservas.estado.no retirada": "No retirada",
+  "misReservas.estado.cancelada": "Cancelada",
 
   // Fecha corta (DESIGN.md, «Datos y textos»): «mar 1 dic».
   "fecha.corta": "{dia} {numero} {mes}",

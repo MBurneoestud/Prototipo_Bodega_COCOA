@@ -54,5 +54,6 @@ export function resolverRuta(ruta, sesion) {
   if (ruta === "/catalogo") return { pantalla: "catalogo" };
   if (ruta === "/revisar") return { pantalla: "revisar" };
   if (ruta === "/enviada") return { pantalla: "enviada" };
+  if (ruta === "/mis-reservas") return { pantalla: "misReservas" };
   return { redirigir: destinoDeSesion(sesion) };
 }
