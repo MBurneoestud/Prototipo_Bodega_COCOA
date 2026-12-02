@@ -18,7 +18,7 @@ Sistema web para que los estudiantes de la USFQ reserven equipos, kits y espacio
 - `client/`: frontend React + Vite.
 - `supabase/migrations/`: migraciones SQL propias, numeradas (`001_…`, `002_…`).
 - `catalogo_demo_estudiantes/`: catálogo demo del profesor (SQL, CSV y fotos). **Solo lectura.**
-- `docs/prd/`: PRD. `docs/fuentes/`: fuentes del cliente. `docs/diseno/`: brand board.
+- `docs/prd/`: PRD. `docs/fuentes/`: fuentes del cliente. `docs/visitas/`: una copia por visita al cliente (`AAAA-MM-DD.md`), con sus comentarios y la transcripción. `docs/diseno/`: brand board.
 - `supabase/verificaciones/`: consultas que comprueban los criterios de cada migración (se ejecutan con el MCP de Supabase).
 - `docs/backlog/`: épicas e historias de usuario con sus criterios.
 - `docs/tablero/tarjetas.md`: tarjetas que `/tablero` carga en Trello (las specs, antes de implementarse).
