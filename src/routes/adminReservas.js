@@ -11,6 +11,12 @@ const {
   mensajeConflicto,
   detallesConflicto,
 } = require("../dominio/bandeja");
+const { avisar } = require("../correos/avisar");
+const {
+  aprobadaEstudiante,
+  aprobadaAdmin,
+  rechazadaEstudiante,
+} = require("../correos/plantillas");
 
 // Bandeja del admin: /api/admin/reservas (Spec 10; HU-4.1, HU-4.3).
 //   GET  /?estado=pendiente   pendientes por inicio, con sus choques (S35)
@@ -192,6 +198,23 @@ function cambiarEstado(nuevo) {
     const leida = await leerReserva(supabase, id, reloj());
     if (!leida) throw new ErrorApi(404, MENSAJES.noExiste);
     res.json({ reserva: leida.reserva });
+
+    // Correos en segundo plano, solo tras un `ok` (Spec 11; RN-36, RN-21).
+    const { correosAdmin, correoSeguridad } = req.app.locals;
+    const reserva = leida.reserva;
+    const tipo = nuevo === "aprobada" ? "aprobación" : "rechazo";
+    avisar(req.app.locals, tipo, () => {
+      const alEstudiante = reserva.estudiante.correo;
+      if (nuevo === "rechazada") {
+        return [{ para: alEstudiante, ...rechazadaEstudiante({ reserva }) }];
+      }
+      const alAdmin = aprobadaAdmin({ reserva });
+      return [
+        { para: alEstudiante, ...aprobadaEstudiante({ reserva }) },
+        { para: correosAdmin, ...alAdmin },
+        { para: correoSeguridad, ...alAdmin },
+      ];
+    });
   };
 }
 

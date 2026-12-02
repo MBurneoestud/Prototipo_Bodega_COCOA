@@ -3,6 +3,8 @@ const { ErrorApi } = require("../errores");
 const { requerirSesion } = require("../sesion");
 const { validarSolicitud, revisarItems } = require("../dominio/solicitud");
 const { leerCalendario, datosDe, COLUMNAS } = require("./catalogo");
+const { avisar } = require("../correos/avisar");
+const { nuevaSolicitud } = require("../correos/plantillas");
 
 // Solicitud de reserva del estudiante (Spec 09; HU-3.4, CA-2.4.3).
 //   POST /api/reservas   { inicio, fin, nota, clave, items: [{ tipo, id, cantidad }] }
@@ -155,6 +157,29 @@ function rutasReservas() {
       revision.etiquetas,
     );
     res.status(201).json({ reserva });
+
+    // Aviso a los admins (RN-35, CA-5.1.1), en segundo plano: si falla, la
+    // reserva ya está creada (CA-5.1.2). Con una clave repetida no se llega aquí.
+    const { urlCliente, correosAdmin } = req.app.locals;
+    avisar(req.app.locals, "nueva solicitud", async () => {
+      const estudiante = datosDe(
+        await supabase
+          .from("perfiles")
+          .select("nombre, correo, semestre")
+          .eq("id", req.usuario.id)
+          .maybeSingle(),
+        "el perfil del estudiante",
+      );
+      return [
+        {
+          para: correosAdmin,
+          ...nuevaSolicitud({
+            reserva: { ...reserva, estudiante: estudiante ?? {} },
+            urlCliente,
+          }),
+        },
+      ];
+    });
   });
 
   return router;
