@@ -1,0 +1,181 @@
+// Plantillas de los correos de la reserva (Spec 11; HU-5.1, HU-5.2, HU-5.3).
+// Funciones puras: reciben la reserva en el formato de la API (fechas ISO en
+// UTC) y devuelven { asunto, texto }. Fechas y horas en hora de Ecuador (S36,
+// CA-5.2.4) con Intl; los nombres de días y meses salen de las tablas de abajo,
+// para no depender de los datos de idioma del servidor. Horas en 24 h.
+// Solo en español hasta el alcance 32 (PRD §7, «Recorte del primer avance»).
+
+const ZONA = "America/Guayaquil";
+
+const DIAS = [
+  "domingo",
+  "lunes",
+  "martes",
+  "miércoles",
+  "jueves",
+  "viernes",
+  "sábado",
+];
+const DIAS_CORTOS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
+const MESES = [
+  "enero",
+  "febrero",
+  "marzo",
+  "abril",
+  "mayo",
+  "junio",
+  "julio",
+  "agosto",
+  "septiembre",
+  "octubre",
+  "noviembre",
+  "diciembre",
+];
+const MESES_CORTOS = [
+  "ene",
+  "feb",
+  "mar",
+  "abr",
+  "may",
+  "jun",
+  "jul",
+  "ago",
+  "sep",
+  "oct",
+  "nov",
+  "dic",
+];
+
+const formatoEcuador = new Intl.DateTimeFormat("en-US", {
+  timeZone: ZONA,
+  year: "numeric",
+  month: "numeric",
+  day: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+// Partes de la fecha en Ecuador: { anio, mes (1-12), dia, diaSemana (0-6), hora }.
+function enEcuador(iso) {
+  const partes = Object.fromEntries(
+    formatoEcuador
+      .formatToParts(new Date(iso))
+      .map(({ type, value }) => [type, value]),
+  );
+  const anio = Number(partes.year);
+  const mes = Number(partes.month);
+  const dia = Number(partes.day);
+  // El día de la semana de esa fecha de calendario (no depende de la zona).
+  const diaSemana = new Date(Date.UTC(anio, mes - 1, dia)).getUTCDay();
+  return { anio, mes, dia, diaSemana, hora: `${partes.hour}:${partes.minute}` };
+}
+
+// «jueves 3 de diciembre»
+function fechaLarga(iso) {
+  const f = enEcuador(iso);
+  return `${DIAS[f.diaSemana]} ${f.dia} de ${MESES[f.mes - 1]}`;
+}
+
+// «jue 3 dic · 09:00»
+function fechaCortaConHora(iso) {
+  const f = enEcuador(iso);
+  return `${DIAS_CORTOS[f.diaSemana]} ${f.dia} ${MESES_CORTOS[f.mes - 1]} · ${f.hora}`;
+}
+
+const hora = (iso) => enEcuador(iso).hora;
+
+// «jue 3 dic · 09:00 – vie 4 dic · 17:00»
+const rango = ({ inicio, fin }) =>
+  `${fechaCortaConHora(inicio)} – ${fechaCortaConHora(fin)}`;
+
+const lineasItems = (items) => items.map((it) => `- ${it.etiqueta}`).join("\n");
+
+const nombreDe = (reserva) => reserva.estudiante?.nombre ?? "un estudiante";
+
+function datosEstudiante(estudiante = {}) {
+  return [
+    `Estudiante: ${estudiante.nombre ?? "—"}`,
+    `Correo: ${estudiante.correo ?? "—"}`,
+    `Semestre: ${estudiante.semestre ?? "—"}`,
+  ].join("\n");
+}
+
+// «Oculus quest #2», «Oculus quest #2 y 1 ítem más», «… y 2 ítems más».
+function loReservado(items) {
+  const [primero, ...resto] = items;
+  if (resto.length === 0) return primero.etiqueta;
+  const mas = resto.length === 1 ? "1 ítem más" : `${resto.length} ítems más`;
+  return `${primero.etiqueta} y ${mas}`;
+}
+
+// Al admin, por cada solicitud nueva (CA-5.1.1).
+function nuevaSolicitud({ reserva, urlCliente }) {
+  const nota = reserva.nota?.trim() ? reserva.nota.trim() : "Sin nota";
+  return {
+    asunto: `Nueva solicitud de ${nombreDe(reserva)} · ${rango(reserva)}`,
+    texto: [
+      "Hay una solicitud de reserva nueva, pendiente de aprobación.",
+      "",
+      datosEstudiante(reserva.estudiante),
+      "",
+      `Fechas: ${rango(reserva)}`,
+      "",
+      "Ítems:",
+      lineasItems(reserva.items),
+      "",
+      `Nota: ${nota}`,
+      "",
+      `Revísala en el panel: ${urlCliente}/admin/solicitudes`,
+    ].join("\n"),
+  };
+}
+
+// Al estudiante, al aprobar (CA-5.2.1, DD-06: sin artículo antes del ítem).
+function aprobadaEstudiante({ reserva }) {
+  return {
+    asunto: "Tu reserva está aprobada",
+    texto: [
+      `Tu reserva de ${loReservado(reserva.items)} está aprobada. ` +
+        `Retírala el ${fechaLarga(reserva.inicio)} desde las ${hora(reserva.inicio)}.`,
+      "",
+      lineasItems(reserva.items),
+      "",
+      `Devuélvela el ${fechaLarga(reserva.fin)} hasta las ${hora(reserva.fin)}.`,
+    ].join("\n"),
+  };
+}
+
+// Al admin y a seguridad, al aprobar (RN-36; sin PDF ni Excel, recorte del 2 dic).
+function aprobadaAdmin({ reserva }) {
+  return {
+    asunto: `Reserva aprobada · ${nombreDe(reserva)} · ${rango(reserva)}`,
+    texto: [
+      "Se aprobó esta reserva.",
+      "",
+      datosEstudiante(reserva.estudiante),
+      "",
+      `Fechas: ${rango(reserva)}`,
+      "",
+      "Ítems:",
+      lineasItems(reserva.items),
+    ].join("\n"),
+  };
+}
+
+// Al estudiante, al rechazar. Sin motivo (RN-21).
+function rechazadaEstudiante({ reserva }) {
+  return {
+    asunto: "Tu solicitud no fue aprobada",
+    texto:
+      `Tu solicitud de reserva del ${fechaLarga(reserva.inicio)} desde las ` +
+      `${hora(reserva.inicio)} no fue aprobada. Si tienes dudas, habla con la bodega.`,
+  };
+}
+
+module.exports = {
+  nuevaSolicitud,
+  aprobadaEstudiante,
+  aprobadaAdmin,
+  rechazadaEstudiante,
+};

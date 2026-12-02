@@ -13,10 +13,15 @@ const URL_CLIENTE_POR_DEFECTO = "http://localhost:5173";
 // `reloj` (opcional) da la hora actual; los tests lo fijan para no depender del día.
 // `urlCliente` es la URL del frontend, para los enlaces de los correos (Spec 04).
 // `rutasExtra` (opcional) es un router que se monta bajo /api; lo usan los tests.
+// `correo` (opcional, Spec 11) expone `enviar`; sin él no se envían correos.
+// `correosAdmin` (lista) y `correoSeguridad` son los destinatarios de los avisos.
 function crearApp({
   supabase,
   reloj = () => new Date(),
   urlCliente = URL_CLIENTE_POR_DEFECTO,
+  correo = null,
+  correosAdmin = [],
+  correoSeguridad = null,
   rutasExtra,
 } = {}) {
   const app = express();
@@ -24,6 +29,10 @@ function crearApp({
   app.locals.supabase = supabase;
   app.locals.reloj = reloj;
   app.locals.urlCliente = urlCliente.replace(/\/+$/, "");
+  app.locals.correo = correo;
+  app.locals.correosAdmin = correosAdmin;
+  app.locals.correoSeguridad = correoSeguridad;
+  app.locals.correosEnCurso = new Set();
 
   app.use(express.json());
 
