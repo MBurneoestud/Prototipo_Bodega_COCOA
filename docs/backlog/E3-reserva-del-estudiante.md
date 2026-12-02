@@ -226,3 +226,28 @@ Como estudiante, quiero leer las políticas básicas antes de enviar, para saber
   DADO la página de políticas,
   CUANDO el estudiante la lee,
   ENTONCES encuentra el horario de retiro y devolución, que no se atiende fines de semana ni feriados, la cancelación hasta 1 h antes, la espera de 30 min por un no retiro y la regla de 1 día de retraso = 2 semanas sin sistema.
+
+### HU-3.8 · Buscar en el catálogo
+Como estudiante, quiero buscar un equipo por su nombre, para encontrarlo sin recorrer todas las pestañas.
+
+- **Estado:** refinada. **Prioridad:** idea del equipo, no del cliente (S59, D9); el cliente la valida. Después del primer avance.
+- **Alcance:** 6, 7. **Supuestos:** S17, S59. **Decisiones:** DD-11, DD-12; dónde va el campo se define con sus wireframes (DESIGN.md, «Pendientes»).
+
+**Criterios de aceptación:**
+
+- **CA-3.8.1 · Buscar por nombre**
+  DADO el catálogo de `jue 3 dic · 10:00 – 13:00`,
+  CUANDO el estudiante escribe «tascam»,
+  ENTONCES ve solo los productos, kits y espacios cuyo nombre contiene ese texto, sin importar mayúsculas ni tildes, de todas las pestañas.
+- **CA-3.8.2 · Respeta las fechas**
+  DADO la búsqueda «sony» con una unidad ocupada por una aprobada,
+  CUANDO el estudiante ve los resultados,
+  ENTONCES cada unidad se muestra con el mismo estado que en su pestaña («en uso», «mant.»), y las dañadas o extraviadas no aparecen (RN-28).
+- **CA-3.8.3 · Sin resultados**
+  DADO una búsqueda que no coincide con nada,
+  CUANDO el estudiante la escribe,
+  ENTONCES ve un mensaje que dice que no hay equipos con ese nombre en sus fechas y cómo volver al catálogo completo.
+- **CA-3.8.4 · Volver al catálogo**
+  DADO una búsqueda con resultados,
+  CUANDO el estudiante borra el texto,
+  ENTONCES vuelve a la pestaña en la que estaba, y el carrito no cambia.

@@ -968,12 +968,22 @@ Se vio en la URL pública el 2 dic 2026:
 ## HU-1.5 · Cerrar sesión
 Lista: Backlog
 
-E1 · Cuentas y acceso. Criterios CA-1.5.1 a CA-1.5.4 en `docs/backlog/E1-cuentas-y-acceso.md`. Después del 2 dic: se encontró al preparar la demo (sin «Salir», una sesión iniciada no deja volver a «Entra a la bodega» sin borrar los datos del navegador). Toca la barra superior y la del panel: falta el texto y el lugar del enlace en DESIGN.md.
+E1 · Cuentas y acceso. Criterios CA-1.5.1 a CA-1.5.4 en `docs/backlog/E1-cuentas-y-acceso.md`. Después del 2 dic: se encontró al preparar la demo (sin «Salir», una sesión iniciada no deja volver a «Entra a la bodega» sin borrar los datos del navegador). Toca la barra superior y la del panel. Decisión del equipo en S61; falta el lugar del enlace en DESIGN.md.
+
+## HU-1.6 · Registrar la carrera y el nivel del estudiante
+Lista: Backlog
+
+E1 · Cuentas y acceso. Criterios CA-1.6.1 a CA-1.6.5 en `docs/backlog/E1-cuentas-y-acceso.md`. Pedido del cliente en la demo del 2 dic (D2, RN-47): carrera al crear la cuenta y, solo para Cine, nivel de conocimiento de 1 a 3, solo en el formulario del admin. Amplía la Spec 04. Falta la lista de carreras (S56). Tiene pantallas: pasa por `/wireframes`.
+
+## HU-1.7 · Acciones de Cuentas en celulares angostos
+Lista: Backlog
+
+E1 · Cuentas y acceso. Criterios CA-1.7.1 y CA-1.7.2 en `docs/backlog/E1-cuentas-y-acceso.md`. Pedido del cliente en la demo del 2 dic (D6, DD-13): «Dar de baja» debajo de «Bloquear» cuando no caben en una línea. Prioridad baja: solo pasa por debajo de unos 325 px.
 
 ## HU-2.2 · Mantener productos y unidades
 Lista: Backlog
 
-E2 · Catálogo e inventario. Criterios CA-2.2.1 a CA-2.2.6 en `docs/backlog/E2-catalogo-e-inventario.md`. Sale del 2 dic (PRD §7, «Recorte del primer avance»). Tiene pantallas: pasa por `/wireframes`.
+E2 · Catálogo e inventario. Criterios CA-2.2.1 a CA-2.2.9 en `docs/backlog/E2-catalogo-e-inventario.md`. Sale del 2 dic (PRD §7, «Recorte del primer avance»). En la demo del 2 dic, el cliente la pidió con un formulario como el de Cuentas, con foto, nivel y número de unidades, y no con un Excel externo (D3, S46, S55). Tiene pantallas: pasa por `/wireframes`.
 
 ## HU-2.3 · Mantener kits
 Lista: Backlog
@@ -988,12 +998,17 @@ E2 · Catálogo e inventario. Criterios CA-2.4.1 a CA-2.4.4 en `docs/backlog/E2-
 ## HU-2.6 · Configurar horarios y feriados
 Lista: Backlog
 
-E2 · Catálogo e inventario. La Spec 07 carga los feriados y el fin de semestre por migración (CA-2.6.1). Queda la pantalla de configuración (CA-2.6.2, CA-2.6.3 y CA-2.6.5 desde la app) y los horarios especiales (CA-2.6.4), en `docs/backlog/E2-catalogo-e-inventario.md`. Después del 2 dic (PRD §7, «Recorte del primer avance»). Tiene pantallas: pasa por `/wireframes`.
+E2 · Catálogo e inventario. La Spec 07 carga los feriados y el fin de semestre por migración (CA-2.6.1). Queda la pantalla de configuración (CA-2.6.2, CA-2.6.3 y CA-2.6.5 desde la app), los horarios especiales (CA-2.6.4) y, desde la demo del 2 dic, los días con solo espacios, como los sábados (CA-2.6.6, D4, S57), en `docs/backlog/E2-catalogo-e-inventario.md`. Después del 2 dic (PRD §7, «Recorte del primer avance»). Tiene pantallas: pasa por `/wireframes`.
 
 ## HU-2.7 · Importar el catálogo desde el Excel
 Lista: Backlog
 
 E2 · Catálogo e inventario. Criterios parciales CA-2.7.1 a CA-2.7.6 en `docs/backlog/E2-catalogo-e-inventario.md`. Después del 2 dic (S31, S46). Falta el formato del Excel y las respuestas del cliente a la revisión de catálogos. Tiene pantallas: pasa por `/wireframes`.
+
+## HU-2.8 · Fechas y categorías fijas al bajar por el catálogo
+Lista: Backlog
+
+E2 · Catálogo e inventario. Criterios CA-2.8.1 a CA-2.8.4 en `docs/backlog/E2-catalogo-e-inventario.md`. Pedido del cliente en la demo del 2 dic (D5, DD-12): «Tus fechas» y las pestañas de categoría quedan fijas arriba al bajar, en el celular y en la computadora. Amplía las Specs 08 y 16; solo CSS y, si hace falta, un contenedor.
 
 ## HU-3.2 · Ver lo disponible en mis fechas
 Lista: Backlog
@@ -1010,15 +1025,20 @@ Lista: Backlog
 
 E3 · Reserva del estudiante. Criterios CA-3.7.1 y CA-3.7.2 en `docs/backlog/E3-reserva-del-estudiante.md`. 2 dic: solo si sobra tiempo después de la Spec 13 (PRD §7, «Recorte del primer avance»). Falta el texto de las políticas del cliente.
 
+## HU-3.8 · Buscar en el catálogo
+Lista: Backlog
+
+E3 · Reserva del estudiante. Criterios CA-3.8.1 a CA-3.8.4 en `docs/backlog/E3-reserva-del-estudiante.md`. Idea del equipo, no del cliente (S59, D9): la recomendaron en la demo de otro equipo. El cliente la valida. Tiene pantallas: pasa por `/wireframes`.
+
 ## HU-4.2 · Modificar una reserva
 Lista: Backlog
 
 E4 · Gestión de reservas. Criterios CA-4.2.1 a CA-4.2.6 en `docs/backlog/E4-gestion-de-reservas.md`. Sale del 2 dic (PRD §7, «Recorte del primer avance»). Tiene pantallas: pasa por `/wireframes`.
 
-## HU-4.5 · Reservar para un profesor
+## HU-4.5 · Reservar para un profesor o un estudiante
 Lista: Backlog
 
-E4 · Gestión de reservas. Criterios CA-4.5.1 a CA-4.5.4 en `docs/backlog/E4-gestion-de-reservas.md`. Sale del 2 dic (PRD §7, «Recorte del primer avance»). Tiene pantallas: pasa por `/wireframes`.
+E4 · Gestión de reservas. Criterios CA-4.5.1 a CA-4.5.7 en `docs/backlog/E4-gestion-de-reservas.md`. Sale del 2 dic (PRD §7, «Recorte del primer avance»). La demo del 2 dic la amplía a cualquier estudiante (D7, RN-49): «Generar reserva» en cada cuenta, o «Nueva reserva» en el panel eligiendo estudiante (con su correo, antes de las fechas) o profesor (DD-14, S20). Tiene pantallas: pasa por `/wireframes`.
 
 ## HU-4.6 · Ver el perfil del estudiante
 Lista: Backlog
@@ -1034,6 +1054,16 @@ E4 · Gestión de reservas. Por refinar: faltan criterios. Sale del 2 dic (PRD �
 Lista: Backlog
 
 E4 · Gestión de reservas. Por refinar; el cliente valida la fórmula (S4, S22). Después del 2 dic.
+
+## HU-4.9 · Ver las reservas aprobadas que el estudiante canceló
+Lista: Backlog
+
+E4 · Gestión de reservas. Criterios CA-4.9.1 a CA-4.9.4 en `docs/backlog/E4-gestion-de-reservas.md`. Pedido del cliente en la demo del 2 dic (D1, RN-48): una aprobada que el estudiante cancela sigue a la vista del admin como «Cancelada», en lugar de desaparecer (S58). Amplía las Specs 10 y 13. Tiene pantallas: pasa por `/wireframes`.
+
+## HU-4.10 · Buscar en el panel
+Lista: Backlog
+
+E4 · Gestión de reservas. Criterios CA-4.10.1 a CA-4.10.4 en `docs/backlog/E4-gestion-de-reservas.md`. Idea del equipo, no del cliente (S60, D10): buscar en Solicitudes, en el catálogo del admin y en Cuentas. El cliente la valida. La búsqueda en el catálogo depende de HU-2.2. Tiene pantallas: pasa por `/wireframes`.
 
 ## HU-5.1 · Avisar al admin de una nueva solicitud
 Lista: Backlog

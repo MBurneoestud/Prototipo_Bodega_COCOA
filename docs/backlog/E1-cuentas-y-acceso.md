@@ -138,7 +138,7 @@ Como admin, quiero bloquear a un estudiante por un tiempo o dar de baja su cuent
 Como estudiante o admin, quiero cerrar mi sesión, para que otra persona pueda entrar con su cuenta en el mismo equipo y nadie use la mía.
 
 - **Estado:** refinada. **2 dic:** después (se encontró al preparar la demo del 2 dic: no hay forma de salir sin borrar los datos del navegador).
-- **Alcance:** 1. **Reglas:** RN-01. **Por decidir:** el texto exacto del enlace («Salir») y su lugar en la barra van a DESIGN.md, con su registro en el PRD (§10).
+- **Alcance:** 1. **Reglas:** RN-01. **Supuestos:** S61 (decisión del equipo: enlace «Salir» en la barra superior). **Por decidir:** el lugar exacto del enlace en cada barra va a DESIGN.md con los wireframes.
 
 **Criterios de aceptación:**
 
@@ -158,3 +158,50 @@ Como estudiante o admin, quiero cerrar mi sesión, para que otra persona pueda e
   DADO que un estudiante salió,
   CUANDO el admin entra en el mismo navegador,
   ENTONCES ve el panel de la bodega, sin rastros de la sesión anterior.
+
+### HU-1.6 · Registrar la carrera y el nivel del estudiante
+Como admin, quiero registrar la carrera de cada estudiante y, si es de Cine, su nivel de conocimiento, para saber con quién trato al revisar sus reservas.
+
+- **Estado:** refinada. **Prioridad:** la pidió el cliente en la demo del 2 dic (D2); después del primer avance.
+- **Alcance:** 2. **Reglas:** RN-47. **Supuestos:** S56 (lista de carreras). **Decisiones:** DESIGN.md, «Nueva cuenta de estudiante».
+- **Amplía:** HU-1.2 (el formulario «Nueva cuenta de estudiante» de la Spec 04).
+
+**Criterios de aceptación:**
+
+- **CA-1.6.1 · Carrera al crear la cuenta**
+  DADO el admin en «Nueva cuenta de estudiante»,
+  CUANDO crea la cuenta de Ana con la carrera Periodismo,
+  ENTONCES la cuenta queda con esa carrera, el formulario no pide nivel y la lista de Cuentas muestra la carrera.
+- **CA-1.6.2 · Nivel solo para Cine**
+  DADO el admin creando una cuenta,
+  CUANDO elige la carrera Cine,
+  ENTONCES aparece el campo «Nivel de conocimiento» con los valores 1, 2 y 3, y la cuenta no se crea sin un nivel.
+- **CA-1.6.3 · Valores no válidos**
+  DADO el admin creando una cuenta,
+  CUANDO envía una carrera que no está en la lista, un nivel fuera de 1 a 3, o un nivel con una carrera que no es Cine,
+  ENTONCES la API lo rechaza con un mensaje en el campo, y la base de datos tampoco lo acepta.
+- **CA-1.6.4 · Solo el admin**
+  DADO un estudiante con sesión iniciada,
+  CUANDO usa la app o la API,
+  ENTONCES nunca ve ni puede cambiar su carrera ni su nivel.
+- **CA-1.6.5 · Cuentas creadas antes (S56)**
+  DADO una cuenta creada antes de esta historia,
+  CUANDO el admin la ve en Cuentas,
+  ENTONCES aparece sin carrera, y el resto sigue funcionando igual.
+
+### HU-1.7 · Acciones de Cuentas en celulares angostos
+Como admin, quiero ver todas las acciones de cada cuenta en mi celular sin desplazarme de lado, para bloquear o dar de baja rápido.
+
+- **Estado:** refinada. **Prioridad:** baja. La pidió el cliente en la demo del 2 dic (D6), pero solo pasa por debajo de unos 325 px de ancho.
+- **Alcance:** 5, 31. **Decisiones:** DD-13.
+
+**Criterios de aceptación:**
+
+- **CA-1.7.1 · Acciones que no caben**
+  DADO Cuentas en un celular de 320 px de ancho,
+  CUANDO el admin ve la tarjeta de un estudiante activo,
+  ENTONCES «Dar de baja» va debajo de «Bloquear», y no hay desplazamiento horizontal (`scrollWidth` igual al ancho de la ventana).
+- **CA-1.7.2 · Sin cambios donde sí caben**
+  DADO Cuentas a 390 px de ancho,
+  CUANDO el admin ve las tarjetas,
+  ENTONCES coinciden con las capturas de la Spec 06.

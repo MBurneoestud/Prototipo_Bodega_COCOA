@@ -128,11 +128,11 @@ Como admin, quiero marcar cuándo el estudiante retira, devuelve o no retira, pa
   CUANDO el admin ve el panel,
   ENTONCES cuenta en «Atrasadas».
 
-### HU-4.5 · Reservar para un profesor
-Como admin, quiero crear una reserva en nombre de un profesor con una nota de su clase, porque los profesores no tienen cuenta.
+### HU-4.5 · Reservar para un profesor o un estudiante
+Como admin, quiero crear una reserva en nombre de un profesor con una nota de su clase, porque los profesores no tienen cuenta, o en nombre de cualquier estudiante, por ejemplo uno que no tiene computadora o se quedó sin celular.
 
-- **Estado:** refinada. **2 dic:** sale (PRD §7, «Recorte del primer avance»).
-- **Alcance:** 18. **Reglas:** RN-08 a RN-10, RN-18. **Supuestos:** S20.
+- **Estado:** refinada. **2 dic:** sale (PRD §7, «Recorte del primer avance»). La demo del 2 dic la amplía a estudiantes (D7).
+- **Alcance:** 18. **Reglas:** RN-08 a RN-10, RN-18, RN-49. **Supuestos:** S20. **Decisiones:** DD-14.
 
 **Criterios de aceptación:**
 
@@ -152,6 +152,18 @@ Como admin, quiero crear una reserva en nombre de un profesor con una nota de su
   DADO el admin creando la reserva,
   CUANDO deja la nota vacía,
   ENTONCES no se crea y se le pide indicar el profesor y la clase.
+- **CA-4.5.5 · Desde la cuenta del estudiante (DD-14)**
+  DADO Ana con cuenta activa en Cuentas,
+  CUANDO el admin toca «Generar reserva» en su tarjeta (o su fila),
+  ENTONCES se abre el formulario de reserva con Ana ya elegida, y después siguen las fechas y los ítems.
+- **CA-4.5.6 · Nueva reserva para un estudiante (DD-14)**
+  DADO el admin en «Nueva reserva»,
+  CUANDO elige «Estudiante»,
+  ENTONCES el formulario le pide el correo institucional del estudiante antes de las fechas; con un correo que no es de una cuenta de estudiante, o de una cuenta bloqueada o dada de baja, no deja seguir y dice por qué (S20).
+- **CA-4.5.7 · Queda a nombre del estudiante (S20)**
+  DADO una reserva que el admin creó para Ana,
+  CUANDO se guarda,
+  ENTONCES queda `aprobada`, con las mismas reglas de horario y choques (CA-4.5.2), y Ana la ve en «Mis reservas» como cualquier otra, con la cancelación hasta 1 h antes (RN-22).
 
 ### HU-4.6 · Ver el perfil del estudiante
 Como admin, quiero ver el semestre, los materiales retirados y el nivel de uso de un estudiante, para decidir con contexto.
@@ -185,3 +197,55 @@ Como admin, quiero ver un score rápido de cada estudiante, para no revisar todo
 
 - **Estado:** por refinar; el cliente valida la fórmula. **2 dic:** después.
 - **Alcance:** 21. **Reglas:** RN-40. **Supuestos:** S4, S22.
+
+### HU-4.9 · Ver las reservas aprobadas que el estudiante canceló
+Como admin, quiero ver las reservas aprobadas que un estudiante canceló, para no preparar equipo que ya no se va a retirar.
+
+- **Estado:** refinada. **Prioridad:** la pidió el cliente en la demo del 2 dic (D1); después del primer avance.
+- **Alcance:** 14. **Reglas:** RN-16, RN-22, RN-48. **Supuestos:** S58.
+- **Amplía:** HU-4.1 y HU-4.4 (la bandeja de las Specs 10 y 13).
+
+**Criterios de aceptación:**
+
+- **CA-4.9.1 · No desaparece**
+  DADO una reserva `aprobada` de Ana para el `jue 3 dic · 10:00`,
+  CUANDO Ana la cancela,
+  ENTONCES el admin la sigue viendo en el panel, con la etiqueta «Cancelada», el nombre de Ana, sus ítems, sus fechas y la hora en que la canceló.
+- **CA-4.9.2 · Sin acciones**
+  DADO una reserva cancelada en el panel,
+  CUANDO el admin la ve,
+  ENTONCES no ofrece «Marcar retirada» ni «No retirada», y los contadores no la cuentan como por retirar.
+- **CA-4.9.3 · Hasta cuándo se ve (S58)**
+  DADO una reserva aprobada cancelada,
+  CUANDO pasa la hora de inicio que tenía,
+  ENTONCES deja de verse en la bandeja y queda en el historial.
+- **CA-4.9.4 · Las pendientes canceladas no**
+  DADO una reserva `pendiente` que el estudiante cancela,
+  CUANDO el admin ve el panel,
+  ENTONCES no aparece, como hoy: todavía no había nada que preparar.
+
+### HU-4.10 · Buscar en el panel
+Como admin, quiero buscar en Solicitudes, en el catálogo y en Cuentas, para encontrar una reserva, un equipo o un estudiante sin recorrer las listas.
+
+- **Estado:** refinada. **Prioridad:** idea del equipo, no del cliente (S60, D10); el cliente la valida. Después del primer avance.
+- **Alcance:** 14, 22, 5. **Supuestos:** S60. **Decisiones:** DD-11; dónde va el campo se define con sus wireframes (DESIGN.md, «Pendientes»).
+- **Depende de:** HU-2.2 para buscar en el catálogo del admin.
+
+**Criterios de aceptación:**
+
+- **CA-4.10.1 · Solicitudes**
+  DADO la bandeja con reservas de Ana y de Bruno,
+  CUANDO el admin busca «bruno» o «Sony PXW-Z90V #4»,
+  ENTONCES ve solo las reservas de ese estudiante o con ese ítem, en todas las secciones (pendientes, por retirar y retiradas).
+- **CA-4.10.2 · Catálogo**
+  DADO el catálogo del admin,
+  CUANDO busca «tascam» o «#3»,
+  ENTONCES ve los productos cuyo nombre contiene el texto, o las unidades con ese número, con su estado, incluidas las dañadas y extraviadas.
+- **CA-4.10.3 · Cuentas**
+  DADO la lista de Cuentas,
+  CUANDO el admin busca por parte del nombre o del correo,
+  ENTONCES ve solo las cuentas que coinciden, sin importar mayúsculas ni tildes.
+- **CA-4.10.4 · Sin resultados**
+  DADO una búsqueda que no coincide con nada,
+  CUANDO el admin la escribe,
+  ENTONCES ve un mensaje que lo dice y cómo volver a la lista completa.

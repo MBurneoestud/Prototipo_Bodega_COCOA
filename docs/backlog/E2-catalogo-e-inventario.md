@@ -48,7 +48,8 @@ Como estudiante, quiero ver los equipos, kits y espacios agrupados en pestañas,
 Como admin, quiero crear, editar y dar de baja productos y unidades, y cambiar el estado de cada unidad, para que el catálogo refleje la bodega.
 
 - **Estado:** refinada. **2 dic:** sale (PRD §7, «Recorte del primer avance»).
-- **Alcance:** 22. **Reglas:** RN-27, RN-29, RN-30, RN-34. **Supuestos:** S48, S49, S50, S53.
+- **Alcance:** 22. **Reglas:** RN-27, RN-29, RN-30, RN-34. **Supuestos:** S46, S48, S49, S50, S53, S55.
+- **Demo del 2 dic (D3):** el cliente pidió hacerlo con un formulario como el de Cuentas (campos, categoría, foto, nivel y número de unidades) y no con un Excel externo. Separar un kit está en CA-2.3.2.
 
 **Criterios de aceptación:**
 
@@ -76,6 +77,18 @@ Como admin, quiero crear, editar y dar de baja productos y unidades, y cambiar e
   DADO un estudiante con sesión iniciada,
   CUANDO intenta crear, editar o cambiar el estado de un producto o unidad,
   ENTONCES la base de datos lo rechaza.
+- **CA-2.2.7 · Editar un producto o una unidad (D3)**
+  DADO «Tascam DR-40» en el catálogo,
+  CUANDO el admin cambia su nombre, descripción, categoría o fotos, o el número de serie de su unidad #2,
+  ENTONCES el cambio se ve en el catálogo y las reservas existentes siguen apuntando a la misma unidad.
+- **CA-2.2.8 · Crear con varias unidades (D3)**
+  DADO el admin creando un producto con el formulario,
+  CUANDO indica 4 unidades,
+  ENTONCES el producto queda con las unidades #1 a #4, todas `disponible`.
+- **CA-2.2.9 · Nivel del producto (D3, S55)**
+  DADO el admin creando o editando un producto,
+  CUANDO le pone nivel 2,
+  ENTONCES el nivel queda guardado y el admin lo ve; mientras S55 no se confirme, no impide ninguna reserva.
 
 ### HU-2.3 · Mantener kits
 Como admin, quiero crear, editar y separar kits con nombre propio, para ofrecer conjuntos de equipos.
@@ -168,6 +181,10 @@ Como admin, quiero configurar el horario de la bodega, los feriados, el fin de s
   DADO el admin configurando un horario,
   CUANDO pone horas que no caen en múltiplos de 30 min o un fin antes del inicio,
   ENTONCES el horario no se guarda y se le dice por qué.
+- **CA-2.6.6 · Un día con solo espacios (RN-10, S57, demo del 2 dic)**
+  DADO el «Estudio Podcast» con horario especial los sábados y ningún otro ítem abierto ese día,
+  CUANDO el estudiante elige las fechas,
+  ENTONCES el `sáb 5 dic` se puede elegir y dice que ese día solo hay espacios disponibles, y el catálogo de esas fechas solo ofrece los espacios abiertos. Sin ningún espacio con horario el sábado, el sábado sigue «cerrado».
 
 ### HU-2.7 · Importar el catálogo desde el Excel
 Como admin, quiero subir el Excel del catálogo y que el sistema lo cargue, para tener el catálogo completo sin saber SQL.
@@ -201,3 +218,29 @@ Como admin, quiero subir el Excel del catálogo y que el sistema lo cargue, para
   DADO un estudiante con sesión iniciada,
   CUANDO llama a la importación por la API,
   ENTONCES se le niega el acceso y no se cambia nada.
+
+### HU-2.8 · Fechas y categorías fijas al bajar por el catálogo
+Como estudiante, quiero que mis fechas y las categorías se queden arriba mientras bajo por el catálogo, para cambiar de categoría sin volver a subir.
+
+- **Estado:** refinada. **Prioridad:** la pidió el cliente en la demo del 2 dic (D5); después del primer avance.
+- **Alcance:** 7, 31. **Decisiones:** DD-11, DD-12.
+- **Amplía:** HU-2.1 (el catálogo de la Spec 08, con la grilla de la Spec 16).
+
+**Criterios de aceptación:**
+
+- **CA-2.8.1 · Quedan fijos al bajar**
+  DADO el catálogo con más tarjetas que las que caben en la pantalla, a 390 px y a 1280 px,
+  CUANDO el estudiante baja,
+  ENTONCES el bloque «Tus fechas» y la fila de pestañas quedan pegados al borde superior de la pantalla, con fondo blanco, y las tarjetas pasan por debajo sin verse a través de ellos.
+- **CA-2.8.2 · Cambiar de categoría desde abajo**
+  DADO el estudiante a mitad del catálogo,
+  CUANDO toca otra pestaña,
+  ENTONCES ve la nueva categoría desde su primera tarjeta, sin tener que subir.
+- **CA-2.8.3 · La barra superior se va**
+  DADO el catálogo,
+  CUANDO el estudiante baja,
+  ENTONCES la barra negra con el logo y «Mis reservas» se va con el scroll y vuelve al subir.
+- **CA-2.8.4 · Sin tapar nada**
+  DADO el carrito con ítems,
+  CUANDO el estudiante llega al final del catálogo,
+  ENTONCES la última tarjeta se ve completa, entre las franjas fijas de arriba y la barra del carrito de abajo, y «Cambiar» y las pestañas siguen funcionando con el teclado.

@@ -34,7 +34,7 @@ Lo que todavía no existe (`src/`, `client/`, `test/`, `docs/specs/`, `supabase/
 - `cd client && npm run dev`: arranca el frontend en http://localhost:5173, con la API corriendo en otra terminal.
 
 ## Jerarquía de documentos
-1. Lo que dijo el cliente (`docs/fuentes/`, con la reunión del 11 nov 2026 por encima del resto).
+1. Lo que dijo el cliente (`docs/fuentes/`). Si dos fuentes se contradicen, manda la más reciente: la demo del 2 dic 2026 en lo que trata y la reunión del 11 nov 2026 sobre lo demás.
 2. El PRD.
 3. DESIGN.md y el brand board.
 

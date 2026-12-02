@@ -9,9 +9,9 @@ Las historias de cada épica, con sus criterios, están en su archivo: [E1](E1-c
 **Objetivo:** que solo entren los estudiantes y admins que el admin dio de alta, con su correo institucional, y que el admin pueda bloquear o dar de baja una cuenta.
 
 - **Alcance:** 1 a 5.
-- **Reglas:** RN-01 a RN-07.
+- **Reglas:** RN-01 a RN-07, RN-47.
 - **Requisito previo:** SMTP propio configurado en Supabase Auth (S12). Sin él, las invitaciones y la recuperación de clave solo llegan a los miembros del equipo.
-- **Supuestos:** S4 (bloqueo manual), S6 (semestre al crear la cuenta), S12 (SMTP propio), S16 y S25 (el 2 dic usa invitación y clave propia), S28 (aviso de privacidad), S42 (enlaces de un solo uso), S43 (sin carga masiva), S54 (admin = `@usfq.edu.ec`).
+- **Supuestos:** S4 (bloqueo manual), S6 (semestre al crear la cuenta), S12 (SMTP propio), S16 y S25 (el 2 dic usa invitación y clave propia), S28 (aviso de privacidad), S42 (enlaces de un solo uso), S43 (sin carga masiva), S54 (admin = `@usfq.edu.ec`), S56 (carreras), S61 (cerrar sesión).
 
 ## E2 · Catálogo e inventario
 
@@ -19,7 +19,7 @@ Las historias de cada épica, con sus criterios, están en su archivo: [E1](E1-c
 
 - **Alcance:** 7, 22 a 24, 33.
 - **Reglas:** RN-08 a RN-11 (horarios), RN-27 a RN-34, RN-45.
-- **Supuestos y decisiones:** S1 a S3, S8, S13, S21, S46, S48 a S53; DD-07 a DD-09.
+- **Supuestos y decisiones:** S1 a S3, S8, S13, S21, S46, S48 a S53, S55, S57; DD-07 a DD-09, DD-12.
 
 ## E3 · Reserva del estudiante
 
@@ -27,15 +27,15 @@ Las historias de cada épica, con sus criterios, están en su archivo: [E1](E1-c
 
 - **Alcance:** 6, 8 a 13.
 - **Reglas:** RN-08 a RN-10, RN-12 a RN-17, RN-22, RN-25, RN-35, RN-45.
-- **Supuestos:** S1, S2, S3, S5, S10, S17, S29, S36, S37.
+- **Supuestos:** S1, S2, S3, S5, S10, S17, S29, S36, S37, S59.
 
 ## E4 · Gestión de reservas del admin
 
 **Objetivo:** que el admin revise, modifique, apruebe o rechace reservas completas sin choques, y registre el retiro, la devolución y el no retiro, también desde el celular.
 
 - **Alcance:** 14 a 21.
-- **Reglas:** RN-16, RN-18 a RN-21, RN-23, RN-27, RN-40.
-- **Supuestos:** S4, S18 a S20, S22, S23, S27, S35, S38.
+- **Reglas:** RN-16, RN-18 a RN-21, RN-23, RN-27, RN-40, RN-48, RN-49.
+- **Supuestos y decisiones:** S4, S18 a S20, S22, S23, S27, S35, S38, S58, S60; DD-14.
 
 ## E5 · Notificaciones, documentos y reportes
 
@@ -54,24 +54,24 @@ Las historias de cada épica, con sus criterios, están en su archivo: [E1](E1-c
 
 | Alcance (§3) | Épica | Historia | 2 dic (S31) |
 | --- | --- | --- | --- |
-| 1 Entrar con correo institucional | E1 | HU-1.1 | Must |
-| 2 El admin crea las cuentas | E1 | HU-1.2 | Must |
+| 1 Entrar con correo institucional | E1 | HU-1.1, HU-1.5 (salir, S61) | Must; salir, después |
+| 2 El admin crea las cuentas | E1 | HU-1.2, HU-1.6 (carrera y nivel) | Must; carrera y nivel, después (demo del 2 dic) |
 | 3 Solo dominios USFQ | E1 | HU-1.1, HU-1.2 | Must |
 | 4 Restablecer la clave | E1 | HU-1.3 | Must |
-| 5 Baja y bloqueo de cuentas | E1 | HU-1.4 | Must |
+| 5 Baja y bloqueo de cuentas | E1 | HU-1.4, HU-1.7 (celulares angostos) | Must; HU-1.7, prioridad baja |
 | 6 Fechas primero y catálogo disponible | E3 | HU-3.1, HU-3.2 | Must |
-| 7 Catálogo con unidades, kits y espacios | E2 | HU-2.1 | Must |
+| 7 Catálogo con unidades, kits y espacios | E2, E3 | HU-2.1, HU-2.8 (franjas fijas), HU-3.8 (búsqueda, S59) | Must; HU-2.8 y HU-3.8, después |
 | 8 Carrito con varios ítems | E3 | HU-3.3 | Must |
 | 9 Enviar la solicitud con nota | E3 | HU-3.4 | Must |
 | 10 Validar horario, franjas y separación | E3 | HU-3.1 (y HU-4.3 la separación) | Must |
 | 11 Mis reservas | E3 | HU-3.5 | Sin clasificar (S29 la sube a Must) |
 | 12 Cancelar hasta 1 h antes | E3 | HU-3.6 | Should, entra |
 | 13 Políticas de la bodega | E3 | HU-3.7 | Solo si sobra tiempo (PRD §7, «Recorte del primer avance») |
-| 14 Bandeja de pendientes | E4 | HU-4.1 | Must |
+| 14 Bandeja de pendientes | E4 | HU-4.1, HU-4.9 (canceladas), HU-4.10 (búsqueda, S60) | Must; HU-4.9 y HU-4.10, después |
 | 15 Modificar una reserva | E4 | HU-4.2 | Sale (PRD §7, «Recorte del primer avance») |
 | 16 Aprobar o rechazar | E4 | HU-4.3 | Must |
 | 17 Retirada, devuelta, no retirada | E4 | HU-4.4 | Must |
-| 18 Reserva para un profesor | E4 | HU-4.5 | Sale (PRD §7, «Recorte del primer avance») |
+| 18 Reserva para un profesor o un estudiante | E4 | HU-4.5 | Sale (PRD §7, «Recorte del primer avance») |
 | 19 Perfil del estudiante | E4 | HU-4.6 | Sale (PRD §7, «Recorte del primer avance») |
 | 20 Historial de incidencias | E4 | HU-4.7 | Sale (PRD §7, «Recorte del primer avance») |
 | 21 Score del estudiante | E4 | HU-4.8 | Después |
@@ -86,6 +86,6 @@ Las historias de cada épica, con sus criterios, están en su archivo: [E1](E1-c
 | 30 Reporte semestral | E5 | HU-5.6 | Después |
 | 31 Celular y diseño COCOA | Transversal | Todas las de pantalla | Must |
 | 32 Inglés completo | Transversal | Después | Después |
-| 33 Horario general y especiales | E2 | HU-2.6 | En parte: horario general y feriados por migración, sin pantalla ni horarios especiales (PRD §7, «Recorte del primer avance») |
+| 33 Horario general y especiales (incluidos los sábados con solo espacios) | E2 | HU-2.6 | En parte: horario general y feriados por migración, sin pantalla ni horarios especiales (PRD §7, «Recorte del primer avance») |
 
-Todos los puntos del alcance tienen épica. Ninguna historia agrega funciones fuera del PRD (S43).
+Todos los puntos del alcance tienen épica. Ninguna historia agrega funciones fuera del PRD (S43): HU-1.5, HU-3.8 y HU-4.10 son decisiones del equipo registradas en S61, S59 y S60. Las historias que salen de la demo del 2 dic (HU-1.6, HU-1.7, HU-2.8, HU-4.9 y las ampliaciones de HU-2.2, HU-2.6 y HU-4.5) están en la sección 6 del PRD.

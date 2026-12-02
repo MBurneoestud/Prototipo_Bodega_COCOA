@@ -225,6 +225,7 @@ Estas variables van en `styles/tokens.css`, que se importa una sola vez en la en
 
 - **Fechas primero:** arriba, un bloque «Tus fechas» con el rango (`jue 3 dic · 09:00 – vie 4 dic · 17:00`) y el enlace «Cambiar».
 - **Categorías** en pestañas: Cámaras, Audio, Luces, Otros, Kits, Espacios. Cada categoría del catálogo cae en una de ellas (DD-08). La activa va en negro.
+- **Fechas y categorías fijas:** al bajar por el catálogo, el bloque «Tus fechas» y la fila de pestañas quedan fijos arriba de la pantalla, sobre fondo blanco, para cambiar de categoría sin volver a subir. La barra superior se va con el scroll (DD-12).
 - **Catálogo** con tarjetas de equipo y de kit, cada una con su estado.
 - **Barra inferior fija** con el resumen («3 ítems · mismas fechas») y el único botón primario: «Revisar y enviar».
 - Barra superior negra con el logo reducido en negativo y «Mis reservas».
@@ -234,7 +235,7 @@ Estas variables van en `styles/tokens.css`, que se importa una sola vez en la en
 La misma estructura que en el celular, adaptada al ancho (DD-11). Ninguna pantalla queda pegada a la izquierda:
 
 - **Formularios y listas de una columna** (Entrar, Recuperar, Crear clave, Aviso de privacidad, Tus fechas, Revisar y enviar, Solicitud enviada, Mis reservas): ancho máximo de 480 px, **centrados** en cuanto la pantalla es más ancha que la columna (desde unos 512 px), no solo desde 768 px.
-- **Catálogo:** centrado en un ancho máximo de 1200 px. «Tus fechas» y las pestañas arriba; las tarjetas en una **grilla** de columnas de al menos 260 px (2 columnas a 768 px, 4 a 1280 px).
+- **Catálogo:** centrado en un ancho máximo de 1200 px. «Tus fechas» y las pestañas arriba, fijos al bajar como en el celular (DD-12); las tarjetas en una **grilla** de columnas de al menos 260 px (2 columnas a 768 px, 4 a 1280 px).
 - **Barra inferior del carrito:** sigue a todo el ancho, con el resumen y «Revisar y enviar» alineados a los bordes del catálogo.
 
 ### Admin (panel de la bodega)
@@ -244,6 +245,10 @@ La misma estructura que en el celular, adaptada al ancho (DD-11). Ninguna pantal
 - **Tabla de solicitudes:** estudiante (con semestre e incidencias), ítems, fechas y estado. Los **conflictos se marcan** en la fila con icono y texto («FS5 #2 choca con la reserva de Ana») (S35).
 - Acciones: primario «Aprobar la de Ana», secundario «Editar unidades», enlace «Rechazar».
 - **En el celular, la tabla pasa a tarjetas:** nombre y semestre con incidencias arriba, etiqueta de estado, ítems, fechas, el conflicto marcado y las acciones debajo. Una solicitud con conflicto no ofrece «Aprobar», porque no se puede aprobar (RN-18, S35): solo «Editar unidades» y «Rechazar».
+- **Canceladas por el estudiante:** una reserva aprobada que el estudiante cancela sigue a la vista del admin con la etiqueta «Cancelada» (RN-48, S58).
+- **Nueva cuenta de estudiante:** correo, nombre, semestre y carrera; solo si la carrera es Cine aparece además «Nivel de conocimiento», de 1 a 3 (RN-47, S56). Estos campos solo existen en el formulario del admin.
+- **Cuentas, en el celular:** cada tarjeta lleva sus acciones («Bloquear» o «Quitar bloqueo», «Generar reserva» y «Dar de baja»). Si no caben en una línea, bajan a la siguiente, con «Dar de baja» debajo de «Bloquear» y sin desplazamiento horizontal (DD-13).
+- **Reserva hecha por el admin** (DD-14): «Generar reserva» en cada cuenta abre el formulario con ese estudiante ya elegido; «Nueva reserva» en el panel pide primero si es para un estudiante (su correo institucional, antes de las fechas) o para un profesor (nota con el profesor y la clase). Después, fechas, ítems y envío, como en el flujo del estudiante.
 
 ### Admin (computadora, desde 768 px)
 
@@ -324,3 +329,5 @@ Como un buen encargado de bodega: directo, amable y exacto con horas y unidades.
 - Acceso a la fuente NEXA (ver Tipografía).
 - Fotos de los equipos del catálogo completo. El catálogo demo ya trae las suyas; los equipos sin foto usan el recuadro «Sin foto» (S13, DD-07).
 - Logo COCOA en archivo, entregado por el cliente.
+- Dónde va la búsqueda del catálogo del estudiante (S59) y la del panel (S60), y cómo se ve: se define con sus wireframes.
+- Dónde va «Nueva reserva» en el panel (DD-14): se define con los wireframes de HU-4.5.
