@@ -40,6 +40,8 @@
 
 .contenido--angosto {
   max-width: 480px;
+  /* Centrada en cuanto la pantalla es más ancha que la columna (DD-11). */
+  margin-inline: auto;
 }
 
 .titulo-pantalla {
@@ -214,6 +216,12 @@
   .contenido {
     padding: var(--espacio-6) var(--espacio-7);
   }
+
+  /* Catálogo, Solicitudes y Cuentas: centrados en 1200 px (DD-11). */
+  .contenido--ancho {
+    max-width: 1200px;
+    margin-inline: auto;
+  }
 }
 
 /* ---------------------------------------------------------- barra del panel (DD-10) */
@@ -287,7 +295,7 @@
   min-width: 0;
 }
 
-/* La lista va debajo del alta, separada por una línea (Spec 06). */
+/* En el celular, la lista va debajo del alta, separada por una línea (Spec 06). */
 .cuentas__lista {
   border-top: 1px solid var(--color-superficie);
 }
@@ -456,6 +464,13 @@
   font-size: var(--texto-minimo);
 }
 
+/* Bloquear y Confirmar baja: columna de 480 px centrada (DD-11). */
+.pantalla-cuenta,
+.miga {
+  max-width: 480px;
+  margin-inline: auto;
+}
+
 .pantalla-cuenta .formulario,
 .recuadro-baja,
 .texto-baja,
@@ -530,9 +545,23 @@
     display: block;
   }
 
-  /* Spec 06: la tabla va a todo el ancho, debajo del formulario de alta. */
-  .cuentas__alta {
-    max-width: 480px;
+  /* DD-11: el alta en una columna de 320 px y la tabla a su derecha
+     (reemplaza la regla de la Spec 06 de la tabla debajo del alta). */
+  .cuentas {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    align-items: start;
+    gap: var(--espacio-6);
+  }
+
+  .cuentas__lista {
+    border-top: 0;
+  }
+
+  /* Para que la tabla quepa al lado del alta sin desplazamiento horizontal,
+     el estado puede partirse en dos líneas, como el correo (CA-16.5). */
+  .tabla-cuentas .estado-cuenta {
+    white-space: normal;
   }
 
   .miga {
@@ -554,6 +583,16 @@
 
   .tabla-cuentas {
     display: table;
+  }
+}
+
+/* De 1024 a 1279 px, la columna de la tabla es angosta (576 px a 1024 px):
+   el botón y el enlace de cada fila van uno debajo del otro (CA-16.5). */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .tabla-cuentas .acciones-cuenta {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--espacio-1);
   }
 }
 
@@ -751,6 +790,19 @@
   gap: var(--espacio-4);
 }
 
+/* Desde 768 px, las tarjetas en una grilla (2 columnas a 768 px, 4 a 1280 px).
+   La lista vacía, la carga y los errores ocupan toda la fila (DD-11). */
+@media (min-width: 768px) {
+  .panel-catalogo {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+
+  .panel-catalogo > :not(.tarjeta) {
+    grid-column: 1 / -1;
+  }
+}
+
 /* Tarjeta de equipo (DESIGN.md). */
 .tarjeta {
   display: flex;
@@ -900,13 +952,29 @@
   left: 0;
   right: 0;
   bottom: 0;
+  padding: var(--espacio-3) var(--espacio-4);
+  background: var(--color-fondo);
+  border-top: 1px solid var(--color-texto-secundario);
+}
+
+.barra-carrito__interior {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--espacio-3);
-  padding: var(--espacio-3) var(--espacio-4);
-  background: var(--color-fondo);
-  border-top: 1px solid var(--color-texto-secundario);
+}
+
+/* Desde 768 px, el resumen y el botón se alinean con los bordes de la grilla
+   del catálogo: mismo margen lateral y el mismo ancho útil (DD-11). */
+@media (min-width: 768px) {
+  .barra-carrito {
+    padding-inline: var(--espacio-7);
+  }
+
+  .barra-carrito__interior {
+    max-width: calc(1200px - 2 * var(--espacio-7));
+    margin-inline: auto;
+  }
 }
 
 .barra-carrito__resumen {
@@ -1313,6 +1381,14 @@
 
   .tabla-solicitudes {
     display: table;
+  }
+}
+
+/* De 768 a 1023 px, las tarjetas de solicitud van de a 2 por fila (DD-11). */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .tarjetas-solicitud {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

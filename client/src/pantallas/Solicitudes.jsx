@@ -107,7 +107,7 @@ export function Solicitudes() {
   return (
     <>
       <BarraPanel activa="solicitudes" />
-      <main className="contenido">
+      <main className="contenido contenido--ancho">
         <h1 className="titulo-pantalla">{texto("solicitudes.titulo")}</h1>
         {exito && <MensajeExito>{exito}</MensajeExito>}
         {error && <MensajeError>{error}</MensajeError>}
