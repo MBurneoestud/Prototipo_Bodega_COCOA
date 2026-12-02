@@ -56,8 +56,8 @@ Se comprobó el 2 dic 2026 en la URL pública: los logs de Supabase muestran `PO
 - **V3, CA-15.3:** como `service_role`, dentro de una transacción con `rollback`: `insert_sin_conflicto = 1`, `insert_con_conflicto = 0`, `update_aviso = 1` y `aviso_guardado = true`, sin `permission denied`. Coincide con lo esperado.
 - **`get_advisors` (security):** no hay avisos nuevos. Siguen los que ya estaban: `security_definer_view` en `v_catalogo_estudiante` y `v_unidades_estudiante` (migración 001), `cuenta_activa()` ejecutable por `authenticated` (migración 004) y la protección contra claves filtradas desactivada en Auth.
 - **`npm test`:** 488 tests y 0 fallos (la spec no cambia código).
-- **CA-15.4:** pendiente de la prueba manual (ver «Pendientes»).
+- **CA-15.4:** se puso en `null` el `aviso_privacidad_visto_en` de la cuenta de estudiante de prueba. Al entrar en `https://prototipo-bodega-cocoa-1.onrender.com` y tocar «Continuar», el estudiante pasó a «Tus fechas», y su perfil quedó con `aviso_privacidad_visto_en = 2026-12-02 05:55:33` (hora de Ecuador). Coincide con lo esperado.
 
 ## Pendientes
 
-- **CA-15.4, prueba manual en la URL pública:** poner otra vez en `null` el `aviso_privacidad_visto_en` de la cuenta de estudiante de prueba. Después, entrar con esa cuenta en `https://prototipo-bodega-cocoa-1.onrender.com`, tocar «Continuar» en el aviso de privacidad y comprobar que pasa a «Tus fechas» y que el perfil queda con `aviso_privacidad_visto_en`. La migración ya está aplicada en la base que usa el despliegue, así que no hace falta esperar al merge.
+- **Perfil de la cuenta de prueba sin correo:** el perfil del estudiante de prueba tiene `correo`, `nombre` y `semestre` en `null`, porque no se creó con `POST /api/admin/cuentas`. Por eso no aparece en Cuentas, que filtra por el correo. Conviene completar esos datos o volver a crear la cuenta desde Cuentas.
