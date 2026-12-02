@@ -965,6 +965,11 @@ Se vio en la URL pública el 2 dic 2026:
 
 `client/src/App.css` · y, solo si hace falta una clase contenedora para la grilla o el ancho de 1200 px: `client/src/pantallas/Catalogo.jsx`, `Solicitudes.jsx` y `Cuentas.jsx`
 
+## HU-1.5 · Cerrar sesión
+Lista: Backlog
+
+E1 · Cuentas y acceso. Criterios CA-1.5.1 a CA-1.5.4 en `docs/backlog/E1-cuentas-y-acceso.md`. Después del 2 dic: se encontró al preparar la demo (sin «Salir», una sesión iniciada no deja volver a «Entra a la bodega» sin borrar los datos del navegador). Toca la barra superior y la del panel: falta el texto y el lugar del enlace en DESIGN.md.
+
 ## HU-2.2 · Mantener productos y unidades
 Lista: Backlog
 

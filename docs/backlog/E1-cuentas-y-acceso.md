@@ -133,3 +133,28 @@ Como admin, quiero bloquear a un estudiante por un tiempo o dar de baja su cuent
   DADO un estudiante con sesión iniciada,
   CUANDO el admin lo bloquea o lo da de baja,
   ENTONCES su siguiente acción en la API se rechaza.
+
+### HU-1.5 · Cerrar sesión
+Como estudiante o admin, quiero cerrar mi sesión, para que otra persona pueda entrar con su cuenta en el mismo equipo y nadie use la mía.
+
+- **Estado:** refinada. **2 dic:** después (se encontró al preparar la demo del 2 dic: no hay forma de salir sin borrar los datos del navegador).
+- **Alcance:** 1. **Reglas:** RN-01. **Por decidir:** el texto exacto del enlace («Salir») y su lugar en la barra van a DESIGN.md, con su registro en el PRD (§10).
+
+**Criterios de aceptación:**
+
+- **CA-1.5.1 · Salir como estudiante**
+  DADO un estudiante con sesión iniciada,
+  CUANDO toca «Salir» en la barra superior,
+  ENTONCES se cierra su sesión en ese navegador y ve «Entra a la bodega»; y si después abre `/fechas` o cualquier otra pantalla, va a `/entrar`.
+- **CA-1.5.2 · Salir como admin**
+  DADO el admin con sesión iniciada,
+  CUANDO toca «Salir» en la barra del panel, en el celular o en la computadora,
+  ENTONCES se cierra su sesión en ese navegador y ve «Entra a la bodega».
+- **CA-1.5.3 · Lo guardado en el navegador**
+  DADO un estudiante con fechas elegidas y un carrito armado,
+  CUANDO sale,
+  ENTONCES las fechas y el carrito guardados en ese navegador se borran, para que el siguiente estudiante no los vea.
+- **CA-1.5.4 · Otra cuenta en el mismo navegador**
+  DADO que un estudiante salió,
+  CUANDO el admin entra en el mismo navegador,
+  ENTONCES ve el panel de la bodega, sin rastros de la sesión anterior.
