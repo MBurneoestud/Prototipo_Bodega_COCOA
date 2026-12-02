@@ -55,10 +55,42 @@ function contarItems(items) {
   );
 }
 
+// RN-22: el estudiante cancela como máximo 1 h antes del inicio.
+const ANTICIPACION_CANCELAR_MS = 60 * 60 * 1000;
+
+// Último instante en que se puede cancelar: `inicio` (Date o ISO) menos 1 h.
+function limiteCancelacion(inicio) {
+  return new Date(new Date(inicio).getTime() - ANTICIPACION_CANCELAR_MS);
+}
+
+// RN-16, RN-22, S10: solo una pendiente o aprobada, y hasta el límite incluido
+// (CA-3.6.2: a las 08:00 en punto sí; a las 08:01, no).
+function puedeCancelar(reserva, ahora) {
+  return (
+    transicionValida(reserva.estado, "cancelada") &&
+    ahora.getTime() <= limiteCancelacion(reserva.inicio).getTime()
+  );
+}
+
+// «Mis reservas» (CA-3.5.1): primero las que no han terminado (fin igual o
+// posterior a `ahora`) por inicio ascendente; después las pasadas, por inicio
+// descendente. Devuelve un arreglo nuevo.
+function ordenarMisReservas(reservas, ahora) {
+  const t = (iso) => new Date(iso).getTime();
+  const actuales = reservas.filter((r) => t(r.fin) >= ahora.getTime());
+  const pasadas = reservas.filter((r) => t(r.fin) < ahora.getTime());
+  actuales.sort((a, b) => t(a.inicio) - t(b.inicio));
+  pasadas.sort((a, b) => t(b.inicio) - t(a.inicio));
+  return [...actuales, ...pasadas];
+}
+
 module.exports = {
   ESTADOS,
   transicionValida,
   seChocan,
   etiquetaItem,
   contarItems,
+  limiteCancelacion,
+  puedeCancelar,
+  ordenarMisReservas,
 };

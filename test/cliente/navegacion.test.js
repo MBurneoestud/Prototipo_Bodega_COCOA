@@ -225,3 +225,21 @@ describe("Spec 09: /revisar y /enviada", () => {
     });
   }
 });
+
+describe("Spec 12: /mis-reservas", () => {
+  test("un estudiante abre /mis-reservas", () => {
+    assert.deepEqual(resolverRuta("/mis-reservas", ESTUDIANTE), {
+      pantalla: "misReservas",
+    });
+  });
+  test("un admin en /mis-reservas va a /admin", () => {
+    assert.deepEqual(resolverRuta("/mis-reservas", ADMIN), {
+      redirigir: "/admin",
+    });
+  });
+  test("sin sesión, /mis-reservas va a /entrar", () => {
+    assert.deepEqual(resolverRuta("/mis-reservas", null), {
+      redirigir: "/entrar",
+    });
+  });
+});

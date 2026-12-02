@@ -108,6 +108,34 @@ export default {
   "enviada.fechas": "Dates",
   "enviada.nota": "Note for the equipment room",
   "enviada.otra": "Make another booking",
+  "enviada.verMias": "See my bookings",
+
+  // My bookings (Spec 12)
+  "misReservas.titulo": "My bookings",
+  "misReservas.cargando": "Looking for your bookings…",
+  "misReservas.vacia": "You don't have any bookings yet.",
+  "misReservas.hacerReserva": "Make a booking",
+  "misReservas.anteriores": "Past bookings",
+  "misReservas.nota": "Note: {nota}",
+  "misReservas.limiteHoy":
+    "You can cancel until {hora}, one hour before your booking starts.",
+  "misReservas.limiteOtroDia":
+    "You can cancel until {dia} at {hora}, one hour before your booking starts.",
+  "misReservas.cancelar": "Cancel booking",
+  "misReservas.yaNoDisponible": "Cancel · no longer available",
+  "misReservas.confirmar": "Cancel this booking?",
+  "misReservas.si": "Yes, cancel",
+  "misReservas.cancelando": "Cancelling…",
+  "misReservas.no": "No",
+  "misReservas.cancelada": "You cancelled your booking for {fecha}.",
+  // Booking states (RN-16).
+  "misReservas.estado.pendiente": "Pending approval",
+  "misReservas.estado.aprobada": "Approved",
+  "misReservas.estado.rechazada": "Declined",
+  "misReservas.estado.retirada": "Picked up",
+  "misReservas.estado.devuelta": "Returned",
+  "misReservas.estado.no retirada": "Not picked up",
+  "misReservas.estado.cancelada": "Cancelled",
 
   // Short date: «Tue Dec 1».
   "fecha.corta": "{dia} {mes} {numero}",

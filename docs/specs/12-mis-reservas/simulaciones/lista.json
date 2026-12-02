@@ -1,0 +1,85 @@
+[
+  {
+    "url": "**/api/reservas",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "reservas": [
+        {
+          "id": 61,
+          "estado": "aprobada",
+          "inicio": "2026-12-01T19:00:00.000Z",
+          "fin": "2026-12-01T22:00:00.000Z",
+          "nota": null,
+          "items": [
+            {
+              "tipo": "unidad",
+              "etiqueta": "Sony FS5 #2",
+              "cantidad": 1
+            }
+          ],
+          "cancelable": true,
+          "cancelarHasta": "2026-12-01T18:00:00.000Z"
+        },
+        {
+          "id": 41,
+          "estado": "pendiente",
+          "inicio": "2026-12-03T14:00:00.000Z",
+          "fin": "2026-12-04T22:00:00.000Z",
+          "nota": "Para el corto de Cine II",
+          "items": [
+            {
+              "tipo": "unidad",
+              "etiqueta": "Oculus quest #2",
+              "cantidad": 1
+            },
+            {
+              "tipo": "kit",
+              "etiqueta": "KIT Sony PXW-Z90V #1",
+              "cantidad": 1
+            },
+            {
+              "tipo": "espacio",
+              "etiqueta": "Estudio Podcast",
+              "cantidad": 1
+            }
+          ],
+          "cancelable": true,
+          "cancelarHasta": "2026-12-03T13:00:00.000Z"
+        },
+        {
+          "id": 35,
+          "estado": "devuelta",
+          "inicio": "2026-11-26T14:00:00.000Z",
+          "fin": "2026-11-26T18:00:00.000Z",
+          "nota": null,
+          "items": [
+            {
+              "tipo": "unidad",
+              "etiqueta": "Zoom H6 #1",
+              "cantidad": 1
+            }
+          ],
+          "cancelable": false,
+          "cancelarHasta": "2026-11-26T13:00:00.000Z"
+        },
+        {
+          "id": 30,
+          "estado": "rechazada",
+          "inicio": "2026-11-23T15:00:00.000Z",
+          "fin": "2026-11-23T17:00:00.000Z",
+          "nota": null,
+          "items": [
+            {
+              "tipo": "cantidad",
+              "etiqueta": "3 × Avenger Steel Baby Stand",
+              "cantidad": 3
+            }
+          ],
+          "cancelable": false,
+          "cancelarHasta": "2026-11-23T14:00:00.000Z"
+        }
+      ]
+    }
+  }
+]

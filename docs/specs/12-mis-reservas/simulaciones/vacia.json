@@ -1,0 +1,10 @@
+[
+  {
+    "url": "**/api/reservas",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "reservas": []
+    }
+  }
+]

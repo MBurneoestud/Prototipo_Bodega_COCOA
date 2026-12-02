@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { texto, textoCon } from "../textos/index.js";
-import { navegar } from "../navegacion.js";
+import { alHacerClic, navegar } from "../navegacion.js";
 import { formatoRango } from "../reserva/fechas.js";
 import { tomarEnviada } from "../reserva/memoria.js";
 import { BarraSuperior, MensajeCarga } from "./Comunes.jsx";
@@ -98,6 +98,12 @@ export function Enviada() {
         >
           {texto("enviada.otra")}
         </button>
+        {/* Spec 12: enlace a «Mis reservas», centrado, debajo de la acción. */}
+        <p className="enlace-pie">
+          <a className="enlace" href="/mis-reservas" onClick={alHacerClic}>
+            {texto("enviada.verMias")}
+          </a>
+        </p>
       </main>
     </>
   );
