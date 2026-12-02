@@ -61,7 +61,7 @@
 | CA-14.4 | Pasa el test sobre `client/src`. Después de `npm run build` en `client/`, `grep -rnE "SECRET\|localhost:3000" client/dist` no devuelve nada (código de salida 1). La única coincidencia de `sb_secret_` en el bundle es la función de supabase-js que reconoce el prefijo de una clave (`r.startsWith("sb_secret_")`), no una clave. |
 | CA-14.5 | Pasa (ver la salida de `curl` abajo): `/api/salud` responde 200 con `{"estado":"ok"}` y `/api/no-existe` responde 404 con el JSON de la API, ambos a través del Static Site. |
 | CA-14.6 | Pasa: `/admin/solicitudes` y `/catalogo` responden 200 con el `index.html` (`text/html`). |
-| CA-14.7 | **Parcial.** Un `POST /api/reservas` a través del Static Site, sin `Authorization` o con un token inválido, llega a la API y responde con su 401 en JSON: el `rewrite` deja pasar `POST` con su cuerpo. Falta el recorrido con sesión real (inicio de sesión, solicitud y aprobación) y sus capturas, que necesitan las cuentas de prueba y `.auth/estudiante.json` y `.auth/admin.json`. |
+| CA-14.7 | Pasa. Con las cuentas de prueba (sesiones en `.auth/estudiante.json` y `.auth/admin.json`, guardadas en la URL pública): el estudiante entra, ve el catálogo del jueves 3 dic 10:00–12:00 y envía una solicitud con 1 batería IKAN NP-F750. En la base queda la reserva 19 en `pendiente`. El admin la ve en la bandeja y la aprueba, y la reserva 19 pasa a `aprobada`. El estudiante la ve como «Aprobada» en «Mis reservas». Los `POST` con `Authorization` (`/api/reservas` y la aprobación) pasan por el `rewrite` y llegan a la API. Capturas a 390 px en [14-desplegar-render/capturas/](14-desplegar-render/capturas/): `01-estudiante-entrada`, `02-estudiante-catalogo`, `03-estudiante-pendiente`, `04-admin-solicitudes`, `05-admin-aprobada` y `06-estudiante-aprobada`. |
 
 `npm test`: 488 tests, 488 pasan.
 
@@ -100,7 +100,8 @@ Antes de corregir la regla, `/api/*` a través del Static Site devolvía 404 `te
 
 ### Pendientes
 
-- CA-14.7: el recorrido con sesión real en la URL pública y las capturas a 390 px (ver «Resultados»).
+- Al probar el CA-14.7, el estudiante se quedaba trabado en el aviso de privacidad: `service_role` no tiene `INSERT` ni `UPDATE` sobre `perfiles` (migración 006), así que la API recibe 403 al guardar el aviso, crear una cuenta o bloquear y dar de baja. No viene del despliegue: pasa igual en local. Para la prueba, el aviso de la cuenta de prueba se marcó a mano en el SQL Editor. El arreglo es la Spec 15 (`docs/tablero/tarjetas.md`).
+- La reserva 19 de la cuenta de prueba quedó `aprobada` en la base, como dato de prueba.
 - La documentación de Blueprints de Render dice que `plan` no aplica a los Static Sites. Se dejó `plan: free` en `bodega-cocoa-web` porque la spec lo pide. Si Render rechaza el Blueprint por ese campo, hay que quitarlo de ese servicio y ajustar el CA-14.1.
 
 ### Fuera de alcance
