@@ -1,15 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { texto, textoCon } from "../textos/index.js";
-import {
-  aprobarReserva,
-  pedirSolicitudes,
-  rechazarReserva,
-} from "../sesion/api.js";
+import { actuarReserva, pedirBandeja } from "../sesion/api.js";
 import { tokenActual } from "../sesion/token.js";
 import { formatoRango } from "../reserva/fechas.js";
 import {
+  aplicarCambio,
   mensajeExito,
-  quitarSolicitud,
   sePuedeAprobar,
   textoAprobar,
   textoChoque,
@@ -26,24 +22,45 @@ import {
 // Bandeja del admin (Spec 10; HU-4.1, HU-4.3): solicitudes pendientes por
 // inicio, con sus choques marcados (S35) y las vencidas resaltadas (S18).
 // Se aprueba o se rechaza la reserva completa (RN-20), sin motivo (RN-21).
-// En el celular, tarjetas; en escritorio, la tabla de DESIGN.md.
+// Spec 13 (HU-4.4): los cuatro contadores y, debajo de las pendientes, «Por
+// retirar» (aprobadas) y «Retiradas», con las atrasadas resaltadas. Solo el
+// admin marca una reserva como no retirada (RN-23).
+// En el celular, tarjetas; en escritorio, una tabla por sección (DESIGN.md).
+
+const ESTADOS = ["pendiente", "aprobada", "retirada"];
+
 export function Solicitudes() {
-  // undefined = cargando; null = no se pudo cargar; objeto = respuesta de la API.
+  // undefined = cargando; null = no se pudo cargar;
+  // { contadores, pendientes, aprobadas, retiradas } = respuestas de la API.
   const [datos, setDatos] = useState(undefined);
   const [errorCarga, setErrorCarga] = useState(null);
-  // { id, accion } mientras se aprueba o se rechaza (DD-05).
+  // { id, accion } mientras se envía una acción (DD-05).
   const [enviando, setEnviando] = useState(null);
   const [exito, setExito] = useState(null);
   const [error, setError] = useState(null);
 
   const cargar = useCallback(async () => {
     try {
-      const r = await pedirSolicitudes(await tokenActual());
-      if (r.status === 200 && Array.isArray(r.cuerpo?.reservas)) {
-        setDatos(r.cuerpo);
+      const token = await tokenActual();
+      const respuestas = await Promise.all(
+        ESTADOS.map((estado) => pedirBandeja(token, estado)),
+      );
+      const fallida = respuestas.find(
+        (r) => r.status !== 200 || !Array.isArray(r.cuerpo?.reservas),
+      );
+      if (!fallida) {
+        const [pendientes, aprobadas, retiradas] = respuestas.map(
+          (r) => r.cuerpo.reservas,
+        );
+        setDatos({
+          contadores: respuestas[0].cuerpo.contadores,
+          pendientes,
+          aprobadas,
+          retiradas,
+        });
         return;
       }
-      setErrorCarga(r.cuerpo?.error ?? texto("conexion.error"));
+      setErrorCarga(fallida.cuerpo?.error ?? texto("conexion.error"));
     } catch {
       setErrorCarga(texto("conexion.error"));
     }
@@ -68,22 +85,19 @@ export function Solicitudes() {
     setError(null);
     let r;
     try {
-      const token = await tokenActual();
-      r =
-        accion === "aprobar"
-          ? await aprobarReserva(token, reserva.id)
-          : await rechazarReserva(token, reserva.id);
+      r = await actuarReserva(await tokenActual(), reserva.id, accion);
     } catch {
       r = null;
     }
     setEnviando(null);
     if (r?.status === 200) {
-      setDatos((d) => (d ? quitarSolicitud(d, reserva.id) : d));
+      const nueva = r.cuerpo?.reserva ?? reserva;
+      setDatos((d) => (d ? aplicarCambio(d, accion, nueva, new Date()) : d));
       setExito(mensajeExito(accion, reserva));
       return;
     }
-    // 409 (choque o ya no pendiente), 404 o sin conexión: el mensaje de la API
-    // y la bandeja recargada, para ver el estado real.
+    // 409 (choque o transición no válida), 404 o sin conexión: el mensaje de
+    // la API y la bandeja recargada, para ver el estado real.
     setError(r?.cuerpo?.error ?? texto("conexion.error"));
     cargar();
   }
@@ -103,12 +117,8 @@ export function Solicitudes() {
           <MensajeError>{errorCarga}</MensajeError>
         ) : (
           <>
-            <p className="contador-panel">
-              {textoCon("solicitudes.pendientes", {
-                n: datos.contadores.pendientes,
-              })}
-            </p>
-            {datos.reservas.length === 0 ? (
+            <Contadores contadores={datos.contadores} />
+            {datos.pendientes.length === 0 ? (
               <div className="bandeja-vacia">
                 <p className="bandeja-vacia__texto">
                   {texto("solicitudes.vacia")}
@@ -122,21 +132,26 @@ export function Solicitudes() {
                 </button>
               </div>
             ) : (
-              <>
-                {/* Celular: tarjetas. */}
-                <ul className="tarjetas-solicitud">
-                  {datos.reservas.map((reserva) => (
-                    <TarjetaSolicitud
-                      key={reserva.id}
-                      reserva={reserva}
-                      {...acciones}
-                    />
-                  ))}
-                </ul>
-                {/* Escritorio: tabla a todo el ancho. */}
-                <TablaSolicitudes reservas={datos.reservas} {...acciones} />
-              </>
+              <Lista
+                tipo="pendiente"
+                reservas={datos.pendientes}
+                {...acciones}
+              />
             )}
+            <Seccion
+              titulo={texto("solicitudes.porRetirar")}
+              vacia={texto("solicitudes.porRetirarVacia")}
+              tipo="aprobada"
+              reservas={datos.aprobadas}
+              {...acciones}
+            />
+            <Seccion
+              titulo={texto("solicitudes.seccionRetiradas")}
+              vacia={texto("solicitudes.retiradasVacia")}
+              tipo="retirada"
+              reservas={datos.retiradas}
+              {...acciones}
+            />
           </>
         )}
       </main>
@@ -144,10 +159,85 @@ export function Solicitudes() {
   );
 }
 
-function EtiquetaPendiente() {
+// Las cuatro píldoras, solo informativas (no filtran).
+function Contadores({ contadores }) {
+  const claves = [
+    ["solicitudes.pendientes", contadores.pendientes],
+    ["solicitudes.hoy", contadores.hoy],
+    ["solicitudes.retiradas", contadores.retiradas],
+    ["solicitudes.atrasadas", contadores.atrasadas],
+  ];
   return (
-    <span className="estado-reserva estado-reserva--pendiente">
-      {texto("solicitudes.estado")}
+    <ul
+      className="contadores-panel"
+      aria-label={texto("solicitudes.contadores")}
+    >
+      {claves.map(([clave, n]) => (
+        <li className="contador-panel" key={clave}>
+          {textoCon(clave, { n: n ?? 0 })}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// «Por retirar» y «Retiradas»: el título siempre, y una línea gris si está vacía.
+function Seccion({ titulo, vacia, reservas, ...resto }) {
+  return (
+    <section className="seccion-bandeja">
+      <h2 className="titulo-seccion">{titulo}</h2>
+      {reservas.length === 0 ? (
+        <p className="seccion-bandeja__vacia">{vacia}</p>
+      ) : (
+        <Lista reservas={reservas} {...resto} />
+      )}
+    </section>
+  );
+}
+
+// Celular: tarjetas. Escritorio: tabla a todo el ancho.
+function Lista({ tipo, reservas, ...acciones }) {
+  return (
+    <>
+      <ul className="tarjetas-solicitud">
+        {reservas.map((reserva) => (
+          <TarjetaSolicitud
+            key={reserva.id}
+            tipo={tipo}
+            reserva={reserva}
+            {...acciones}
+          />
+        ))}
+      </ul>
+      <TablaSolicitudes tipo={tipo} reservas={reservas} {...acciones} />
+    </>
+  );
+}
+
+// S18 (pendiente vencida) y Spec 13 (retirada atrasada): fondo y borde de 2 px.
+const resaltada = (tipo, reserva) =>
+  (tipo === "pendiente" && reserva.vencida) ||
+  (tipo === "retirada" && reserva.atrasada);
+
+const CLASE_ESTADO = {
+  pendiente: ["estado-reserva--pendiente", "solicitudes.estado"],
+  aprobada: ["estado-reserva--aprobada", "solicitudes.estadoAprobada"],
+  retirada: ["estado-reserva--retirada", "solicitudes.estadoRetirada"],
+};
+
+// La etiqueta de estado y, en una atrasada, «Atrasada» con icono y el par de
+// error, nunca solo color.
+function Etiquetas({ tipo, reserva }) {
+  const [clase, clave] = CLASE_ESTADO[tipo];
+  return (
+    <span className="etiquetas-solicitud">
+      <span className={`estado-reserva ${clase}`}>{texto(clave)}</span>
+      {tipo === "retirada" && reserva.atrasada && (
+        <span className="estado-reserva estado-reserva--atrasada">
+          <IconoError className="estado-reserva__icono" />
+          {texto("solicitudes.atrasada")}
+        </span>
+      )}
     </span>
   );
 }
@@ -194,43 +284,101 @@ function Choques({ reserva }) {
   );
 }
 
-// Primario «Aprobar la de Bruno» y enlace «Rechazar». Con choque, solo
-// «Rechazar» (RN-18). Mientras se envía, todo queda deshabilitado (DD-05).
-function Acciones({ reserva, enviando, actuar }) {
-  const esta = enviando?.id === reserva.id;
+// Botón o enlace de una acción: mientras se envía cualquiera, todos quedan
+// deshabilitados (DD-05), y el que se envía cambia su texto.
+function BotonAccion({
+  reserva,
+  accion,
+  enviando,
+  actuar,
+  clase,
+  normal,
+  cargando,
+}) {
+  const esta = enviando?.id === reserva.id && enviando.accion === accion;
+  return (
+    <button
+      className={clase}
+      type="button"
+      disabled={Boolean(enviando)}
+      onClick={() => actuar(reserva, accion)}
+    >
+      {esta ? cargando : normal}
+    </button>
+  );
+}
+
+const PRIMARIO = "boton boton--primario acciones-solicitud__aprobar";
+const ENLACE = "boton-enlace enlace acciones-solicitud__rechazar";
+
+// Pendiente: primario «Aprobar la de Bruno» (sin choque, RN-18) y enlace
+// «Rechazar». Aprobada: «Marcar retirada» y el enlace «No retirada».
+// Retirada: «Marcar devuelta» (una retirada no se marca no retirada, RN-16).
+function Acciones({ tipo, reserva, ...envio }) {
+  const marcando = texto("solicitudes.marcando");
   return (
     <div className="acciones-solicitud">
-      {sePuedeAprobar(reserva) && (
-        <button
-          className="boton boton--primario acciones-solicitud__aprobar"
-          type="button"
-          disabled={Boolean(enviando)}
-          onClick={() => actuar(reserva, "aprobar")}
-        >
-          {esta && enviando.accion === "aprobar"
-            ? texto("solicitudes.aprobando")
-            : textoAprobar(reserva)}
-        </button>
+      {tipo === "pendiente" && (
+        <>
+          {sePuedeAprobar(reserva) && (
+            <BotonAccion
+              reserva={reserva}
+              accion="aprobar"
+              clase={PRIMARIO}
+              normal={textoAprobar(reserva)}
+              cargando={texto("solicitudes.aprobando")}
+              {...envio}
+            />
+          )}
+          <BotonAccion
+            reserva={reserva}
+            accion="rechazar"
+            clase={ENLACE}
+            normal={texto("solicitudes.rechazar")}
+            cargando={texto("solicitudes.rechazando")}
+            {...envio}
+          />
+        </>
       )}
-      <button
-        className="boton-enlace enlace acciones-solicitud__rechazar"
-        type="button"
-        disabled={Boolean(enviando)}
-        onClick={() => actuar(reserva, "rechazar")}
-      >
-        {esta && enviando.accion === "rechazar"
-          ? texto("solicitudes.rechazando")
-          : texto("solicitudes.rechazar")}
-      </button>
+      {tipo === "aprobada" && (
+        <>
+          <BotonAccion
+            reserva={reserva}
+            accion="retirada"
+            clase={PRIMARIO}
+            normal={texto("solicitudes.marcarRetirada")}
+            cargando={marcando}
+            {...envio}
+          />
+          <BotonAccion
+            reserva={reserva}
+            accion="no-retirada"
+            clase={ENLACE}
+            normal={texto("solicitudes.noRetirada")}
+            cargando={marcando}
+            {...envio}
+          />
+        </>
+      )}
+      {tipo === "retirada" && (
+        <BotonAccion
+          reserva={reserva}
+          accion="devuelta"
+          clase={PRIMARIO}
+          normal={texto("solicitudes.marcarDevuelta")}
+          cargando={marcando}
+          {...envio}
+        />
+      )}
     </div>
   );
 }
 
-function TarjetaSolicitud({ reserva, ...acciones }) {
+function TarjetaSolicitud({ tipo, reserva, ...acciones }) {
   return (
     <li
       className={
-        reserva.vencida
+        resaltada(tipo, reserva)
           ? "tarjeta-solicitud tarjeta-solicitud--vencida"
           : "tarjeta-solicitud"
       }
@@ -244,9 +392,9 @@ function TarjetaSolicitud({ reserva, ...acciones }) {
         </span>
       </p>
       <p className="tarjeta-solicitud__estado">
-        <EtiquetaPendiente />
+        <Etiquetas tipo={tipo} reserva={reserva} />
       </p>
-      {reserva.vencida && <Vencida />}
+      {tipo === "pendiente" && reserva.vencida && <Vencida />}
       <ul className="items-solicitud">
         {reserva.items.map((item, i) => (
           <li key={i}>{item.etiqueta}</li>
@@ -260,13 +408,13 @@ function TarjetaSolicitud({ reserva, ...acciones }) {
           {textoCon("solicitudes.nota", { nota: reserva.nota })}
         </p>
       )}
-      <Choques reserva={reserva} />
-      <Acciones reserva={reserva} {...acciones} />
+      {tipo === "pendiente" && <Choques reserva={reserva} />}
+      <Acciones tipo={tipo} reserva={reserva} {...acciones} />
     </li>
   );
 }
 
-function TablaSolicitudes({ reservas, ...acciones }) {
+function TablaSolicitudes({ tipo, reservas, ...acciones }) {
   return (
     <table className="tabla-solicitudes">
       <thead>
@@ -284,7 +432,7 @@ function TablaSolicitudes({ reservas, ...acciones }) {
         {reservas.map((reserva) => (
           <tr
             key={reserva.id}
-            className={reserva.vencida ? "fila-vencida" : undefined}
+            className={resaltada(tipo, reserva) ? "fila-vencida" : undefined}
           >
             <td>
               <span className="tabla-solicitudes__nombre">
@@ -296,17 +444,17 @@ function TablaSolicitudes({ reservas, ...acciones }) {
             </td>
             <td>
               <ItemsYNota reserva={reserva} />
-              <Choques reserva={reserva} />
+              {tipo === "pendiente" && <Choques reserva={reserva} />}
             </td>
             <td className="tabla-solicitudes__fechas">
               {formatoRango(reserva.inicio, reserva.fin)}
             </td>
             <td>
-              <EtiquetaPendiente />
-              {reserva.vencida && <Vencida />}
+              <Etiquetas tipo={tipo} reserva={reserva} />
+              {tipo === "pendiente" && reserva.vencida && <Vencida />}
             </td>
             <td className="tabla-solicitudes__acciones">
-              <Acciones reserva={reserva} {...acciones} />
+              <Acciones tipo={tipo} reserva={reserva} {...acciones} />
             </td>
           </tr>
         ))}

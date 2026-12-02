@@ -2,7 +2,8 @@ const { test, describe } = require("node:test");
 const assert = require("node:assert/strict");
 const { crearApp } = require("../src/app");
 
-// Bandeja del admin: /api/admin/reservas (Spec 10, CA-10.1 a CA-10.7).
+// Bandeja del admin: /api/admin/reservas (Spec 10, CA-10.1 a CA-10.7; Spec 13,
+// CA-13.1 a CA-13.4).
 
 const MSG = {
   admin: "No tienes acceso al panel de la bodega.",
@@ -13,6 +14,16 @@ const MSG = {
   choque:
     "No se puede aprobar: la Oculus quest #2 choca con la reserva de Ana.",
   inesperado: "Algo salió mal. Vuelve a intentarlo en unos minutos.",
+  retirada: "Esta reserva no se puede marcar como retirada.",
+  devuelta: "Esta reserva no se puede marcar como devuelta.",
+  noRetirada: "Esta reserva no se puede marcar como no retirada.",
+};
+
+// RN-16: las transiciones que permite cambiar_estado_reserva (Spec 07).
+const TRANSICIONES = {
+  pendiente: ["aprobada", "rechazada", "cancelada"],
+  aprobada: ["retirada", "no retirada", "cancelada"],
+  retirada: ["devuelta"],
 };
 
 const AHORA = new Date("2026-12-01T15:00:00Z"); // mar 1 dic, 10:00 en Ecuador
@@ -106,8 +117,8 @@ function tablasBase() {
 
 // Doble de Supabase: Auth, tablas en memoria (select().eq().in().order()
 // .maybeSingle()) y las RPC `conflictos_reserva` (las filas configuradas por
-// reserva) y `cambiar_estado_reserva` (aplica la transición o devuelve el
-// resultado configurado).
+// reserva) y `cambiar_estado_reserva` (aplica la transición si RN-16 la
+// permite o devuelve el resultado configurado).
 function crearSupabaseFalso({
   conflictos = {},
   cambio = null,
@@ -173,7 +184,7 @@ function crearSupabaseFalso({
     if (cambio) return { data: cambio, error: null };
     const fila = tablas.reservas.find((r) => r.id === args.p_reserva_id);
     if (!fila) return { data: { ok: false, motivo: "no_existe" }, error: null };
-    if (fila.estado !== "pendiente") {
+    if (!(TRANSICIONES[fila.estado] ?? []).includes(args.p_nuevo)) {
       return {
         data: { ok: false, motivo: "transicion", estado: fila.estado },
         error: null,
@@ -224,7 +235,12 @@ describe("GET /api/admin/reservas?estado=pendiente", () => {
     const supabase = crearSupabaseFalso();
     const r = await bandeja(supabase);
     assert.equal(r.status, 200);
-    assert.deepEqual(r.cuerpo.contadores, { pendientes: 3 });
+    assert.deepEqual(r.cuerpo.contadores, {
+      pendientes: 3,
+      hoy: 0,
+      retiradas: 0,
+      atrasadas: 0,
+    });
     assert.deepEqual(
       r.cuerpo.reservas.map((x) => x.id),
       [41, 42, 43],
@@ -236,6 +252,7 @@ describe("GET /api/admin/reservas?estado=pendiente", () => {
       fin: "2026-12-03T18:00:00.000Z",
       nota: "Para el corto de Cine II",
       vencida: false,
+      atrasada: false,
       estudiante: {
         nombre: "Bruno Andrade",
         correo: "bruno.andrade@estud.usfq.edu.ec",
@@ -259,8 +276,9 @@ describe("GET /api/admin/reservas?estado=pendiente", () => {
 
     // Pide solo las pendientes, ordenadas por inicio.
     const consulta = supabase.llamadas.tablas.find(
-      (t) => t.nombre === "reservas",
+      (t) => t.nombre === "reservas" && t.orden,
     );
+    assert.equal(consulta.filtros.length, 1);
     assert.equal(consulta.orden, "inicio");
     // Nunca columnas de más del perfil (bloqueos, aviso de privacidad).
     const perfiles = supabase.llamadas.tablas.filter(
@@ -316,13 +334,17 @@ describe("GET /api/admin/reservas?estado=pendiente", () => {
     const supabase = crearSupabaseFalso({ tablas });
     const r = await bandeja(supabase);
     assert.equal(r.status, 200);
-    assert.deepEqual(r.cuerpo, { contadores: { pendientes: 0 }, reservas: [] });
+    assert.deepEqual(r.cuerpo, {
+      contadores: { pendientes: 0, hoy: 0, retiradas: 0, atrasadas: 0 },
+      reservas: [],
+    });
     assert.equal(supabase.llamadas.rpc.length, 0);
   });
 
-  test("un estado que no es pendiente, o que falta, responde 400", async () => {
+  test("un estado fuera de la bandeja, o que falta, responde 400", async () => {
     for (const ruta of [
-      "/admin/reservas?estado=aprobada",
+      "/admin/reservas?estado=devuelta",
+      "/admin/reservas?estado=no%20retirada",
       "/admin/reservas",
       "/admin/reservas?estado=pendiente&estado=aprobada",
     ]) {
@@ -452,11 +474,324 @@ describe("POST /api/admin/reservas/:id/aprobar y /rechazar", () => {
   }
 });
 
+// Spec 13: son las 10:00 del mar 1 dic (AHORA). Ana debía devolver el lun 30
+// nov a las 13:00 (atrasada); Carla devuelve hoy a las 17:00; Bruno retira hoy
+// a las 14:00 y Diego, el jue 3 dic (la reserva 7 de Ana).
+function tablasRetiro() {
+  const tablas = tablasBase();
+  tablas.reservas.push(
+    {
+      id: 52,
+      estudiante_id: "id-carla",
+      estado: "retirada",
+      inicio: ec("2026-12-01T08:30"),
+      fin: ec("2026-12-01T17:00"),
+      nota: null,
+    },
+    {
+      id: 50,
+      estudiante_id: "id-ana",
+      estado: "retirada",
+      inicio: ec("2026-11-30T09:00"),
+      fin: ec("2026-11-30T13:00"),
+      nota: null,
+    },
+    {
+      id: 51,
+      estudiante_id: "id-bruno",
+      estado: "aprobada",
+      inicio: ec("2026-12-01T14:00"),
+      fin: ec("2026-12-01T17:00"),
+      nota: null,
+    },
+    {
+      id: 60,
+      estudiante_id: "id-ana",
+      estado: "devuelta",
+      inicio: ec("2026-12-01T08:00"),
+      fin: ec("2026-12-01T09:00"),
+      nota: null,
+    },
+    {
+      id: 61,
+      estudiante_id: "id-ana",
+      estado: "cancelada",
+      inicio: ec("2026-12-01T11:00"),
+      fin: ec("2026-12-01T12:00"),
+      nota: null,
+    },
+  );
+  tablas.reserva_items.push(
+    { id: 520, reserva_id: 52, tipo: "unidad", asset_id: 182, cantidad: 1 },
+    { id: 500, reserva_id: 50, tipo: "kit", kit_id: 4, cantidad: 1 },
+    { id: 510, reserva_id: 51, tipo: "unidad", asset_id: 302, cantidad: 1 },
+  );
+  return tablas;
+}
+
+const consultaEstado = (supabase) =>
+  supabase.llamadas.tablas.find((t) => t.nombre === "reservas" && t.orden);
+
+describe("GET /api/admin/reservas?estado=aprobada y retirada (Spec 13)", () => {
+  test("CA-13.4: contadores hoy, retiradas y atrasadas; la vencida viene atrasada", async () => {
+    const supabase = crearSupabaseFalso({ tablas: tablasRetiro() });
+    const r = await pedir(supabase, "GET", "/admin/reservas?estado=retirada");
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.cuerpo.contadores, {
+      pendientes: 3,
+      hoy: 1,
+      retiradas: 2,
+      atrasadas: 1,
+    });
+    // La que vence antes primero: las atrasadas quedan arriba.
+    assert.deepEqual(
+      r.cuerpo.reservas.map((x) => [x.id, x.estado, x.atrasada]),
+      [
+        [50, "retirada", true],
+        [52, "retirada", false],
+      ],
+    );
+    assert.equal(consultaEstado(supabase).orden, "fin");
+    assert.equal(r.cuerpo.reservas[0].estudiante.nombre, "Ana Pérez");
+    assert.deepEqual(r.cuerpo.reservas[0].items, [
+      { tipo: "kit", etiqueta: "KIT Sony PXW-Z90V #1", cantidad: 1 },
+    ]);
+    // Sin choques: ni el campo ni la consulta.
+    assert.equal("conflictos" in r.cuerpo.reservas[0], false);
+    assert.equal(supabase.llamadas.rpc.length, 0);
+  });
+
+  test("CA-13.4: los mismos contadores en las tres listas", async () => {
+    for (const estado of ["pendiente", "aprobada", "retirada"]) {
+      const r = await pedir(
+        crearSupabaseFalso({ tablas: tablasRetiro() }),
+        "GET",
+        `/admin/reservas?estado=${estado}`,
+      );
+      assert.equal(r.status, 200, estado);
+      assert.deepEqual(
+        r.cuerpo.contadores,
+        { pendientes: 3, hoy: 1, retiradas: 2, atrasadas: 1 },
+        estado,
+      );
+    }
+  });
+
+  test("las aprobadas, la que empieza antes primero, sin choques ni atrasada", async () => {
+    const supabase = crearSupabaseFalso({ tablas: tablasRetiro() });
+    const r = await pedir(supabase, "GET", "/admin/reservas?estado=aprobada");
+    assert.equal(r.status, 200);
+    assert.deepEqual(
+      r.cuerpo.reservas.map((x) => x.id),
+      [51, 7],
+    );
+    assert.equal(consultaEstado(supabase).orden, "inicio");
+    assert.equal(r.cuerpo.reservas[0].atrasada, false);
+    assert.equal(r.cuerpo.reservas[0].vencida, false);
+    assert.deepEqual(
+      r.cuerpo.reservas[0].items.map((i) => i.etiqueta),
+      ["Sony FS5 #2"],
+    );
+    assert.equal("conflictos" in r.cuerpo.reservas[0], false);
+    assert.equal(supabase.llamadas.rpc.length, 0);
+  });
+
+  test("S36: «hoy» es el día en Ecuador, no en UTC", async () => {
+    const tablas = tablasBase();
+    tablas.reservas = [
+      // mar 1 dic, 23:30 en Ecuador (ya es mié 2 dic en UTC): cuenta.
+      {
+        id: 1,
+        estudiante_id: "id-ana",
+        estado: "aprobada",
+        inicio: ec("2026-12-01T23:30"),
+        fin: ec("2026-12-02T09:00"),
+        nota: null,
+      },
+      // mié 2 dic, 00:00 en Ecuador: no cuenta.
+      {
+        id: 2,
+        estudiante_id: "id-ana",
+        estado: "aprobada",
+        inicio: ec("2026-12-02T00:00"),
+        fin: ec("2026-12-02T09:00"),
+        nota: null,
+      },
+      // mar 1 dic, 08:00: ya empezó, pero sigue siendo de hoy.
+      {
+        id: 3,
+        estudiante_id: "id-ana",
+        estado: "aprobada",
+        inicio: ec("2026-12-01T08:00"),
+        fin: ec("2026-12-01T09:00"),
+        nota: null,
+      },
+      // Pendiente de hoy: no cuenta en «Hoy».
+      {
+        id: 4,
+        estudiante_id: "id-ana",
+        estado: "pendiente",
+        inicio: ec("2026-12-01T12:00"),
+        fin: ec("2026-12-01T13:00"),
+        nota: null,
+      },
+    ];
+    tablas.reserva_items = [];
+    const r = await pedir(
+      crearSupabaseFalso({ tablas }),
+      "GET",
+      "/admin/reservas?estado=aprobada",
+    );
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.cuerpo.contadores, {
+      pendientes: 1,
+      hoy: 2,
+      retiradas: 0,
+      atrasadas: 0,
+    });
+  });
+
+  test("una retirada cuyo fin es justo ahora todavía no está atrasada", async () => {
+    const tablas = tablasBase();
+    tablas.reservas = [
+      {
+        id: 1,
+        estudiante_id: "id-ana",
+        estado: "retirada",
+        inicio: ec("2026-12-01T08:00"),
+        fin: ec("2026-12-01T10:00"),
+        nota: null,
+      },
+    ];
+    tablas.reserva_items = [];
+    const r = await pedir(
+      crearSupabaseFalso({ tablas }),
+      "GET",
+      "/admin/reservas?estado=retirada",
+    );
+    assert.equal(r.cuerpo.reservas[0].atrasada, false);
+    assert.equal(r.cuerpo.contadores.atrasadas, 0);
+  });
+});
+
+describe("POST /api/admin/reservas/:id/retirada, /devuelta y /no-retirada (Spec 13)", () => {
+  const nuevoDe = (supabase) =>
+    supabase.llamadas.rpc
+      .filter((c) => c.nombre === "cambiar_estado_reserva")
+      .map((c) => c.args);
+
+  test("CA-13.1: una aprobada se marca retirada y después devuelta", async () => {
+    const supabase = crearSupabaseFalso({ tablas: tablasRetiro() });
+    const retirada = await pedir(
+      supabase,
+      "POST",
+      "/admin/reservas/51/retirada",
+    );
+    assert.equal(retirada.status, 200);
+    assert.equal(retirada.cuerpo.reserva.id, 51);
+    assert.equal(retirada.cuerpo.reserva.estado, "retirada");
+    assert.equal(retirada.cuerpo.reserva.estudiante.nombre, "Bruno Andrade");
+
+    const devuelta = await pedir(
+      supabase,
+      "POST",
+      "/admin/reservas/51/devuelta",
+    );
+    assert.equal(devuelta.status, 200);
+    assert.equal(devuelta.cuerpo.reserva.estado, "devuelta");
+
+    assert.deepEqual(nuevoDe(supabase), [
+      { p_reserva_id: 51, p_nuevo: "retirada", p_por: "id-admin" },
+      { p_reserva_id: 51, p_nuevo: "devuelta", p_por: "id-admin" },
+    ]);
+  });
+
+  test("CA-13.2: una aprobada se marca no retirada", async () => {
+    const supabase = crearSupabaseFalso({ tablas: tablasRetiro() });
+    const r = await pedir(supabase, "POST", "/admin/reservas/51/no-retirada");
+    assert.equal(r.status, 200);
+    assert.equal(r.cuerpo.reserva.estado, "no retirada");
+    assert.deepEqual(nuevoDe(supabase), [
+      { p_reserva_id: 51, p_nuevo: "no retirada", p_por: "id-admin" },
+    ]);
+    assert.equal(
+      supabase.tablas.reservas.find((x) => x.id === 51).estado,
+      "no retirada",
+    );
+  });
+
+  test("CA-13.3: pendiente, devuelta o cancelada no se marcan retirada ni devuelta (409)", async () => {
+    // 41 pendiente, 60 devuelta, 61 cancelada.
+    for (const id of [41, 60, 61]) {
+      for (const [ruta, mensaje] of [
+        ["retirada", MSG.retirada],
+        ["devuelta", MSG.devuelta],
+      ]) {
+        const supabase = crearSupabaseFalso({ tablas: tablasRetiro() });
+        const r = await pedir(
+          supabase,
+          "POST",
+          `/admin/reservas/${id}/${ruta}`,
+        );
+        assert.equal(r.status, 409, `${id} ${ruta}`);
+        assert.equal(r.cuerpo.error, mensaje, `${id} ${ruta}`);
+      }
+    }
+  });
+
+  test("RN-16: una aprobada no se marca devuelta y una retirada no se marca no retirada", async () => {
+    const devolver = await pedir(
+      crearSupabaseFalso({ tablas: tablasRetiro() }),
+      "POST",
+      "/admin/reservas/51/devuelta",
+    );
+    assert.equal(devolver.status, 409);
+    assert.equal(devolver.cuerpo.error, MSG.devuelta);
+
+    const noRetirar = await pedir(
+      crearSupabaseFalso({ tablas: tablasRetiro() }),
+      "POST",
+      "/admin/reservas/52/no-retirada",
+    );
+    assert.equal(noRetirar.status, 409);
+    assert.equal(noRetirar.cuerpo.error, MSG.noRetirada);
+  });
+
+  for (const ruta of ["retirada", "devuelta", "no-retirada"]) {
+    test(`${ruta} con un id inexistente o que no es entero responde 404`, async () => {
+      for (const id of ["999", "abc", "0", "-3"]) {
+        const supabase = crearSupabaseFalso({ tablas: tablasRetiro() });
+        const r = await pedir(
+          supabase,
+          "POST",
+          `/admin/reservas/${id}/${ruta}`,
+        );
+        assert.equal(r.status, 404, id);
+        assert.equal(r.cuerpo.error, MSG.noExiste);
+        if (id !== "999") assert.equal(supabase.llamadas.rpc.length, 0, id);
+      }
+    });
+  }
+
+  test("RN-23: pedir la bandeja nunca cambia el estado de una reserva", async () => {
+    const supabase = crearSupabaseFalso({ tablas: tablasRetiro() });
+    for (const estado of ["pendiente", "aprobada", "retirada"]) {
+      await pedir(supabase, "GET", `/admin/reservas?estado=${estado}`);
+    }
+    assert.deepEqual(nuevoDe(supabase), []);
+  });
+});
+
 describe("solo el admin", () => {
   const rutas = [
     ["GET", "/admin/reservas?estado=pendiente"],
+    ["GET", "/admin/reservas?estado=aprobada"],
+    ["GET", "/admin/reservas?estado=retirada"],
     ["POST", "/admin/reservas/41/aprobar"],
     ["POST", "/admin/reservas/41/rechazar"],
+    ["POST", "/admin/reservas/7/retirada"],
+    ["POST", "/admin/reservas/7/devuelta"],
+    ["POST", "/admin/reservas/7/no-retirada"],
   ];
 
   test("CA-10.7: un estudiante con sesión recibe 403 en la bandeja, aprobar y rechazar", async () => {

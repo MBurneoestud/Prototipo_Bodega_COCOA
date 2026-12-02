@@ -306,4 +306,27 @@ export default {
   "solicitudes.columnaFechas": "Fechas",
   "solicitudes.columnaEstado": "Estado",
   "solicitudes.columnaAcciones": "Acciones",
+
+  // Retiro, devolución y no retiro (Spec 13)
+  "solicitudes.contadores": "Resumen de la bandeja",
+  "solicitudes.hoy": "Hoy · {n}",
+  "solicitudes.retiradas": "Retiradas · {n}",
+  "solicitudes.atrasadas": "Atrasadas · {n}",
+  "solicitudes.porRetirar": "Por retirar",
+  "solicitudes.seccionRetiradas": "Retiradas",
+  "solicitudes.porRetirarVacia": "No hay reservas por retirar.",
+  "solicitudes.retiradasVacia": "No hay reservas retiradas.",
+  "solicitudes.estadoAprobada": "Aprobada",
+  "solicitudes.estadoRetirada": "Retirada",
+  "solicitudes.atrasada": "Atrasada",
+  "solicitudes.marcarRetirada": "Marcar retirada",
+  "solicitudes.marcarDevuelta": "Marcar devuelta",
+  "solicitudes.noRetirada": "No retirada",
+  "solicitudes.marcando": "Marcando…",
+  "solicitudes.marcadaRetirada":
+    "Marcaste como retirada la reserva de {nombre}.",
+  "solicitudes.marcadaDevuelta":
+    "Marcaste como devuelta la reserva de {nombre}.",
+  "solicitudes.marcadaNoRetirada":
+    "Marcaste como no retirada la reserva de {nombre}.",
 };

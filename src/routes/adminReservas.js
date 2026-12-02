@@ -8,6 +8,7 @@ const {
   etiquetasDeItems,
   unirConflictos,
   armarReserva,
+  contarBandeja,
   mensajeConflicto,
   detallesConflicto,
 } = require("../dominio/bandeja");
@@ -18,17 +19,41 @@ const {
   rechazadaEstudiante,
 } = require("../correos/plantillas");
 
-// Bandeja del admin: /api/admin/reservas (Spec 10; HU-4.1, HU-4.3).
+// Bandeja del admin: /api/admin/reservas (Spec 10; HU-4.1, HU-4.3. Spec 13; HU-4.4).
 //   GET  /?estado=pendiente   pendientes por inicio, con sus choques (S35)
+//   GET  /?estado=aprobada    aprobadas por inicio, sin choques (Spec 13)
+//   GET  /?estado=retirada    retiradas por fin, con `atrasada` (Spec 13)
 //   POST /:id/aprobar         cambiar_estado_reserva → aprobada  (S27)
 //   POST /:id/rechazar        cambiar_estado_reserva → rechazada (sin motivo, RN-21)
-// La reserva se aprueba o se rechaza completa (RN-20). La revisión de choques
-// al aprobar es atómica en la base de datos (cambiar_estado_reserva, Spec 07).
+//   POST /:id/retirada        cambiar_estado_reserva → retirada  (Spec 13)
+//   POST /:id/devuelta        cambiar_estado_reserva → devuelta  (Spec 13)
+//   POST /:id/no-retirada     cambiar_estado_reserva → no retirada (Spec 13)
+// Las tres listas traen los mismos `contadores`. La reserva se aprueba o se
+// rechaza completa (RN-20). La revisión de choques al aprobar y las
+// transiciones de RN-16 son atómicas en la base de datos (Spec 07). Nada marca
+// una reserva como «no retirada» por su cuenta: solo el admin (RN-23).
 
 const MENSAJES = {
   estado: "Ese estado no está en la bandeja.",
   noExiste: "No encontramos esa reserva.",
   yaNoPendiente: "Esta solicitud ya no está pendiente.",
+};
+
+// 409 de una transición que RN-16 no permite, por estado nuevo.
+const MENSAJES_TRANSICION = {
+  aprobada: MENSAJES.yaNoPendiente,
+  rechazada: MENSAJES.yaNoPendiente,
+  retirada: "Esta reserva no se puede marcar como retirada.",
+  devuelta: "Esta reserva no se puede marcar como devuelta.",
+  "no retirada": "Esta reserva no se puede marcar como no retirada.",
+};
+
+// Listas de la bandeja: orden de cada una y si se consultan sus choques. Las
+// retiradas, la que vence antes primero, para que las atrasadas queden arriba.
+const LISTAS = {
+  pendiente: { orden: "inicio", conChoques: true },
+  aprobada: { orden: "inicio", conChoques: false },
+  retirada: { orden: "fin", conChoques: false },
 };
 
 const COLUMNAS_RESERVA = "id, estudiante_id, estado, inicio, fin, nota";
@@ -77,7 +102,8 @@ async function leerNombres(supabase, items) {
 }
 
 // Reservas (filas de `reservas`) completas: estudiante, ítems con su etiqueta
-// y, si `conChoques`, los choques de cada una con conflictos_reserva.
+// y, si `conChoques`, los choques de cada una con conflictos_reserva (si no,
+// la reserva sale sin el campo `conflictos`).
 async function completar(supabase, filas, { ahora, conChoques }) {
   if (filas.length === 0) return [];
   const [items, estudiantes] = await Promise.all([
@@ -107,7 +133,7 @@ async function completar(supabase, filas, { ahora, conChoques }) {
               await supabase.rpc("conflictos_reserva", { p_reserva_id: f.id }),
               "los choques de la reserva",
             )
-          : [],
+          : undefined,
       ),
     ),
   ]);
@@ -153,7 +179,7 @@ async function leerReserva(supabase, id, ahora) {
   return completa;
 }
 
-// POST /:id/aprobar y /:id/rechazar.
+// POST /:id/aprobar, /rechazar, /retirada, /devuelta y /no-retirada.
 function cambiarEstado(nuevo) {
   return async (req, res) => {
     const { supabase, reloj } = req.app.locals;
@@ -188,7 +214,7 @@ function cambiarEstado(nuevo) {
         );
       }
       if (resultado?.motivo === "transicion") {
-        throw new ErrorApi(409, MENSAJES.yaNoPendiente);
+        throw new ErrorApi(409, MENSAJES_TRANSICION[nuevo]);
       }
       throw new Error(
         `cambiar_estado_reserva respondió algo inesperado: ${resultado?.motivo}`,
@@ -198,6 +224,9 @@ function cambiarEstado(nuevo) {
     const leida = await leerReserva(supabase, id, reloj());
     if (!leida) throw new ErrorApi(404, MENSAJES.noExiste);
     res.json({ reserva: leida.reserva });
+
+    // Retiro, devolución y no retiro no mandan correos (Spec 13).
+    if (nuevo !== "aprobada" && nuevo !== "rechazada") return;
 
     // Correos en segundo plano, solo tras un `ok` (Spec 11; RN-36, RN-21).
     const { correosAdmin, correoSeguridad } = req.app.locals;
@@ -224,30 +253,43 @@ function rutasAdminReservas() {
 
   router.get("/", async (req, res) => {
     const { supabase, reloj } = req.app.locals;
-    // La Spec 13 agrega `aprobada` y `retirada`.
-    if (req.query.estado !== "pendiente") {
-      throw new ErrorApi(400, MENSAJES.estado);
-    }
-    const filas = datosDe(
-      await supabase
+    const estado = req.query.estado;
+    const lista =
+      typeof estado === "string" && Object.hasOwn(LISTAS, estado)
+        ? LISTAS[estado]
+        : null;
+    if (!lista) throw new ErrorApi(400, MENSAJES.estado);
+
+    const ahora = reloj();
+    const [filas, paraContar] = await Promise.all([
+      supabase
         .from("reservas")
         .select(COLUMNAS_RESERVA)
-        .eq("estado", "pendiente")
-        .order("inicio"),
-      "las reservas pendientes",
-    );
+        .eq("estado", estado)
+        .order(lista.orden)
+        .then((r) => datosDe(r, "las reservas de la bandeja")),
+      // Solo lo que hace falta para los contadores de las tres listas.
+      supabase
+        .from("reservas")
+        .select("id, estado, inicio, fin")
+        .in("estado", Object.keys(LISTAS))
+        .then((r) => datosDe(r, "los contadores de la bandeja")),
+    ]);
     const completas = await completar(supabase, filas, {
-      ahora: reloj(),
-      conChoques: true,
+      ahora,
+      conChoques: lista.conChoques,
     });
     res.json({
-      contadores: { pendientes: completas.length },
+      contadores: contarBandeja(paraContar, ahora),
       reservas: completas.map((c) => c.reserva),
     });
   });
 
   router.post("/:id/aprobar", cambiarEstado("aprobada"));
   router.post("/:id/rechazar", cambiarEstado("rechazada"));
+  router.post("/:id/retirada", cambiarEstado("retirada"));
+  router.post("/:id/devuelta", cambiarEstado("devuelta"));
+  router.post("/:id/no-retirada", cambiarEstado("no retirada"));
 
   return router;
 }

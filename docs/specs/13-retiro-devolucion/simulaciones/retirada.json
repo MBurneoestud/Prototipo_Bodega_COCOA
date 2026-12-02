@@ -1,0 +1,196 @@
+[
+  {
+    "url": "**/api/admin/reservas?estado=pendiente",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 1,
+        "hoy": 1,
+        "retiradas": 2,
+        "atrasadas": 1
+      },
+      "reservas": [
+        {
+          "id": 41,
+          "estado": "pendiente",
+          "inicio": "2026-12-03T14:00:00.000Z",
+          "fin": "2026-12-03T18:00:00.000Z",
+          "nota": "Para el corto de Cine II",
+          "vencida": false,
+          "atrasada": false,
+          "estudiante": {
+            "nombre": "Bruno Andrade",
+            "correo": "bruno.andrade@estud.usfq.edu.ec",
+            "semestre": 4
+          },
+          "items": [
+            {
+              "tipo": "unidad",
+              "etiqueta": "Oculus quest #2",
+              "cantidad": 1
+            },
+            {
+              "tipo": "cantidad",
+              "etiqueta": "3 × Avenger Steel Baby Stand",
+              "cantidad": 3
+            }
+          ],
+          "conflictos": []
+        }
+      ]
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=aprobada",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 1,
+        "hoy": 1,
+        "retiradas": 2,
+        "atrasadas": 1
+      },
+      "reservas": [
+        {
+          "id": 51,
+          "estado": "aprobada",
+          "inicio": "2026-12-01T19:00:00.000Z",
+          "fin": "2026-12-01T22:00:00.000Z",
+          "nota": null,
+          "vencida": false,
+          "atrasada": false,
+          "estudiante": {
+            "nombre": "Carla Mena",
+            "correo": "carla.mena@estud.usfq.edu.ec",
+            "semestre": 7
+          },
+          "items": [
+            {
+              "tipo": "kit",
+              "etiqueta": "KIT Sony PXW-Z90V #1",
+              "cantidad": 1
+            },
+            {
+              "tipo": "espacio",
+              "etiqueta": "Estudio Podcast",
+              "cantidad": 1
+            }
+          ]
+        },
+        {
+          "id": 53,
+          "estado": "aprobada",
+          "inicio": "2026-12-03T15:00:00.000Z",
+          "fin": "2026-12-03T17:30:00.000Z",
+          "nota": "Entrevista para Periodismo",
+          "vencida": false,
+          "atrasada": false,
+          "estudiante": {
+            "nombre": "Diego Salazar",
+            "correo": "diego.salazar@estud.usfq.edu.ec",
+            "semestre": 2
+          },
+          "items": [
+            {
+              "tipo": "unidad",
+              "etiqueta": "Sony FS5 #2",
+              "cantidad": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=retirada",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 1,
+        "hoy": 1,
+        "retiradas": 2,
+        "atrasadas": 1
+      },
+      "reservas": [
+        {
+          "id": 50,
+          "estado": "retirada",
+          "inicio": "2026-11-30T14:00:00.000Z",
+          "fin": "2026-11-30T18:00:00.000Z",
+          "nota": null,
+          "vencida": true,
+          "atrasada": true,
+          "estudiante": {
+            "nombre": "Ana Pérez",
+            "correo": "ana.perez@estud.usfq.edu.ec",
+            "semestre": 5
+          },
+          "items": [
+            {
+              "tipo": "unidad",
+              "etiqueta": "Zoom H6 #1",
+              "cantidad": 1
+            }
+          ]
+        },
+        {
+          "id": 52,
+          "estado": "retirada",
+          "inicio": "2026-12-01T13:30:00.000Z",
+          "fin": "2026-12-01T22:00:00.000Z",
+          "nota": null,
+          "vencida": true,
+          "atrasada": false,
+          "estudiante": {
+            "nombre": "Elena Ríos",
+            "correo": "elena.rios@estud.usfq.edu.ec",
+            "semestre": 3
+          },
+          "items": [
+            {
+              "tipo": "unidad",
+              "etiqueta": "Oculus quest #1",
+              "cantidad": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "url": "**/api/admin/reservas/51/retirada",
+    "metodo": "POST",
+    "status": 200,
+    "cuerpo": {
+      "reserva": {
+        "id": 51,
+        "estado": "retirada",
+        "inicio": "2026-12-01T19:00:00.000Z",
+        "fin": "2026-12-01T22:00:00.000Z",
+        "nota": null,
+        "vencida": false,
+        "atrasada": false,
+        "estudiante": {
+          "nombre": "Carla Mena",
+          "correo": "carla.mena@estud.usfq.edu.ec",
+          "semestre": 7
+        },
+        "items": [
+          {
+            "tipo": "kit",
+            "etiqueta": "KIT Sony PXW-Z90V #1",
+            "cantidad": 1
+          },
+          {
+            "tipo": "espacio",
+            "etiqueta": "Estudio Podcast",
+            "cantidad": 1
+          }
+        ]
+      }
+    }
+  }
+]

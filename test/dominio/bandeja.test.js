@@ -7,9 +7,10 @@ const {
   mensajeConflicto,
   detallesConflicto,
   idValido,
+  contarBandeja,
 } = require("../../src/dominio/bandeja");
 
-// Bandeja del admin (Spec 10): funciones puras.
+// Bandeja del admin (Specs 10 y 13): funciones puras.
 
 const CATALOGO = {
   productos: [
@@ -92,6 +93,7 @@ describe("armarReserva", () => {
       fin: "2026-12-03T18:00:00.000Z",
       nota: "Para el corto de Cine II",
       vencida: false,
+      atrasada: false,
       estudiante,
       items: [
         { tipo: "unidad", etiqueta: "Oculus quest #2", cantidad: 1 },
@@ -150,6 +152,74 @@ describe("armarReserva", () => {
       semestre: null,
     });
     assert.equal(reserva.nota, null);
+  });
+
+  test("Spec 13: atrasada solo si está retirada y su fin ya pasó", () => {
+    const base = { estudiante, items: [], etiquetas: [] };
+    const despues = new Date("2026-12-03T18:01:00Z");
+    const enPunto = new Date("2026-12-03T18:00:00Z");
+    const con = (estado, ahora) =>
+      armarReserva({ ...base, fila: { ...fila, estado }, ahora }).atrasada;
+    assert.equal(con("retirada", despues), true);
+    assert.equal(con("retirada", enPunto), false);
+    assert.equal(con("aprobada", despues), false);
+    assert.equal(con("devuelta", despues), false);
+  });
+
+  test("Spec 13: sin conflictos (aprobadas y retiradas), no trae el campo", () => {
+    const reserva = armarReserva({
+      fila: { ...fila, estado: "aprobada" },
+      estudiante,
+      items: [],
+      etiquetas: [],
+      ahora: new Date("2026-12-01T15:00:00Z"),
+    });
+    assert.equal("conflictos" in reserva, false);
+  });
+});
+
+describe("contarBandeja (Spec 13, CA-13.4)", () => {
+  const AHORA = new Date("2026-12-01T15:00:00Z"); // mar 1 dic, 10:00 en Ecuador
+  const fila = (estado, inicio, fin) => ({ estado, inicio, fin });
+
+  test("cuenta pendientes, aprobadas de hoy, retiradas y atrasadas", () => {
+    assert.deepEqual(
+      contarBandeja(
+        [
+          fila("pendiente", "2026-12-03T14:00:00Z", "2026-12-03T18:00:00Z"),
+          fila("aprobada", "2026-12-01T19:00:00Z", "2026-12-01T22:00:00Z"),
+          fila("aprobada", "2026-12-03T15:00:00Z", "2026-12-03T17:30:00Z"),
+          fila("retirada", "2026-11-30T14:00:00Z", "2026-11-30T18:00:00Z"),
+          fila("retirada", "2026-12-01T13:30:00Z", "2026-12-01T22:00:00Z"),
+          fila("devuelta", "2026-12-01T13:00:00Z", "2026-12-01T14:00:00Z"),
+        ],
+        AHORA,
+      ),
+      { pendientes: 1, hoy: 1, retiradas: 2, atrasadas: 1 },
+    );
+  });
+
+  test("S36: «hoy» es el día en Ecuador (23:30 cuenta; 00:00 del día siguiente, no)", () => {
+    assert.deepEqual(
+      contarBandeja(
+        [
+          fila("aprobada", "2026-12-02T04:30:00Z", "2026-12-02T14:00:00Z"),
+          fila("aprobada", "2026-12-02T05:00:00Z", "2026-12-02T14:00:00Z"),
+          fila("aprobada", "2026-12-01T04:59:00Z", "2026-12-01T14:00:00Z"),
+        ],
+        AHORA,
+      ).hoy,
+      1,
+    );
+  });
+
+  test("sin filas, todo en cero", () => {
+    assert.deepEqual(contarBandeja([], AHORA), {
+      pendientes: 0,
+      hoy: 0,
+      retiradas: 0,
+      atrasadas: 0,
+    });
   });
 });
 

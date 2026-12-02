@@ -310,4 +310,27 @@ export default {
   "solicitudes.columnaFechas": "Dates",
   "solicitudes.columnaEstado": "Status",
   "solicitudes.columnaAcciones": "Actions",
+
+  // Pickup, return and no-show (Spec 13)
+  "solicitudes.contadores": "Inbox summary",
+  "solicitudes.hoy": "Today · {n}",
+  "solicitudes.retiradas": "Picked up · {n}",
+  "solicitudes.atrasadas": "Overdue · {n}",
+  "solicitudes.porRetirar": "To pick up",
+  "solicitudes.seccionRetiradas": "Picked up",
+  "solicitudes.porRetirarVacia": "There are no reservations to pick up.",
+  "solicitudes.retiradasVacia": "There are no picked-up reservations.",
+  "solicitudes.estadoAprobada": "Approved",
+  "solicitudes.estadoRetirada": "Picked up",
+  "solicitudes.atrasada": "Overdue",
+  "solicitudes.marcarRetirada": "Mark picked up",
+  "solicitudes.marcarDevuelta": "Mark returned",
+  "solicitudes.noRetirada": "Not picked up",
+  "solicitudes.marcando": "Marking…",
+  "solicitudes.marcadaRetirada":
+    "You marked {nombre}’s reservation as picked up.",
+  "solicitudes.marcadaDevuelta":
+    "You marked {nombre}’s reservation as returned.",
+  "solicitudes.marcadaNoRetirada":
+    "You marked {nombre}’s reservation as not picked up.",
 };

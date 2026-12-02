@@ -157,4 +157,6 @@ module.exports = {
   validarAlta,
   validarBloqueo,
   estadoCuenta,
+  // La bandeja del admin cuenta las reservas de hoy (Spec 13).
+  hoyEnEcuador,
 };
