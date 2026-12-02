@@ -1051,3 +1051,219 @@
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+
+/* ---------------------------------------------------------- bandeja del admin (Spec 10) */
+/* Contador en píldora (DESIGN.md, «Pantallas del producto · Admin»). */
+.contador-panel {
+  display: inline-block;
+  margin: 0 0 var(--espacio-5);
+  padding: var(--espacio-1) var(--espacio-3);
+  font-size: var(--texto-minimo);
+  border: 1px solid var(--color-texto-secundario);
+  border-radius: var(--radio-pildora);
+}
+
+.bandeja-vacia__texto {
+  margin: 0 0 var(--espacio-4);
+}
+
+.bandeja-vacia__boton {
+  width: auto;
+  min-width: 170px;
+}
+
+.tarjetas-solicitud {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+}
+
+.tarjeta-solicitud {
+  padding: var(--espacio-3);
+  border: 1px solid var(--color-superficie);
+  border-radius: var(--radio-tarjeta);
+}
+
+/* S18: la vencida se resalta con fondo y borde, y lleva texto con icono. */
+.tarjeta-solicitud--vencida {
+  background: var(--color-superficie);
+  border: 2px solid var(--color-acento);
+}
+
+.tarjeta-solicitud p {
+  margin: 0;
+}
+
+.tarjeta-solicitud__fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--espacio-3);
+}
+
+.tarjeta-solicitud__nombre {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.tarjeta-solicitud__semestre {
+  flex: none;
+  font-size: var(--texto-minimo);
+  color: var(--color-texto-secundario);
+}
+
+.tarjeta-solicitud .tarjeta-solicitud__estado {
+  margin: var(--espacio-2) 0 var(--espacio-3);
+}
+
+.items-solicitud {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: var(--texto-minimo);
+  overflow-wrap: anywhere;
+}
+
+.tarjeta-solicitud .rango-solicitud {
+  margin-top: var(--espacio-2);
+  font-size: var(--texto-minimo);
+  font-weight: 700;
+}
+
+.nota-solicitud {
+  margin: 0;
+  font-size: var(--texto-minimo);
+  color: var(--color-texto-secundario);
+  overflow-wrap: anywhere;
+}
+
+.choques-solicitud {
+  list-style: none;
+  margin: var(--espacio-3) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.aviso-solicitud {
+  display: flex;
+  gap: var(--espacio-2);
+  align-items: flex-start;
+  margin: 0;
+  font-size: var(--texto-minimo);
+  overflow-wrap: anywhere;
+}
+
+/* S35: el choque, como el mensaje de error: fondo, borde e icono rojos, texto negro. */
+.aviso-solicitud--choque {
+  padding: var(--espacio-2) var(--espacio-3);
+  background: var(--color-error-fondo);
+  border: 1px solid var(--color-error-borde);
+  border-radius: var(--radio-control);
+}
+
+.tarjeta-solicitud .aviso-solicitud--vencida {
+  margin-bottom: var(--espacio-3);
+  font-weight: 700;
+}
+
+.aviso-solicitud__icono {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  color: var(--color-error-borde);
+}
+
+.acciones-solicitud {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-5);
+  margin-top: var(--espacio-4);
+}
+
+.acciones-solicitud__aprobar {
+  width: auto;
+  min-width: 220px;
+  font-size: var(--texto-base);
+}
+
+.acciones-solicitud__rechazar {
+  font-size: var(--texto-base);
+  white-space: nowrap;
+}
+
+.tabla-solicitudes {
+  display: none;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabla-solicitudes th {
+  padding: var(--espacio-3) var(--espacio-4);
+  background: var(--color-superficie);
+  font-size: var(--texto-minimo);
+  text-align: left;
+}
+
+.tabla-solicitudes td {
+  padding: var(--espacio-4);
+  vertical-align: top;
+  border-bottom: 1px solid var(--color-superficie);
+}
+
+.tabla-solicitudes .fila-vencida td {
+  background: var(--color-superficie);
+}
+
+.tabla-solicitudes__nombre {
+  display: block;
+  font-weight: 700;
+}
+
+.tabla-solicitudes__semestre {
+  display: block;
+  font-size: var(--texto-minimo);
+  color: var(--color-texto-secundario);
+}
+
+.tabla-solicitudes__fechas {
+  font-size: var(--texto-minimo);
+}
+
+.tabla-solicitudes td .aviso-solicitud--vencida {
+  margin-top: var(--espacio-2);
+  font-weight: 700;
+}
+
+.tabla-solicitudes th.tabla-solicitudes__acciones {
+  text-align: right;
+}
+
+.tabla-solicitudes td.tabla-solicitudes__acciones {
+  width: 1%;
+}
+
+.tabla-solicitudes .acciones-solicitud {
+  justify-content: flex-end;
+  margin-top: 0;
+}
+
+.tabla-solicitudes .acciones-solicitud__aprobar {
+  min-width: 190px;
+  white-space: nowrap;
+}
+
+@media (min-width: 1024px) {
+  .tarjetas-solicitud {
+    display: none;
+  }
+
+  .tabla-solicitudes {
+    display: table;
+  }
+}

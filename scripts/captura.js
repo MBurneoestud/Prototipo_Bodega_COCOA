@@ -19,6 +19,8 @@
 //   [{ "url": "**/api/sesion", "metodo": "GET", "status": 200, "cuerpo": {...}, "retraso": 0 }]
 // `url` es un patrón de Playwright; `metodo` y `retraso` (ms) son opcionales.
 // Se puede repetir --simular; si dos respuestas coinciden, gana la última.
+// `veces` (opcional) limita cuántas peticiones responde; después responde la
+// anterior que coincida. Sirve para una lista que cambia al recargarla (Spec 10).
 //
 // --ir <ruta> navega dentro de la app sin recargar (pushState + popstate), por
 // ejemplo para abrir /admin con la sesión que se acaba de iniciar.
@@ -88,19 +90,23 @@ if (!opciones.salida) throw new Error("Falta --salida <archivo.png>");
   });
   // Playwright prueba primero la última ruta registrada: así gana la última simulación.
   for (const simulada of opciones.simulaciones) {
-    await pagina.route(simulada.url, async (ruta) => {
-      const metodo = simulada.metodo ?? ruta.request().method();
-      if (ruta.request().method() !== metodo) return ruta.fallback();
-      if (simulada.retraso) {
-        await new Promise((r) => setTimeout(r, simulada.retraso));
-      }
-      const conCuerpo = simulada.cuerpo !== undefined;
-      return ruta.fulfill({
-        status: simulada.status ?? 200,
-        contentType: conCuerpo ? "application/json" : undefined,
-        body: conCuerpo ? JSON.stringify(simulada.cuerpo) : "",
-      });
-    });
+    await pagina.route(
+      simulada.url,
+      async (ruta) => {
+        const metodo = simulada.metodo ?? ruta.request().method();
+        if (ruta.request().method() !== metodo) return ruta.fallback();
+        if (simulada.retraso) {
+          await new Promise((r) => setTimeout(r, simulada.retraso));
+        }
+        const conCuerpo = simulada.cuerpo !== undefined;
+        return ruta.fulfill({
+          status: simulada.status ?? 200,
+          contentType: conCuerpo ? "application/json" : undefined,
+          body: conCuerpo ? JSON.stringify(simulada.cuerpo) : "",
+        });
+      },
+      simulada.veces ? { times: simulada.veces } : undefined,
+    );
   }
   if (opciones.locales.length > 0) {
     await pagina.addInitScript((pares) => {

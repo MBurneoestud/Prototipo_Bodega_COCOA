@@ -108,8 +108,6 @@ export default {
   "enviada.nota": "Nota para la bodega",
   "enviada.otra": "Hacer otra reserva",
 
-  "panel.titulo": "Panel de la bodega",
-
   // Fecha corta (DESIGN.md, «Datos y textos»): «mar 1 dic».
   "fecha.corta": "{dia} {numero} {mes}",
   "fecha.dias": ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"],
@@ -254,4 +252,30 @@ export default {
   "sinAcceso.titulo": "No tienes acceso al panel de la bodega",
   "sinAcceso.texto": "Esta sección es solo para los administradores.",
   "sinAcceso.boton": "Ir al catálogo",
+
+  // Bandeja del admin (Spec 10)
+  "solicitudes.titulo": "Solicitudes",
+  "solicitudes.pendientes": "Pendientes · {n}",
+  "solicitudes.cargando": "Buscando solicitudes…",
+  "solicitudes.vacia": "No hay solicitudes pendientes.",
+  "solicitudes.actualizar": "Actualizar",
+  "solicitudes.estado": "Pendiente",
+  "solicitudes.semestre": "{n}.º semestre",
+  "solicitudes.nota": "Nota: {nota}",
+  "solicitudes.vencida": "Ya pasó la hora de retiro",
+  "solicitudes.choque": "{etiqueta} choca con la reserva de {nombre}",
+  "solicitudes.choqueSinReserva": "No hay {etiqueta} en la bodega",
+  "solicitudes.aprobar": "Aprobar la de {nombre}",
+  "solicitudes.aprobarSinNombre": "Aprobar",
+  "solicitudes.aprobando": "Aprobando…",
+  "solicitudes.rechazar": "Rechazar",
+  "solicitudes.rechazando": "Rechazando…",
+  "solicitudes.aprobada": "Aprobaste la reserva de {nombre}.",
+  "solicitudes.rechazada": "Rechazaste la solicitud de {nombre}.",
+  "solicitudes.estudianteSinNombre": "este estudiante",
+  "solicitudes.columnaEstudiante": "Estudiante",
+  "solicitudes.columnaItems": "Ítems",
+  "solicitudes.columnaFechas": "Fechas",
+  "solicitudes.columnaEstado": "Estado",
+  "solicitudes.columnaAcciones": "Acciones",
 };

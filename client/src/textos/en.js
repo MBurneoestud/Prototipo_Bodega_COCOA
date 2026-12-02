@@ -109,8 +109,6 @@ export default {
   "enviada.nota": "Note for the equipment room",
   "enviada.otra": "Make another booking",
 
-  "panel.titulo": "Equipment room panel",
-
   // Short date: «Tue Dec 1».
   "fecha.corta": "{dia} {mes} {numero}",
   "fecha.dias": ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
@@ -258,4 +256,30 @@ export default {
   "sinAcceso.titulo": "You don't have access to the equipment room panel",
   "sinAcceso.texto": "This section is only for administrators.",
   "sinAcceso.boton": "Go to the catalog",
+
+  // Admin inbox (Spec 10)
+  "solicitudes.titulo": "Requests",
+  "solicitudes.pendientes": "Pending · {n}",
+  "solicitudes.cargando": "Looking for requests…",
+  "solicitudes.vacia": "There are no pending requests.",
+  "solicitudes.actualizar": "Refresh",
+  "solicitudes.estado": "Pending",
+  "solicitudes.semestre": "Semester {n}",
+  "solicitudes.nota": "Note: {nota}",
+  "solicitudes.vencida": "The pickup time has passed",
+  "solicitudes.choque": "{etiqueta} overlaps with {nombre}’s reservation",
+  "solicitudes.choqueSinReserva": "The equipment room doesn’t have {etiqueta}",
+  "solicitudes.aprobar": "Approve {nombre}’s",
+  "solicitudes.aprobarSinNombre": "Approve",
+  "solicitudes.aprobando": "Approving…",
+  "solicitudes.rechazar": "Decline",
+  "solicitudes.rechazando": "Declining…",
+  "solicitudes.aprobada": "You approved {nombre}’s reservation.",
+  "solicitudes.rechazada": "You declined {nombre}’s request.",
+  "solicitudes.estudianteSinNombre": "this student",
+  "solicitudes.columnaEstudiante": "Student",
+  "solicitudes.columnaItems": "Items",
+  "solicitudes.columnaFechas": "Dates",
+  "solicitudes.columnaEstado": "Status",
+  "solicitudes.columnaAcciones": "Actions",
 };

@@ -74,8 +74,26 @@ describe("resolverRuta", () => {
     });
   });
 
-  test("el admin ve el panel y cualquier otra ruta lo lleva a /admin", () => {
-    assert.deepEqual(resolverRuta("/admin", ADMIN), { pantalla: "panel" });
+  test("Spec 10: /admin lleva a /admin/solicitudes, que muestra la bandeja", () => {
+    for (const ruta of ["/admin", "/admin/"]) {
+      assert.deepEqual(
+        resolverRuta(ruta, ADMIN),
+        { redirigir: "/admin/solicitudes" },
+        ruta,
+      );
+    }
+    assert.deepEqual(resolverRuta("/admin/solicitudes", ADMIN), {
+      pantalla: "solicitudes",
+    });
+  });
+
+  test("Spec 10: un estudiante en /admin/solicitudes ve «sin acceso»", () => {
+    assert.deepEqual(resolverRuta("/admin/solicitudes", ESTUDIANTE), {
+      pantalla: "sinAcceso",
+    });
+  });
+
+  test("cualquier ruta fuera del panel lleva al admin a /admin", () => {
     assert.deepEqual(resolverRuta("/fechas", ADMIN), { redirigir: "/admin" });
     assert.deepEqual(resolverRuta("/privacidad", ADMIN), {
       redirigir: "/admin",
@@ -87,7 +105,7 @@ describe("resolverRuta", () => {
       pantalla: "cuentas",
     });
     assert.deepEqual(resolverRuta("/admin/otra", ADMIN), {
-      pantalla: "panel",
+      redirigir: "/admin/solicitudes",
     });
   });
 
@@ -108,13 +126,13 @@ describe("resolverRuta", () => {
       id,
     });
     assert.deepEqual(resolverRuta(`/admin/cuentas/${id}/otra`, ADMIN), {
-      pantalla: "panel",
+      redirigir: "/admin/solicitudes",
     });
     assert.deepEqual(resolverRuta("/admin/cuentas//bloquear", ADMIN), {
-      pantalla: "panel",
+      redirigir: "/admin/solicitudes",
     });
     assert.deepEqual(resolverRuta("/admin/cuentas/%E0%A4%A/bloquear", ADMIN), {
-      pantalla: "panel",
+      redirigir: "/admin/solicitudes",
     });
   });
 

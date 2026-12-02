@@ -1,18 +1,6 @@
 import { texto } from "../textos/index.js";
 import { navegar } from "../navegacion.js";
-import { BarraPanel, BarraSuperior } from "./Comunes.jsx";
-
-// Provisional: el panel real llega con HU-4.1.
-export function Panel() {
-  return (
-    <>
-      <BarraPanel activa="solicitudes" />
-      <main className="contenido">
-        <h1 className="titulo-pantalla">{texto("panel.titulo")}</h1>
-      </main>
-    </>
-  );
-}
+import { BarraSuperior } from "./Comunes.jsx";
 
 // Un estudiante en una ruta del panel (CA-1.1.8). Única acción: secundaria.
 export function SinAcceso() {
