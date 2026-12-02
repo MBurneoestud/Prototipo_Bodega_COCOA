@@ -778,6 +778,36 @@
   font-weight: 700;
 }
 
+/* «Tus fechas» y las pestañas quedan fijas arriba al bajar (DD-12, Spec 17).
+   El espacio de arriba y de abajo es relleno del contenedor, no margen de sus
+   hijos, para que no quede un hueco por el que se vean las tarjetas. */
+.catalogo__cabecera {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-top: var(--espacio-2);
+  padding-bottom: var(--espacio-4);
+  background: var(--color-fondo);
+}
+
+.catalogo__cabecera .bloque-fechas {
+  margin-top: 0;
+}
+
+.catalogo__cabecera .pestanas {
+  margin-bottom: 0;
+}
+
+/* Un elemento con foco no queda tapado por la cabecera fija (CA-17.4): las
+   tarjetas y sus controles, porque el navegador usa el margen del elemento
+   que recibe el foco. */
+.panel-catalogo > *,
+.panel-catalogo :is(button, a, input) {
+  scroll-margin-top: calc(
+    var(--alto-cabecera-catalogo, 0px) + var(--espacio-2)
+  );
+}
+
 .panel-catalogo {
   display: flex;
   flex-direction: column;
