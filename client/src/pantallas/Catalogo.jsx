@@ -329,8 +329,8 @@ export function Catalogo() {
       <main
         className={
           carrito.length > 0
-            ? "contenido contenido--angosto contenido--con-barra"
-            : "contenido contenido--angosto"
+            ? "contenido contenido--angosto contenido--ancho contenido--con-barra"
+            : "contenido contenido--angosto contenido--ancho"
         }
       >
         <h1 className="oculto">{texto("catalogo.titulo")}</h1>

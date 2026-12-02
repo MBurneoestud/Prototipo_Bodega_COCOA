@@ -17,16 +17,18 @@ export function BarraCarrito({ items }) {
   if (items.length === 0) return null;
   return (
     <div className="barra-carrito">
-      <p className="barra-carrito__resumen" aria-live="polite">
-        {resumenTexto(items)}
-      </p>
-      <button
-        type="button"
-        className="boton boton--primario barra-carrito__boton"
-        onClick={() => navegar("/revisar")}
-      >
-        {texto("carrito.revisar")}
-      </button>
+      <div className="barra-carrito__interior">
+        <p className="barra-carrito__resumen" aria-live="polite">
+          {resumenTexto(items)}
+        </p>
+        <button
+          type="button"
+          className="boton boton--primario barra-carrito__boton"
+          onClick={() => navegar("/revisar")}
+        >
+          {texto("carrito.revisar")}
+        </button>
+      </div>
     </div>
   );
 }

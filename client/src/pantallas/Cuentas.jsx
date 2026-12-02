@@ -137,7 +137,7 @@ export function Cuentas({ aviso = null, alLeerAviso }) {
   return (
     <>
       <BarraPanel activa="cuentas" />
-      <main className="contenido">
+      <main className="contenido contenido--ancho">
         <h1 className="titulo-pantalla">{texto("cuentas.titulo")}</h1>
         {exitoAccion && <MensajeExito>{exitoAccion}</MensajeExito>}
         {errorAccion && <MensajeError>{errorAccion}</MensajeError>}
