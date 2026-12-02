@@ -7,7 +7,7 @@
 ### HU-5.1 · Avisar al admin de una nueva solicitud
 Como admin, quiero recibir un correo por cada solicitud nueva, para no tener que revisar el sistema varias veces al día.
 
-- **Estado:** refinada. **2 dic:** Must, sin CA-5.1.3 (PRD §7, «Recorte del primer avance»).
+- **Estado:** refinada. **Avance 3:** Must (vuelve del recorte del 2 dic): queda CA-5.1.3; el resto lo cubre la Spec 11.
 - **Alcance:** 25 (nueva solicitud). **Reglas:** RN-35. **Supuestos:** S12, S30, S47.
 
 **Criterios de aceptación:**
@@ -53,23 +53,23 @@ Como estudiante, quiero recibir un correo cuando aprueban o rechazan mi reserva,
 ### HU-5.3 · Enviar la reserva aprobada a seguridad
 Como admin, quiero que al aprobar se genere el PDF y el Excel de la reserva y se envíen a seguridad, para dejar de imprimir papel.
 
-- **Estado:** por refinar. **2 dic:** parcial: solo un correo de texto a seguridad al aprobar, sin PDF ni Excel (PRD §7, «Recorte del primer avance»).
+- **Estado:** por refinar. **Avance 3:** Should (vuelve del recorte del 2 dic): quedan el PDF y el Excel; la Spec 11 ya envía a seguridad un correo de texto al aprobar.
 - **Alcance:** 27. **Reglas:** RN-36. **Supuestos:** S7, S39.
 
 ### HU-5.4 · Recordatorio y aviso de retraso
 Como estudiante, quiero un recordatorio unos 10 min antes de mi reserva y un aviso si me atraso en devolver.
 
-- **Estado:** por refinar. **2 dic:** después.
+- **Estado:** por refinar. **Avance 3:** Should (S31).
 - **Alcance:** 28. **Reglas:** RN-37, RN-38. **Supuestos:** S36, S40.
 
 ### HU-5.5 · Resumen diario al admin
 Como admin, quiero un resumen diario con las reservas del día y las unidades en mantenimiento.
 
-- **Estado:** por refinar. **2 dic:** después.
+- **Estado:** por refinar. **Avance 3:** Should (S31).
 - **Alcance:** 29. **Reglas:** RN-39. **Supuestos:** S40.
 
 ### HU-5.6 · Reporte semestral
 Como admin, quiero descargar en Excel los equipos más rentados del semestre.
 
-- **Estado:** por refinar. **2 dic:** después.
+- **Estado:** por refinar. **Avance 3:** Should (S31).
 - **Alcance:** 30. **Reglas:** RN-41. **Supuestos:** S41.

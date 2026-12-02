@@ -47,7 +47,7 @@ Como estudiante, quiero ver los equipos, kits y espacios agrupados en pestañas,
 ### HU-2.2 · Mantener productos y unidades
 Como admin, quiero crear, editar y dar de baja productos y unidades, y cambiar el estado de cada unidad, para que el catálogo refleje la bodega.
 
-- **Estado:** refinada. **2 dic:** sale (PRD §7, «Recorte del primer avance»).
+- **Estado:** refinada. **Avance 3:** Must (vuelve del recorte del 2 dic).
 - **Alcance:** 22. **Reglas:** RN-27, RN-29, RN-30, RN-34. **Supuestos:** S46, S48, S49, S50, S53, S55.
 - **Demo del 2 dic (D3):** el cliente pidió hacerlo con un formulario como el de Cuentas (campos, categoría, foto, nivel y número de unidades) y no con un Excel externo. Separar un kit está en CA-2.3.2.
 
@@ -93,7 +93,7 @@ Como admin, quiero crear, editar y dar de baja productos y unidades, y cambiar e
 ### HU-2.3 · Mantener kits
 Como admin, quiero crear, editar y separar kits con nombre propio, para ofrecer conjuntos de equipos.
 
-- **Estado:** refinada. **2 dic:** sale (PRD §7, «Recorte del primer avance»).
+- **Estado:** refinada. **Avance 3:** Must (vuelve del recorte del 2 dic).
 - **Alcance:** 22. **Reglas:** RN-31. **Supuestos:** S1.
 
 **Criterios de aceptación:**
@@ -114,7 +114,7 @@ Como admin, quiero crear, editar y separar kits con nombre propio, para ofrecer 
 ### HU-2.4 · Mantener espacios
 Como admin, quiero crear y editar espacios y marcar los que son solo para profesores y admin, para que el estudiante no los reserve.
 
-- **Estado:** refinada. **2 dic:** sale, salvo CA-2.4.3, que cubre la Spec 09 (PRD §7, «Recorte del primer avance»).
+- **Estado:** refinada. **Avance 3:** Must (vuelve del recorte del 2 dic). CA-2.4.3 ya lo cubre la Spec 09.
 - **Alcance:** 22, 23. **Reglas:** RN-32, RN-33. **Supuestos:** S2, S52.
 
 **Criterios de aceptación:**
@@ -156,7 +156,7 @@ Como equipo, queremos el catálogo demo del profesor cargado en Supabase, para d
 ### HU-2.6 · Configurar horarios y feriados
 Como admin, quiero configurar el horario de la bodega, los feriados, el fin de semestre y horarios especiales por equipo o espacio, para que las reservas respeten cuándo se atiende.
 
-- **Estado:** refinada. **2 dic:** Must en parte: feriados y fin de semestre por migración, sin la pantalla de configuración ni los horarios especiales (PRD §7, «Recorte del primer avance»).
+- **Estado:** refinada. **Avance 3:** Must (vuelve del recorte del 2 dic): quedan la pantalla de configuración, los horarios especiales y los días con solo espacios (CA-2.6.2 a CA-2.6.6). Los feriados y el fin de semestre ya se cargan por migración (Spec 07).
 - **Alcance:** 33. **Reglas:** RN-08 a RN-11, RN-14. **Supuestos:** S8, S21, S36, S37.
 
 **Criterios de aceptación:**
@@ -189,7 +189,7 @@ Como admin, quiero configurar el horario de la bodega, los feriados, el fin de s
 ### HU-2.7 · Importar el catálogo desde el Excel
 Como admin, quiero subir el Excel del catálogo y que el sistema lo cargue, para tener el catálogo completo sin saber SQL.
 
-- **Estado:** criterios parciales; falta que el cliente responda las preguntas de la [revisión de catálogos](../revision-catalogos.md) y confirme el formato del Excel. **2 dic:** después (S31).
+- **Estado:** criterios parciales; falta que el cliente responda las preguntas de la [revisión de catálogos](../revision-catalogos.md) y confirme el formato del Excel. **Avance 3:** Should (S31, S46).
 - **Alcance:** 24. **Reglas:** RN-27, RN-30, RN-32, RN-34. **Supuestos:** S3, S46, S48, S49. Cumple el criterio de éxito 10.
 
 **Criterios de aceptación (parte ya decidida):**

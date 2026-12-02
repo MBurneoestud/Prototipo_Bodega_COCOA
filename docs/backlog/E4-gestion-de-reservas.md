@@ -36,7 +36,7 @@ Como admin, quiero ver las reservas pendientes con sus conflictos marcados, para
 ### HU-4.2 · Modificar una reserva
 Como admin, quiero cambiar unidades, agregar o quitar ítems de una reserva, para resolver choques sin rechazarla.
 
-- **Estado:** refinada. **2 dic:** sale (PRD §7, «Recorte del primer avance»).
+- **Estado:** refinada. **Avance 3:** Must (vuelve del recorte del 2 dic).
 - **Alcance:** 15. **Reglas:** RN-18, RN-19. **Supuestos:** S27, S38.
 
 **Criterios de aceptación:**
@@ -131,7 +131,7 @@ Como admin, quiero marcar cuándo el estudiante retira, devuelve o no retira, pa
 ### HU-4.5 · Reservar para un profesor o un estudiante
 Como admin, quiero crear una reserva en nombre de un profesor con una nota de su clase, porque los profesores no tienen cuenta, o en nombre de cualquier estudiante, por ejemplo uno que no tiene computadora o se quedó sin celular.
 
-- **Estado:** refinada. **2 dic:** sale (PRD §7, «Recorte del primer avance»). La demo del 2 dic la amplía a estudiantes (D7).
+- **Estado:** refinada. **Avance 3:** Should (vuelve del recorte del 2 dic). La demo del 2 dic la amplía a estudiantes (D7).
 - **Alcance:** 18. **Reglas:** RN-08 a RN-10, RN-18, RN-49. **Supuestos:** S20. **Decisiones:** DD-14.
 
 **Criterios de aceptación:**
@@ -168,7 +168,7 @@ Como admin, quiero crear una reserva en nombre de un profesor con una nota de su
 ### HU-4.6 · Ver el perfil del estudiante
 Como admin, quiero ver el semestre, los materiales retirados y el nivel de uso de un estudiante, para decidir con contexto.
 
-- **Estado:** criterios parciales. **2 dic:** sale (PRD §7, «Recorte del primer avance»).
+- **Estado:** criterios parciales. **Avance 3:** Should (vuelve del recorte del 2 dic).
 - **Alcance:** 19. **Reglas:** RN-40. **Supuestos:** S6, S23.
 
 **Criterios de aceptación (parte del 2 dic):**
@@ -189,13 +189,13 @@ Como admin, quiero ver el semestre, los materiales retirados y el nivel de uso d
 ### HU-4.7 · Registrar incidencias
 Como admin, quiero registrar y ver las incidencias de un estudiante (bloqueos, daños, multas y entregas tardías), para tener su historial a mano.
 
-- **Estado:** por refinar. **2 dic:** sale (PRD §7, «Recorte del primer avance»).
+- **Estado:** por refinar. **Avance 3:** Should (vuelve del recorte del 2 dic).
 - **Alcance:** 20. **Reglas:** RN-40. Daños y multas solo se registran; su gestión queda fuera (§5).
 
 ### HU-4.8 · Ver el score del estudiante
 Como admin, quiero ver un score rápido de cada estudiante, para no revisar todo su historial.
 
-- **Estado:** por refinar; el cliente valida la fórmula. **2 dic:** después.
+- **Estado:** por refinar; el cliente valida la fórmula. **Avance 3:** Should (S31).
 - **Alcance:** 21. **Reglas:** RN-40. **Supuestos:** S4, S22.
 
 ### HU-4.9 · Ver las reservas aprobadas que el estudiante canceló

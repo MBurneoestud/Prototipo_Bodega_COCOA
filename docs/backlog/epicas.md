@@ -89,3 +89,5 @@ Las historias de cada épica, con sus criterios, están en su archivo: [E1](E1-c
 | 33 Horario general y especiales (incluidos los sábados con solo espacios) | E2 | HU-2.6 | En parte: horario general y feriados por migración, sin pantalla ni horarios especiales (PRD §7, «Recorte del primer avance») |
 
 Todos los puntos del alcance tienen épica. Ninguna historia agrega funciones fuera del PRD (S43): HU-1.5, HU-3.8 y HU-4.10 son decisiones del equipo registradas en S61, S59 y S60. Las historias que salen de la demo del 2 dic (HU-1.6, HU-1.7, HU-2.8, HU-4.9 y las ampliaciones de HU-2.2, HU-2.6 y HU-4.5) están en la sección 6 del PRD.
+
+**Después del 2 dic:** el recorte del primer avance terminó con la demo (PRD, S31). La columna «2 dic» queda como registro de lo que se mostró ese día. Las historias que salieron vuelven con su prioridad de S31, y la prioridad vigente de cada historia está en su línea «Avance 3».

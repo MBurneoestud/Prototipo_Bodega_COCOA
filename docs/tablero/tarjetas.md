@@ -983,27 +983,27 @@ E1 · Cuentas y acceso. Criterios CA-1.7.1 y CA-1.7.2 en `docs/backlog/E1-cuenta
 ## HU-2.2 · Mantener productos y unidades
 Lista: Backlog
 
-E2 · Catálogo e inventario. Criterios CA-2.2.1 a CA-2.2.9 en `docs/backlog/E2-catalogo-e-inventario.md`. Sale del 2 dic (PRD §7, «Recorte del primer avance»). En la demo del 2 dic, el cliente la pidió con un formulario como el de Cuentas, con foto, nivel y número de unidades, y no con un Excel externo (D3, S46, S55). Tiene pantallas: pasa por `/wireframes`.
+E2 · Catálogo e inventario. Criterios CA-2.2.1 a CA-2.2.9 en `docs/backlog/E2-catalogo-e-inventario.md`. Avance 3: Must (vuelve del recorte del 2 dic). En la demo del 2 dic, el cliente la pidió con un formulario como el de Cuentas, con foto, nivel y número de unidades, y no con un Excel externo (D3, S46, S55). Tiene pantallas: pasa por `/wireframes`.
 
 ## HU-2.3 · Mantener kits
 Lista: Backlog
 
-E2 · Catálogo e inventario. Criterios CA-2.3.1 a CA-2.3.3 en `docs/backlog/E2-catalogo-e-inventario.md`. Sale del 2 dic (PRD §7, «Recorte del primer avance»). Tiene pantallas: pasa por `/wireframes`.
+E2 · Catálogo e inventario. Criterios CA-2.3.1 a CA-2.3.3 en `docs/backlog/E2-catalogo-e-inventario.md`. Avance 3: Must (vuelve del recorte del 2 dic). Tiene pantallas: pasa por `/wireframes`.
 
 ## HU-2.4 · Mantener espacios
 Lista: Backlog
 
-E2 · Catálogo e inventario. Criterios CA-2.4.1 a CA-2.4.4 en `docs/backlog/E2-catalogo-e-inventario.md`. Sale del 2 dic (PRD §7, «Recorte del primer avance»); CA-2.4.3 ya lo cubre la Spec 09. Tiene pantallas: pasa por `/wireframes`.
+E2 · Catálogo e inventario. Criterios CA-2.4.1 a CA-2.4.4 en `docs/backlog/E2-catalogo-e-inventario.md`. Avance 3: Must (vuelve del recorte del 2 dic); CA-2.4.3 ya lo cubre la Spec 09. Tiene pantallas: pasa por `/wireframes`.
 
 ## HU-2.6 · Configurar horarios y feriados
 Lista: Backlog
 
-E2 · Catálogo e inventario. La Spec 07 carga los feriados y el fin de semestre por migración (CA-2.6.1). Queda la pantalla de configuración (CA-2.6.2, CA-2.6.3 y CA-2.6.5 desde la app), los horarios especiales (CA-2.6.4) y, desde la demo del 2 dic, los días con solo espacios, como los sábados (CA-2.6.6, D4, S57), en `docs/backlog/E2-catalogo-e-inventario.md`. Después del 2 dic (PRD §7, «Recorte del primer avance»). Tiene pantallas: pasa por `/wireframes`.
+E2 · Catálogo e inventario. La Spec 07 carga los feriados y el fin de semestre por migración (CA-2.6.1). Queda la pantalla de configuración (CA-2.6.2, CA-2.6.3 y CA-2.6.5 desde la app), los horarios especiales (CA-2.6.4) y, desde la demo del 2 dic, los días con solo espacios, como los sábados (CA-2.6.6, D4, S57), en `docs/backlog/E2-catalogo-e-inventario.md`. Avance 3: Must (vuelve del recorte del 2 dic). Tiene pantallas: pasa por `/wireframes`.
 
 ## HU-2.7 · Importar el catálogo desde el Excel
 Lista: Backlog
 
-E2 · Catálogo e inventario. Criterios parciales CA-2.7.1 a CA-2.7.6 en `docs/backlog/E2-catalogo-e-inventario.md`. Después del 2 dic (S31, S46). Falta el formato del Excel y las respuestas del cliente a la revisión de catálogos. Tiene pantallas: pasa por `/wireframes`.
+E2 · Catálogo e inventario. Criterios parciales CA-2.7.1 a CA-2.7.6 en `docs/backlog/E2-catalogo-e-inventario.md`. Avance 3: Should (S31, S46). Falta el formato del Excel y las respuestas del cliente a la revisión de catálogos. Tiene pantallas: pasa por `/wireframes`.
 
 ## HU-2.8 · Fechas y categorías fijas al bajar por el catálogo
 Lista: Backlog
@@ -1013,17 +1013,17 @@ E2 · Catálogo e inventario. Criterios CA-2.8.1 a CA-2.8.4 en `docs/backlog/E2-
 ## HU-3.2 · Ver lo disponible en mis fechas
 Lista: Backlog
 
-E3 · Reserva del estudiante. La Spec 08 cubre CA-3.2.1 a CA-3.2.4 y CA-3.2.7. Queda el bloqueo cruzado entre kits y componentes (CA-3.2.5, S1) y entre espacios y estaciones (CA-3.2.6, S2), en `docs/backlog/E3-reserva-del-estudiante.md`. Después del 2 dic (PRD §7, «Recorte del primer avance»).
+E3 · Reserva del estudiante. La Spec 08 cubre CA-3.2.1 a CA-3.2.4 y CA-3.2.7. Queda el bloqueo cruzado entre kits y componentes (CA-3.2.5, S1) y entre espacios y estaciones (CA-3.2.6, S2), en `docs/backlog/E3-reserva-del-estudiante.md`. Avance 3: Must (vuelve del recorte del 2 dic).
 
 ## HU-3.3 · Armar el carrito
 Lista: Backlog
 
-E3 · Reserva del estudiante. La Spec 09 cubre el resto. Queda el vencimiento a la hora (CA-3.3.6, S5) y el aviso al cambiar las fechas (CA-3.3.7), en `docs/backlog/E3-reserva-del-estudiante.md`. Después del 2 dic (PRD §7, «Recorte del primer avance»).
+E3 · Reserva del estudiante. La Spec 09 cubre el resto. Queda el vencimiento a la hora (CA-3.3.6, S5) y el aviso al cambiar las fechas (CA-3.3.7), en `docs/backlog/E3-reserva-del-estudiante.md`. Avance 3: Must (vuelve del recorte del 2 dic).
 
 ## HU-3.7 · Leer las políticas de la bodega
 Lista: Backlog
 
-E3 · Reserva del estudiante. Criterios CA-3.7.1 y CA-3.7.2 en `docs/backlog/E3-reserva-del-estudiante.md`. 2 dic: solo si sobra tiempo después de la Spec 13 (PRD §7, «Recorte del primer avance»). Falta el texto de las políticas del cliente.
+E3 · Reserva del estudiante. Criterios CA-3.7.1 y CA-3.7.2 en `docs/backlog/E3-reserva-del-estudiante.md`. Avance 3: Should (vuelve del recorte del 2 dic). Falta el texto de las políticas del cliente.
 
 ## HU-3.8 · Buscar en el catálogo
 Lista: Backlog
@@ -1033,27 +1033,27 @@ E3 · Reserva del estudiante. Criterios CA-3.8.1 a CA-3.8.4 en `docs/backlog/E3-
 ## HU-4.2 · Modificar una reserva
 Lista: Backlog
 
-E4 · Gestión de reservas. Criterios CA-4.2.1 a CA-4.2.6 en `docs/backlog/E4-gestion-de-reservas.md`. Sale del 2 dic (PRD §7, «Recorte del primer avance»). Tiene pantallas: pasa por `/wireframes`.
+E4 · Gestión de reservas. Criterios CA-4.2.1 a CA-4.2.6 en `docs/backlog/E4-gestion-de-reservas.md`. Avance 3: Must (vuelve del recorte del 2 dic). Tiene pantallas: pasa por `/wireframes`.
 
 ## HU-4.5 · Reservar para un profesor o un estudiante
 Lista: Backlog
 
-E4 · Gestión de reservas. Criterios CA-4.5.1 a CA-4.5.7 en `docs/backlog/E4-gestion-de-reservas.md`. Sale del 2 dic (PRD §7, «Recorte del primer avance»). La demo del 2 dic la amplía a cualquier estudiante (D7, RN-49): «Generar reserva» en cada cuenta, o «Nueva reserva» en el panel eligiendo estudiante (con su correo, antes de las fechas) o profesor (DD-14, S20). Tiene pantallas: pasa por `/wireframes`.
+E4 · Gestión de reservas. Criterios CA-4.5.1 a CA-4.5.7 en `docs/backlog/E4-gestion-de-reservas.md`. Avance 3: Should (vuelve del recorte del 2 dic). La demo del 2 dic la amplía a cualquier estudiante (D7, RN-49): «Generar reserva» en cada cuenta, o «Nueva reserva» en el panel eligiendo estudiante (con su correo, antes de las fechas) o profesor (DD-14, S20). Tiene pantallas: pasa por `/wireframes`.
 
 ## HU-4.6 · Ver el perfil del estudiante
 Lista: Backlog
 
-E4 · Gestión de reservas. Criterios CA-4.6.1 a CA-4.6.3 en `docs/backlog/E4-gestion-de-reservas.md`. Sale del 2 dic (PRD §7, «Recorte del primer avance»). Tiene pantallas: pasa por `/wireframes`.
+E4 · Gestión de reservas. Criterios CA-4.6.1 a CA-4.6.3 en `docs/backlog/E4-gestion-de-reservas.md`. Avance 3: Should (vuelve del recorte del 2 dic). Tiene pantallas: pasa por `/wireframes`.
 
 ## HU-4.7 · Registrar incidencias
 Lista: Backlog
 
-E4 · Gestión de reservas. Por refinar: faltan criterios. Sale del 2 dic (PRD §7, «Recorte del primer avance»).
+E4 · Gestión de reservas. Por refinar: faltan criterios. Avance 3: Should (vuelve del recorte del 2 dic).
 
 ## HU-4.8 · Ver el score del estudiante
 Lista: Backlog
 
-E4 · Gestión de reservas. Por refinar; el cliente valida la fórmula (S4, S22). Después del 2 dic.
+E4 · Gestión de reservas. Por refinar; el cliente valida la fórmula (S4, S22). Avance 3: Should (S31).
 
 ## HU-4.9 · Ver las reservas aprobadas que el estudiante canceló
 Lista: Backlog
@@ -1068,24 +1068,24 @@ E4 · Gestión de reservas. Criterios CA-4.10.1 a CA-4.10.4 en `docs/backlog/E4-
 ## HU-5.1 · Avisar al admin de una nueva solicitud
 Lista: Backlog
 
-E5 · Notificaciones. La Spec 11 cubre CA-5.1.1 y CA-5.1.2. Queda el reintento y el aviso de los correos que fallan (CA-5.1.3, S30), en `docs/backlog/E5-notificaciones-y-documentos.md`. Después del 2 dic (PRD §7, «Recorte del primer avance»).
+E5 · Notificaciones. La Spec 11 cubre CA-5.1.1 y CA-5.1.2. Queda el reintento y el aviso de los correos que fallan (CA-5.1.3, S30), en `docs/backlog/E5-notificaciones-y-documentos.md`. Avance 3: Must (vuelve del recorte del 2 dic).
 
 ## HU-5.3 · Enviar la reserva aprobada a seguridad
 Lista: Backlog
 
-E5 · Notificaciones. Por refinar: faltan criterios. La Spec 11 envía a seguridad un correo de texto al aprobar; quedan el PDF y el Excel (RN-36, S39). Después del 2 dic (PRD §7, «Recorte del primer avance»).
+E5 · Notificaciones. Por refinar: faltan criterios. La Spec 11 envía a seguridad un correo de texto al aprobar; quedan el PDF y el Excel (RN-36, S39). Avance 3: Should (vuelve del recorte del 2 dic).
 
 ## HU-5.4 · Recordatorio y aviso de retraso
 Lista: Backlog
 
-E5 · Notificaciones. Por refinar. Después del 2 dic.
+E5 · Notificaciones. Por refinar. Avance 3: Should (S31).
 
 ## HU-5.5 · Resumen diario al admin
 Lista: Backlog
 
-E5 · Notificaciones. Por refinar. Después del 2 dic.
+E5 · Notificaciones. Por refinar. Avance 3: Should (S31).
 
 ## HU-5.6 · Reporte semestral
 Lista: Backlog
 
-E5 · Notificaciones. Por refinar. Después del 2 dic.
+E5 · Notificaciones. Por refinar. Avance 3: Should (S31).
