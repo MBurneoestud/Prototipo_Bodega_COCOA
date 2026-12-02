@@ -229,6 +229,14 @@ Estas variables van en `styles/tokens.css`, que se importa una sola vez en la en
 - **Barra inferior fija** con el resumen («3 ítems · mismas fechas») y el único botón primario: «Revisar y enviar».
 - Barra superior negra con el logo reducido en negativo y «Mis reservas».
 
+### Estudiante (computadora, desde 768 px)
+
+La misma estructura que en el celular, adaptada al ancho (DD-11):
+
+- **Formularios y listas de una columna** (Entrar, Recuperar, Crear clave, Aviso de privacidad, Tus fechas, Revisar y enviar, Solicitud enviada, Mis reservas): ancho máximo de 480 px, **centrados**.
+- **Catálogo:** centrado en un ancho máximo de 1200 px. «Tus fechas» y las pestañas arriba; las tarjetas en una **grilla** de columnas de al menos 260 px (2 columnas a 768 px, 4 a 1280 px).
+- **Barra inferior del carrito:** sigue a todo el ancho, con el resumen y «Revisar y enviar» alineados a los bordes del catálogo.
+
 ### Admin (panel de la bodega)
 
 - Barra superior negra con el logo en negativo, «Panel de la bodega» y la fecha, y los enlaces «Solicitudes» y «Cuentas», con el activo en negrita y subrayado. En el celular, solo el logo reducido y los dos enlaces (DD-10).
