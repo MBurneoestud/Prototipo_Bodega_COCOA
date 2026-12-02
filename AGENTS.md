@@ -23,6 +23,7 @@ Sistema web para que los estudiantes de la USFQ reserven equipos, kits y espacio
 - `docs/backlog/`: épicas e historias de usuario con sus criterios.
 - `docs/tablero/tarjetas.md`: tarjetas que `/tablero` carga en Trello (las specs, antes de implementarse).
 - `docs/specs/`: especificaciones de cada funcionalidad, con sus wireframes y capturas.
+- `docs/deuda-tecnica.md`: atajos tomados y lo que quedó pendiente (DT-xx).
 - `scripts/captura.js`: capturas de pantalla con Playwright (`npm run captura`).
 - `DESIGN.md`: sistema de diseño.
 
@@ -81,6 +82,7 @@ Si un documento de rango menor contradice a uno de rango mayor, se corrige el de
 - Las tareas viven en el tablero de Trello **Bodega COCOA**: Backlog → Por hacer → En curso → En revisión → Hecho.
 - Cada spec se implementa en su propia rama `spec/<número>-<slug>`, creada desde `main`. Nunca se hace commit directo en `main` de código de la app; los cambios de documentos y del harness sí pueden ir directo a `main`.
 - Una tarjeta del Backlog sin spec no se implementa.
+- Si una spec toma un atajo o deja algo pendiente, lo anota en su sección «Pendientes» y en `docs/deuda-tecnica.md`; si paga una deuda, la pasa a «Pagada».
 - No hagas push ni abras PR a mano: al terminar una spec, el hook de revisión adversarial la revisa y, si aprueba, abre el PR.
 - Solo una persona mueve una tarjeta a «Hecho», después de revisar el PR.
 - Los commits fuera de una spec se hacen con la skill `/commit` (Conventional Commits, en español). No hagas `git push` salvo que el usuario lo pida.

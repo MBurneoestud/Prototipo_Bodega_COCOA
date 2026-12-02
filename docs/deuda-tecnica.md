@@ -1,0 +1,99 @@
+# Deuda técnica
+
+Registro de los atajos que el equipo tomó para llegar al prototipo del 2 dic 2026 y de lo que quedó pendiente. Cada entrada dice qué se hizo, qué riesgo deja y cómo se paga. Las entradas se citan por su id (DT-xx).
+
+**Cómo se mantiene:**
+
+- Una spec que toma un atajo lo anota en su sección «Pendientes» y lo agrega aquí en el mismo commit.
+- Una spec que paga una deuda mueve la entrada a «Pagada», con la spec que la pagó. Los ids no se reutilizan.
+- Lo que falta de funcionalidad (historias que todavía no se hacen) vive en `docs/backlog/` y su orden, en [epicas.md](backlog/epicas.md#orden-para-el-avance-3). Aquí solo se anota cuando el prototipo de hoy lo cubre con un atajo.
+
+**Estado al 2 dic 2026:** Specs 01 a 17 implementadas; la Spec 18 (cerrar sesión) está por hacer.
+
+---
+
+## 1. Funcionalidad cubierta con un atajo
+
+Del recorte del primer avance ([PRD §7](prd/PRD.md#recorte-del-primer-avance-2-dic)). Las historias vuelven en el avance 3 con su prioridad.
+
+| Id | Atajo de hoy | Riesgo | Se paga con |
+| --- | --- | --- | --- |
+| DT-01 | El catálogo no se mantiene desde la app: productos, unidades, kits y espacios son los del catálogo demo y la migración 001. La unidad en mantenimiento y la dañada de la demo se prepararon a mano en los datos. | Cualquier cambio del catálogo pide SQL. | HU-2.2, HU-2.3, HU-2.4 |
+| DT-02 | La marca «solo profesores y admin» de un espacio existe en la base y se respeta, pero el admin no la cambia desde la app. Las estaciones de laboratorio no existen. | Igual que DT-01. | HU-2.4 |
+| DT-03 | El horario es el general de la Spec 02, sin pantalla ni horarios especiales. Los feriados (25 dic 2026 y 1 ene 2027) se cargan por migración. | Un feriado nuevo o un sábado con espacios abiertos pide una migración. | HU-2.6 |
+| DT-04 | `fin_semestre` es `2026-12-18`, provisional (migración 005). | Si la fecha real es otra, se aceptan o se rechazan reservas por error. Se cambia con una migración. | HU-2.6 o confirmación del admin |
+| DT-05 | Un kit se reserva como un ítem entero y solo choca con otra reserva del mismo kit; no bloquea las unidades sueltas de sus componentes, ni al revés. Un espacio solo choca con otra reserva del mismo espacio. Vale porque en el catálogo demo ningún kit tiene unidades asignadas (`kit_items.asset_id` vacío, S1). | En cuanto un kit tenga unidades reales, se puede prestar dos veces la misma cámara. | HU-3.2 (después de HU-2.3 y HU-2.4) |
+| DT-06 | El carrito no vence a la hora sin actividad ni avisa al cambiar las fechas. Al enviar, la API vuelve a revisar la disponibilidad y nombra el ítem que ya no está libre. | El estudiante se entera del choque al final, no al cambiar las fechas. | HU-3.3 |
+| DT-07 | Una solicitud con choque no se edita: el admin la rechaza y habla con el estudiante. | Contradice RN-19 (el admin aprueba la primera y ofrece otra unidad a la segunda). | HU-4.2 |
+| DT-08 | Un correo que falla queda en el registro del servidor y no se reintenta. | Un estudiante puede no enterarse de su aprobación, el problema que tenía EZRentOut. | HU-5.1 (reintento, S30) |
+| DT-09 | Seguridad recibe al aprobar un correo de texto, sin el PDF ni el Excel. No recibe aviso si la reserva se modifica o se cancela (S39). | Seguridad no tiene el documento que usa para revisar lo que sale. | HU-5.3 |
+| DT-10 | El perfil del estudiante es solo el semestre, en la bandeja y en Cuentas. No hay carrera, nivel, incidencias ni score. | El admin aprueba sin el historial que pidió el 11 nov. | HU-1.6, HU-4.6, HU-4.7, HU-4.8 |
+| DT-11 | La pantalla de políticas no existe: no hay texto del cliente. | El estudiante cancela o se atrasa sin haber leído las reglas. | HU-3.7 (texto del cliente) |
+| DT-12 | El idioma está fijo en español (`client/src/textos/index.js`). La interfaz tiene sus textos en inglés, pero no hay selector, y los mensajes de error de la API, los correos y el contenido del catálogo (`name_en`, `description_en`) existen solo en español. | Un estudiante de intercambio no puede usar la página en inglés (RN-42). | Alcance 32, después de cerrar los textos de las pantallas nuevas |
+
+## 2. Base de datos y seguridad
+
+| Id | Atajo de hoy | Riesgo | Se paga con |
+| --- | --- | --- | --- |
+| DT-13 | `v_catalogo_estudiante` y `v_unidades_estudiante` son vistas `security definer` a propósito (S51), y el linter de Supabase las marca como error (`security_definer_view`). La decisión no está registrada en el PRD (Spec 03). | Alguien puede «arreglar» el aviso y abrirle al estudiante las unidades completas (costo, serie, notas internas). | Registrarlo en el PRD, o pasar las vistas a funciones `security definer` en una migración |
+| DT-14 | `authenticated` puede llamar a `public.cuenta_activa()` por RPC (aviso WARN 0029 de `get_advisors`). Solo devuelve un booleano sobre la fila de quien llama (Spec 06). | Bajo; el aviso queda abierto. | Cambiarla a `security invoker` en una migración |
+| DT-15 | El límite de cancelación de 1 h solo lo valida la API: `cambiar_estado_reserva` no lo comprueba porque no sabe quién cancela (Spec 12). | Un cliente que llame a la RPC directo podría cancelar tarde. Hoy solo la API la llama. | Llevar la regla a la base de datos si otro cliente llega a usar la RPC |
+| DT-16 | `service_role` no lee `assets` (migración 006). Si una unidad de una reserva pendiente pasa a dañada o extraviada, la bandeja la muestra como «Unidad» (Spec 10). | El admin no sabe qué unidad es. | Migración que le dé a la API lectura de `assets`, con su spec |
+| DT-17 | No está comprobado que `005_reservas.sql` se pueda volver a correr sin error: la segunda aplicación no se registró en `list_migrations` (Spec 07). Desde la extensión de VS Code, `apply_migration` con SQL destructivo vuelve «declined» sin aviso. | Restaurar el catálogo (CA-2.5.2) podría fallar a mitad de camino. | Volver a aplicar la 005 desde la CLI de Claude Code en una terminal |
+
+## 3. Código de la API y del cliente
+
+| Id | Atajo de hoy | Riesgo | Se paga con |
+| --- | --- | --- | --- |
+| DT-18 | `POST /api/reservas` valida el rango antes de buscar la clave ya usada: un reintento legítimo después de la hora de inicio da 400 en vez de 200 (Spec 09, media). | Un estudiante con mala señal ve un error aunque su solicitud se creó. | Buscar primero por `clave` y validar solo si la solicitud es nueva |
+| DT-19 | Con un 200 por clave repetida, «Solicitud enviada» dice «Pendiente de aprobación» aunque la reserva ya esté aprobada (Spec 09, media). | Texto equivocado en un caso raro. | Mostrar la etiqueta según `reserva.estado`, con su test |
+| DT-20 | Dos envíos simultáneos con la misma clave reciben 201 los dos; no se crean dos reservas (Spec 09, media). | Bajo. | Que `crear_reserva` diga si ya existía y responder 200 |
+| DT-21 | En `revisar-error`, cada ítem muestra el mensaje completo de la API en vez de un motivo corto, y los textos 409 de kits y espacios no están en la spec (Spec 09, baja). | Diferencia con el wireframe. | Aceptarlo o actualizar el wireframe y la spec |
+| DT-22 | La bandeja pide `conflictos_reserva` una vez por pendiente (Spec 10). | Lento si la bandeja crece. | Una función que devuelva los choques de todas en una llamada |
+| DT-23 | Quien ya entró puede abrir `/nueva-clave` o `/crear-clave` a mano y cambiar su propia clave sin el correo (Spec 05). No permite cambiar la de otra persona. | Bajo. | Exigir `type=recovery` o el evento `PASSWORD_RECOVERY`, en una spec |
+| DT-24 | La bodega no puede reenviar una invitación vencida, y volver a crear la cuenta da 409. Hoy se sale con «¿Olvidaste tu clave?» o borrando el usuario en Supabase (Spec 04). | El estudiante queda trabado si no conoce la salida. | Decidir si se agrega «Reenviar invitación» |
+| DT-25 | Con un 500 de la API, el cliente dice «No pudimos conectar con el servidor» (Spec 15). | Confunde un error del servidor con uno de conexión. | Un mensaje propio para el 500 |
+| DT-26 | `prettier --check` marca archivos por los finales de línea CRLF de Windows; no hay `.gitattributes` ni `endOfLine` en Prettier (Spec 04). | Diffs ruidosos y formato que no se puede comprobar. | Agregar `.gitattributes` o `endOfLine` y reformatear en un commit aparte |
+| DT-27 | `npm install` en `client/` avisa que el `postinstall` de esbuild quedó sin aprobar (Spec 01). Vite compila igual. | Puede romper la compilación en otro entorno. | Revisar `npm approve-scripts` |
+| DT-28 | `scripts/captura.js` no puede bajar la página antes de capturar (Spec 17). | Lo que pasa al hacer scroll se prueba a mano. | Una opción `--bajar <px>` |
+
+## 4. Configuración, datos y operación
+
+| Id | Atajo de hoy | Riesgo | Se paga con |
+| --- | --- | --- | --- |
+| DT-29 | El SMTP de Supabase Auth es Resend sin dominio verificado (remitente `onboarding@resend.dev`): solo entrega a la cuenta dueña de Resend, no a los estudiantes (S12, D8). Por eso la invitación, la recuperación de clave y la prueba manual de los correos de la API (CA-11.6) no se pueden hacer con estudiantes reales. | Un estudiante real no recibe ningún correo. | Dominio de la USFQ aprobado por TI (D8), verificado en Resend |
+| DT-30 | La configuración de Supabase Auth de las Specs 04 y 05 (URLs de redirección, largo mínimo de clave, plantillas en español, vencimiento de los enlaces) se hace a mano en el panel y no está en el repositorio. | Un proyecto nuevo de Supabase no queda igual. | Anotarla en el README o en una spec |
+| DT-31 | Render usa el plan gratis: el Web Service se duerme sin tráfico y la primera llamada tarda. No hay ping programado ni dominio propio (Spec 14). | La primera pantalla del día tarda en cargar. | Plan pago o ping programado, si el cliente lo decide |
+| DT-32 | Las cuentas de prueba se crearon a mano en Supabase. El perfil del estudiante de prueba tiene `correo`, `nombre` y `semestre` vacíos y no aparece en Cuentas (Spec 15). La reserva 19 de esa cuenta quedó `aprobada` como dato de prueba (Spec 14). | Datos de prueba mezclados con los reales. | Completar el perfil o volver a crear la cuenta desde Cuentas; limpiar los datos de prueba antes de pasar a producción |
+| DT-33 | El catálogo es el demo del profesor (30 productos), no el del cliente. La importación desde el Excel no existe (S46). | El cliente no ve sus equipos. | HU-2.7 (formato del Excel y revisión de catálogos, del cliente) |
+
+## 5. Diseño y contenido provisional
+
+| Id | Atajo de hoy | Riesgo | Se paga con |
+| --- | --- | --- | --- |
+| DT-34 | La barra muestra «Bodega COCOA» en texto en lugar del logo reducido en negativo (Spec 01). | No cumple el alcance 31 (diseño COCOA con su logo). | Archivo del logo, del cliente |
+| DT-35 | Los títulos usan Arial Black en lugar de NEXA, que tiene licencia (DESIGN.md, «Tipografía»). | Diferencia visual con el manual de marca. | Archivos de NEXA en `fonts/` |
+| DT-36 | El texto del aviso de privacidad es provisional (S28, Spec 03). | Puede no cumplir la ley de protección de datos. | Validación del cliente |
+| DT-37 | El correo del estudiante en «Confirmar la baja» va en 19 px (`--texto-boton`) en vez de los 20 px de la spec, porque no hay token de 20 px (Spec 06). | Diferencia mínima con la spec. | Aceptarlo o agregar el token en DESIGN.md y el PRD §10 |
+| DT-38 | Las etiquetas «Activa», «Bloqueada» y «Dada de baja» usan colores neutros que DESIGN.md no define (Spec 06). | Decisión de diseño sin registrar. | Registrarla en el PRD §10 |
+| DT-39 | Un botón deshabilitado sobre `--color-superficie` (tarjeta atrasada o pendiente vencida) tiene el mismo gris que el fondo y solo se distingue por el texto (Specs 10 y 13). | Bajo contraste del control. | Definirlo en DESIGN.md |
+| DT-40 | En el celular en horizontal, la cabecera fija del catálogo ocuparía casi la mitad de la pantalla (Spec 17). En Cuentas a 1024 y 1280 px, la columna de la tabla es angosta y las etiquetas se parten (Spec 16). | Incomodidad en tamaños poco comunes. | Decidir con el cliente |
+| DT-41 | El brand board v1.3 no incluye lo que se agregó después del PRD 1.5 (DD-10 a DD-15, RN-47, RN-10). Rige el PRD (§10). | Quien diseñe solo con el brand board se equivoca. | Brand board v1.4, con el PDF exportado por el equipo |
+
+## 6. Documentación desactualizada
+
+| Id | Atajo de hoy | Se paga con |
+| --- | --- | --- |
+| DT-42 | `docs/specs/10-bandeja-admin.md` todavía nombra `pedirSolicitudes`, `aprobarReserva` y `rechazarReserva`, que la Spec 13 reemplazó por `pedirBandeja` y `actuarReserva`. | Corregir la spec 10 |
+
+---
+
+## Pagada
+
+| Id | Deuda | Pagada con |
+| --- | --- | --- |
+| — | La API no tenía permisos de lectura sobre las tablas y vistas que usa: `service_role` recibía «permission denied» contra la base real (Spec 08). | Migración 006 |
+| — | La API no podía escribir en `perfiles`: el aviso de privacidad, el alta de cuentas, el bloqueo y la baja daban 403. Para probar en Render, el aviso se marcó a mano en el SQL Editor (Specs 09 y 14). | Spec 15, migración 007 |
+| — | Un 401 en Cuentas mostraba el mensaje pero no llevaba a `/entrar` (Spec 04). | Spec 06 (`debeCerrarSesion`) |
+| — | «Mis reservas» redirigía a `/fechas` (Spec 03). | Spec 12 |
+| — | Registro público abierto en Supabase Auth (RN-01). | El equipo desactivó «Allow new users to sign up» (1 dic) |
