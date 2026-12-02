@@ -1,0 +1,59 @@
+# Blueprint de Render (Spec 14): la API y el cliente, cada uno en su servicio
+# del plan gratis. Los valores de las variables con sync: false se cargan en el
+# panel de Render, nunca en el repo. Pasos manuales: README, «Despliegue en Render».
+services:
+  - type: web
+    name: bodega-cocoa-api
+    runtime: node
+    plan: free
+    rootDir: .
+    buildCommand: npm ci --omit=dev
+    startCommand: node src/index.js
+    healthCheckPath: /api/salud
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: URL_CLIENTE
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USUARIO
+        sync: false
+      - key: SMTP_CLAVE
+        sync: false
+      - key: CORREO_REMITENTE
+        sync: false
+      - key: CORREOS_ADMIN
+        sync: false
+      - key: CORREO_SEGURIDAD
+        sync: false
+
+  - type: web
+    name: bodega-cocoa-web
+    runtime: static
+    plan: free
+    rootDir: client
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      # Vite las usa al compilar: un cambio de valor pide un nuevo despliegue.
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_PUBLISHABLE_KEY
+        sync: false
+    routes:
+      # El cliente llama a /api/... con rutas relativas, como con el proxy de
+      # Vite. Si Render asigna otro subdominio a la API, se corrige esta línea.
+      - type: rewrite
+        source: /api/*
+        destination: https://bodega-cocoa-api.onrender.com/api/*
+      # Rutas del cliente (/admin/solicitudes, /crear-clave…) al abrirlas o recargar.
+      - type: rewrite
+        source: /*
+        destination: /index.html
