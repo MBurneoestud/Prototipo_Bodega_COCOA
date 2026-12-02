@@ -1,8 +1,39 @@
 # Plataforma de reservas de la bodega COCOA (USFQ)
 
+**Nombre:** Bodega COCOA, plataforma de reservas de la bodega de equipos del COCOA (USFQ).
+
 **Integrantes:** Martín Burneo
 
+**URL pública:** https://prototipo-bodega-cocoa-1.onrender.com (Render, plan gratis: la primera visita después de un rato sin uso tarda cerca de un minuto). La API está en https://prototipo-bodega-cocoa.onrender.com, y el sitio le reenvía `/api/*`.
+
 Sistema web propio para que los estudiantes de la USFQ reserven equipos y espacios de la bodega del COCOA, y para que el administrador los apruebe y gestione, en reemplazo de EZRentOut.
+
+## Cómo ejecutar el proyecto
+
+**Requisitos:** Node.js 20 o más y un proyecto de Supabase con el catálogo demo y las migraciones (ver «Base de datos (Supabase)», más abajo).
+
+1. Instala las dependencias de la API y del cliente:
+   ```bash
+   npm install
+   cd client && npm install && cd ..
+   ```
+2. Crea los archivos de entorno a partir de los ejemplos y completa sus valores:
+   - `.env`, desde [.env.example](.env.example): `SUPABASE_URL` y `SUPABASE_SECRET_KEY` (la clave secreta, que solo usa la API). Las variables `SMTP_*`, `CORREO_*` y `CORREOS_ADMIN` son opcionales: sin ellas, la API arranca sin enviar correos.
+   - `client/.env`, desde [client/.env.example](client/.env.example): `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` (la clave publicable). Nunca pongas aquí la clave secreta.
+3. Arranca la API (http://localhost:3000):
+   ```bash
+   npm run dev
+   ```
+4. En otra terminal, arranca el cliente y abre http://localhost:5173. Vite reenvía `/api/...` a la API.
+   ```bash
+   cd client && npm run dev
+   ```
+5. Ejecuta los tests (no se conectan a Supabase):
+   ```bash
+   npm test
+   ```
+
+**Cuentas:** no hay registro público. Las cuentas de estudiante (`@estud.usfq.edu.ec`) las crea el admin desde «Cuentas». La primera cuenta admin (`@usfq.edu.ec`) se crea a mano en Supabase: Authentication → Add user, con clave y «Auto confirm».
 
 ## Documentos
 
