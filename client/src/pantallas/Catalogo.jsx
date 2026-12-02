@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { texto, textoCon } from "../textos/index.js";
 import { alHacerClic, navegar } from "../navegacion.js";
 import { pedirCatalogo } from "../sesion/api.js";
@@ -9,6 +9,7 @@ import { formatoRango } from "../reserva/fechas.js";
 import { agregarItem, estaEnCarrito } from "../reserva/carrito.js";
 import { BarraSuperior, MensajeCarga, MensajeError } from "./Comunes.jsx";
 import { BarraCarrito } from "./BarraCarrito.jsx";
+import { desplazamientoAlCambiarPestana } from "../catalogo/desplazamiento.js";
 
 // Catálogo disponible en tus fechas (Spec 08; HU-2.1, HU-3.2) con el carrito
 // (Spec 09; HU-3.3). Wireframes: catalogo-*-movil.svg (Spec 08) y
@@ -284,9 +285,30 @@ export function Catalogo() {
   const [error, setError] = useState(null);
   const [activa, setActiva] = useState(PESTANAS[0]);
   const [carrito, setCarrito] = useState(leerCarrito);
+  const mainRef = useRef(null);
+  const cabeceraRef = useRef(null);
+  const panelRef = useRef(null);
 
   useEffect(() => {
     if (!rango) navegar("/fechas", { reemplazar: true });
+  }, [rango]);
+
+  // Alto de la cabecera fija, para que el foco no quede tapado (Spec 17).
+  useEffect(() => {
+    const cabecera = cabeceraRef.current;
+    const main = mainRef.current;
+    if (!cabecera || !main || typeof ResizeObserver === "undefined") {
+      return undefined;
+    }
+    const medir = () =>
+      main.style.setProperty(
+        "--alto-cabecera-catalogo",
+        `${cabecera.getBoundingClientRect().height}px`,
+      );
+    medir();
+    const observador = new ResizeObserver(medir);
+    observador.observe(cabecera);
+    return () => observador.disconnect();
   }, [rango]);
 
   useEffect(() => {
@@ -319,6 +341,21 @@ export function Catalogo() {
     guardarCarrito(nuevo);
   }
 
+  // Con la página bajada, la nueva categoría se ve desde su primera tarjeta,
+  // justo debajo de la cabecera fija (Spec 17, CA-17.3).
+  function cambiarPestana(p) {
+    setActiva(p);
+    const panel = panelRef.current;
+    const cabecera = cabeceraRef.current;
+    if (!panel || !cabecera) return;
+    const destino = desplazamientoAlCambiarPestana({
+      scrollY: window.scrollY,
+      inicioLista: panel.getBoundingClientRect().top + window.scrollY,
+      altoCabecera: cabecera.getBoundingClientRect().height,
+    });
+    if (destino !== null) window.scrollTo({ top: destino });
+  }
+
   if (!rango) return <BarraSuperior misReservas />;
 
   const lista = catalogo?.pestanas?.[activa] ?? [];
@@ -327,6 +364,7 @@ export function Catalogo() {
     <>
       <BarraSuperior misReservas />
       <main
+        ref={mainRef}
         className={
           carrito.length > 0
             ? "contenido contenido--angosto contenido--ancho contenido--con-barra"
@@ -334,42 +372,45 @@ export function Catalogo() {
         }
       >
         <h1 className="oculto">{texto("catalogo.titulo")}</h1>
-        <section className="bloque-fechas" aria-labelledby="tus-fechas">
-          <div className="bloque-fechas__fila">
-            <h2 className="bloque-fechas__rotulo" id="tus-fechas">
-              {texto("catalogo.tusFechas")}
-            </h2>
-            <a className="enlace" href="/fechas" onClick={alHacerClic}>
-              {texto("catalogo.cambiar")}
-            </a>
-          </div>
-          <p className="bloque-fechas__rango">
-            {formatoRango(rango.inicio, rango.fin)}
-          </p>
-        </section>
+        <div className="catalogo__cabecera" ref={cabeceraRef}>
+          <section className="bloque-fechas" aria-labelledby="tus-fechas">
+            <div className="bloque-fechas__fila">
+              <h2 className="bloque-fechas__rotulo" id="tus-fechas">
+                {texto("catalogo.tusFechas")}
+              </h2>
+              <a className="enlace" href="/fechas" onClick={alHacerClic}>
+                {texto("catalogo.cambiar")}
+              </a>
+            </div>
+            <p className="bloque-fechas__rango">
+              {formatoRango(rango.inicio, rango.fin)}
+            </p>
+          </section>
 
-        <div
-          className="pestanas"
-          role="tablist"
-          aria-label={texto("catalogo.pestanas")}
-        >
-          {PESTANAS.map((p) => (
-            <button
-              key={p}
-              type="button"
-              role="tab"
-              id={`pestana-${p}`}
-              aria-selected={activa === p}
-              aria-controls="panel-catalogo"
-              className="pestana"
-              onClick={() => setActiva(p)}
-            >
-              {texto(`catalogo.pestana.${p}`)}
-            </button>
-          ))}
+          <div
+            className="pestanas"
+            role="tablist"
+            aria-label={texto("catalogo.pestanas")}
+          >
+            {PESTANAS.map((p) => (
+              <button
+                key={p}
+                type="button"
+                role="tab"
+                id={`pestana-${p}`}
+                aria-selected={activa === p}
+                aria-controls="panel-catalogo"
+                className="pestana"
+                onClick={() => cambiarPestana(p)}
+              >
+                {texto(`catalogo.pestana.${p}`)}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div
+          ref={panelRef}
           id="panel-catalogo"
           role="tabpanel"
           aria-labelledby={`pestana-${activa}`}
