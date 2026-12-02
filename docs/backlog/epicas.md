@@ -91,3 +91,37 @@ Las historias de cada épica, con sus criterios, están en su archivo: [E1](E1-c
 Todos los puntos del alcance tienen épica. Ninguna historia agrega funciones fuera del PRD (S43): HU-1.5, HU-3.8 y HU-4.10 son decisiones del equipo registradas en S61, S59 y S60. Las historias que salen de la demo del 2 dic (HU-1.6, HU-1.7, HU-2.8, HU-4.9 y las ampliaciones de HU-2.2, HU-2.6 y HU-4.5) están en la sección 6 del PRD.
 
 **Después del 2 dic:** el recorte del primer avance terminó con la demo (PRD, S31). La columna «2 dic» queda como registro de lo que se mostró ese día. Las historias que salieron vuelven con su prioridad de S31, y la prioridad vigente de cada historia está en su línea «Avance 3».
+
+## Orden para el avance 3
+
+Decisión del equipo del 2 dic 2026 (S31). Criterios, en este orden: (1) lo que el cliente pidió en la demo y es chico, para mostrarle avances pronto; (2) los Must que quedaron del recorte, del flujo central de reservas al mantenimiento del catálogo; (3) los Should; (4) las ideas del equipo; (5) lo que espera una respuesta del cliente o criterios. Dentro de cada grupo van primero las historias de las que dependen otras. Una historia bloqueada no pasa a spec hasta que se resuelva lo que la bloquea. El tablero de Trello sigue este orden en la lista Backlog.
+
+| # | Historia | Prioridad | Por qué en este lugar | Bloqueo |
+| --- | --- | --- | --- | --- |
+| 1 | HU-2.8 · Fechas y categorías fijas | Demo (D5) | Pedido del cliente, solo CSS, sin preguntas abiertas | — |
+| 2 | HU-1.5 · Cerrar sesión | Equipo (S61) | Chica; sin ella no se puede cambiar de cuenta sin borrar el navegador | Lugar del enlace en DESIGN.md (wireframes) |
+| 3 | HU-4.9 · Canceladas a la vista del admin | Demo (D1) | Pedido del cliente; amplía la bandeja de las Specs 10 y 13 | — (S58 tiene supuesto) |
+| 4 | HU-4.2 · Modificar una reserva | Must | Lo más importante del recorte: el admin resuelve choques sin rechazar (RN-19) | — |
+| 5 | HU-2.2 · Mantener productos y unidades | Must (D3) | Base del catálogo del admin; de ella dependen HU-2.3, HU-2.4 y la búsqueda del panel | — (S55 tiene supuesto) |
+| 6 | HU-2.3 · Mantener kits | Must | Usa el catálogo del admin de HU-2.2 | HU-2.2 |
+| 7 | HU-2.4 · Mantener espacios | Must | Usa el catálogo del admin de HU-2.2 | HU-2.2 |
+| 8 | HU-2.6 · Horarios y feriados | Must (D4) | Pantalla de configuración, horarios especiales y sábados con solo espacios | — (S57 tiene supuesto) |
+| 9 | HU-3.2 · Bloqueo cruzado de kits y espacios | Must | Necesita kits y espacios mantenidos desde la app | HU-2.3, HU-2.4 |
+| 10 | HU-3.3 · Vencimiento del carrito y aviso de fechas | Must | Independiente; la respuesta de S5 se oyó poco clara | — (S5 tiene supuesto) |
+| 11 | HU-5.1 · Reintento de correos | Must | Independiente; probarlo a fondo pide el dominio de la USFQ (D8, S12) | — |
+| 12 | HU-1.6 · Carrera y nivel | Demo (D2) | Amplía el alta de la Spec 04; la usa el perfil (HU-4.6) | — (S56 tiene supuesto) |
+| 13 | HU-4.5 · Reservas del admin | Should (D7) | Reusa el flujo del estudiante y la tarjeta de Cuentas | — |
+| 14 | HU-4.6 · Perfil del estudiante | Should | Muestra semestre, carrera y nivel; criterios parciales | HU-1.6 |
+| 15 | HU-3.8 · Buscar en el catálogo | Equipo (S59) | Idea del equipo; el cliente la valida | Validación del cliente |
+| 16 | HU-4.10 · Buscar en el panel | Equipo (S60) | La búsqueda en el catálogo del admin necesita HU-2.2 | HU-2.2; validación del cliente |
+| 17 | HU-3.7 · Políticas de la bodega | Should | Pantalla simple, pero sin texto no hay nada que mostrar | Texto de las políticas (cliente) |
+| 18 | HU-2.7 · Importar el catálogo desde el Excel | Should | Carga inicial del catálogo real (criterio de éxito 10) | Formato del Excel y revisión de catálogos (cliente) |
+| 19 | HU-4.7 · Incidencias | Should | De ella depende el score | Faltan criterios |
+| 20 | HU-4.8 · Score | Should | Usa las incidencias de HU-4.7 | HU-4.7; fórmula (cliente, S4, S22) |
+| 21 | HU-5.3 · PDF y Excel para seguridad | Should | El correo de texto ya cubre lo básico (Spec 11) | Faltan criterios (S7, S39) |
+| 22 | HU-5.4 · Recordatorio y aviso de retraso | Should | Tareas programadas; los correos dependen del dominio (D8) | Faltan criterios |
+| 23 | HU-5.5 · Resumen diario | Should | Igual que HU-5.4 | Faltan criterios |
+| 24 | HU-5.6 · Reporte semestral | Should | Necesita datos de un semestre de uso | Faltan criterios |
+| 25 | HU-1.7 · Acciones de Cuentas en celulares angostos | Baja (D6) | Solo pasa por debajo de unos 325 px | — |
+
+El inglés completo (alcance 32, Should) es transversal y no tiene historia propia: se hace después de cerrar los textos de las pantallas nuevas.
