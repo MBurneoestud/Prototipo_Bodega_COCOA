@@ -1053,10 +1053,19 @@
 }
 
 /* ---------------------------------------------------------- bandeja del admin (Spec 10) */
-/* Contador en píldora (DESIGN.md, «Pantallas del producto · Admin»). */
+/* Contadores en píldoras (DESIGN.md, «Pantallas del producto · Admin»). En el
+   celular pasan a dos filas (Spec 13). */
+.contadores-panel {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+  margin: 0 0 var(--espacio-5);
+  padding: 0;
+}
+
 .contador-panel {
   display: inline-block;
-  margin: 0 0 var(--espacio-5);
   padding: var(--espacio-1) var(--espacio-3);
   font-size: var(--texto-minimo);
   border: 1px solid var(--color-texto-secundario);
@@ -1070,6 +1079,45 @@
 .bandeja-vacia__boton {
   width: auto;
   min-width: 170px;
+}
+
+/* «Por retirar» y «Retiradas» (Spec 13): el título siempre, con una línea gris
+   si la sección está vacía. */
+.seccion-bandeja {
+  margin-top: var(--espacio-6);
+}
+
+.seccion-bandeja .titulo-seccion {
+  margin-top: 0;
+}
+
+.seccion-bandeja__vacia {
+  margin: 0;
+  font-size: var(--texto-minimo);
+  color: var(--color-texto-secundario);
+}
+
+.etiquetas-solicitud {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-2);
+}
+
+/* «Atrasada»: el par de error con icono, nunca solo color (Spec 13). */
+.estado-reserva--atrasada {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  color: var(--color-texto);
+  background: var(--color-error-fondo);
+  border: 2px solid var(--color-error-borde);
+}
+
+.estado-reserva__icono {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--color-error-borde);
 }
 
 .tarjetas-solicitud {

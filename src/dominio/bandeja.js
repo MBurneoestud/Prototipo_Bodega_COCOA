@@ -1,8 +1,9 @@
-// Bandeja del admin (Spec 10; HU-4.1, HU-4.3; RN-18, S18, S35).
+// Bandeja del admin (Specs 10 y 13; HU-4.1, HU-4.3, HU-4.4; RN-18, S18, S35, S36).
 // Funciones puras: no leen la base de datos, el reloj ni el entorno.
 // Los instantes se comparan con getTime, nunca con los métodos locales de Date (S36).
 
 const { etiquetaItem } = require("./reservas");
+const { hoyEnEcuador } = require("./cuentas");
 
 // Etiqueta de respaldo si el ítem ya no está en el catálogo (Spec 09).
 const RESPALDO = {
@@ -91,7 +92,35 @@ function unirConflictos(filas, items, etiquetas) {
     });
 }
 
+// Spec 13 (CA-4.4.5): una retirada cuyo fin ya pasó. A la hora exacta, todavía no.
+const estaAtrasada = (fila, ahora) =>
+  fila.estado === "retirada" && new Date(fila.fin).getTime() < ahora.getTime();
+
+// Contadores del panel (CA-4.1.1, CA-13.4) a partir de filas { estado, inicio,
+// fin }. «Hoy»: aprobadas cuyo inicio cae hoy en Ecuador (S36).
+function contarBandeja(filas, ahora) {
+  const hoy = hoyEnEcuador(ahora);
+  const contadores = { pendientes: 0, hoy: 0, retiradas: 0, atrasadas: 0 };
+  for (const fila of filas) {
+    if (fila.estado === "pendiente") contadores.pendientes += 1;
+    if (
+      fila.estado === "aprobada" &&
+      hoy !== null &&
+      hoyEnEcuador(new Date(fila.inicio)) === hoy
+    ) {
+      contadores.hoy += 1;
+    }
+    if (fila.estado === "retirada") {
+      contadores.retiradas += 1;
+      if (estaAtrasada(fila, ahora)) contadores.atrasadas += 1;
+    }
+  }
+  return contadores;
+}
+
 // Reserva en el formato de la API (Spec 10). `vencida`: el inicio ya pasó (S18).
+// `atrasada`: retirada con el fin pasado (Spec 13). Sin `conflictos` (las
+// aprobadas y retiradas de la Spec 13), la reserva no trae ese campo.
 function armarReserva({
   fila,
   estudiante,
@@ -101,13 +130,14 @@ function armarReserva({
   ahora,
 }) {
   const inicio = new Date(fila.inicio);
-  return {
+  const reserva = {
     id: fila.id,
     estado: fila.estado,
     inicio: inicio.toISOString(),
     fin: new Date(fila.fin).toISOString(),
     nota: fila.nota ?? null,
     vencida: inicio.getTime() < ahora.getTime(),
+    atrasada: estaAtrasada(fila, ahora),
     estudiante: {
       nombre: estudiante?.nombre ?? null,
       correo: estudiante?.correo ?? null,
@@ -118,12 +148,17 @@ function armarReserva({
       etiqueta: etiquetas[i],
       cantidad: item.cantidad,
     })),
-    conflictos: unirConflictos(conflictos, items, etiquetas).map((c) => ({
-      etiqueta: c.etiqueta,
-      reservaId: c.reservaId,
-      estudiante: c.estudiante,
-    })),
   };
+  if (conflictos !== undefined) {
+    reserva.conflictos = unirConflictos(conflictos, items, etiquetas).map(
+      (c) => ({
+        etiqueta: c.etiqueta,
+        reservaId: c.reservaId,
+        estudiante: c.estudiante,
+      }),
+    );
+  }
+  return reserva;
 }
 
 // «Oculus quest #2 choca con la reserva de Ana.» Sin reserva con quien chocar
@@ -160,6 +195,7 @@ module.exports = {
   etiquetasDeItems,
   unirConflictos,
   armarReserva,
+  contarBandeja,
   mensajeConflicto,
   detallesConflicto,
 };

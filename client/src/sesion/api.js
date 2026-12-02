@@ -88,18 +88,18 @@ export const pedirCatalogo = (token, { inicio, fin }) =>
 export const enviarSolicitud = (token, solicitud) =>
   pedir("/api/reservas", token, { method: "POST", cuerpo: solicitud });
 
-// Bandeja del admin (Spec 10): pendientes con sus choques, aprobar y rechazar.
-export const pedirSolicitudes = (token) =>
-  pedir("/api/admin/reservas?estado=pendiente", token);
+// Bandeja del admin (Specs 10 y 13): una lista por estado (`pendiente`,
+// `aprobada` o `retirada`), y una acción por reserva.
+export const pedirBandeja = (token, estado) =>
+  pedir(`/api/admin/reservas?estado=${encodeURIComponent(estado)}`, token);
 
-const rutaReserva = (id, accion) =>
-  `/api/admin/reservas/${encodeURIComponent(id)}/${accion}`;
-
-export const aprobarReserva = (token, id) =>
-  pedir(rutaReserva(id, "aprobar"), token, { method: "POST" });
-
-export const rechazarReserva = (token, id) =>
-  pedir(rutaReserva(id, "rechazar"), token, { method: "POST" });
+// `accion`: aprobar, rechazar, retirada, devuelta o no-retirada.
+export const actuarReserva = (token, id, accion) =>
+  pedir(
+    `/api/admin/reservas/${encodeURIComponent(id)}/${encodeURIComponent(accion)}`,
+    token,
+    { method: "POST" },
+  );
 
 // «Mis reservas» y cancelar (Spec 12).
 export const pedirMisReservas = (token) => pedir("/api/reservas", token);

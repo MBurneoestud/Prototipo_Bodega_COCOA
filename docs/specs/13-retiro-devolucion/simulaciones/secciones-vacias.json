@@ -1,0 +1,44 @@
+[
+  {
+    "url": "**/api/admin/reservas?estado=pendiente",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 0,
+        "hoy": 0,
+        "retiradas": 0,
+        "atrasadas": 0
+      },
+      "reservas": []
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=aprobada",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 0,
+        "hoy": 0,
+        "retiradas": 0,
+        "atrasadas": 0
+      },
+      "reservas": []
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=retirada",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 0,
+        "hoy": 0,
+        "retiradas": 0,
+        "atrasadas": 0
+      },
+      "reservas": []
+    }
+  }
+]
