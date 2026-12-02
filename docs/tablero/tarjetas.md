@@ -5,7 +5,7 @@ Archivo de carga para la skill `/tablero`. Cada tarjeta empieza con `## ` y una 
 Las historias del Backlog tienen sus criterios en `docs/backlog/`. Para pasar una historia a «Por hacer»: si tiene pantallas, `/wireframes HU-x.y`; después se escribe su spec aquí, con el formato de las specs de abajo, y se ejecuta `/tablero`.
 
 ## Spec 01 · Base del proyecto: API, cliente y tokens
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** transversal (alcance 31; base de todas las historias). **Reglas:** AGENTS.md; DD-02.
 - **Objetivo:** dejar listo el esqueleto que usan todas las specs: la API Express con su formato de errores, el cliente React + Vite con los tokens de DESIGN.md, y la conexión a Supabase inyectable para probar sin red.
@@ -55,7 +55,7 @@ Lista: Por hacer
 `src/app.js` · `src/errores.js` · `src/index.js` · `test/app.test.js` · `test/index.test.js` · `.env.example` · `package.json` · `client/` (Vite, `vite.config.js`, `src/main.jsx`, `src/App.jsx`, `src/styles/tokens.css`, `src/textos/`, `.env.example`)
 
 ## Spec 02 · Validar el horario de una reserva en el dominio
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-3.1 · Elegir las fechas primero (backlog de E3, CA-3.1.2 a CA-3.1.8). **Reglas:** RN-08, RN-09, RN-10, RN-11, RN-14, RN-15. **Supuestos:** S36, S37.
 - **Objetivo:** las reglas de horario de una reserva se comprueban en una función pura de `src/dominio/`, que usarán la API y la base de datos antes de guardar cualquier reserva.
@@ -105,7 +105,7 @@ Lista: Por hacer
 `src/dominio/horario.js` · `test/dominio/horario.test.js`
 
 ## Spec 03 · Iniciar sesión con el correo institucional
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-1.1 · Iniciar sesión con el correo institucional (backlog de E1, CA-1.1.1 a CA-1.1.9). **Reglas:** RN-01, RN-02, RN-04, RN-05, RN-06. **Supuestos:** S4, S16, S25, S28, S54. **Decisiones:** DD-05.
 - **Objetivo:** que solo entren con su clave los estudiantes y admins dados de alta, cada uno a su pantalla, y que una cuenta bloqueada o de otro dominio no pueda usar la API. Es la vía de invitación y clave propia del 2 dic (S25), con Supabase Auth.
@@ -192,7 +192,7 @@ Lista: Por hacer
 `src/dominio/cuentas.js` · `src/dominio/horario.js` (exportar `fechaLarga`) · `src/sesion.js` · `src/routes/sesion.js` · `src/app.js` · `test/dominio/cuentas.test.js` · `test/sesion.test.js` · `test/cliente/entrar.test.js` · `supabase/migrations/002_perfiles.sql` · `supabase/verificaciones/002_perfiles.sql` · `client/package.json` · `client/src/supabase.js` · `client/src/sesion/entrar.js` · `client/src/navegacion.js` · `client/src/App.jsx` · `client/src/pantallas/` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js`
 
 ## Spec 04 · Crear una cuenta de estudiante
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-1.2 · Crear una cuenta de estudiante (backlog de E1, CA-1.2.1 a CA-1.2.6). **Reglas:** RN-01, RN-02, RN-03, RN-04. **Supuestos:** S6, S12, S23, S42, S43, S54. **Decisiones:** DD-05, DD-06, DD-10.
 - **Objetivo:** que el admin dé de alta a un estudiante con su correo, nombre y semestre desde «Cuentas», que al estudiante le llegue una invitación de un solo uso y que con ella cree su clave y entre. Ninguna otra persona puede crear cuentas.
@@ -282,7 +282,7 @@ Lista: Por hacer
 `src/dominio/cuentas.js` · `src/routes/cuentas.js` · `src/app.js` · `src/index.js` · `.env.example` · `test/dominio/cuentas.test.js` · `test/cuentas.test.js` · `test/cliente/crearClave.test.js` · `supabase/migrations/003_cuentas.sql` · `supabase/verificaciones/003_cuentas.sql` · `client/src/sesion/crearClave.js` · `client/src/pantallas/` (barra del panel, cuentas, crear clave) · `client/src/navegacion.js` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js`
 
 ## Spec 05 · Restablecer la clave
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-1.3 · Restablecer la clave (backlog de E1, CA-1.3.1 a CA-1.3.3). **Reglas:** RN-02, RN-04. **Supuestos:** S12, S42. **Decisiones:** DD-05, DD-06.
 - **Objetivo:** que un estudiante que olvidó su clave pida un enlace a su correo, cree una clave nueva y vuelva a entrar, sin que la pantalla revele si una cuenta existe.
@@ -349,7 +349,7 @@ Lista: Por hacer
 `src/routes/sesion.js` · `test/recuperar.test.js` · `test/cliente/recuperar.test.js` · `client/src/sesion/recuperar.js` · `client/src/sesion/correo.js` (si se extrae) · `client/src/sesion/entrar.js` · `client/src/pantallas/` (recuperar, nueva clave) · `client/src/navegacion.js` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js`
 
 ## Spec 06 · Bloquear o dar de baja una cuenta
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-1.4 · Bloquear o dar de baja una cuenta (backlog de E1, CA-1.4.1 a CA-1.4.5). **Reglas:** RN-06, RN-07. **Supuestos:** S4, S36. **Decisiones:** DD-05, DD-06, DD-10.
 - **Objetivo:** que el admin bloquee a un estudiante hasta una fecha, le quite el bloqueo o dé de baja su cuenta desde «Cuentas», y que eso corte el acceso del estudiante en su siguiente acción, aunque tenga la sesión abierta.
@@ -423,7 +423,7 @@ Lista: Por hacer
 `src/dominio/cuentas.js` · `src/sesion.js` · `src/errores.js` (campo `codigo`) · `src/routes/cuentas.js` · `test/dominio/cuentas.test.js` · `test/bloqueo.test.js` · `test/cliente/respuestaApi.test.js` · `supabase/migrations/004_bloqueo_baja.sql` · `supabase/verificaciones/004_bloqueo_baja.sql` · `client/src/sesion/respuestaApi.js` · `client/src/pantallas/` (cuentas, bloquear, confirmar baja) · `client/src/navegacion.js` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js`
 
 ## Spec 07 · Reservas en la base de datos: tabla, estados y choques
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** base de HU-3.2, HU-3.4, HU-4.3 y HU-4.4 (E3 y E4); cierra HU-2.5 (catálogo demo) y la parte de HU-2.6 que entra al 2 dic. **Reglas:** RN-12, RN-13, RN-16, RN-17, RN-18, RN-27. **Supuestos:** S1, S3, S27, S35, S36, S48, S49; recorte del 2 dic (PRD §7).
 - **Objetivo:** que exista la reserva en la base de datos, con sus ítems, su historial de estados y la comprobación atómica de choques, para que las specs de pantalla solo tengan que llamarla.
@@ -484,7 +484,7 @@ Lista: Por hacer
 `supabase/migrations/005_reservas.sql` · `supabase/verificaciones/005_reservas.sql` · `src/dominio/reservas.js` · `test/dominio/reservas.test.js`
 
 ## Spec 08 · Elegir las fechas y ver el catálogo disponible
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-3.1 · Elegir las fechas primero (CA-3.1.1 a CA-3.1.8), HU-2.1 · Ver el catálogo por pestañas (CA-2.1.1 a CA-2.1.8) y HU-3.2 · Ver lo disponible en mis fechas (CA-3.2.1 a CA-3.2.4 y CA-3.2.7; sin CA-3.2.5 ni CA-3.2.6, recorte del 2 dic). **Reglas:** RN-08 a RN-10, RN-12, RN-14, RN-15, RN-17, RN-18, RN-28, RN-29, RN-34, RN-45. **Supuestos:** S3, S13, S17, S36, S37, S51, S53. **Decisiones:** DD-05, DD-07, DD-08, DD-09.
 - **Objetivo:** que el estudiante elija el retiro y la devolución en franjas válidas y vea, por pestañas, qué unidades, ítems por cantidad, kits y espacios están libres en ese rango.
@@ -540,7 +540,7 @@ Lista: Por hacer
 `src/routes/catalogo.js` · `src/app.js` · `test/catalogo.test.js` · `client/src/pantallas/` (fechas, catálogo) · `client/src/reserva/almacen.js` · `client/src/rutas.js` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js`
 
 ## Spec 09 · Armar el carrito y enviar la solicitud
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-3.3 · Armar el carrito (CA-3.3.1 a CA-3.3.5 y CA-3.3.8; sin CA-3.3.6 ni CA-3.3.7, recorte del 2 dic) y HU-3.4 · Enviar la solicitud (CA-3.4.1 a CA-3.4.6). Cubre CA-2.4.3. **Reglas:** RN-12, RN-13, RN-16, RN-17, RN-25, RN-35. **Supuestos:** S3, S5. **Decisiones:** DD-05, DD-09.
 - **Objetivo:** que el estudiante junte varias unidades, kits y espacios en una sola reserva que no se borra, y la envíe como solicitud `pendiente`, con la disponibilidad revisada otra vez en el servidor.
@@ -594,7 +594,7 @@ Lista: Por hacer
 `src/routes/reservas.js` · `src/app.js` · `test/reservas.test.js` · `test/cliente/carrito.test.js` · `client/src/reserva/carrito.js` · `client/src/reserva/almacen.js` · `client/src/pantallas/` (catálogo, revisar, enviada) · `client/src/rutas.js` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js`
 
 ## Spec 10 · Bandeja del admin: aprobar o rechazar
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-4.1 · Ver las solicitudes pendientes (CA-4.1.1 solo con el contador Pendientes; CA-4.1.2 a CA-4.1.5) y HU-4.3 · Aprobar o rechazar una reserva (CA-4.3.1 a CA-4.3.6). **Reglas:** RN-16, RN-17, RN-18, RN-20, RN-21. **Supuestos:** S18, S27, S35. **Decisiones:** DD-05, DD-06, DD-10.
 - **Objetivo:** que el admin vea desde el celular las solicitudes pendientes con sus choques marcados y apruebe o rechace la reserva completa, sin poder aprobar dos que chocan.
@@ -648,7 +648,7 @@ Lista: Por hacer
 `src/routes/adminReservas.js` · `src/app.js` · `test/admin-reservas.test.js` · `client/src/pantallas/` (solicitudes) · `client/src/rutas.js` · `client/src/navegacion.js` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js`
 
 ## Spec 11 · Correos de la solicitud, la aprobación y el rechazo
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-5.1 · Avisar al admin de una nueva solicitud (CA-5.1.1 y CA-5.1.2; sin CA-5.1.3, recorte del 2 dic), HU-5.2 · Avisar al estudiante de la aprobación o el rechazo (CA-5.2.1 a CA-5.2.4) y la parte de HU-5.3 que entra (correo de texto a seguridad). **Reglas:** RN-21, RN-35, RN-36. **Supuestos:** S12, S36, S47. **Decisiones:** DD-06.
 - **Objetivo:** que el admin reciba un correo por cada solicitud nueva, y que el estudiante, el admin y seguridad reciban el de la aprobación (y el estudiante el del rechazo), sin que un fallo del correo frene la reserva.
@@ -691,7 +691,7 @@ Lista: Por hacer
 `src/correo.js` · `src/correos/plantillas.js` · `src/index.js` · `src/app.js` · `src/routes/reservas.js` · `src/routes/adminReservas.js` · `.env.example` · `package.json` (`nodemailer`) · `test/correos.test.js` · `test/correos/plantillas.test.js`
 
 ## Spec 12 · Mis reservas y cancelar
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-3.5 · Ver mis reservas (CA-3.5.1 a CA-3.5.4) y HU-3.6 · Cancelar mi reserva (CA-3.6.1 a CA-3.6.5). **Reglas:** RN-16, RN-21, RN-22. **Supuestos:** S10, S29, S36. **Decisiones:** DD-05, DD-06.
 - **Objetivo:** que el estudiante vea el estado de sus reservas aunque no le llegue el correo, y cancele una hasta 1 h antes del inicio.
@@ -741,7 +741,7 @@ Lista: Por hacer
 `src/dominio/reservas.js` · `src/routes/reservas.js` · `test/mis-reservas.test.js` · `test/dominio/reservas.test.js` · `client/src/pantallas/` (mis reservas, enviada) · `client/src/rutas.js` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js`
 
 ## Spec 13 · Marcar el retiro, la devolución y el no retiro
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-4.4 · Marcar el retiro, la devolución y el no retiro (CA-4.4.1 a CA-4.4.5) y el resto de CA-4.1.1 (contadores Hoy, Retiradas y Atrasadas). **Reglas:** RN-16, RN-23, RN-27. **Supuestos:** S27, S36. **Decisiones:** DD-05.
 - **Objetivo:** que el admin marque en la bandeja qué reservas aprobadas se retiraron o no se retiraron y cuáles se devolvieron, para saber qué está fuera de la bodega.
@@ -785,7 +785,7 @@ Lista: Por hacer
 `src/routes/adminReservas.js` · `test/admin-reservas.test.js` · `client/src/pantallas/` (solicitudes) · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js`
 
 ## Spec 14 · Desplegar en Render: Web Service para la API y Static Site para el cliente
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** transversal (alcance 31; criterios de éxito 1 a 9 en una URL pública para la demo). **Reglas:** AGENTS.md (stack y reglas de la clave secreta); PRD §7, «Planes gratis»; hosting acordado con el cliente el 11 nov (Render y Supabase).
 - **Objetivo:** publicar el prototipo en Render con los planes gratis, con dos servicios: un **Web Service** con la API Express y un **Static Site** con el cliente React + Vite, para que la demo se haga desde el celular con una URL pública.
@@ -849,7 +849,7 @@ Lista: Por hacer
 `render.yaml` · `test/despliegue.test.js` · `README.md`
 
 ## Spec 15 · Permitir que la API escriba en `perfiles`
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** corrige HU-1.1 (CA-1.1.9, aviso de privacidad), la creación de cuentas de la Spec 04 y el bloqueo y la baja de la Spec 06. **Reglas:** AGENTS.md (toda modificación del esquema va en una migración nueva; la clave secreta solo en la API); S54.
 - **Objetivo:** que la API pueda guardar en `perfiles` lo que ya intenta guardar: el aviso de privacidad visto, el perfil de una cuenta nueva y el bloqueo o la baja de un estudiante. Hoy Supabase rechaza esas escrituras con 403 y el estudiante se queda trabado en el aviso de privacidad.
@@ -898,7 +898,7 @@ Se comprobó el 2 dic 2026 en la URL pública: los logs de Supabase muestran `PO
 `supabase/migrations/007_permisos_escritura_perfiles.sql` · `supabase/verificaciones/007_permisos_escritura_perfiles.sql`
 
 ## Spec 16 · Adaptar las pantallas a la computadora
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** transversal (DESIGN.md, principio 5 «Primero el celular»; pantallas de HU-1.1, HU-1.2, HU-1.3, HU-1.4, HU-2.1, HU-3.1, HU-3.3, HU-3.4, HU-3.5, HU-4.1 y HU-4.3). **Reglas:** DD-11; DD-02 (solo variables de `tokens.css` para espacios); AGENTS.md («CSS plano, sin librerías»).
 - **Objetivo:** que en una computadora ninguna pantalla, del estudiante ni del admin, quede pegada a la izquierda: los formularios se centran, el catálogo y las solicitudes usan grillas, y Cuentas pone el formulario al lado de la tabla.
