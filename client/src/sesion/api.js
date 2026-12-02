@@ -82,3 +82,8 @@ export const pedirCatalogo = (token, { inicio, fin }) =>
     `/api/catalogo?inicio=${encodeURIComponent(inicio)}&fin=${encodeURIComponent(fin)}`,
     token,
   );
+
+// Enviar la solicitud de reserva (Spec 09): 201 nueva, 200 si la clave ya se
+// usó, 400 o 409 con `detalles`.
+export const enviarSolicitud = (token, solicitud) =>
+  pedir("/api/reservas", token, { method: "POST", cuerpo: solicitud });

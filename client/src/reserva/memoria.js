@@ -17,3 +17,13 @@ export function tomarCatalogo(rango) {
     ultima.rango.inicio === rango.inicio && ultima.rango.fin === rango.fin;
   return coincide ? ultima.respuesta : null;
 }
+
+// La reserva recién enviada (Spec 09), para la pantalla de solicitud enviada.
+// Si se recarga esa pantalla ya no está y se vuelve a «Tus fechas».
+let enviada = null;
+
+export function recordarEnviada(reserva) {
+  enviada = reserva;
+}
+
+export const tomarEnviada = () => enviada;

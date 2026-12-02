@@ -48,5 +48,7 @@ export function resolverRuta(ruta, sesion) {
   }
   if (ruta === "/fechas") return { pantalla: "fechas" };
   if (ruta === "/catalogo") return { pantalla: "catalogo" };
+  if (ruta === "/revisar") return { pantalla: "revisar" };
+  if (ruta === "/enviada") return { pantalla: "enviada" };
   return { redirigir: destinoDeSesion(sesion) };
 }
