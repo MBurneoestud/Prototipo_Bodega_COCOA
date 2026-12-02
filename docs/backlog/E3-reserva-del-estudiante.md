@@ -195,7 +195,8 @@ Como estudiante, quiero cancelar mi reserva hasta 1 h antes de que empiece, para
   ENTONCES queda `cancelada` y sus ítems vuelven a estar libres.
 - **CA-3.6.2 · El límite exacto**
   DADO la misma reserva,
-  CUANDO intenta cancelar a las 08:00 en punto, la cancela; a las 08:01, no.
+  CUANDO intenta cancelarla a las 08:00 en punto o a las 08:01,
+  ENTONCES a las 08:00 queda `cancelada`; a las 08:01 se rechaza.
 - **CA-3.6.3 · Fuera de tiempo (S10)**
   DADO una reserva que empieza en menos de 1 h,
   CUANDO el estudiante la mira,

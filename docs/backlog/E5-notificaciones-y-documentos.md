@@ -57,19 +57,19 @@ Como admin, quiero que al aprobar se genere el PDF y el Excel de la reserva y se
 - **Alcance:** 27. **Reglas:** RN-36. **Supuestos:** S7, S39.
 
 ### HU-5.4 · Recordatorio y aviso de retraso
-Como estudiante, quiero un recordatorio unos 10 min antes de mi reserva y un aviso si me atraso en devolver.
+Como estudiante, quiero un recordatorio unos 10 min antes de mi reserva y un aviso si me atraso en devolver, para retirar a tiempo y no devolver tarde.
 
 - **Estado:** por refinar. **Avance 3:** Should (S31).
 - **Alcance:** 28. **Reglas:** RN-37, RN-38. **Supuestos:** S36, S40.
 
 ### HU-5.5 · Resumen diario al admin
-Como admin, quiero un resumen diario con las reservas del día y las unidades en mantenimiento.
+Como admin, quiero un resumen diario con las reservas del día y las unidades en mantenimiento, para no tener que revisar el sistema varias veces al día.
 
 - **Estado:** por refinar. **Avance 3:** Should (S31).
 - **Alcance:** 29. **Reglas:** RN-39. **Supuestos:** S40.
 
 ### HU-5.6 · Reporte semestral
-Como admin, quiero descargar en Excel los equipos más rentados del semestre.
+Como admin, quiero descargar en Excel los equipos más rentados del semestre, para saber qué equipos se usan más.
 
 - **Estado:** por refinar. **Avance 3:** Should (S31).
 - **Alcance:** 30. **Reglas:** RN-41. **Supuestos:** S41.
