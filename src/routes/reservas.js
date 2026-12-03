@@ -2,7 +2,7 @@ const express = require("express");
 const { ErrorApi } = require("../errores");
 const { requerirSesion } = require("../sesion");
 const { validarSolicitud, revisarItems } = require("../dominio/solicitud");
-const { leerCalendario, datosDe, COLUMNAS } = require("./catalogo");
+const { leerCalendario, leerCatalogo, datosDe } = require("./catalogo");
 const { avisar } = require("../correos/avisar");
 const { nuevaSolicitud } = require("../correos/plantillas");
 const {
@@ -128,21 +128,6 @@ function aReserva(fila, items, etiquetas) {
       etiqueta: etiquetas[i] ?? RESPALDO[item.tipo],
       cantidad: item.cantidad,
     })),
-  };
-}
-
-async function leerCatalogo(supabase) {
-  const [productos, unidades, kits, espacios] = await Promise.all([
-    supabase.from("v_catalogo_estudiante").select(COLUMNAS.productos),
-    supabase.from("v_unidades_estudiante").select(COLUMNAS.unidades),
-    supabase.from("v_kits").select(COLUMNAS.kits),
-    supabase.from("spaces").select(COLUMNAS.espacios),
-  ]);
-  return {
-    productos: datosDe(productos, "el catálogo"),
-    unidades: datosDe(unidades, "las unidades"),
-    kits: datosDe(kits, "los kits"),
-    espacios: datosDe(espacios, "los espacios"),
   };
 }
 

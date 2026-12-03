@@ -45,6 +45,22 @@ async function leerCalendario(supabase) {
   };
 }
 
+// Las cuatro fuentes del catálogo del estudiante (S51).
+async function leerCatalogo(supabase) {
+  const [productos, unidades, kits, espacios] = await Promise.all([
+    supabase.from("v_catalogo_estudiante").select(COLUMNAS.productos),
+    supabase.from("v_unidades_estudiante").select(COLUMNAS.unidades),
+    supabase.from("v_kits").select(COLUMNAS.kits),
+    supabase.from("spaces").select(COLUMNAS.espacios),
+  ]);
+  return {
+    productos: datosDe(productos, "el catálogo"),
+    unidades: datosDe(unidades, "las unidades"),
+    kits: datosDe(kits, "los kits"),
+    espacios: datosDe(espacios, "los espacios"),
+  };
+}
+
 // Un solo valor de texto por parámetro: ?inicio=a&inicio=b no es una fecha.
 const parametro = (valor) => (typeof valor === "string" ? valor : undefined);
 
@@ -82,19 +98,13 @@ function rutasCatalogo() {
       inicio: new Date(inicio).toISOString(),
       fin: new Date(fin).toISOString(),
     };
-    const [productos, unidades, kits, espacios, ocupacion] = await Promise.all([
-      supabase.from("v_catalogo_estudiante").select(COLUMNAS.productos),
-      supabase.from("v_unidades_estudiante").select(COLUMNAS.unidades),
-      supabase.from("v_kits").select(COLUMNAS.kits),
-      supabase.from("spaces").select(COLUMNAS.espacios),
+    const [catalogo, ocupacion] = await Promise.all([
+      leerCatalogo(supabase),
       supabase.rpc("ocupacion", { p_inicio: rango.inicio, p_fin: rango.fin }),
     ]);
 
     const pestanas = armarCatalogo({
-      productos: datosDe(productos, "el catálogo"),
-      unidades: datosDe(unidades, "las unidades"),
-      kits: datosDe(kits, "los kits"),
-      espacios: datosDe(espacios, "los espacios"),
+      ...catalogo,
       ocupacion: datosDe(ocupacion, "la ocupación"),
     });
     res.json({ rango, pestanas });
@@ -104,4 +114,10 @@ function rutasCatalogo() {
 }
 
 // La Spec 09 (POST /api/reservas) usa las mismas fuentes y el mismo calendario.
-module.exports = { rutasCatalogo, leerCalendario, datosDe, COLUMNAS };
+module.exports = {
+  rutasCatalogo,
+  leerCalendario,
+  leerCatalogo,
+  datosDe,
+  COLUMNAS,
+};

@@ -1,0 +1,198 @@
+[
+  {
+    "url": "**/api/admin/reservas/45",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "reserva": {
+        "id": 45,
+        "estado": "pendiente",
+        "inicio": "2026-12-04T15:00:00.000Z",
+        "fin": "2026-12-04T17:30:00.000Z",
+        "nota": null,
+        "vencida": false,
+        "atrasada": false,
+        "estudiante": {
+          "nombre": "Diego Salazar",
+          "correo": "diego.salazar@estud.usfq.edu.ec",
+          "semestre": 2
+        },
+        "items": [
+          {
+            "tipo": "unidad",
+            "id": 311,
+            "cantidad": 1,
+            "etiqueta": "Tascam DR-40 #1",
+            "productoId": 31,
+            "grupo": "Tascam DR-40",
+            "numero": 1
+          }
+        ],
+        "modificada": null,
+        "conflictos": [],
+        "editable": true,
+        "cambios": [
+          {
+            "en": "2026-12-02T19:10:00.000Z",
+            "por": "Diego Salazar",
+            "texto": "Envió la solicitud."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "url": "**/api/admin/reservas/45/catalogo",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "rango": {
+        "inicio": "2026-12-04T15:00:00.000Z",
+        "fin": "2026-12-04T17:30:00.000Z"
+      },
+      "pestanas": {
+        "camaras": [
+          {
+            "id": 40,
+            "nombre": "Sony FS5",
+            "descripcion": null,
+            "fotos": [],
+            "tipo": "unidad",
+            "unidades": [
+              {
+                "id": 401,
+                "etiqueta": "#1",
+                "estado": "disponible"
+              },
+              {
+                "id": 402,
+                "etiqueta": "#2",
+                "estado": "disponible"
+              },
+              {
+                "id": 403,
+                "etiqueta": "#3",
+                "estado": "mantenimiento"
+              }
+            ]
+          }
+        ],
+        "audio": [
+          {
+            "id": 30,
+            "nombre": "Grabadora portátil Tascam DR-05",
+            "descripcion": null,
+            "fotos": [],
+            "tipo": "unidad",
+            "unidades": [
+              {
+                "id": 301,
+                "etiqueta": "#1",
+                "estado": "disponible"
+              },
+              {
+                "id": 302,
+                "etiqueta": "#2",
+                "estado": "disponible"
+              },
+              {
+                "id": 303,
+                "etiqueta": "#3",
+                "estado": "disponible"
+              }
+            ]
+          },
+          {
+            "id": 31,
+            "nombre": "Tascam DR-40",
+            "descripcion": null,
+            "fotos": [],
+            "tipo": "unidad",
+            "unidades": [
+              {
+                "id": 311,
+                "etiqueta": "#1",
+                "estado": "disponible"
+              },
+              {
+                "id": 312,
+                "etiqueta": "#2",
+                "estado": "disponible"
+              },
+              {
+                "id": 313,
+                "etiqueta": "#3",
+                "estado": "disponible"
+              },
+              {
+                "id": 314,
+                "etiqueta": "#4",
+                "estado": "disponible"
+              },
+              {
+                "id": 315,
+                "etiqueta": "#5",
+                "estado": "disponible"
+              }
+            ]
+          }
+        ],
+        "luces": [
+          {
+            "id": 5,
+            "nombre": "Avenger Steel Baby Stand",
+            "descripcion": null,
+            "fotos": [],
+            "tipo": "cantidad",
+            "libres": 6
+          }
+        ],
+        "otros": [],
+        "kits": [
+          {
+            "id": 4,
+            "nombre": "KIT Sony PXW-Z90V #1",
+            "descripcion": null,
+            "foto": null,
+            "contenido": [],
+            "estado": "disponible"
+          },
+          {
+            "id": 8,
+            "nombre": "KIT FS5 FICCIÓN #2",
+            "descripcion": null,
+            "foto": null,
+            "contenido": [],
+            "estado": "en uso",
+            "quien": "Carla",
+            "rango": {
+              "inicio": "2026-12-03T13:30:00.000Z",
+              "fin": "2026-12-03T17:00:00.000Z"
+            }
+          }
+        ],
+        "espacios": [
+          {
+            "id": 2,
+            "nombre": "Estudio Podcast",
+            "descripcion": null,
+            "foto": null,
+            "estado": "en uso",
+            "quien": "Carla",
+            "rango": {
+              "inicio": "2026-12-03T13:30:00.000Z",
+              "fin": "2026-12-03T17:00:00.000Z"
+            }
+          },
+          {
+            "id": 3,
+            "nombre": "Estudio de fotografía",
+            "descripcion": null,
+            "foto": null,
+            "estado": "disponible"
+          }
+        ]
+      }
+    }
+  }
+]

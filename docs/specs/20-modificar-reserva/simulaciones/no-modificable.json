@@ -1,0 +1,53 @@
+[
+  {
+    "url": "**/api/admin/reservas/60",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "reserva": {
+        "id": 60,
+        "estado": "retirada",
+        "inicio": "2026-12-02T14:00:00.000Z",
+        "fin": "2026-12-03T17:00:00.000Z",
+        "nota": null,
+        "vencida": false,
+        "atrasada": false,
+        "estudiante": {
+          "nombre": "Elena Ríos",
+          "correo": "elena.rios@estud.usfq.edu.ec",
+          "semestre": 3
+        },
+        "items": [
+          {
+            "tipo": "unidad",
+            "id": 316,
+            "cantidad": 1,
+            "etiqueta": "Tascam DR-40 #6",
+            "productoId": 31,
+            "grupo": "Tascam DR-40",
+            "numero": 6
+          }
+        ],
+        "modificada": null,
+        "editable": false,
+        "cambios": [
+          {
+            "en": "2026-12-02T14:10:00.000Z",
+            "por": "Santiago",
+            "texto": "La marcó como retirada."
+          },
+          {
+            "en": "2026-12-01T21:00:00.000Z",
+            "por": "Santiago",
+            "texto": "La aprobó."
+          },
+          {
+            "en": "2026-12-01T20:30:00.000Z",
+            "por": "Elena Ríos",
+            "texto": "Envió la solicitud."
+          }
+        ]
+      }
+    }
+  }
+]

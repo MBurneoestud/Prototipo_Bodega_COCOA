@@ -1571,3 +1571,255 @@
 .confirmar-cancelacion__no {
   align-self: center;
 }
+
+/* ------------------------------------------------- Modificar una reserva (Spec 20, DD-17) */
+/* Bandeja: en el celular, el primario solo en su fila, a todo el ancho; debajo,
+   «Editar unidades» y el enlace. Una pendiente con choque no tiene primario. */
+.tarjeta-solicitud .acciones-solicitud {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--espacio-3);
+}
+
+.tarjeta-solicitud .acciones-solicitud__aprobar {
+  width: 100%;
+  min-width: 0;
+}
+
+.acciones-solicitud__fila {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-5);
+}
+
+.acciones-solicitud__editar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  font-size: var(--texto-base);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* En la tabla: primario, secundario y enlace en una fila, a la derecha. */
+.tabla-solicitudes .acciones-solicitud__fila {
+  display: contents;
+}
+
+/* «Modificada por Santiago · mié 2 dic · 15:20» (S27). */
+.modificada-solicitud {
+  margin: 0;
+  font-size: var(--texto-minimo);
+  color: var(--color-texto-secundario);
+}
+
+.tabla-solicitudes .modificada-solicitud {
+  margin-top: var(--espacio-1);
+}
+
+/* «← Solicitudes» y «← Editar la reserva de Bruno». */
+.enlace-volver {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: var(--texto-minimo);
+}
+
+.editar-reserva > .mensaje-error {
+  margin-bottom: var(--espacio-3);
+}
+
+.editar-reserva__datos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2) var(--espacio-4);
+  margin-bottom: var(--espacio-5);
+  font-size: var(--texto-minimo);
+}
+
+.editar-reserva__datos .estado-reserva {
+  flex: none;
+}
+
+.editar-reserva__rango {
+  flex-basis: 100%;
+  font-weight: 700;
+}
+
+.editar-reserva__estudiante {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+}
+
+.editar-reserva__aviso {
+  margin-bottom: var(--espacio-5);
+}
+
+.editar-reserva__columnas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-6);
+}
+
+.editar-reserva__columnas .titulo-seccion {
+  margin: 0 0 var(--espacio-3);
+}
+
+/* Mientras guarda, el fieldset deshabilita todo (DD-05). */
+.editar-reserva__form {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.items-editar {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.item-editar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+  padding: var(--espacio-3);
+  border: 1px solid var(--color-superficie);
+  border-radius: var(--radio-tarjeta);
+}
+
+.item-editar__encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--espacio-3);
+}
+
+.item-editar__nombre {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+  margin: 0;
+  padding-top: var(--espacio-3);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.item-editar__quitar {
+  font-size: var(--texto-minimo);
+}
+
+/* «Nuevo»: un ítem agregado que todavía no se guardó. */
+.item-editar__nuevo {
+  padding: 0 var(--espacio-2);
+  font-size: var(--texto-minimo);
+  font-weight: 400;
+  color: var(--color-fondo);
+  background: var(--color-acento);
+  border-radius: var(--radio-pildora);
+}
+
+.item-editar__choque {
+  margin-top: var(--espacio-1);
+}
+
+.editar-reserva__agregar {
+  margin-top: var(--espacio-4);
+}
+
+.editar-reserva__acciones {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-5);
+  margin-top: var(--espacio-4);
+}
+
+.editar-reserva__guardar {
+  flex: 1;
+  width: auto;
+}
+
+.editar-reserva__cancelar {
+  font-size: var(--texto-base);
+}
+
+.cambios-reserva {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+}
+
+.cambios-reserva__linea p {
+  margin: 0;
+  font-size: var(--texto-minimo);
+  overflow-wrap: anywhere;
+}
+
+.cambios-reserva__cuando {
+  color: var(--color-texto-secundario);
+}
+
+/* «Agregar un ítem»: el rango libre debajo del título. */
+.agregar-item__rango {
+  margin: 0 0 var(--espacio-4);
+  font-size: var(--texto-minimo);
+  color: var(--color-texto-secundario);
+}
+
+.agregar-item .pestanas {
+  margin-bottom: var(--espacio-4);
+}
+
+@media (min-width: 768px) {
+  .editar-reserva__rango,
+  .editar-reserva__estudiante {
+    flex-basis: auto;
+  }
+
+  .editar-reserva__guardar {
+    flex: none;
+    min-width: 220px;
+  }
+
+  .editar-reserva__agregar {
+    width: auto;
+    min-width: 220px;
+  }
+
+  .item-editar .tallas {
+    grid-template-columns: repeat(auto-fill, minmax(56px, 64px));
+  }
+}
+
+/* Desde 1024 px, «Cambios» en una columna de 400 px a la derecha (DD-17). */
+@media (min-width: 1024px) {
+  .editar-reserva__columnas {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    align-items: start;
+  }
+}
+
+/* Spec 20: con tres acciones, las columnas se acomodan. Un rango del mismo día
+   en una línea; uno de varios días, en dos. */
+.tabla-solicitudes td:first-child {
+  width: 9.5em;
+}
+
+.tabla-solicitudes__fechas {
+  width: 14em;
+}
+
+.tabla-solicitudes .acciones-solicitud__aprobar {
+  min-width: 0;
+  padding-inline: var(--espacio-4);
+}

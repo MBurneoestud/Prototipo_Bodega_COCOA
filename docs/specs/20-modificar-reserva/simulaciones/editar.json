@@ -1,0 +1,251 @@
+[
+  {
+    "url": "**/api/admin/reservas/41",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "reserva": {
+        "id": 41,
+        "estado": "pendiente",
+        "inicio": "2026-12-03T14:00:00.000Z",
+        "fin": "2026-12-03T18:00:00.000Z",
+        "nota": "Para el corto de Cine II",
+        "vencida": false,
+        "atrasada": false,
+        "estudiante": {
+          "nombre": "Bruno Andrade",
+          "correo": "bruno.andrade@estud.usfq.edu.ec",
+          "semestre": 4
+        },
+        "items": [
+          {
+            "tipo": "unidad",
+            "id": 301,
+            "cantidad": 1,
+            "etiqueta": "Grabadora portátil Tascam DR-05 #1",
+            "productoId": 30,
+            "grupo": "Grabadora portátil Tascam DR-05",
+            "numero": 1
+          },
+          {
+            "tipo": "cantidad",
+            "id": 5,
+            "cantidad": 3,
+            "etiqueta": "3 × Avenger Steel Baby Stand",
+            "productoId": 5,
+            "grupo": "Avenger Steel Baby Stand",
+            "numero": null
+          }
+        ],
+        "modificada": {
+          "por": "Luis Daniel",
+          "en": "2026-12-02T16:40:00.000Z"
+        },
+        "conflictos": [
+          {
+            "etiqueta": "Grabadora portátil Tascam DR-05 #1",
+            "reservaId": 7,
+            "estudiante": "Ana"
+          }
+        ],
+        "editable": true,
+        "cambios": [
+          {
+            "en": "2026-12-02T16:40:00.000Z",
+            "por": "Luis Daniel",
+            "texto": "Quitó KIT Sony PXW-Z90V #1."
+          },
+          {
+            "en": "2026-12-02T15:05:00.000Z",
+            "por": "Bruno Andrade",
+            "texto": "Envió la solicitud."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "url": "**/api/admin/reservas/41/catalogo",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "rango": {
+        "inicio": "2026-12-03T14:00:00.000Z",
+        "fin": "2026-12-03T18:00:00.000Z"
+      },
+      "pestanas": {
+        "camaras": [
+          {
+            "id": 40,
+            "nombre": "Sony FS5",
+            "descripcion": null,
+            "fotos": [],
+            "tipo": "unidad",
+            "unidades": [
+              {
+                "id": 401,
+                "etiqueta": "#1",
+                "estado": "disponible"
+              },
+              {
+                "id": 402,
+                "etiqueta": "#2",
+                "estado": "disponible"
+              },
+              {
+                "id": 403,
+                "etiqueta": "#3",
+                "estado": "mantenimiento"
+              }
+            ]
+          }
+        ],
+        "audio": [
+          {
+            "id": 30,
+            "nombre": "Grabadora portátil Tascam DR-05",
+            "descripcion": null,
+            "fotos": [],
+            "tipo": "unidad",
+            "unidades": [
+              {
+                "id": 301,
+                "etiqueta": "#1",
+                "estado": "en uso",
+                "quien": "Ana",
+                "rango": {
+                  "inicio": "2026-12-03T18:00:00.000Z",
+                  "fin": "2026-12-03T21:00:00.000Z"
+                }
+              },
+              {
+                "id": 302,
+                "etiqueta": "#2",
+                "estado": "disponible"
+              },
+              {
+                "id": 303,
+                "etiqueta": "#3",
+                "estado": "en uso",
+                "quien": "Carla",
+                "rango": {
+                  "inicio": "2026-12-03T13:30:00.000Z",
+                  "fin": "2026-12-03T17:00:00.000Z"
+                }
+              }
+            ]
+          },
+          {
+            "id": 31,
+            "nombre": "Tascam DR-40",
+            "descripcion": null,
+            "fotos": [],
+            "tipo": "unidad",
+            "unidades": [
+              {
+                "id": 311,
+                "etiqueta": "#1",
+                "estado": "disponible"
+              },
+              {
+                "id": 312,
+                "etiqueta": "#2",
+                "estado": "disponible"
+              },
+              {
+                "id": 313,
+                "etiqueta": "#3",
+                "estado": "disponible"
+              },
+              {
+                "id": 314,
+                "etiqueta": "#4",
+                "estado": "disponible"
+              },
+              {
+                "id": 315,
+                "etiqueta": "#5",
+                "estado": "disponible"
+              },
+              {
+                "id": 316,
+                "etiqueta": "#6",
+                "estado": "disponible"
+              },
+              {
+                "id": 317,
+                "etiqueta": "#7",
+                "estado": "disponible"
+              },
+              {
+                "id": 318,
+                "etiqueta": "#8",
+                "estado": "disponible"
+              },
+              {
+                "id": 319,
+                "etiqueta": "#9",
+                "estado": "disponible"
+              }
+            ]
+          }
+        ],
+        "luces": [
+          {
+            "id": 5,
+            "nombre": "Avenger Steel Baby Stand",
+            "descripcion": null,
+            "fotos": [],
+            "tipo": "cantidad",
+            "libres": 6
+          }
+        ],
+        "otros": [],
+        "kits": [
+          {
+            "id": 4,
+            "nombre": "KIT Sony PXW-Z90V #1",
+            "descripcion": null,
+            "foto": null,
+            "contenido": [],
+            "estado": "disponible"
+          },
+          {
+            "id": 8,
+            "nombre": "KIT FS5 FICCIÓN #2",
+            "descripcion": null,
+            "foto": null,
+            "contenido": [],
+            "estado": "en uso",
+            "quien": "Carla",
+            "rango": {
+              "inicio": "2026-12-03T13:30:00.000Z",
+              "fin": "2026-12-03T17:00:00.000Z"
+            }
+          }
+        ],
+        "espacios": [
+          {
+            "id": 2,
+            "nombre": "Estudio Podcast",
+            "descripcion": null,
+            "foto": null,
+            "estado": "en uso",
+            "quien": "Carla",
+            "rango": {
+              "inicio": "2026-12-03T13:30:00.000Z",
+              "fin": "2026-12-03T17:00:00.000Z"
+            }
+          },
+          {
+            "id": 3,
+            "nombre": "Estudio de fotografía",
+            "descripcion": null,
+            "foto": null,
+            "estado": "disponible"
+          }
+        ]
+      }
+    }
+  }
+]

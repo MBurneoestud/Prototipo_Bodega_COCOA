@@ -24,13 +24,13 @@ Del recorte del primer avance ([PRD §7](prd/PRD.md#recorte-del-primer-avance-2-
 | DT-04 | `fin_semestre` es `2026-12-18`, provisional (migración 005). | Si la fecha real es otra, se aceptan o se rechazan reservas por error. Se cambia con una migración. | HU-2.6 o confirmación del admin |
 | DT-05 | Un kit se reserva como un ítem entero y solo choca con otra reserva del mismo kit; no bloquea las unidades sueltas de sus componentes, ni al revés. Un espacio solo choca con otra reserva del mismo espacio. Vale porque en el catálogo demo ningún kit tiene unidades asignadas (`kit_items.asset_id` vacío, S1). | En cuanto un kit tenga unidades reales, se puede prestar dos veces la misma cámara. | HU-3.2 (después de HU-2.3 y HU-2.4) |
 | DT-06 | El carrito no vence a la hora sin actividad ni avisa al cambiar las fechas. Al enviar, la API vuelve a revisar la disponibilidad y nombra el ítem que ya no está libre. | El estudiante se entera del choque al final, no al cambiar las fechas. | HU-3.3 |
-| DT-07 | Una solicitud con choque no se edita: el admin la rechaza y habla con el estudiante. | Contradice RN-19 (el admin aprueba la primera y ofrece otra unidad a la segunda). | HU-4.2 |
 | DT-08 | Un correo que falla queda en el registro del servidor y no se reintenta. | Un estudiante puede no enterarse de su aprobación, el problema que tenía EZRentOut. | HU-5.1 (reintento, S30) |
 | DT-09 | Seguridad recibe al aprobar un correo de texto, sin el PDF ni el Excel. No recibe aviso si la reserva se modifica o se cancela (S39). | Seguridad no tiene el documento que usa para revisar lo que sale. | HU-5.3 |
 | DT-10 | El perfil del estudiante es solo el semestre, en la bandeja y en Cuentas. No hay carrera, nivel, incidencias ni score. | El admin aprueba sin el historial que pidió el 11 nov. | HU-1.6, HU-4.6, HU-4.7, HU-4.8 |
 | DT-11 | La pantalla de políticas no existe: no hay texto del cliente. | El estudiante cancela o se atrasa sin haber leído las reglas. | HU-3.7 (texto del cliente) |
 | DT-12 | El idioma está fijo en español (`client/src/textos/index.js`). La interfaz tiene sus textos en inglés, pero no hay selector, y los mensajes de error de la API, los correos y el contenido del catálogo (`name_en`, `description_en`) existen solo en español. | Un estudiante de intercambio no puede usar la página en inglés (RN-42). | Alcance 32, después de cerrar los textos de las pantallas nuevas |
 | DT-43 | El admin no tiene una pantalla de historial: una aprobada que el estudiante canceló sale de Solicitudes a su hora de inicio y solo queda en la base de datos (`reservas` y `reserva_eventos`) (Spec 19). | El admin no puede consultar desde la app las canceladas que ya pasaron. | HU-4.6 (perfil del estudiante con su historial) |
+| DT-44 | Al modificar los ítems de una reserva (Spec 20) no sale ningún correo: ni al estudiante ni a seguridad, aunque la reserva ya esté aprobada (S39). El cambio queda en «Cambios» de la reserva. | El estudiante llega a retirar lo que pidió y le entregan otra unidad sin aviso; seguridad revisa la salida con la lista vieja. | HU-5.3 y el correo de modificación al estudiante |
 
 ## 2. Base de datos y seguridad
 
@@ -93,6 +93,7 @@ Del recorte del primer avance ([PRD §7](prd/PRD.md#recorte-del-primer-avance-2-
 
 | Id | Deuda | Pagada con |
 | --- | --- | --- |
+| DT-07 | Una solicitud con choque no se editaba: el admin la rechazaba y hablaba con el estudiante (contradecía RN-19). | Spec 20, migración 009 |
 | — | La API no tenía permisos de lectura sobre las tablas y vistas que usa: `service_role` recibía «permission denied» contra la base real (Spec 08). | Migración 006 |
 | — | La API no podía escribir en `perfiles`: el aviso de privacidad, el alta de cuentas, el bloqueo y la baja daban 403. Para probar en Render, el aviso se marcó a mano en el SQL Editor (Specs 09 y 14). | Spec 15, migración 007 |
 | — | Un 401 en Cuentas mostraba el mensaje pero no llevaba a `/entrar` (Spec 04). | Spec 06 (`debeCerrarSesion`) |

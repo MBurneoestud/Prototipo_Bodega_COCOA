@@ -71,6 +71,8 @@ function tablasBase() {
       { id: 102, reserva_id: 41, tipo: "kit", kit_id: 4, cantidad: 1 },
       { id: 103, reserva_id: 41, tipo: "espacio", space_id: 2, cantidad: 1 },
     ],
+    // La bandeja lee los eventos para `modificada` (Spec 20).
+    reserva_eventos: [],
   };
 }
 

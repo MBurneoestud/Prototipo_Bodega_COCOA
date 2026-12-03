@@ -281,4 +281,10 @@ function revisarItems({
   return { invalidos, conflictos, etiquetas };
 }
 
-module.exports = { validarSolicitud, revisarItems, MENSAJES };
+module.exports = {
+  validarSolicitud,
+  validarItems,
+  revisarItems,
+  partesEcuador,
+  MENSAJES,
+};

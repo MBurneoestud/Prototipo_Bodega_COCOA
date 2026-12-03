@@ -1,9 +1,12 @@
 const express = require("express");
 const { ErrorApi } = require("../errores");
 const { requerirSesion, requerirAdmin } = require("../sesion");
-const { datosDe } = require("./catalogo");
+const { datosDe, leerCatalogo } = require("./catalogo");
+const { armarCatalogo } = require("../dominio/catalogo");
+const { validarItems, revisarItems } = require("../dominio/solicitud");
 const {
   COLUMNA_ID,
+  RESPALDO,
   primerNombre,
   idValido,
   etiquetasDeItems,
@@ -13,6 +16,13 @@ const {
   canceladasVisibles,
   mensajeConflicto,
   detallesConflicto,
+  describirEvento,
+  ultimaModificacion,
+  anotarOcupacion,
+  itemsParaEditar,
+  unirConflictosModificacion,
+  mensajeModificacion,
+  detallesModificacion,
 } = require("../dominio/bandeja");
 const { avisar } = require("../correos/avisar");
 const {
@@ -32,7 +42,11 @@ const {
 //   POST /:id/retirada        cambiar_estado_reserva → retirada  (Spec 13)
 //   POST /:id/devuelta        cambiar_estado_reserva → devuelta  (Spec 13)
 //   POST /:id/no-retirada     cambiar_estado_reserva → no retirada (Spec 13)
+//   GET  /:id                 la reserva con `editable`, sus ítems y «Cambios» (Spec 20)
+//   GET  /:id/catalogo        lo libre en su rango, sin chocar consigo misma (Spec 20)
+//   PUT  /:id/items           modificar_reserva con la lista completa (Spec 20; RN-19, S38)
 // Las cuatro listas traen los mismos `contadores`, que no cuentan canceladas.
+// Toda reserva trae `modificada`: quién y cuándo la modificó por última vez (S27).
 // La reserva se aprueba o se rechaza completa (RN-20). La revisión de choques al aprobar y las
 // transiciones de RN-16 son atómicas en la base de datos (Spec 07). Nada marca
 // una reserva como «no retirada» por su cuenta: solo el admin (RN-23).
@@ -41,6 +55,8 @@ const MENSAJES = {
   estado: "Ese estado no está en la bandeja.",
   noExiste: "No encontramos esa reserva.",
   yaNoPendiente: "Esta solicitud ya no está pendiente.",
+  sinItems: "La reserva necesita al menos un ítem.",
+  itemsForma: "Revisa los ítems de tu reserva.",
 };
 
 // 409 de una transición que RN-16 no permite, por estado nuevo.
@@ -51,6 +67,13 @@ const MENSAJES_TRANSICION = {
   devuelta: "Esta reserva no se puede marcar como devuelta.",
   "no retirada": "Esta reserva no se puede marcar como no retirada.",
 };
+
+// Spec 20 (CA-4.2.4, S38): solo se modifican pendientes o aprobadas. El 409
+// lleva el texto exacto del estado (DESIGN.md, «Etiqueta de estado»).
+const EDITABLES = new Set(["pendiente", "aprobada"]);
+const mensajeEstado = (estado) =>
+  "Solo se modifican las reservas pendientes o aprobadas. " +
+  `Esta está «${estado.charAt(0).toUpperCase()}${estado.slice(1)}».`;
 
 // Listas de la bandeja: orden de cada una y si se consultan sus choques. Las
 // retiradas, la que vence antes primero, para que las atrasadas queden arriba.
@@ -73,6 +96,8 @@ const MENSAJES_CANCELADA = {
 const COLUMNAS_RESERVA = "id, estudiante_id, estado, inicio, fin, nota";
 const COLUMNAS_ITEM =
   "id, reserva_id, tipo, asset_id, product_id, kit_id, space_id, cantidad";
+const COLUMNAS_EVENTO =
+  "id, reserva_id, estado_anterior, estado_nuevo, hecho_por, hecho_en, cambios";
 // Solo lo que muestra la bandeja: nunca bloqueos ni el aviso de privacidad.
 const COLUMNAS_ESTUDIANTE = "id, nombre, correo, semestre";
 
@@ -115,30 +140,38 @@ async function leerNombres(supabase, items) {
   return { productos, unidades, kits, espacios };
 }
 
-// Reservas (filas de `reservas`) completas: estudiante, ítems con su etiqueta
-// y, si `conChoques`, los choques de cada una con conflictos_reserva (si no,
-// la reserva sale sin el campo `conflictos`).
+// Reservas (filas de `reservas`) completas: estudiante, ítems con su etiqueta,
+// `modificada` (Spec 20) y, si `conChoques`, los choques de cada una con
+// conflictos_reserva (si no, la reserva sale sin el campo `conflictos`). Cada
+// una sale también con sus eventos, con `por`: el nombre del perfil de quien lo hizo.
 async function completar(supabase, filas, { ahora, conChoques }) {
   if (filas.length === 0) return [];
-  const [items, estudiantes] = await Promise.all([
+  const ids = filas.map((f) => f.id);
+  const [items, eventos] = await Promise.all([
     supabase
       .from("reserva_items")
       .select(COLUMNAS_ITEM)
-      .in(
-        "reserva_id",
-        filas.map((f) => f.id),
-      )
+      .in("reserva_id", ids)
       .order("id")
       .then((r) => datosDe(r, "los ítems de las reservas")),
+    supabase
+      .from("reserva_eventos")
+      .select(COLUMNAS_EVENTO)
+      .in("reserva_id", ids)
+      .then((r) => datosDe(r, "los cambios de las reservas")),
+  ]);
+  // Una sola lectura de perfiles: estudiantes y quienes hicieron cada cambio.
+  const [perfiles, nombres, choques] = await Promise.all([
     porIds(
       supabase,
       "perfiles",
       COLUMNAS_ESTUDIANTE,
-      sinRepetir(filas.map((f) => f.estudiante_id)),
+      sinRepetir([
+        ...filas.map((f) => f.estudiante_id),
+        ...eventos.map((e) => e.hecho_por),
+      ]),
       "los estudiantes",
     ),
-  ]);
-  const [nombres, choques] = await Promise.all([
     leerNombres(supabase, items),
     Promise.all(
       filas.map(async (f) =>
@@ -151,33 +184,37 @@ async function completar(supabase, filas, { ahora, conChoques }) {
       ),
     ),
   ]);
-  const estudiantePorId = new Map(estudiantes.map((e) => [e.id, e]));
+  const perfilPorId = new Map(perfiles.map((e) => [e.id, e]));
 
   return filas.map((fila, i) => {
     const suyos = items.filter((it) => it.reserva_id === fila.id);
     const etiquetas = etiquetasDeItems(suyos, nombres);
-    const e = estudiantePorId.get(fila.estudiante_id);
-    return {
-      reserva: armarReserva({
-        fila,
-        estudiante: e && {
-          nombre: e.nombre,
-          correo: e.correo,
-          semestre: e.semestre,
-        },
-        items: suyos,
-        etiquetas,
-        conflictos: choques[i],
-        ahora,
-      }),
+    const e = perfilPorId.get(fila.estudiante_id);
+    const suyosEventos = eventos
+      .filter((ev) => ev.reserva_id === fila.id)
+      .map((ev) => ({
+        ...ev,
+        por: perfilPorId.get(ev.hecho_por)?.nombre ?? null,
+      }));
+    const reserva = armarReserva({
+      fila,
+      estudiante: e && {
+        nombre: e.nombre,
+        correo: e.correo,
+        semestre: e.semestre,
+      },
       items: suyos,
       etiquetas,
-    };
+      conflictos: choques[i],
+      ahora,
+    });
+    reserva.modificada = ultimaModificacion(suyosEventos);
+    return { reserva, items: suyos, etiquetas, eventos: suyosEventos };
   });
 }
 
-async function leerReserva(supabase, id, ahora) {
-  const fila = datosDe(
+async function leerFila(supabase, id) {
+  return datosDe(
     await supabase
       .from("reservas")
       .select(COLUMNAS_RESERVA)
@@ -185,12 +222,52 @@ async function leerReserva(supabase, id, ahora) {
       .maybeSingle(),
     "la reserva",
   );
+}
+
+async function leerReserva(supabase, id, ahora) {
+  const fila = await leerFila(supabase, id);
   if (!fila) return null;
   const [completa] = await completar(supabase, [fila], {
     ahora,
     conChoques: false,
   });
   return completa;
+}
+
+// Spec 20: la reserva en el formato de la bandeja, más `editable`, los ítems
+// para editarlos y `cambios` (del más nuevo al más viejo), o null si no existe.
+// Una pendiente trae sus choques, como en la bandeja.
+async function leerDetalle(supabase, id, ahora) {
+  const fila = await leerFila(supabase, id);
+  if (!fila) return null;
+  const [c] = await completar(supabase, [fila], {
+    ahora,
+    conChoques: fila.estado === "pendiente",
+  });
+  // Los nombres de lo que se quitó también hacen falta para «Cambios».
+  const cambiados = c.eventos
+    .flatMap((e) => [
+      ...(e.cambios?.quitados ?? []),
+      ...(e.cambios?.agregados ?? []),
+    ])
+    .filter((x) => x && COLUMNA_ID[x.tipo])
+    .map((x) => ({ tipo: x.tipo, [COLUMNA_ID[x.tipo]]: x.id }));
+  const nombres = await leerNombres(supabase, [...c.items, ...cambiados]);
+  const cambios = [...c.eventos]
+    .sort(
+      (a, b) => Date.parse(b.hecho_en) - Date.parse(a.hecho_en) || b.id - a.id,
+    )
+    .map((e) => ({
+      en: new Date(e.hecho_en).toISOString(),
+      por: e.por,
+      texto: describirEvento(e, nombres),
+    }));
+  return {
+    ...c.reserva,
+    editable: EDITABLES.has(fila.estado),
+    items: itemsParaEditar(c.items, nombres),
+    cambios,
+  };
 }
 
 // «Ana canceló esta reserva…» (Spec 19), o null si no se puede leer la
@@ -314,6 +391,103 @@ function cambiarEstado(nuevo) {
   };
 }
 
+// Primer mensaje de un objeto `detalles`, solo con las claves de `claves`.
+function soloClaves(detalles, claves) {
+  return Object.fromEntries(
+    Object.entries(detalles).filter(([clave]) => claves.has(clave)),
+  );
+}
+
+// PUT /:id/items (Spec 20; HU-4.2, RN-19, S35, S38). Valida la lista como la
+// del estudiante (validarItems y revisarItems: forma, catálogo, sin repetidos,
+// hasta 50). Lo que ya estaba en la reserva no se vuelve a revisar contra el
+// catálogo: solo lo que se agrega (incluido el mantenimiento, 409). Los choques
+// con otras reservas los revisa modificar_reserva, en la misma transacción.
+// No cambia el estado, las fechas ni la nota, y no manda correos (S39 queda
+// pendiente).
+async function modificarItems(req, res) {
+  const { supabase, reloj } = req.app.locals;
+  const id = idValido(req.params.id);
+  if (id === null) throw new ErrorApi(404, MENSAJES.noExiste);
+
+  const lista = req.body?.items;
+  if (!Array.isArray(lista)) throw new ErrorApi(400, MENSAJES.itemsForma);
+  if (lista.length === 0) throw new ErrorApi(400, MENSAJES.sinItems);
+  const { items, error } = validarItems(lista);
+  if (error) throw new ErrorApi(400, error);
+
+  const [catalogo, actuales] = await Promise.all([
+    leerCatalogo(supabase),
+    supabase
+      .from("reserva_items")
+      .select(COLUMNAS_ITEM)
+      .eq("reserva_id", id)
+      .then((r) => datosDe(r, "los ítems de la reserva")),
+  ]);
+  const yaEstaban = new Set(
+    actuales.map((it) => `${it.tipo}-${it[COLUMNA_ID[it.tipo]]}`),
+  );
+  const nuevos = new Set(
+    items.map((it) => `${it.tipo}-${it.id}`).filter((c) => !yaEstaban.has(c)),
+  );
+  const revision = revisarItems({ items, ...catalogo, ocupacion: [] });
+  const invalidos = soloClaves(revision.invalidos, nuevos);
+  if (Object.keys(invalidos).length > 0) {
+    throw new ErrorApi(400, Object.values(invalidos)[0], invalidos);
+  }
+  // Sin ocupación, revisarItems solo marca lo que está en mantenimiento.
+  const enMantenimiento = soloClaves(revision.conflictos, nuevos);
+  if (Object.keys(enMantenimiento).length > 0) {
+    throw new ErrorApi(409, Object.values(enMantenimiento)[0], enMantenimiento);
+  }
+
+  const resultado = datosDe(
+    await supabase.rpc("modificar_reserva", {
+      p_reserva_id: id,
+      p_items: items,
+      p_por: req.usuario.id,
+    }),
+    "el cambio de la reserva",
+  );
+
+  if (!resultado?.ok) {
+    if (resultado?.motivo === "no_existe") {
+      throw new ErrorApi(404, MENSAJES.noExiste);
+    }
+    if (resultado?.motivo === "sin_items") {
+      throw new ErrorApi(400, MENSAJES.sinItems);
+    }
+    if (resultado?.motivo === "estado") {
+      throw new ErrorApi(409, mensajeEstado(String(resultado.estado)));
+    }
+    if (resultado?.motivo === "conflicto") {
+      const etiquetas = items.map(
+        (it, i) => revision.etiquetas[i] ?? RESPALDO[it.tipo],
+      );
+      const conflictos = unirConflictosModificacion(
+        resultado.conflictos,
+        items,
+        etiquetas,
+      );
+      if (conflictos.length === 0) {
+        throw new Error("modificar_reserva: conflicto sin ítems");
+      }
+      throw new ErrorApi(
+        409,
+        mensajeModificacion(conflictos[0]),
+        detallesModificacion(conflictos),
+      );
+    }
+    throw new Error(
+      `modificar_reserva respondió algo inesperado: ${resultado?.motivo}`,
+    );
+  }
+
+  const reserva = await leerDetalle(supabase, id, reloj());
+  if (!reserva) throw new ErrorApi(404, MENSAJES.noExiste);
+  res.json({ reserva });
+}
+
 function rutasAdminReservas() {
   const router = express.Router();
   router.use(requerirSesion, requerirAdmin);
@@ -357,6 +531,46 @@ function rutasAdminReservas() {
     ]);
     res.json({ contadores: contarBandeja(paraContar, ahora), reservas });
   });
+
+  router.get("/:id", async (req, res) => {
+    const { supabase, reloj } = req.app.locals;
+    const id = idValido(req.params.id);
+    if (id === null) throw new ErrorApi(404, MENSAJES.noExiste);
+    const reserva = await leerDetalle(supabase, id, reloj());
+    if (!reserva) throw new ErrorApi(404, MENSAJES.noExiste);
+    res.json({ reserva });
+  });
+
+  // Lo libre en el rango de la reserva, con ocupacion(inicio, fin, id) para que
+  // no choque consigo misma. No valida que el rango sea futuro: ya existe.
+  router.get("/:id/catalogo", async (req, res) => {
+    const { supabase } = req.app.locals;
+    const id = idValido(req.params.id);
+    if (id === null) throw new ErrorApi(404, MENSAJES.noExiste);
+    const fila = await leerFila(supabase, id);
+    if (!fila) throw new ErrorApi(404, MENSAJES.noExiste);
+
+    const rango = {
+      inicio: new Date(fila.inicio).toISOString(),
+      fin: new Date(fila.fin).toISOString(),
+    };
+    const [catalogo, respuesta] = await Promise.all([
+      leerCatalogo(supabase),
+      supabase.rpc("ocupacion", {
+        p_inicio: rango.inicio,
+        p_fin: rango.fin,
+        p_excluir: id,
+      }),
+    ]);
+    const ocupacion = datosDe(respuesta, "la ocupación");
+    const pestanas = anotarOcupacion(
+      armarCatalogo({ ...catalogo, ocupacion }),
+      ocupacion,
+    );
+    res.json({ rango, pestanas });
+  });
+
+  router.put("/:id/items", modificarItems);
 
   router.post("/:id/aprobar", cambiarEstado("aprobada"));
   router.post("/:id/rechazar", cambiarEstado("rechazada"));
