@@ -1095,7 +1095,12 @@ Lista: Por hacer
   - lee las `cancelada` con `inicio` posterior a `ahora` y sus eventos de `reserva_eventos`, y las filtra con `canceladasVisibles`;
   - responde con el formato de la Spec 13 (sin `conflictos`), más `canceladaEn` en ISO, y con los mismos `contadores` que las demás listas.
 - **DEBE** cambiar el 409 de `POST /api/admin/reservas/:id/retirada` y `/no-retirada` cuando `cambiar_estado_reserva` responde `transicion` con `estado: 'cancelada'`. En ese caso el mensaje es «Ana canceló esta reserva. Ya no se puede marcar como retirada.» (o «… como no retirada.»), con el primer nombre del estudiante. Si no se puede leer la reserva, se usa el mensaje de la Spec 13. Los demás 409 no cambian.
-- **NO DEBE** cambiar la base de datos: la hora de la cancelación ya está en `reserva_eventos` (S27). Tampoco cambia la cancelación del estudiante (Spec 12) ni deja que el admin cancele (S19).
+- **NO DEBE** cambiar la cancelación del estudiante (Spec 12) ni dejar que el admin cancele (S19).
+
+**Base de datos (`supabase/migrations/008_permiso_eventos_api.sql`)**
+
+- **DEBE** agregar la migración 008, que solo da `select` sobre `public.reserva_eventos` a `service_role`, como las migraciones 006 y 007. La API entra a la base con la clave secreta como `service_role`, y la 006 no incluyó `reserva_eventos`: sin este permiso, `estado=cancelada` responde 500.
+- **NO DEBE** cambiar el esquema, las políticas de RLS ni los permisos de `anon` y `authenticated`: la hora de la cancelación ya está en `reserva_eventos` (S27).
 
 **Cliente** (`/admin/solicitudes`)
 
@@ -1126,6 +1131,7 @@ Lista: Por hacer
 - **CA-19.5 (acceso):** DADO un estudiante con sesión, CUANDO pide `estado=cancelada`, ENTONCES responde 403, como el resto de la bandeja.
 - **CA-19.6 (BD, CA-4.9.3 «queda en el historial»):** DADO una reserva aprobada en Supabase que el estudiante cancela con `cambiar_estado_reserva`, CUANDO se consulta, ENTONCES sigue en `reservas` como `cancelada`, y `reserva_eventos` tiene el evento `aprobada` → `cancelada` con `hecho_por` (el estudiante) y `hecho_en`. La consulta se hace dentro de una transacción que termina en `rollback`.
 - **CA-19.7 (pantallas, CA-4.9.1 a CA-4.9.4):** DADO los wireframes de `docs/specs/19-canceladas-admin/wireframes/`, CUANDO se capturan sus estados a 390 px (y «Aprobada cancelada» también a 1280 px), ENTONCES la estructura, el orden y los textos coinciden. Además: la tarjeta cancelada no tiene botones ni enlaces, «Canceladas» no aparece cuando no hay ninguna, no hay desplazamiento horizontal y, en inglés, ningún texto queda en español.
+- **CA-19.8 (BD, permiso de la API):** DADO la migración 008 aplicada, CUANDO se consultan los permisos de `reserva_eventos`, ENTONCES `service_role` puede leerla, `anon` no, y `authenticated` conserva solo `select` (filtrado por RLS, como en la 005). `get_advisors` (`security`) no muestra avisos nuevos.
 
 ### Verificación
 
@@ -1135,6 +1141,7 @@ Lista: Por hacer
 | CA-19.2 a CA-19.5 | Tests en `test/admin-reservas.test.js`, con un doble de Supabase y `reloj` fijo |
 | CA-19.6 | `supabase/verificaciones/spec-19-canceladas.sql`, ejecutada con `execute_sql` dentro de una transacción con `rollback` |
 | CA-19.7 | Capturas con `npm run captura` y `--simular`, en `docs/specs/19-canceladas-admin/capturas/`, una por wireframe |
+| CA-19.8 | `supabase/verificaciones/008_permiso_eventos_api.sql`, ejecutada con `execute_sql`, y `get_advisors` (`security`) |
 | Todos | `npm test` en verde |
 
 ### Fuera de alcance
@@ -1146,7 +1153,7 @@ Lista: Por hacer
 
 ### Archivos
 
-`src/dominio/bandeja.js` · `src/routes/adminReservas.js` · `test/dominio/bandeja.test.js` · `test/admin-reservas.test.js` · `supabase/verificaciones/spec-19-canceladas.sql` · `client/src/pantallas/Solicitudes.jsx` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `DESIGN.md` · `docs/deuda-tecnica.md`
+`src/dominio/bandeja.js` · `src/routes/adminReservas.js` · `test/dominio/bandeja.test.js` · `test/admin-reservas.test.js` · `supabase/verificaciones/spec-19-canceladas.sql` · `supabase/migrations/008_permiso_eventos_api.sql` · `supabase/verificaciones/008_permiso_eventos_api.sql` · `client/src/pantallas/Solicitudes.jsx` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `DESIGN.md` · `docs/deuda-tecnica.md`
 
 ## Spec 20 · Modificar los ítems de una reserva
 Lista: Por hacer
