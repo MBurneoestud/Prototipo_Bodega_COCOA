@@ -1217,7 +1217,8 @@
   margin-top: 0;
 }
 
-.seccion-bandeja__vacia {
+.seccion-bandeja__vacia,
+.seccion-bandeja__aviso {
   margin: 0;
   font-size: var(--texto-minimo);
   color: var(--color-texto-secundario);
@@ -1305,6 +1306,13 @@
   margin-top: var(--espacio-2);
   font-size: var(--texto-minimo);
   font-weight: 700;
+}
+
+/* Spec 19 (DD-16): «Cancelada el mié 2 dic · 16:40», debajo de las fechas. */
+.cancelada-solicitud {
+  margin: 0;
+  font-size: var(--texto-minimo);
+  color: var(--color-texto-secundario);
 }
 
 .nota-solicitud {
@@ -1420,6 +1428,20 @@
 
 .tabla-solicitudes td.tabla-solicitudes__acciones {
   width: 1%;
+}
+
+/* Spec 19: la línea gris de «Canceladas», separada de la lista. */
+.seccion-bandeja__aviso {
+  margin-bottom: var(--espacio-3);
+}
+
+/* Spec 19: en «Canceladas», la última columna es la hora de la cancelación. */
+.tabla-solicitudes__cancelada {
+  display: block;
+  font-size: var(--texto-minimo);
+  color: var(--color-texto-secundario);
+  text-align: right;
+  white-space: nowrap;
 }
 
 .tabla-solicitudes .acciones-solicitud {

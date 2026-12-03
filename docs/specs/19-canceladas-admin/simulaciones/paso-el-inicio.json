@@ -1,0 +1,135 @@
+[
+  {
+    "url": "**/api/admin/reservas?estado=pendiente",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 1,
+        "hoy": 1,
+        "retiradas": 1,
+        "atrasadas": 0
+      },
+      "reservas": [
+        {
+          "nota": "Para el corto de Cine II",
+          "vencida": false,
+          "atrasada": false,
+          "id": 41,
+          "estado": "pendiente",
+          "inicio": "2026-12-04T14:00:00.000Z",
+          "fin": "2026-12-04T18:00:00.000Z",
+          "estudiante": {
+            "nombre": "Bruno Andrade",
+            "correo": "bruno.andrade@estud.usfq.edu.ec",
+            "semestre": 4
+          },
+          "items": [
+            {
+              "tipo": "unidad",
+              "etiqueta": "Oculus quest #1",
+              "cantidad": 1
+            },
+            {
+              "tipo": "cantidad",
+              "etiqueta": "3 × Avenger Steel Baby Stand",
+              "cantidad": 3
+            }
+          ],
+          "conflictos": []
+        }
+      ]
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=aprobada",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 1,
+        "hoy": 1,
+        "retiradas": 1,
+        "atrasadas": 0
+      },
+      "reservas": [
+        {
+          "nota": null,
+          "vencida": false,
+          "atrasada": false,
+          "id": 51,
+          "estado": "aprobada",
+          "inicio": "2026-12-03T19:00:00.000Z",
+          "fin": "2026-12-03T22:00:00.000Z",
+          "estudiante": {
+            "nombre": "Carla Mena",
+            "correo": "carla.mena@estud.usfq.edu.ec",
+            "semestre": 7
+          },
+          "items": [
+            {
+              "tipo": "kit",
+              "etiqueta": "KIT Sony PXW-Z90V #1",
+              "cantidad": 1
+            },
+            {
+              "tipo": "espacio",
+              "etiqueta": "Estudio Podcast",
+              "cantidad": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=retirada",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 1,
+        "hoy": 1,
+        "retiradas": 1,
+        "atrasadas": 0
+      },
+      "reservas": [
+        {
+          "nota": null,
+          "vencida": true,
+          "atrasada": false,
+          "id": 52,
+          "estado": "retirada",
+          "inicio": "2026-12-02T14:00:00.000Z",
+          "fin": "2026-12-03T17:00:00.000Z",
+          "estudiante": {
+            "nombre": "Elena Ríos",
+            "correo": "elena.rios@estud.usfq.edu.ec",
+            "semestre": 3
+          },
+          "items": [
+            {
+              "tipo": "unidad",
+              "etiqueta": "Zoom H6 #1",
+              "cantidad": 1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=cancelada",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 1,
+        "hoy": 1,
+        "retiradas": 1,
+        "atrasadas": 0
+      },
+      "reservas": []
+    }
+  }
+]

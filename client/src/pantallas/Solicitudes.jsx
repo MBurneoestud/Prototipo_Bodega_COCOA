@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { texto, textoCon } from "../textos/index.js";
 import { actuarReserva, pedirBandeja } from "../sesion/api.js";
 import { tokenActual } from "../sesion/token.js";
-import { formatoRango } from "../reserva/fechas.js";
+import { formatoMomento, formatoRango } from "../reserva/fechas.js";
 import {
   aplicarCambio,
   mensajeExito,
@@ -25,13 +25,17 @@ import {
 // Spec 13 (HU-4.4): los cuatro contadores y, debajo de las pendientes, «Por
 // retirar» (aprobadas) y «Retiradas», con las atrasadas resaltadas. Solo el
 // admin marca una reserva como no retirada (RN-23).
+// Spec 19 (HU-4.9, DD-16): entre «Por retirar» y «Retiradas», «Canceladas»
+// (aprobadas que el estudiante canceló, hasta su inicio), solo si hay alguna,
+// sin acciones (S19).
 // En el celular, tarjetas; en escritorio, una tabla por sección (DESIGN.md).
 
-const ESTADOS = ["pendiente", "aprobada", "retirada"];
+const ESTADOS = ["pendiente", "aprobada", "retirada", "cancelada"];
 
 export function Solicitudes() {
   // undefined = cargando; null = no se pudo cargar;
-  // { contadores, pendientes, aprobadas, retiradas } = respuestas de la API.
+  // { contadores, pendientes, aprobadas, retiradas, canceladas } = respuestas
+  // de la API.
   const [datos, setDatos] = useState(undefined);
   const [errorCarga, setErrorCarga] = useState(null);
   // { id, accion } mientras se envía una acción (DD-05).
@@ -49,7 +53,7 @@ export function Solicitudes() {
         (r) => r.status !== 200 || !Array.isArray(r.cuerpo?.reservas),
       );
       if (!fallida) {
-        const [pendientes, aprobadas, retiradas] = respuestas.map(
+        const [pendientes, aprobadas, retiradas, canceladas] = respuestas.map(
           (r) => r.cuerpo.reservas,
         );
         setDatos({
@@ -57,6 +61,7 @@ export function Solicitudes() {
           pendientes,
           aprobadas,
           retiradas,
+          canceladas,
         });
         return;
       }
@@ -145,6 +150,17 @@ export function Solicitudes() {
               reservas={datos.aprobadas}
               {...acciones}
             />
+            {datos.canceladas.length > 0 && (
+              <section className="seccion-bandeja">
+                <h2 className="titulo-seccion">
+                  {texto("solicitudes.seccionCanceladas")}
+                </h2>
+                <p className="seccion-bandeja__aviso">
+                  {texto("solicitudes.canceladasAviso")}
+                </p>
+                <Lista tipo="cancelada" reservas={datos.canceladas} />
+              </section>
+            )}
             <Seccion
               titulo={texto("solicitudes.seccionRetiradas")}
               vacia={texto("solicitudes.retiradasVacia")}
@@ -223,7 +239,19 @@ const CLASE_ESTADO = {
   pendiente: ["estado-reserva--pendiente", "solicitudes.estado"],
   aprobada: ["estado-reserva--aprobada", "solicitudes.estadoAprobada"],
   retirada: ["estado-reserva--retirada", "solicitudes.estadoRetirada"],
+  cancelada: ["estado-reserva--cancelada", "solicitudes.estadoCancelada"],
 };
+
+// «Cancelada el mié 2 dic · 16:40» (Spec 19), en hora de Ecuador (S36).
+function CanceladaEl({ reserva }) {
+  return (
+    <p className="cancelada-solicitud">
+      {textoCon("solicitudes.canceladaEl", {
+        fecha: formatoMomento(reserva.canceladaEn),
+      })}
+    </p>
+  );
+}
 
 // La etiqueta de estado y, en una atrasada, «Atrasada» con icono y el par de
 // error, nunca solo color.
@@ -403,13 +431,16 @@ function TarjetaSolicitud({ tipo, reserva, ...acciones }) {
       <p className="rango-solicitud">
         {formatoRango(reserva.inicio, reserva.fin)}
       </p>
+      {tipo === "cancelada" && <CanceladaEl reserva={reserva} />}
       {reserva.nota && (
         <p className="nota-solicitud">
           {textoCon("solicitudes.nota", { nota: reserva.nota })}
         </p>
       )}
       {tipo === "pendiente" && <Choques reserva={reserva} />}
-      <Acciones tipo={tipo} reserva={reserva} {...acciones} />
+      {tipo !== "cancelada" && (
+        <Acciones tipo={tipo} reserva={reserva} {...acciones} />
+      )}
     </li>
   );
 }
@@ -424,7 +455,11 @@ function TablaSolicitudes({ tipo, reservas, ...acciones }) {
           <th scope="col">{texto("solicitudes.columnaFechas")}</th>
           <th scope="col">{texto("solicitudes.columnaEstado")}</th>
           <th scope="col" className="tabla-solicitudes__acciones">
-            {texto("solicitudes.columnaAcciones")}
+            {texto(
+              tipo === "cancelada"
+                ? "solicitudes.columnaCancelada"
+                : "solicitudes.columnaAcciones",
+            )}
           </th>
         </tr>
       </thead>
@@ -454,7 +489,13 @@ function TablaSolicitudes({ tipo, reservas, ...acciones }) {
               {tipo === "pendiente" && reserva.vencida && <Vencida />}
             </td>
             <td className="tabla-solicitudes__acciones">
-              <Acciones tipo={tipo} reserva={reserva} {...acciones} />
+              {tipo === "cancelada" ? (
+                <span className="tabla-solicitudes__cancelada">
+                  {formatoMomento(reserva.canceladaEn)}
+                </span>
+              ) : (
+                <Acciones tipo={tipo} reserva={reserva} {...acciones} />
+              )}
             </td>
           </tr>
         ))}

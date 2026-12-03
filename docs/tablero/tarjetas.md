@@ -966,7 +966,7 @@ Se vio en la URL pública el 2 dic 2026:
 `client/src/App.css` · y, solo si hace falta una clase contenedora para la grilla o el ancho de 1200 px: `client/src/pantallas/Catalogo.jsx`, `Solicitudes.jsx` y `Cuentas.jsx`
 
 ## Spec 17 · Fijar las fechas y las categorías arriba del catálogo
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-2.8 · Fechas y categorías fijas al bajar por el catálogo (backlog de E2, CA-2.8.1 a CA-2.8.4). **Reglas:** DD-12; DD-11 (grilla y ancho del catálogo); DD-02 (solo variables de `tokens.css`); AGENTS.md («CSS plano, sin librerías»). **Fuente:** demo del 2 dic, pedido D5.
 - **Objetivo:** que el estudiante pueda bajar por el catálogo y cambiar de categoría sin volver a subir: el bloque «Tus fechas» y la fila de pestañas se quedan pegados arriba de la pantalla, en el celular y en la computadora.
@@ -1014,7 +1014,7 @@ Lista: Por hacer
 `client/src/pantallas/Catalogo.jsx` · `client/src/App.css` · `client/src/catalogo/desplazamiento.js` · `test/cliente/desplazamiento.test.js`
 
 ## Spec 18 · Cerrar sesión
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-1.5 · Cerrar sesión (backlog de E1, CA-1.5.1 a CA-1.5.4). **Reglas:** RN-01; S61 (decisión del equipo: enlace «Salir»); DD-15 (lugar y forma del enlace); DD-10 (barra del panel); RN-42 (español e inglés). **Origen:** al preparar la demo del 2 dic, una sesión iniciada no dejaba volver a «Entra a la bodega» sin borrar los datos del navegador.
 - **Objetivo:** que el estudiante y el admin puedan cerrar su sesión desde la barra superior, y que al salir no quede en ese navegador nada de la sesión anterior (ni la sesión ni las fechas ni el carrito), para que otra persona pueda entrar con su cuenta.
@@ -1074,30 +1074,583 @@ Lista: Por hacer
 
 `client/src/sesion/salir.js` · `client/src/reserva/almacen.js` · `client/src/pantallas/Comunes.jsx` · las pantallas que usan `BarraSuperior` (prop `salir`) · `client/src/App.jsx` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `test/cliente/salir.test.js`
 
-## HU-4.9 · Ver las reservas aprobadas que el estudiante canceló
-Lista: Backlog
+## Spec 19 · Ver en la bandeja las reservas aprobadas que el estudiante canceló
+Lista: Por hacer
 
-E4 · Gestión de reservas. Criterios CA-4.9.1 a CA-4.9.4 en `docs/backlog/E4-gestion-de-reservas.md`. Pedido del cliente en la demo del 2 dic (D1, RN-48): una aprobada que el estudiante cancela sigue a la vista del admin como «Cancelada», en lugar de desaparecer (S58). Amplía las Specs 10 y 13. Tiene pantallas: pasa por `/wireframes`.
+- **Historia:** HU-4.9 · Ver las reservas aprobadas que el estudiante canceló (CA-4.9.1 a CA-4.9.4). **Reglas:** RN-16, RN-22, RN-48. **Supuestos:** S19 (solo el estudiante cancela), S27, S36, S58. **Decisiones:** DD-05, DD-11, DD-16. **Origen:** pedido del cliente en la demo del 2 dic (D1).
+- **Objetivo:** que el admin no prepare equipo que ya no se va a retirar. Si el estudiante cancela una reserva que ya estaba aprobada, el admin la sigue viendo en Solicitudes, marcada «Cancelada» y sin acciones, hasta la hora de inicio que tenía.
+- **Depende de:** la Spec 07 (`reserva_eventos`, `cambiar_estado_reserva`), la Spec 10 (bandeja), la Spec 12 (cancelar, que deja el evento `aprobada` → `cancelada` con `hecho_en`) y la Spec 13 (secciones y contadores).
+- **Pantallas:** wireframes aprobados en `docs/specs/19-canceladas-admin/wireframes/`. Su README tiene los estados y las decisiones, y son la referencia de estructura, orden y textos.
 
-## HU-4.2 · Modificar una reserva
-Lista: Backlog
+### Reglas
 
-E4 · Gestión de reservas. Criterios CA-4.2.1 a CA-4.2.6 en `docs/backlog/E4-gestion-de-reservas.md`. Avance 3: Must (vuelve del recorte del 2 dic). Tiene pantallas: pasa por `/wireframes`.
+**Dominio (`src/dominio/bandeja.js`)**
 
-## HU-2.2 · Mantener productos y unidades
-Lista: Backlog
+- **DEBE** agregar `canceladasVisibles(filas, eventos, ahora)`, una función pura. Recibe filas de `reservas` en estado `cancelada` y los eventos de esas reservas. Devuelve solo las que cumplen dos condiciones: (1) su `inicio` es posterior a `ahora` (S58, CA-4.9.3); (2) su evento con `estado_nuevo = 'cancelada'` tiene `estado_anterior = 'aprobada'` (CA-4.9.4). Cada una sale con `canceladaEn` (el `hecho_en` de ese evento) y van ordenadas por `inicio`, la que empieza antes primero. Una cancelada sin ese evento no se devuelve.
+- **NO DEBE** cambiar `contarBandeja`: los cuatro contadores siguen sin contar las canceladas (CA-4.9.2), y no se agrega un contador «Canceladas».
 
-E2 · Catálogo e inventario. Criterios CA-2.2.1 a CA-2.2.9 en `docs/backlog/E2-catalogo-e-inventario.md`. Avance 3: Must (vuelve del recorte del 2 dic). En la demo del 2 dic, el cliente la pidió con un formulario como el de Cuentas, con foto, nivel y número de unidades, y no con un Excel externo (D3, S46, S55). Tiene pantallas: pasa por `/wireframes`.
+**API** (con `requerirSesion` y `requerirAdmin`)
 
-## HU-2.3 · Mantener kits
-Lista: Backlog
+- **DEBE** aceptar `estado=cancelada` en `GET /api/admin/reservas`:
+  - lee las `cancelada` con `inicio` posterior a `ahora` y sus eventos de `reserva_eventos`, y las filtra con `canceladasVisibles`;
+  - responde con el formato de la Spec 13 (sin `conflictos`), más `canceladaEn` en ISO, y con los mismos `contadores` que las demás listas.
+- **DEBE** cambiar el 409 de `POST /api/admin/reservas/:id/retirada` y `/no-retirada` cuando `cambiar_estado_reserva` responde `transicion` con `estado: 'cancelada'`. En ese caso el mensaje es «Ana canceló esta reserva. Ya no se puede marcar como retirada.» (o «… como no retirada.»), con el primer nombre del estudiante. Si no se puede leer la reserva, se usa el mensaje de la Spec 13. Los demás 409 no cambian.
+- **NO DEBE** cambiar la cancelación del estudiante (Spec 12) ni dejar que el admin cancele (S19).
 
-E2 · Catálogo e inventario. Criterios CA-2.3.1 a CA-2.3.3 en `docs/backlog/E2-catalogo-e-inventario.md`. Avance 3: Must (vuelve del recorte del 2 dic). Tiene pantallas: pasa por `/wireframes`.
+**Base de datos (`supabase/migrations/008_permiso_eventos_api.sql`)**
 
-## HU-2.4 · Mantener espacios
-Lista: Backlog
+- **DEBE** agregar la migración 008, que solo da `select` sobre `public.reserva_eventos` a `service_role`, como las migraciones 006 y 007. La API entra a la base con la clave secreta como `service_role`, y la 006 no incluyó `reserva_eventos`: sin este permiso, `estado=cancelada` responde 500.
+- **NO DEBE** cambiar el esquema, las políticas de RLS ni los permisos de `anon` y `authenticated`: la hora de la cancelación ya está en `reserva_eventos` (S27).
 
-E2 · Catálogo e inventario. Criterios CA-2.4.1 a CA-2.4.4 en `docs/backlog/E2-catalogo-e-inventario.md`. Avance 3: Must (vuelve del recorte del 2 dic); CA-2.4.3 ya lo cubre la Spec 09. Tiene pantallas: pasa por `/wireframes`.
+**Cliente** (`/admin/solicitudes`)
+
+- **DEBE** pedir también `estado=cancelada` y mostrar la sección «Canceladas» entre «Por retirar» y «Retiradas» (DD-16):
+  - debajo del título va la línea gris «Las canceló el estudiante: no prepares el equipo.»;
+  - **solo se muestra si hay alguna** cancelada, a diferencia de «Por retirar» y «Retiradas», que siempre se ven.
+- **DEBE** mostrar en el celular cada cancelada en una tarjeta con la estructura de una aprobada:
+  - nombre y semestre, etiqueta «Cancelada» (par de `--estado-cerrada`), ítems, rango y nota;
+  - debajo del rango, «Cancelada el mié 2 dic · 16:40» en texto secundario, en hora de Ecuador (S36);
+  - **sin botones ni enlaces** (CA-4.9.2) y sin el fondo resaltado de vencida o atrasada.
+- **DEBE** mostrar en escritorio (desde 1024 px, DD-11) una tabla con las columnas de la Spec 13. La última se llama «Cancelada» y muestra `mié 2 dic · 16:40` en lugar de acciones.
+- **DEBE**, con el 409 de una cancelada, mostrar arriba el mensaje de la API y recargar la bandeja, como en la Spec 13: la reserva pasa a «Canceladas».
+- **DEBE** poner los textos nuevos en `es.js` y `en.js`. En inglés: «Cancelled», «The student cancelled these: don't prepare the equipment.» y «Cancelled Wed 2 Dec · 16:40», con el formato de fecha que ya usa la bandeja en inglés.
+- **DEBE** agregar a DESIGN.md («Pantallas del producto · Admin») la sección «Canceladas» y sus textos, citando DD-16.
+
+### Criterios de aceptación
+
+- **CA-19.1 (CA-4.9.1, CA-4.9.3, CA-4.9.4, dominio):** DADO estas cuatro reservas con `ahora` en el mié 2 dic a las 17:00 en Ecuador:
+  - una `cancelada` del jue 3 dic · 10:00 con el evento `aprobada` → `cancelada` a las 16:40;
+  - una `cancelada` del jue 3 dic · 08:30 con el mismo tipo de evento;
+  - una `cancelada` del vie 4 dic con el evento `pendiente` → `cancelada`;
+  - una `cancelada` del mar 1 dic con el evento `aprobada` → `cancelada`;
+
+  CUANDO se llama a `canceladasVisibles`, ENTONCES devuelve las dos primeras (la de las 08:30 primero), cada una con `canceladaEn`. Con `ahora` en el jue 3 dic a las 10:00, no devuelve ninguna: la de las 10:00 deja de salir justo a su hora de inicio, porque su `inicio` ya no es posterior a `ahora`.
+- **CA-19.2 (CA-4.9.1, API):** DADO una aprobada de Ana que Ana canceló a las 16:40, CUANDO el admin pide `GET /api/admin/reservas?estado=cancelada`, ENTONCES responde 200 con la reserva, su estudiante (nombre y semestre), sus ítems etiquetados, `inicio`, `fin`, `estado: "cancelada"` y `canceladaEn`.
+- **CA-19.3 (CA-4.9.2, contadores):** DADO una aprobada del día que se cancela, CUANDO el admin pide la bandeja, ENTONCES `contadores` da `hoy` y `pendientes` sin contarla, igual en las cuatro listas.
+- **CA-19.4 (CA-4.9.2, servidor):** DADO que `cambiar_estado_reserva` responde `transicion` con `estado: 'cancelada'` para la reserva de Ana, CUANDO el admin la marca retirada o no retirada, ENTONCES responde 409 con «Ana canceló esta reserva. Ya no se puede marcar como retirada.» (o «… como no retirada.»). Con otro estado, el 409 de la Spec 13 sigue igual.
+- **CA-19.5 (acceso):** DADO un estudiante con sesión, CUANDO pide `estado=cancelada`, ENTONCES responde 403, como el resto de la bandeja.
+- **CA-19.6 (BD, CA-4.9.3 «queda en el historial»):** DADO una reserva aprobada en Supabase que el estudiante cancela con `cambiar_estado_reserva`, CUANDO se consulta, ENTONCES sigue en `reservas` como `cancelada`, y `reserva_eventos` tiene el evento `aprobada` → `cancelada` con `hecho_por` (el estudiante) y `hecho_en`. La consulta se hace dentro de una transacción que termina en `rollback`.
+- **CA-19.7 (pantallas, CA-4.9.1 a CA-4.9.4):** DADO los wireframes de `docs/specs/19-canceladas-admin/wireframes/`, CUANDO se capturan sus estados a 390 px (y «Aprobada cancelada» también a 1280 px), ENTONCES la estructura, el orden y los textos coinciden. Además: la tarjeta cancelada no tiene botones ni enlaces, «Canceladas» no aparece cuando no hay ninguna, no hay desplazamiento horizontal y, en inglés, ningún texto queda en español.
+- **CA-19.8 (BD, permiso de la API):** DADO la migración 008 aplicada, CUANDO se consultan los permisos de `reserva_eventos`, ENTONCES `service_role` puede leerla, `anon` no, y `authenticated` conserva solo `select` (filtrado por RLS, como en la 005). `get_advisors` (`security`) no muestra avisos nuevos.
+
+### Verificación
+
+| Criterio | Cómo se comprueba |
+| --- | --- |
+| CA-19.1, CA-19.3 | Tests en `test/dominio/bandeja.test.js`, con `ahora` fijo y un servidor en UTC |
+| CA-19.2 a CA-19.5 | Tests en `test/admin-reservas.test.js`, con un doble de Supabase y `reloj` fijo |
+| CA-19.6 | `supabase/verificaciones/spec-19-canceladas.sql`, ejecutada con `execute_sql` dentro de una transacción con `rollback` |
+| CA-19.7 | Capturas con `npm run captura` y `--simular`, en `docs/specs/19-canceladas-admin/capturas/`, una por wireframe |
+| CA-19.8 | `supabase/verificaciones/008_permiso_eventos_api.sql`, ejecutada con `execute_sql`, y `get_advisors` (`security`) |
+| Todos | `npm test` en verde |
+
+### Fuera de alcance
+
+- El correo de cancelación al admin (alcance 25, S58): va con los correos de cancelación.
+- Una pantalla de historial para el admin. La reserva queda en la base de datos y se verá en el perfil del estudiante (HU-4.6). Se anota en «Pendientes» y en `docs/deuda-tecnica.md`.
+- Que la bandeja se actualice sola cuando el estudiante cancela: se ve al cargar o recargar.
+- Que el admin cancele una reserva aprobada (S19).
+
+### Archivos
+
+`src/dominio/bandeja.js` · `src/routes/adminReservas.js` · `test/dominio/bandeja.test.js` · `test/admin-reservas.test.js` · `supabase/verificaciones/spec-19-canceladas.sql` · `supabase/migrations/008_permiso_eventos_api.sql` · `supabase/verificaciones/008_permiso_eventos_api.sql` · `client/src/pantallas/Solicitudes.jsx` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `DESIGN.md` · `docs/deuda-tecnica.md`
+
+## Spec 20 · Modificar los ítems de una reserva
+Lista: Por hacer
+
+- **Historia:** HU-4.2 · Modificar una reserva (CA-4.2.1 a CA-4.2.6). **Reglas:** RN-13, RN-17, RN-18, RN-19, RN-20. **Supuestos:** S1 (solo lo que ya cubre la Spec 07), S27, S35, S36, S38. **Decisiones:** DD-05, DD-08, DD-11, DD-17.
+- **Objetivo:** que el admin pueda resolver un choque sin rechazar la reserva: cambiar una unidad por otra libre, agregar o quitar ítems y cambiar cantidades, en una reserva pendiente o aprobada. Cada cambio queda registrado con quién lo hizo y cuándo.
+- **Depende de:** la Spec 07 (`ocupacion`, `conflictos_reserva`, `reserva_eventos`, `etiquetaItem`), las Specs 08 y 09 (catálogo, `revisarItems`), la Spec 10 (bandeja y choques) y la Spec 13 (secciones). Si la Spec 19 ya está hecha, sus canceladas tampoco llevan «Editar unidades».
+- **Pantallas:** wireframes aprobados en `docs/specs/20-modificar-reserva/wireframes/`. Su README tiene los estados y las decisiones, y son la referencia de estructura, orden y textos.
+
+### Reglas
+
+**Base de datos (`supabase/migrations/008_modificar_reserva.sql`)**
+
+- **DEBE** agregar a `reserva_eventos` la columna `cambios jsonb` (con `add column if not exists`), nula en los eventos de estado. Un evento de modificación guarda el mismo estado en `estado_anterior` y `estado_nuevo`, y en `cambios` lo que se quitó y lo que se agregó: `{ "quitados": [{ "tipo", "id", "cantidad" }], "agregados": [...] }`. Un cambio de cantidad cuenta como quitado más agregado del mismo producto.
+- **DEBE** crear `modificar_reserva(p_reserva_id bigint, p_items jsonb, p_por uuid)`, `security definer`, con `set search_path = ''`, que devuelve `jsonb`. Recibe `p_items` con el formato de `crear_reserva` (la lista completa de ítems después del cambio). En una sola transacción:
+  1. bloquea la reserva (`for update`) y responde `{ ok: false, motivo: 'no_existe' }` si no existe;
+  2. si su estado no es `pendiente` ni `aprobada`, responde `{ ok: false, motivo: 'estado', estado }` (S38, CA-4.2.4);
+  3. si `p_items` está vacío, responde `{ ok: false, motivo: 'sin_items' }` (CA-4.2.3);
+  4. si los ítems son los mismos que ya tiene, responde `{ ok: true, sin_cambios: true }` sin registrar nada;
+  5. toma el candado común de las aprobaciones (`pg_advisory_xact_lock(hashtext('reservas_aprobar'))`), reemplaza los ítems y revisa `conflictos_reserva`. Si hay algún choque, deshace el reemplazo (dentro de un bloque con `exception`) y responde `{ ok: false, motivo: 'conflicto', conflictos }`, con el formato de `cambiar_estado_reserva` (CA-4.2.2). La revisión vale igual para pendientes y aprobadas: una unidad ocupada por otra aprobada nunca entra en la reserva;
+  6. si no hay choque, inserta el evento con `cambios` y `hecho_por = p_por`, y responde `{ ok: true }`.
+- **DEBE** quitar el permiso de ejecutar `modificar_reserva` a `public`, `anon` y `authenticated`, y dárselo solo a `service_role`, como las funciones de la Spec 07. La migración se puede volver a ejecutar sin error.
+- **DEBE** agregar `supabase/verificaciones/008_modificar_reserva.sql` con los casos de CA-20.8, dentro de una transacción con `rollback`.
+
+**Dominio**
+
+- **DEBE** agregar a `src/dominio/bandeja.js` dos funciones puras:
+  - `describirEvento(evento, etiquetas)` arma el texto de una línea de «Cambios»: «Envió la solicitud.», «La aprobó.», «La rechazó.», «La marcó como retirada.» (o «devuelta», «no retirada»), «La canceló.», y para una modificación, una frase por cambio: «Cambió Grabadora portátil Tascam DR-05 #1 por la #2.» (mismo producto, otra unidad), «Agregó Tascam DR-40 #4.», «Quitó KIT Sony PXW-Z90V #1.», «Cambió Avenger Steel Baby Stand de 3 a 2.».
+  - `ultimaModificacion(eventos)` devuelve `{ por, en }` del último evento con `cambios`, o `null`.
+- **DEBE** reutilizar `validarItems` y `revisarItems` de `src/dominio/solicitud.js` para validar la lista de ítems (forma, que existan en el catálogo del estudiante, sin repetidos, hasta 50). El admin edita una reserva de estudiante, así que se aplican las mismas reglas que al estudiante, incluidos los espacios solo para profesores.
+
+**API** (todas con `requerirSesion` y `requerirAdmin`; un estudiante recibe 403, CA-4.2.6)
+
+- **DEBE** agregar a cada reserva de `GET /api/admin/reservas` (todas las listas) el campo `modificada: { por, en } | null`, con el nombre del perfil del admin y la hora en ISO (CA-4.2.5).
+- **DEBE** exponer `GET /api/admin/reservas/:id`, que responde 200 con la reserva en el formato de la bandeja, más:
+  - `editable` (`true` si está `pendiente` o `aprobada`);
+  - `items` con su `tipo`, `id`, `cantidad` y `etiqueta`, y para unidades y kits, el producto o el nombre base para agruparlos en el selector;
+  - `cambios`: los eventos del más nuevo al más viejo, cada uno `{ en, por, texto }`, con el texto de `describirEvento`.
+
+  Con una reserva que no existe o un `:id` que no es entero, responde 404 «No encontramos esa reserva.».
+- **DEBE** exponer `GET /api/admin/reservas/:id/catalogo`, que responde con el formato de `GET /api/catalogo` para el rango de esa reserva, calculado con `ocupacion(inicio, fin, :id)` para que la reserva no se choque consigo misma. Cada unidad, kit o espacio ocupado trae además `quien` (primer nombre del estudiante de la otra reserva) y el rango de esa reserva. No valida que el rango sea futuro: la reserva ya existe.
+- **DEBE** exponer `PUT /api/admin/reservas/:id/items` con `{ items: [{ tipo, id, cantidad }] }`:
+  - forma inválida o ítem que no está en el catálogo → 400 con el mensaje de `revisarItems`;
+  - lista vacía o `sin_items` → 400 «La reserva necesita al menos un ítem.»;
+  - `estado` → 409 «Solo se modifican las reservas pendientes o aprobadas. Esta está «Retirada».», con el texto exacto del estado (DESIGN.md);
+  - `conflicto` → 409 «No se guardaron los cambios: la Grabadora portátil Tascam DR-05 #2 choca con la reserva de Diego (jue 3 dic · 11:00 – 15:00). Elige otra unidad.», con `detalles` por ítem y el rango de la otra reserva en hora de Ecuador (S36);
+  - `no_existe` o un `:id` que no es entero → 404;
+  - `ok` (con o sin cambios) → 200 con la reserva como la de `GET /api/admin/reservas/:id`.
+- **NO DEBE** cambiar el estado, las fechas ni la nota de la reserva, ni enviar correos.
+
+**Cliente**
+
+- **DEBE** mostrar en Solicitudes el botón secundario «Editar unidades» en las pendientes (con o sin choque) y en las aprobadas, y no en las retiradas. En el celular, el primario va en su propia fila a todo el ancho. Debajo van «Editar unidades» y el enlace («Rechazar» o «No retirada»). Una pendiente con choque no tiene primario. En escritorio, la fila tiene primario, secundario y enlace, alineados a la derecha (DD-17).
+- **DEBE** mostrar, si `modificada` no es nulo, la línea gris «Modificada por Santiago · mié 2 dic · 15:20» debajo del rango y de la nota.
+- **DEBE** crear la pantalla `/admin/solicitudes/:id/editar` («Editar la reserva de Bruno») con la estructura de los wireframes:
+  - «← Solicitudes», la etiqueta de estado, el rango y el estudiante con su semestre;
+  - un recuadro por ítem con «Quitar». Las unidades y los kits tienen un selector como tallas: la elegida en negro, el `quien` debajo de cada ocupada, las ocupadas no elegidas deshabilitadas, y el recuadro del choque si la elegida choca. Los ítems por cantidad tienen «−», el número y «+», hasta lo que haya libre. Los espacios solo tienen el nombre;
+  - «Agregar un ítem», «Guardar cambios» y «Cancelar»;
+  - «Cambios», que va a la derecha en una columna de 400 px desde 1024 px.
+- **DEBE** deshabilitar «Quitar» cuando queda un solo ítem, con «No puedes quitar el único ítem. Si la reserva ya no sirve, recházala.» (en una aprobada, solo la primera frase).
+- **DEBE** crear la pantalla `/admin/solicitudes/:id/agregar` («Agregar un ítem», «Libre el jue 3 dic · 09:00 – 13:00»), con las pestañas del catálogo (DD-08), tarjetas sin foto con el selector y el botón «Agregar #4 a la reserva». Debajo de cada unidad ocupada va `quien`, y la que ya está en la reserva dice «esta». Al agregar, vuelve a Editar con el ítem marcado «Nuevo».
+- **DEBE** guardar los cambios solo con «Guardar cambios», que envía la lista completa con `PUT`. Los cambios sin guardar se conservan en memoria al ir a «Agregar un ítem» y volver, sin `localStorage`, y «Cancelar» los descarta sin preguntar. Mientras guarda, el botón dice «Guardando…» y nada se puede tocar (DD-05).
+  - Con 200, vuelve a Solicitudes con «Guardaste los cambios de la reserva de Bruno.».
+  - Con 409 o 400, muestra el mensaje de la API arriba, conserva los cambios y recarga el catálogo de la reserva.
+  - Sin conexión, muestra «No se pudieron guardar los cambios. Revisa tu conexión y vuelve a intentarlo.».
+- **DEBE** mostrar una reserva no editable como «Reserva de Elena»: el aviso de estado, los ítems sin controles, «Volver a Solicitudes» y «Cambios».
+- **DEBE** poner los textos nuevos en `es.js` y `en.js` y agregar a DESIGN.md («Pantallas del producto · Admin») las dos pantallas y sus textos, citando DD-17.
+
+### Criterios de aceptación
+
+- **CA-20.1 (CA-4.2.1):** DADO una pendiente con la unidad #1 que choca con una aprobada y la #2 libre, CUANDO el admin guarda los ítems con la #2, ENTONCES responde 200, se llamó a `modificar_reserva` con la lista nueva y el id del admin, y la bandeja ya no trae el conflicto.
+- **CA-20.2 (CA-4.2.2):** DADO que `modificar_reserva` responde `conflicto` con la reserva de Diego, CUANDO el admin guarda, ENTONCES responde 409 con «No se guardaron los cambios: la … choca con la reserva de Diego (jue 3 dic · 11:00 – 15:00). Elige otra unidad.», con la hora en Ecuador aunque el servidor esté en UTC.
+- **CA-20.3 (CA-4.2.3):** DADO una reserva con 3 ítems, CUANDO el admin guarda una lista con uno quitado y otro libre agregado, ENTONCES responde 200. Con una lista vacía, responde 400 «La reserva necesita al menos un ítem.» sin llamar a `modificar_reserva`. Con un ítem que no está en el catálogo o repetido, responde 400.
+- **CA-20.4 (CA-4.2.4):** DADO que `modificar_reserva` responde `estado` con `retirada`, CUANDO el admin guarda, ENTONCES responde 409 con «Solo se modifican las reservas pendientes o aprobadas. Esta está «Retirada».». `GET /api/admin/reservas/:id` de una `devuelta` trae `editable: false`.
+- **CA-20.5 (CA-4.2.5):** DADO una reserva con un evento de creación, uno de aprobación y uno de modificación de Santiago, CUANDO cualquier admin pide la reserva o la bandeja, ENTONCES `cambios` trae las tres líneas, de la más nueva a la más vieja, con quién, cuándo y su texto, y la bandeja trae `modificada: { por: "Santiago", en }`.
+- **CA-20.6 (CA-4.2.6):** DADO un estudiante con sesión, CUANDO pide `PUT /api/admin/reservas/:id/items`, `GET /api/admin/reservas/:id` o su catálogo, ENTONCES responde 403 con «No tienes acceso al panel de la bodega.».
+- **CA-20.7 (dominio):** DADO eventos de cada tipo, CUANDO se llama a `describirEvento`, ENTONCES da los textos de la regla, incluidos «Cambió … #1 por la #2.» y «Cambió Avenger Steel Baby Stand de 3 a 2.». `ultimaModificacion` devuelve la última modificación o `null`.
+- **CA-20.8 (BD, verificación):** DADO, en Supabase y dentro de una transacción con `rollback`, una pendiente con la unidad A y una aprobada de otra persona con la unidad B a menos de 30 min:
+  - cambiar A por una unidad libre deja los ítems nuevos y un evento con `cambios` y `hecho_por`;
+  - poner B responde `conflicto` y los ítems siguen iguales, sin evento nuevo;
+  - una lista vacía responde `sin_items`;
+  - una reserva `retirada` responde `estado`;
+  - la misma lista responde `sin_cambios`, sin evento;
+  - `anon` y `authenticated` no pueden ejecutar la función.
+- **CA-20.9 (pantallas):** DADO los wireframes de `docs/specs/20-modificar-reserva/wireframes/`, CUANDO se capturan sus estados a 390 px (y «Bandeja» y «Editar la reserva» también a 1280 px), ENTONCES la estructura, el orden y los textos coinciden, sin desplazamiento horizontal desde 320 px, y en inglés ningún texto queda en español.
+
+### Verificación
+
+| Criterio | Cómo se comprueba |
+| --- | --- |
+| CA-20.1 a CA-20.6 | Tests en `test/admin-reservas.test.js` (o `test/admin-modificar.test.js`), con un doble de Supabase y `reloj` fijo |
+| CA-20.7 | Tests en `test/dominio/bandeja.test.js` |
+| CA-20.8 | La migración se aplica con la CLI de Supabase (`apply_migration` declina en VS Code); después, `supabase/verificaciones/008_modificar_reserva.sql` con `execute_sql`, y la salida copiada en la spec |
+| CA-20.9 | Capturas con `npm run captura` y `--simular`, en `docs/specs/20-modificar-reserva/capturas/`, una por wireframe |
+| Todos | `npm test` en verde |
+
+### Fuera de alcance
+
+- Cambiar las fechas o la nota de la reserva.
+- Los correos al estudiante y a seguridad cuando se modifica una aprobada (S39). Se anota en «Pendientes» y en `docs/deuda-tecnica.md`.
+- El bloqueo cruzado entre kits y sus componentes, y entre espacios y estaciones (CA-3.2.5 y CA-3.2.6, S1 y S2): la revisión de choques es la de la Spec 07.
+- Que el estudiante modifique su reserva (S38): solo cancela.
+
+### Archivos
+
+`supabase/migrations/008_modificar_reserva.sql` · `supabase/verificaciones/008_modificar_reserva.sql` · `src/dominio/bandeja.js` · `src/routes/adminReservas.js` · `test/admin-reservas.test.js` · `test/dominio/bandeja.test.js` · `client/src/pantallas/Solicitudes.jsx` · `client/src/pantallas/EditarReserva.jsx` · `client/src/pantallas/AgregarItem.jsx` · `client/src/rutas.js` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
+
+## Spec 21 · Mantener productos y unidades desde el panel
+Lista: Por hacer
+
+- **Historia:** HU-2.2 · Mantener productos y unidades (CA-2.2.1 a CA-2.2.9). **Reglas:** RN-27, RN-28, RN-29, RN-30, RN-34, RN-42. **Supuestos:** S3, S13, S46, S48, S49, S50, S53, S54, S55. **Decisiones:** DD-05, DD-07, DD-08, DD-09, DD-10, DD-11, DD-15, DD-18. **Origen:** en la demo del 2 dic, el cliente pidió un formulario como el de Cuentas y no un Excel externo (D3).
+- **Objetivo:** que el admin mantenga el catálogo desde el panel, también desde el celular:
+  - crear un producto con sus unidades;
+  - editar sus datos (en español y en inglés), su categoría, su nivel y sus fotos;
+  - agregar unidades, cambiarles la serie y el estado, y darlas de baja sin perder su historial.
+- **Depende de:** la migración 001 (estados, `unit_number`, `es_admin`, `admin gestiona`, vistas del estudiante), la Spec 04 (barra del panel, formulario de Cuentas), la Spec 06 (patrón de «Confirmar baja»), la Spec 07 (reservas, para la baja y «En uso») y la Spec 18 (`BarraPanel` con «Salir»). **Requisito previo:** el bucket público `catalogo` en Supabase Storage, con las fotos del demo (`catalogo_demo_estudiantes/LEEME.md`).
+- **Pantallas:** wireframes aprobados en `docs/specs/21-productos-unidades/wireframes/`. Su README tiene los estados y las decisiones, y son la referencia de estructura, orden y textos.
+
+### Reglas
+
+**Base de datos (`supabase/migrations/009_catalogo_admin.sql`; si la Spec 20 todavía no tomó el 008, se usa el número siguiente al mayor de la carpeta)**
+
+- **DEBE** agregar a `products` la columna `nivel smallint`, nula o de 1 a 3 (S55), con `add column if not exists` y su `check`. Como las demás columnas de la 001, se pierde si se restaura `catalogo_demo.sql`, así que la migración se vuelve a correr después (S48).
+- **DEBE** agregar a `product_images` un trigger `before insert` que rechace la foto si el producto ya tiene dos (RN-34), con `errcode = '23514'` y el mensaje «máximo dos fotos». No toca las tres fotos que ya traen tres productos del demo (S13).
+- **DEBE** crear `crear_producto(p_nombre, p_nombre_en, p_descripcion, p_descripcion_en, p_categoria bigint, p_nivel smallint, p_unidades integer)`, `security definer`, con `set search_path = ''`, que devuelve el id. En una sola transacción:
+  - inserta el producto con un `slug` único, sacado del nombre (sin tildes, en minúsculas, con guiones y `-2`, `-3`… si ya existe);
+  - inserta `p_unidades` unidades (1 a 50), con `name` = nombre del producto, `status = 'disponible'` y el número del trigger `asignar_numero_unidad` (#1 a #N, S53).
+- **DEBE** crear `dar_de_baja_unidad(p_asset_id bigint)`, `security definer`, que devuelve `jsonb`:
+  1. bloquea la unidad (`for update`) y toma el candado de las aprobaciones (`reservas_aprobar`), para que nadie la apruebe mientras se da de baja;
+  2. sin unidad, responde `no_existe`; si ya está de baja, `ya_baja`;
+  3. si está en una reserva `pendiente` o `aprobada` cuyo `fin` no pasó, o en una `retirada`, responde `{ ok: false, motivo: 'en_reserva', reserva_id, inicio, estudiante_nombre }` con la que empieza antes;
+  4. si no, pone `status = 'baja'` y responde `{ ok: true }`.
+
+  La fila y sus `reserva_items` no se borran (S49).
+- **DEBE** dar permiso de ejecutar las dos funciones solo a `service_role`. La migración se puede volver a ejecutar sin error.
+- **DEBE** agregar `supabase/verificaciones/009_catalogo_admin.sql` con los casos de CA-21.9, dentro de una transacción con `rollback`.
+
+**Dominio (`src/dominio/productos.js`, funciones puras)**
+
+- **DEBE** crear `validarProducto(cuerpo, { crear })`, que devuelve `{ datos }` o `{ detalles }` por campo:
+  - «Escribe el nombre del producto.» (de 1 a 120 caracteres; `nombreEn` es opcional, con el mismo largo);
+  - «Escribe una descripción.» (hasta 2000; `descripcionEn` es opcional);
+  - «Elige una categoría.»;
+  - «Elige un nivel de 1 a 3 o «Sin nivel».» (`nivel` es `null` o un entero de 1 a 3);
+  - solo con `crear`, «Indica entre 1 y 50 unidades.».
+
+  Los textos se recortan, y un texto opcional vacío se guarda como `null` (S50).
+- **DEBE** crear `validarUnidad(cuerpo)`:
+  - `serie` es opcional, hasta 60 caracteres, y vacía se guarda como `null`;
+  - `estado` es `disponible`, `mantenimiento`, `dañado` o `extraviado`. Cualquier otro, incluidos `en uso` y `baja`, da «Elige un estado: Disponible, Mantenimiento, Dañado o Extraviado.» (RN-27).
+- **DEBE** crear `resumenUnidades(unidades)`, que da el texto de la lista: «3 unidades · 1 en mantenimiento», «9 unidades · 1 dañada», «1 unidad». Las bajas no cuentan, y los estados que tienen unidades van en orden: mantenimiento, dañada, extraviada.
+
+**API** (rutas bajo `/api/admin`, todas con `requerirSesion` y `requerirAdmin`; un estudiante recibe 403. Escriben con la clave secreta, como el resto de la API)
+
+- **DEBE** exponer `GET /api/admin/categorias`: `{ categorias: [{ id, nombre, grupo }] }`, ordenadas por nombre.
+- **DEBE** exponer `GET /api/admin/productos?grupo=camaras|audio|luces|otros`, con los productos de ese grupo en orden alfabético (`localeCompare` en español):
+  - cada uno trae `{ id, nombre, categoria, grupo, nivel, foto, tipo, resumen }`;
+  - `tipo` es `unidad` o `cantidad` (DD-09), y `resumen` sale de `resumenUnidades` o es «Por cantidad · 18»;
+  - un grupo que no existe responde 400.
+- **DEBE** exponer `GET /api/admin/productos/:id`, con el producto y además:
+  - las dos primeras fotos `[{ id, url }]`;
+  - `unidades` sin las de baja: `[{ id, numero, serie, estado, enUsoPor }]`. `estado` es el de la tabla y `enUsoPor` es el primer nombre del estudiante si la unidad está en una reserva `retirada` (RN-27);
+  - `bajas` (los números dados de baja);
+  - `siguienteNumero` (el mayor número más uno, contando las bajas).
+
+  Con un producto que no existe o un id que no es entero, responde 404 «No encontramos ese producto.».
+- **DEBE** exponer `POST /api/admin/productos` (`validarProducto` con `crear`, después `crear_producto`), que responde 201 con el producto. Y `PATCH /api/admin/productos/:id`, que cambia solo los datos del producto, nunca sus unidades (CA-2.2.7). Los dos responden 400 con `detalles` si un campo no es válido, o si la categoría no existe.
+- **DEBE** exponer las rutas de las unidades:
+  - `POST /api/admin/productos/:id/unidades` con `{ serie }` crea una unidad `disponible` con el número siguiente y responde 201 (CA-2.2.2). Si dos admins agregan a la vez y choca el índice único `(product_id, unit_number)`, se reintenta una vez;
+  - `GET /api/admin/unidades/:id` da la unidad con su producto y cuántas reservas tiene por estado, para «En 4 reservas (1 aprobada, 3 pasadas)»;
+  - `PATCH /api/admin/unidades/:id` cambia `{ serie, estado }` con `validarUnidad` (CA-2.2.3, CA-2.2.7). Una unidad de baja responde 409 «Esta unidad está dada de baja y ya no se modifica.».
+- **DEBE** exponer `POST /api/admin/unidades/:id/baja`, que llama a `dar_de_baja_unidad`:
+  - `ok` → 200;
+  - `en_reserva` → 409 «La #3 está en la reserva de Ana del jue 3 dic. Cámbiala en esa reserva antes de darla de baja.» (fecha en Ecuador, S36);
+  - `ya_baja` → 409;
+  - `no_existe` → 404.
+- **DEBE** subir las fotos con una URL firmada de Storage, para que el cuerpo de la petición no lleve la imagen:
+  - `POST /api/admin/productos/:id/fotos/subida` con `{ tipo }` (`image/jpeg` o `image/png`; si no, 400) responde con `{ ruta, token }` de `createSignedUploadUrl` en el bucket `catalogo`, con la ruta `productos/<id>/<uuid>.<ext>`. Si el producto ya tiene dos fotos, responde 409 «Cada producto tiene como máximo dos fotos. Quita una para agregar otra.» (CA-2.2.5);
+  - `POST /api/admin/productos/:id/fotos` con `{ ruta }` registra la foto en `product_images`, con su URL pública y el siguiente `sort_order`. La primera es `is_primary`. Si el trigger la rechaza, responde el mismo 409. Una ruta que no es de ese producto responde 400;
+  - `DELETE /api/admin/productos/:id/fotos/:fotoId` borra la fila y el archivo. Si se borró la principal, la otra pasa a ser la principal.
+- **NO DEBE** dar de baja productos enteros, crear productos por cantidad ni cambiar `stock_items`, ni leer o mostrar el costo, el AIN o las notas internas de las unidades.
+
+**Cliente**
+
+- **DEBE** cambiar `BarraPanel` (DD-18):
+  - en el celular, dos filas: el logo reducido y «Salir» arriba, y «Solicitudes», «Catálogo» y «Cuentas» abajo;
+  - en la computadora, «Catálogo» va entre «Solicitudes» y «Cuentas».
+
+  El cambio vale en todas las pantallas del panel, sin desplazamiento horizontal desde 320 px.
+- **DEBE** crear las pantallas de los wireframes:
+  - `/admin/catalogo`: la lista con las pestañas Cámaras, Audio, Luces y Otros, y «Nuevo producto». Las tarjetas se tocan enteras; desde 1024 px, la tabla;
+  - `/admin/catalogo/nuevo` y `/admin/catalogo/:id/editar`: el formulario de una columna, de hasta 480 px;
+  - `/admin/catalogo/:id`: el producto, con sus unidades y «Agregar la unidad #N». Desde 1024 px, los datos a la izquierda (400 px) y la tabla a la derecha;
+  - `/admin/unidades/:id`: «Editar unidad», con el estado en cuatro opciones y «Dar de baja la unidad» al final;
+  - `/admin/unidades/:id/baja`: «Dar de baja la unidad #3».
+- **DEBE** mostrar los campos, ayudas y errores por campo como en el formulario de Cuentas: etiqueta arriba, ayuda debajo, y con error, borde, icono y mensaje. Los textos son los del README de los wireframes.
+- **DEBE**, al crear con fotos, crear primero el producto y después subir cada foto: pide la URL firmada, sube el archivo con `uploadToSignedUrl` del cliente de Supabase (con la clave publicable, nunca la secreta) y la registra. Si una foto falla, el producto queda creado, y la pantalla del producto muestra «El producto se creó, pero no se pudo subir una foto. Vuelve a intentarlo desde «Editar producto».».
+- **DEBE** deshabilitar «Agregar otra foto» con dos fotos y mostrar el aviso de RN-34. Mientras envía, los botones dicen «Creando…», «Guardando…», «Agregando…» o «Dando de baja…» (DD-05). Y debe mostrar los mensajes de éxito del README de los wireframes.
+- **DEBE** mostrar el nivel como etiqueta («Nivel 2» o «Sin nivel») solo en el panel. **NO DEBE** usarlo para impedir reservas ni mostrarlo al estudiante mientras S55 no se confirme (CA-2.2.9).
+- **DEBE** poner los textos nuevos en `es.js` y `en.js`, y agregar a DESIGN.md la sección «Catálogo» del panel, la barra en dos filas y los textos, citando DD-18.
+
+### Criterios de aceptación
+
+- **CA-21.1 (CA-2.2.1, CA-2.2.8, CA-2.2.9):** DADO un cuerpo con nombre «Zoom H6», descripción, la categoría Grabadoras y Mezcladoras, `nivel: 2` y `unidades: 4`, CUANDO el admin lo envía, ENTONCES responde 201 y se llamó a `crear_producto` con esos datos. Después, `GET /api/admin/productos?grupo=audio` lo trae con `nivel: 2` y «4 unidades».
+- **CA-21.2 (validación):** DADO un cuerpo sin nombre, con `nivel: 4` y `unidades: 0`, CUANDO el admin lo envía, ENTONCES responde 400 con los tres mensajes en `detalles` y no llama a `crear_producto`. Un `nombreEn` vacío se guarda como `null`.
+- **CA-21.3 (CA-2.2.2):** DADO la Tascam DR-05 con #1 a #3, CUANDO el admin agrega una unidad con la serie «18A0021», ENTONCES responde 201 con `numero: 4` y `estado: "disponible"`. Y si la #3 está de baja, la nueva sigue siendo la #4.
+- **CA-21.4 (CA-2.2.3):** DADO una unidad `disponible`, CUANDO el admin la cambia a `mantenimiento`, `dañado`, `extraviado` y de vuelta a `disponible`, ENTONCES cada cambio responde 200. Con `en uso` o `baja`, responde 400 con el mensaje de `validarUnidad`.
+- **CA-21.5 (CA-2.2.4):** DADO que `dar_de_baja_unidad` responde `ok`, CUANDO el admin da de baja la #3, ENTONCES responde 200 y `GET /api/admin/productos/:id` ya no la trae en `unidades`, pero sí en `bajas`. Con `en_reserva`, responde 409 con el mensaje que nombra la reserva.
+- **CA-21.6 (CA-2.2.5):** DADO un producto con dos fotos, CUANDO el admin pide subir una tercera, ENTONCES responde 409 «Cada producto tiene como máximo dos fotos. Quita una para agregar otra.» y no pide URL firmada.
+- **CA-21.7 (CA-2.2.7):** DADO la Tascam DR-40, CUANDO el admin cambia su nombre, descripción, categoría o nivel, o la serie de su #2, ENTONCES responde 200, se actualizó solo esa fila, y no se tocaron `assets.id` ni `reserva_items`.
+- **CA-21.8 (CA-2.2.6, API):** DADO un estudiante con sesión, CUANDO pide cualquier ruta de `/api/admin/productos`, `/api/admin/unidades` o `/api/admin/categorias`, ENTONCES responde 403 con «No tienes acceso al panel de la bodega.».
+- **CA-21.9 (BD, CA-2.2.4, CA-2.2.5, CA-2.2.6, CA-2.2.7, CA-2.2.8):** DADO Supabase, dentro de una transacción con `rollback`:
+  - `crear_producto` con 4 unidades deja #1 a #4 `disponible`, con un `slug` único;
+  - una tercera foto en `product_images` falla;
+  - `dar_de_baja_unidad` de una unidad con una reserva aprobada futura responde `en_reserva`, y de una con solo reservas pasadas, `ok`. Esta última deja la fila con `status = 'baja'`, fuera de `v_unidades_estudiante` y con sus `reserva_items` intactos;
+  - cambiar la serie no cambia el `asset_id` de sus reservas;
+  - con el rol `authenticated` y el correo de un estudiante en `request.jwt.claims`, insertar o actualizar en `products` o `assets` falla (S54), y no se pueden ejecutar las funciones.
+- **CA-21.10 (dominio):** DADO `validarProducto`, `validarUnidad` y `resumenUnidades`, CUANDO se prueban con los casos de las reglas, ENTONCES dan los mensajes y textos exactos.
+- **CA-21.11 (pantallas):** DADO los wireframes de `docs/specs/21-productos-unidades/wireframes/`, CUANDO se capturan sus estados a 390 px (y «Catálogo», «Nuevo producto» y «Producto» también a 1280 px), ENTONCES la estructura, el orden y los textos coinciden. Además: la barra del panel cabe en dos filas a 320 px en Solicitudes, Catálogo y Cuentas, no hay desplazamiento horizontal, y en inglés ningún texto queda en español.
+- **CA-21.12 (de punta a punta):** DADO la app con Supabase, CUANDO el admin crea «Zoom H6» con 4 unidades y una foto, ENTONCES el estudiante lo ve en la pestaña Audio de su catálogo con la foto y las unidades #1 a #4. Después del recorrido, el producto de prueba se borra.
+
+### Verificación
+
+| Criterio | Cómo se comprueba |
+| --- | --- |
+| CA-21.1 a CA-21.8 | Tests en `test/admin-catalogo.test.js`, con un doble de Supabase (tablas, `rpc` y `storage`) |
+| CA-21.10 | Tests en `test/dominio/productos.test.js` |
+| CA-21.9 | La migración se aplica con la CLI de Supabase (`apply_migration` declina en VS Code); después, `supabase/verificaciones/009_catalogo_admin.sql` con `execute_sql`, y la salida copiada en la spec |
+| CA-21.11 | Capturas con `npm run captura` y `--simular`, en `docs/specs/21-productos-unidades/capturas/`, una por wireframe, más la barra a 320 px |
+| CA-21.12 | Recorrido manual con la cuenta de admin y una de estudiante del equipo, con capturas, y borrado del producto de prueba al terminar |
+| Todos | `npm test` en verde |
+
+### Fuera de alcance
+
+Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
+
+- Dar de baja un producto entero.
+- Crear productos por cantidad y cambiar sus existencias (DD-09).
+- Kits (HU-2.3), espacios (HU-2.4), importar el Excel (HU-2.7) y la búsqueda (HU-4.10).
+- Avisar de las reservas aprobadas afectadas cuando una unidad pasa a `dañado` o `extraviado`.
+- Usar el nivel para impedir reservas (S55).
+
+### Archivos
+
+`supabase/migrations/009_catalogo_admin.sql` · `supabase/verificaciones/009_catalogo_admin.sql` · `src/dominio/productos.js` · `src/routes/adminCatalogo.js` · `src/app.js` · `test/admin-catalogo.test.js` · `test/dominio/productos.test.js` · `client/src/pantallas/Comunes.jsx` (`BarraPanel`) · `client/src/pantallas/admin/` (`CatalogoAdmin.jsx`, `FormularioProducto.jsx`, `Producto.jsx`, `Unidad.jsx`, `BajaUnidad.jsx`) · `client/src/rutas.js` · `client/src/navegacion.js` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
+
+## Spec 22 · Mantener kits desde el panel
+Lista: Por hacer
+
+- **Historia:** HU-2.3 · Mantener kits (CA-2.3.1 a CA-2.3.3). **Reglas:** RN-31, RN-42. **Supuestos:** S1, S13, S48, S50, S54. **Decisiones:** DD-05, DD-07, DD-08, DD-09, DD-11, DD-18, DD-19.
+- **Objetivo:** que el admin mantenga los kits desde el panel, también desde el celular:
+  - crear un kit con su nombre propio y lo que trae;
+  - editar su nombre, su descripción y su foto;
+  - separarlo, es decir, quitarle un componente para que se reserve suelto.
+- **Depende de:**
+  - la Spec 21: la sección «Catálogo» del panel (DD-18), `src/routes/adminCatalogo.js`, la subida de fotos con URL firmada y el formulario de producto, que este reutiliza;
+  - la migración 001: la política `admin gestiona` en `kits` y `kit_items`, y `es_admin`;
+  - la Spec 08: `v_kits` y `contenidoDe` en el catálogo del estudiante.
+- **Pantallas:** wireframes aprobados en `docs/specs/22-kits/wireframes/`. Su README tiene los estados y las decisiones, y son la referencia de estructura, orden y textos.
+
+### Reglas
+
+**Base de datos (`supabase/migrations/010_kits.sql`; si 008 o 009 todavía no están tomados, se usa el número siguiente al mayor de la carpeta)**
+
+`kits` y `kit_items` ya tienen RLS, con lectura para todos y escritura solo del admin (migración 001). Esta migración no crea tablas.
+
+- **DEBE** crear `guardar_kit(p_kit_id bigint, p_nombre text, p_descripcion text, p_descripcion_en text, p_componentes jsonb)`, `security definer`, con `set search_path = ''`, que devuelve `jsonb`. `p_componentes` es `[{ "producto_id": 24, "cantidad": 1 }, …]`. En una sola transacción:
+  1. con `p_kit_id` nulo, crea el kit; si no, bloquea el kit (`for update`), y si no existe responde `{ ok: false, motivo: 'no_existe' }`;
+  2. si el nombre recortado está vacío o pasa de 120 caracteres, o si `p_componentes` está vacío, responde `{ ok: false, motivo: 'incompleto' }`;
+  3. si otro kit tiene el mismo nombre (`lower(trim(name))`), responde `nombre_repetido`. Si un producto no existe o una cantidad no está entre 1 y 50, responde `componente_invalido`;
+  4. si el kit editado tiene alguna fila de `kit_items` con `asset_id`, responde `unidades_fijas` y no lo cambia. Ninguno del demo la tiene;
+  5. al crear, inserta en `kits` con un `slug` único sacado del nombre, como en `crear_producto` (`kit-sony-pxw-z90v-3`), `total_count = 1`, `available_count = 1` y `name_en` nulo (S50). Al editar, cambia el nombre (y su `slug`) y las descripciones;
+  6. reescribe `kit_items`: borra las filas del kit e inserta una por producto, sumando las cantidades de un mismo producto repetido, con `source = 'panel'`;
+  7. responde `{ ok: true, id, quitados: [<nombres de los productos que ya no están>] }`.
+- **DEBE** crear `cambiar_foto_kit(p_kit_id bigint, p_ruta text, p_url text)`, `security definer`. Guarda `image_path` e `image_url` (o los pone en nulo, si `p_ruta` es nula) y devuelve la ruta anterior.
+- **DEBE** dar permiso de ejecutar las dos funciones solo a `service_role`. La migración se puede volver a ejecutar sin error.
+- **DEBE** agregar `supabase/verificaciones/010_kits.sql` con los casos de CA-22.9, dentro de una transacción con `rollback`.
+
+**Dominio (`src/dominio/kits.js`, funciones puras)**
+
+- **DEBE** crear `validarKit(cuerpo)`, que devuelve `{ datos }` o `{ error, detalles }`:
+  - `nombre`: «Escribe el nombre del kit.» (de 1 a 120 caracteres, recortado);
+  - `descripcion` y `descripcionEn`: opcionales, hasta 2000 caracteres. Vacías se guardan como `null`;
+  - `componentes`: «Agrega al menos un componente.» si viene vacío o no es una lista. Cada uno es `{ productoId, cantidad }`, con `productoId` entero y `cantidad` entera de 1 a 50; si no, «Cada componente lleva entre 1 y 50 piezas.». Un producto repetido se suma en una sola línea;
+  - `error`, el resumen de arriba: «Falta el nombre y al menos un componente. El kit no se creó.», «Falta el nombre.» o «Falta al menos un componente.». Si el problema es otro: «Revisa los campos marcados.».
+- **DEBE** crear `resumenKit(contenido)`, que da «2 productos · 2 piezas», «1 producto · 1 pieza» o «3 productos · 12 piezas». Las líneas del mismo producto se suman con `contenidoDe`, que se exporta de `src/dominio/catalogo.js` sin cambiarlo.
+
+**API** (rutas bajo `/api/admin`, en `src/routes/adminCatalogo.js`, todas con `requerirSesion` y `requerirAdmin`; un estudiante recibe 403)
+
+- **DEBE** exponer `GET /api/admin/kits`, con los kits en orden alfabético (`localeCompare` en español): `[{ id, nombre, foto, contenido: [{ productoId, producto, cantidad }], resumen }]`.
+- **DEBE** exponer `GET /api/admin/kits/:id`, con `{ id, nombre, descripcion, descripcionEn, foto, contenido: [{ productoId, producto, categoria, cantidad }] }`. Con un kit que no existe o un id que no es entero, responde 404 «No encontramos ese kit.».
+- **DEBE** exponer `GET /api/admin/kits/productos`, para la lista «Agregar un producto»: `{ productos: [{ id, nombre, categoria }] }`, todos los productos en orden alfabético. Va antes de `/kits/:id`.
+- **DEBE** exponer `POST /api/admin/kits` (201) y `PATCH /api/admin/kits/:id` (200), que validan con `validarKit` y llaman a `guardar_kit`. Responden el kit y `quitados`. Los motivos de la función se responden así:
+  - `incompleto` → 400, como `validarKit`;
+  - `nombre_repetido` → 400 con `detalles.nombre` «Ya hay un kit con ese nombre. Cambia el número o el modelo.»;
+  - `componente_invalido` → 400 con `detalles.componentes` «Elige productos del catálogo, con entre 1 y 50 piezas cada uno.»;
+  - `unidades_fijas` → 409 «Este kit tiene unidades asignadas y todavía no se edita desde el panel.»;
+  - `no_existe` → 404.
+- **DEBE** subir la foto del kit como las de producto (Spec 21):
+  - `POST /api/admin/kits/:id/foto/subida` con `{ tipo }` (`image/jpeg` o `image/png`; si no, 400) responde `{ ruta, token }` en el bucket `catalogo`, con la ruta `kits/<id>/<uuid>.<ext>`;
+  - `POST /api/admin/kits/:id/foto` con `{ ruta }` la registra con `cambiar_foto_kit`. Una ruta que no es de ese kit responde 400;
+  - `DELETE /api/admin/kits/:id/foto` la quita.
+
+  Al cambiar o quitar la foto, se borra el archivo anterior **solo si** su ruta empieza por `kits/<id>/`. Los kits del demo comparten fotos (#1 y #2 usan `478365.jpg`), y esas no se borran.
+- **NO DEBE** borrar kits, asignar unidades fijas (`asset_id`) ni cambiar `reserva_items`. Tampoco el cálculo de disponibilidad del catálogo del estudiante, que sigue como hasta ahora: el bloqueo cruzado es de HU-3.2.
+
+**Cliente**
+
+- **DEBE** agregar la pestaña Kits al catálogo del panel, después de Otros. Con Kits activa, el botón primario dice «Nuevo kit» en lugar de «Nuevo producto» (DD-19). La pestaña activa va en la URL (`/admin/catalogo?pestana=kits`), para volver a ella después de crear o al tocar «← Catálogo».
+- **DEBE** crear las pantallas de los wireframes:
+  - la lista de kits: en el celular, tarjetas que se tocan enteras, con foto o «Sin foto» (DD-07), nombre y resumen; desde 1024 px, la tabla con Foto, Kit, Contenido (cortado con «…»), Piezas y «Ver kit»;
+  - `/admin/kits/nuevo` y `/admin/kits/:id/editar`: el formulario de una columna, de hasta 480 px;
+  - `/admin/kits/:id`: el kit con «Editar kit» y «Contenido (N)».
+- **DEBE** armar los componentes en el formulario, sin llamar a la API hasta guardar:
+  - «Agregar componente» agrega el producto elegido con cantidad 1, o le sube la cantidad si ya está;
+  - «−» y «+» cambian la cantidad de 1 a 50, y en 1 «−» se ve deshabilitado;
+  - «Quitar» lo saca y deja la línea gris «Quitaste <producto>. Se quita del kit al guardar.» con «Deshacer». En un kit nuevo, la línea no aparece.
+- **DEBE** mostrar los errores como en el formulario de producto: arriba el resumen de `error`, y en cada campo su mensaje de `detalles`, con borde, icono y texto (CA-2.3.3). Mientras envía, los botones dicen «Creando kit…» o «Guardando…» (DD-05).
+- **DEBE**, al crear con foto, crear primero el kit y después subir la foto, como en la Spec 21. Si la foto falla, el kit queda creado y su pantalla muestra «El kit se creó, pero no se pudo subir la foto. Vuelve a intentarlo desde «Editar kit».».
+- **DEBE** mostrar los mensajes de éxito del README de los wireframes:
+  - al crear, vuelve a la pestaña Kits con «Creaste KIT Sony PXW-Z90V #3 con 2 productos. Ya se ve en la pestaña Kits.», y el kit resaltado con borde de 2 px;
+  - al guardar, vuelve al kit con «Guardaste los cambios de <kit>.» y, por cada producto de `quitados`, «<producto> ya se puede reservar suelto.». Debajo del contenido va «Ya no está en el kit: <productos>.».
+- **DEBE** poner los textos nuevos en `es.js` y `en.js` (en inglés, el nombre del kit y de los productos no se traduce, S50) y agregar a DESIGN.md los kits del panel y sus textos, citando DD-19.
+
+### Criterios de aceptación
+
+- **CA-22.1 (CA-2.3.1):** DADO el cuerpo `{ nombre: "KIT Sony PXW-Z90V #3", componentes: [{ productoId: 24, cantidad: 1 }, { productoId: 28, cantidad: 1 }] }`, CUANDO el admin lo envía, ENTONCES responde 201 y se llamó a `guardar_kit` con esos datos. Después, `GET /api/admin/kits` lo trae con ese nombre, su contenido y «2 productos · 2 piezas».
+- **CA-22.2 (CA-2.3.3):** DADO un cuerpo sin nombre y con `componentes: []`, CUANDO el admin lo envía, ENTONCES responde 400 con `error` «Falta el nombre y al menos un componente. El kit no se creó.» y los dos mensajes en `detalles`, y no llama a `guardar_kit`. Con solo el nombre vacío, `error` es «Falta el nombre.». Al editar (`PATCH`) vale lo mismo.
+- **CA-22.3 (CA-2.3.2):** DADO un kit con Sony PXW-Z90V, Trípode Manfrotto MVH500A y Sony VPLL - Converter, CUANDO el admin lo guarda sin el lente, ENTONCES responde 200 con `quitados: ["Sony VPLL - Converter"]`, y `GET /api/admin/kits/:id` trae solo la cámara y el trípode.
+- **CA-22.4 (validación):** DADO un nombre que ya usa otro kit, un producto que no existe o una cantidad de 0, CUANDO el admin envía el kit, ENTONCES responde 400 con el mensaje de cada caso en `detalles`. Un producto repetido en el cuerpo se envía sumado a `guardar_kit`.
+- **CA-22.5 (unidades fijas):** DADO que `guardar_kit` responde `unidades_fijas`, CUANDO el admin edita ese kit, ENTONCES responde 409 con su mensaje.
+- **CA-22.6 (foto):** DADO el KIT Sony PXW-Z90V #1 con la foto del demo `478365.jpg`, CUANDO el admin sube una foto nueva, ENTONCES `image_path` pasa a `kits/1/<uuid>.jpg` y no se borra `478365.jpg`. Con `tipo: "image/gif"`, responde 400.
+- **CA-22.7 (S54, API):** DADO un estudiante con sesión, CUANDO pide cualquier ruta de `/api/admin/kits`, ENTONCES responde 403 «No tienes acceso al panel de la bodega.».
+- **CA-22.8 (dominio):** DADO `validarKit` y `resumenKit`, CUANDO se prueban con los casos de las reglas, ENTONCES dan los mensajes y textos exactos.
+- **CA-22.9 (BD, CA-2.3.1, CA-2.3.2, CA-2.3.3, S54):** DADO Supabase, dentro de una transacción con `rollback`:
+  - `guardar_kit` crea «KIT Sony PXW-Z90V #3» con `slug` `kit-sony-pxw-z90v-3`, y `v_kits` lo trae con sus dos componentes;
+  - volver a guardarlo sin el trípode deja en `v_kits` solo la cámara, y `quitados` nombra el trípode;
+  - sin nombre o sin componentes responde `incompleto` y no crea nada; con un nombre repetido responde `nombre_repetido`;
+  - un kit con una fila con `asset_id` responde `unidades_fijas` y queda igual;
+  - con el rol `authenticated` y el correo de un estudiante en `request.jwt.claims`, insertar en `kits` o `kit_items` falla, y no se pueden ejecutar las funciones.
+- **CA-22.10 (pantallas):** DADO los wireframes de `docs/specs/22-kits/wireframes/`, CUANDO se capturan sus estados a 390 px (y la pestaña Kits y «Nuevo kit» también a 1280 px), ENTONCES la estructura, el orden y los textos coinciden. Además: las cinco pestañas caben a 320 px sin desplazamiento horizontal, y en inglés ningún texto queda en español.
+- **CA-22.11 (de punta a punta, CA-2.3.1 y CA-2.3.2):** DADO la app con Supabase, CUANDO el admin crea «KIT Prueba Z90V» con cámara, trípode y el Sony VPLL - Converter, y después le quita el lente, ENTONCES el estudiante ve el kit en su pestaña Kits solo con cámara y trípode, y puede agregar al carrito una unidad del Sony VPLL - Converter suelta. Después del recorrido, el kit de prueba se borra.
+
+### Verificación
+
+| Criterio | Cómo se comprueba |
+| --- | --- |
+| CA-22.1 a CA-22.7 | Tests en `test/admin-kits.test.js`, con un doble de Supabase (tablas, `rpc` y `storage`) |
+| CA-22.8 | Tests en `test/dominio/kits.test.js` |
+| CA-22.9 | La migración se aplica con la CLI de Supabase (`apply_migration` declina en VS Code); después, `supabase/verificaciones/010_kits.sql` con `execute_sql`, y la salida copiada en la spec |
+| CA-22.10 | Capturas con `npm run captura` y `--simular`, en `docs/specs/22-kits/capturas/`, una por wireframe, más las pestañas a 320 px |
+| CA-22.11 | Recorrido manual con la cuenta de admin y una de estudiante del equipo, con capturas, y borrado del kit de prueba al terminar |
+| Todos | `npm test` en verde |
+
+### Fuera de alcance
+
+Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
+
+- Borrar un kit entero.
+- Asignar unidades fijas a un kit (`kit_items.asset_id`, S1) y editar los kits que ya tengan alguna.
+- El nombre en inglés del kit (`kits.name_en` queda nulo, S50).
+- Avisar al admin de las reservas que tienen un kit cuyo contenido cambió.
+- El bloqueo cruzado entre kits y sus componentes (HU-3.2, CA-3.2.5) y la disponibilidad del kit en el panel.
+
+### Archivos
+
+`supabase/migrations/010_kits.sql` · `supabase/verificaciones/010_kits.sql` · `src/dominio/kits.js` · `src/dominio/catalogo.js` (exportar `contenidoDe`) · `src/routes/adminCatalogo.js` · `test/admin-kits.test.js` · `test/dominio/kits.test.js` · `client/src/pantallas/admin/` (`CatalogoAdmin.jsx`, `FormularioKit.jsx`, `Kit.jsx`) · `client/src/rutas.js` · `client/src/navegacion.js` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
+
+## Spec 23 · Mantener espacios y estaciones desde el panel
+Lista: Por hacer
+
+- **Historia:** HU-2.4 · Mantener espacios (CA-2.4.1, CA-2.4.2 y CA-2.4.4; CA-2.4.3 ya lo cubre la Spec 09). **Reglas:** RN-13, RN-27, RN-32, RN-33, RN-42. **Supuestos:** S2, S48, S50, S51, S52, S53, S54. **Decisiones:** DD-05, DD-07, DD-08, DD-11, DD-18, DD-20.
+- **Objetivo:** que el admin mantenga los espacios desde el panel, también desde el celular:
+  - crear y editar un espacio con su nombre, su descripción (en español y en inglés) y su foto;
+  - marcarlo como solo para profesores y admin, para que el estudiante no lo vea ni lo reserve;
+  - agregarle estaciones (estación 1, 2…), que el estudiante reserva como unidades, aparte del espacio completo.
+- **Depende de:**
+  - la Spec 21: la sección «Catálogo» del panel (DD-18), `src/routes/adminCatalogo.js`, la subida de fotos con URL firmada y la pantalla de unidad;
+  - la Spec 22: la pestaña Kits. Si todavía no está, Espacios va después de Otros;
+  - la migración 001: `spaces` con RLS, `assets.space_id`, `asignar_numero_unidad` y `v_unidades_estudiante` con `space_id`;
+  - las Specs 08, 09 y 12: el catálogo, la solicitud, Mis reservas y las etiquetas de los ítems.
+- **Pantallas:** wireframes aprobados en `docs/specs/23-espacios/wireframes/`. Su README tiene los estados y las decisiones, y son la referencia de estructura, orden y textos.
+
+### Reglas
+
+**Base de datos (`supabase/migrations/011_espacios.sql`; si los números anteriores todavía no están tomados, se usa el siguiente al mayor de la carpeta)**
+
+`spaces` ya tiene RLS, con lectura para los usuarios con sesión y escritura solo del admin (migración 001). Esta migración no crea tablas.
+
+- **DEBE** agregar a `products` la columna `space_id bigint references public.spaces(id)`, con un índice único donde no es nula: es el producto de las estaciones de un espacio. Se usa `add column if not exists`. Como `nivel` (Spec 21), se pierde si se restaura `catalogo_demo.sql`, y la migración se vuelve a correr después (S48).
+- **DEBE** crear `agregar_estacion(p_space_id bigint, p_serie text)`, `security definer`, con `set search_path = ''`, que devuelve `jsonb`. En una sola transacción:
+  1. bloquea el espacio (`for update`). Si no existe o está de `baja`, responde `{ ok: false, motivo: 'no_existe' }`;
+  2. busca el producto del espacio (`products.space_id`). Si no hay, lo crea con el nombre «Estación · <espacio>», un `slug` único y `category_id` nulo;
+  3. inserta la unidad con `name = 'Estación'`, la serie (nula si viene vacía), `status = 'disponible'` y `space_id`. El trigger `asignar_numero_unidad` le da el número siguiente, contando las de baja (S53);
+  4. responde `{ ok: true, id, numero }`.
+- **DEBE** dar permiso de ejecutar la función solo a `service_role`. La migración se puede volver a ejecutar sin error.
+- **DEBE** agregar `supabase/verificaciones/011_espacios.sql` con los casos de CA-23.9, dentro de una transacción con `rollback`.
+
+**Dominio (funciones puras)**
+
+- **DEBE** crear `validarEspacio(cuerpo)` en `src/dominio/espacios.js`, que devuelve `{ datos }` o `{ detalles }` por campo:
+  - `nombre`: «Escribe el nombre del espacio.» (de 1 a 120 caracteres, recortado). `nombreEn` es opcional, con el mismo largo;
+  - `descripcion` y `descripcionEn`: opcionales, hasta 2000 caracteres. Un texto opcional vacío se guarda como `null` (S50);
+  - `soloProfesoresAdmin`: booleano, falso si no viene. Otro valor da «Indica si el espacio es solo para profesores y admin.».
+- **DEBE** crear `resumenEstaciones(n)`: «Sin estaciones», «1 estación», «3 estaciones».
+- **DEBE** cambiar `armarCatalogo` (`src/dominio/catalogo.js`):
+  - una unidad con `space_id` es una estación: no entra en la pestaña de su producto, sino en `estaciones` del espacio, como `[{ id, numero, etiqueta: "Est. 2", estado }]`, ordenadas por número y con el mismo cálculo de estado que las unidades (RN-28, RN-29). Así, un producto de estaciones queda sin unidades y no aparece (CA-2.1.4);
+  - cada espacio trae `estaciones` (vacío si no tiene) y `foto` (`image_url`, o `null`). Los espacios `solo_profesores_admin` y los de `baja` siguen sin aparecer, con sus estaciones (CA-2.4.2).
+- **DEBE** cambiar `etiquetaItem` (`src/dominio/reservas.js`): una unidad con `espacio` da «Laboratorio MS-204 · estación 2». En `etiquetasDeItems` (bandeja) y en la solicitud (`src/dominio/solicitud.js`), una unidad con `space_id` usa el nombre de su espacio. Los mensajes de choque de una estación no llevan «La» delante: «Laboratorio MS-204 · estación 2 ya no está libre…» y «Laboratorio MS-204 · estación 2 está en mantenimiento…».
+
+**API** (rutas de admin bajo `/api/admin`, en `src/routes/adminCatalogo.js`, todas con `requerirSesion` y `requerirAdmin`; un estudiante recibe 403)
+
+- **DEBE** exponer `GET /api/admin/espacios`, con los espacios que no están de `baja`, en orden alfabético: `[{ id, nombre, foto, soloProfesoresAdmin, estaciones, resumen }]`. `estaciones` cuenta las que no están de baja.
+- **DEBE** exponer `GET /api/admin/espacios/:id`, con `{ id, nombre, nombreEn, descripcion, descripcionEn, foto, soloProfesoresAdmin }` y además:
+  - `estaciones` sin las de baja: `[{ id, numero, serie, estado }]`;
+  - `bajas` (los números dados de baja);
+  - `siguienteNumero` (el mayor número más uno, contando las bajas, o 1).
+
+  Con un espacio que no existe, de `baja` o con un id que no es entero, responde 404 «No encontramos ese espacio.».
+- **DEBE** exponer `POST /api/admin/espacios` (201) y `PATCH /api/admin/espacios/:id` (200), que validan con `validarEspacio` y escriben en `spaces`:
+  - un nombre repetido (`23505` en `spaces_name_key`) responde 400 con `detalles.nombre` «Ya hay un espacio con ese nombre.»;
+  - al cambiar el nombre, se cambia también el del producto de sus estaciones («Estación · <nombre>»);
+  - `PATCH` no toca `status` ni las reservas que ya tienen el espacio.
+- **DEBE** exponer `POST /api/admin/espacios/:id/estaciones` con `{ serie }` (opcional, hasta 60 caracteres). Llama a `agregar_estacion` y responde 201 con `{ id, numero, estado: "disponible" }`, o 404 con `no_existe`. Si dos admins agregan a la vez y choca el índice único `(product_id, unit_number)`, se reintenta una vez.
+- **DEBE** subir la foto del espacio como la del kit (Spec 22): `POST /api/admin/espacios/:id/foto/subida`, `POST /api/admin/espacios/:id/foto` y `DELETE /api/admin/espacios/:id/foto`, con rutas `espacios/<id>/<uuid>.<ext>` en el bucket `catalogo`. Guardan `image_path`, y al cambiar o quitar la foto se borra el archivo anterior solo si su ruta empieza por `espacios/<id>/`.
+- **DEBE** cambiar las rutas de la Spec 21:
+  - `GET /api/admin/productos` no trae los productos con `space_id`;
+  - `GET /api/admin/unidades/:id` trae `espacio: { id, nombre }` si la unidad es una estación, para que su pantalla vuelva al espacio.
+- **DEBE** cambiar el catálogo del estudiante y las etiquetas:
+  - en `GET /api/catalogo` y en `POST /api/reservas`, `COLUMNAS.unidades` pide también `space_id` y `COLUMNAS.espacios` pide `image_path`. La foto se convierte en URL pública con `storage.from('catalogo').getPublicUrl`;
+  - `leerNombres` (`src/routes/adminReservas.js`) pide `space_id` de las unidades. Así, la bandeja, Mis reservas y los correos dicen «Laboratorio MS-204 · estación 2».
+- **NO DEBE** cambiar el estado de un espacio ni borrarlo, bloquear las estaciones cuando se reserva el espacio completo, ni al revés (S2, HU-3.2), ni leer `assets` para el estudiante (S51).
+
+**Cliente**
+
+- **DEBE** agregar la pestaña Espacios al catálogo del panel, después de Kits, con el botón primario «Nuevo espacio» (DD-20) y la pestaña en la URL (`?pestana=espacios`). Las seis pestañas se ven como en el catálogo del estudiante, sin desplazamiento horizontal de la página desde 320 px.
+- **DEBE** crear las pantallas de los wireframes:
+  - la lista: en el celular, tarjetas que se tocan enteras, con foto o «Sin foto» (DD-07), nombre, resumen de estaciones y la etiqueta «Solo profesores y admin»; desde 1024 px, la tabla con Foto, Espacio, Estaciones, «Quién lo reserva» y «Ver espacio»;
+  - `/admin/espacios/nuevo` y `/admin/espacios/:id/editar`: el formulario de una columna, de hasta 480 px, con la casilla «Solo para profesores y admin» y su ayuda;
+  - `/admin/espacios/:id`: el espacio, con quién lo reserva, «Editar espacio», «Estaciones (N)» y «Agregar la estación N». Desde 1024 px, los datos a la izquierda (400 px) y la tabla a la derecha.
+- **DEBE** adaptar la pantalla de unidad (Spec 21) a una estación: vuelve con «← Laboratorio MS-204», su título es «Laboratorio MS-204 · estación 2», y después de guardar o dar de baja vuelve al espacio.
+- **DEBE** mostrar los mensajes de éxito del README de los wireframes:
+  - «Creaste <espacio>. Ya se ve en la pestaña Espacios.»;
+  - «Guardaste los cambios de <espacio>.», más «Ya no aparece en el catálogo del estudiante.» o «Ya aparece en el catálogo del estudiante.» si cambió la casilla;
+  - «Agregaste la estación 4 del Laboratorio MS-204.», con la estación resaltada con borde de 2 px.
+
+  Mientras envía, los botones dicen «Creando…», «Guardando…» o «Agregando…» (DD-05).
+- **DEBE** cambiar la tarjeta de espacio del catálogo del estudiante (CA-2.4.4):
+  - si tiene estaciones, el selector como tallas «Qué reservas», con «Completo» y «Est. 1», «Est. 2»…; una estación en mantenimiento o en uso se ve pero no se elige, y dice por qué («mant.», «en uso»);
+  - el botón dice «Agregar el espacio completo a la reserva» o «Agregar estación 2 a la reserva»;
+  - una estación va al carrito como `{ tipo: "unidad", id }`, con la etiqueta «Laboratorio MS-204 · estación 2» en el carrito y en «Revisar y enviar»;
+  - un espacio sin estaciones sigue como en la Spec 08, y si tiene foto, la muestra.
+- **DEBE** poner los textos nuevos en `es.js` y `en.js` (en inglés, el selector dice «Whole space» y «St. 2», y la etiqueta «<espacio> · station 2» usa el nombre en inglés del espacio si lo tiene, S50) y agregar a DESIGN.md los espacios del panel, las estaciones y el selector «Qué reservas», citando DD-20.
+
+### Criterios de aceptación
+
+- **CA-23.1 (CA-2.4.1):** DADO el cuerpo `{ nombre: "Sala de edición", descripcion: "…", soloProfesoresAdmin: false }`, CUANDO el admin lo envía, ENTONCES responde 201 y `GET /api/admin/espacios` lo trae con «Sin estaciones». Con `PATCH` a «Estudio de TV» con `nombreEn: "TV Studio"` y otra descripción, responde 200 y `GET /api/admin/espacios/:id` trae los datos nuevos.
+- **CA-23.2 (validación):** DADO un cuerpo sin nombre, o con el nombre «H104», que ya existe, CUANDO el admin lo envía, ENTONCES responde 400 con «Escribe el nombre del espacio.» o «Ya hay un espacio con ese nombre.» en `detalles.nombre`. Un `nombreEn` vacío se guarda como `null`.
+- **CA-23.3 (CA-2.4.2):** DADO el «Estudio de TV», CUANDO el admin lo marca con `soloProfesoresAdmin: true`, ENTONCES responde 200, `GET /api/catalogo` ya no lo trae en `espacios`, y `GET /api/admin/espacios` sí, con `soloProfesoresAdmin: true`.
+- **CA-23.4 (CA-2.4.4, panel):** DADO el «Laboratorio MS-204» sin estaciones, CUANDO el admin agrega tres, ENTONCES cada una responde 201 con `numero` 1, 2 y 3, y `GET /api/admin/espacios/:id` las trae con `siguienteNumero: 4`. `GET /api/admin/productos` no trae el producto «Estación · Laboratorio MS-204».
+- **CA-23.5 (CA-2.4.4, estudiante):** DADO el laboratorio con tres estaciones, CUANDO el estudiante pide `GET /api/catalogo`, ENTONCES el espacio trae `estaciones` con «Est. 1» a «Est. 3» y su estado, y ninguna pestaña de equipos trae el producto de las estaciones. Con `POST /api/reservas` con `{ tipo: "unidad", id: <estación 2> }` y el espacio completo en otra solicitud, las dos responden 201.
+- **CA-23.6 (etiquetas):** DADO una reserva con la estación 2, CUANDO se arman las etiquetas en la bandeja, en Mis reservas o en un correo, ENTONCES dicen «Laboratorio MS-204 · estación 2».
+- **CA-23.7 (foto):** DADO un espacio sin foto, CUANDO el admin sube una, ENTONCES `image_path` queda en `espacios/<id>/<uuid>.<ext>` y `GET /api/catalogo` trae su URL pública en `foto`. Con `tipo: "image/gif"`, responde 400.
+- **CA-23.8 (S54, API):** DADO un estudiante con sesión, CUANDO pide cualquier ruta de `/api/admin/espacios`, ENTONCES responde 403 «No tienes acceso al panel de la bodega.».
+- **CA-23.9 (BD, CA-2.4.2, CA-2.4.4, S54):** DADO Supabase, dentro de una transacción con `rollback`:
+  - `agregar_estacion` dos veces en el Laboratorio MS-204 crea un solo producto «Estación · Laboratorio MS-204» y las unidades #1 y #2 `disponible`, con `space_id`, que se ven en `v_unidades_estudiante`;
+  - con la #2 de baja, la siguiente es la #3;
+  - con un espacio de `baja`, responde `no_existe`;
+  - con el rol `authenticated` y el correo de un estudiante en `request.jwt.claims`, actualizar `spaces` falla y no se puede ejecutar la función.
+- **CA-23.10 (dominio):** DADO `validarEspacio`, `resumenEstaciones`, `armarCatalogo` y `etiquetaItem`, CUANDO se prueban con los casos de las reglas, ENTONCES dan los datos y textos exactos. Los tests del catálogo de la Spec 08 siguen pasando.
+- **CA-23.11 (pantallas):** DADO los wireframes de `docs/specs/23-espacios/wireframes/`, CUANDO se capturan sus estados a 390 px (y la pestaña Espacios, «Editar espacio» y el laboratorio también a 1280 px), ENTONCES la estructura, el orden y los textos coinciden. Además, a 320 px no hay desplazamiento horizontal, y en inglés ningún texto queda en español.
+- **CA-23.12 (de punta a punta):** DADO la app con Supabase, CUANDO el admin agrega dos estaciones al «Laboratorio MS-204» y marca el «Estudio de TV» como solo para profesores y admin, ENTONCES el estudiante ya no ve el Estudio de TV y envía una solicitud con la estación 2, que la bandeja muestra como «Laboratorio MS-204 · estación 2». Después del recorrido, se desmarca el Estudio de TV y se dan de baja las estaciones de prueba.
+
+### Verificación
+
+| Criterio | Cómo se comprueba |
+| --- | --- |
+| CA-23.1 a CA-23.8 | Tests en `test/admin-espacios.test.js`, con un doble de Supabase (tablas, `rpc` y `storage`), y en `test/catalogo.test.js` y `test/reservas.test.js` para el estudiante |
+| CA-23.10 | Tests en `test/dominio/espacios.test.js` y en los del catálogo y las reservas |
+| CA-23.9 | La migración se aplica con la CLI de Supabase (`apply_migration` declina en VS Code); después, `supabase/verificaciones/011_espacios.sql` con `execute_sql`, y la salida copiada en la spec |
+| CA-23.11 | Capturas con `npm run captura` y `--simular`, en `docs/specs/23-espacios/capturas/`, una por wireframe, más la pestaña a 320 px |
+| CA-23.12 | Recorrido manual con la cuenta de admin y una de estudiante del equipo, con capturas. Al terminar, se deja el catálogo como estaba |
+| Todos | `npm test` en verde |
+
+### Fuera de alcance
+
+Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
+
+- El bloqueo cruzado entre el espacio completo y sus estaciones (S2, HU-3.2, CA-3.2.6).
+- Cambiar el estado de un espacio (mantenimiento o baja) y borrarlo.
+- La reserva del admin con espacios solo para profesores (HU-4.5).
+- Avisar al admin de las solicitudes de estudiantes que ya tenían un espacio cuando se marcó como solo para profesores y admin.
+- La lista de espacios y estaciones del cliente (revisión de catálogos, preguntas 9 a 11): los cinco del Excel siguen como en S52.
+
+### Archivos
+
+`supabase/migrations/011_espacios.sql` · `supabase/verificaciones/011_espacios.sql` · `src/dominio/espacios.js` · `src/dominio/catalogo.js` · `src/dominio/reservas.js` · `src/dominio/bandeja.js` · `src/dominio/solicitud.js` · `src/routes/adminCatalogo.js` · `src/routes/catalogo.js` · `src/routes/adminReservas.js` · `test/admin-espacios.test.js` · `test/dominio/espacios.test.js` · `test/catalogo.test.js` · `test/reservas.test.js` · `client/src/pantallas/admin/` (`CatalogoAdmin.jsx`, `FormularioEspacio.jsx`, `Espacio.jsx`, `Unidad.jsx`) · la tarjeta de espacio y el carrito del catálogo del estudiante · `client/src/rutas.js` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
 
 ## HU-2.6 · Configurar horarios y feriados
 Lista: Backlog

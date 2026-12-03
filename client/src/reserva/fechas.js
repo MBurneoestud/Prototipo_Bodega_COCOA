@@ -102,6 +102,13 @@ export function partesIso(iso) {
   return partesEcuador(new Date(instante));
 }
 
+// «mié 2 dic · 16:40»: un instante en hora de Ecuador (Spec 19), o "" si no es
+// una fecha.
+export function formatoMomento(iso) {
+  const p = partesIso(iso);
+  return p ? `${etiquetaDia(p.fecha)} · ${p.hora}` : "";
+}
+
 // «jue 3 dic · 09:00 – vie 4 dic · 17:00»; si es el mismo día, la fecha una vez:
 // «jue 3 dic · 10:00 – 13:00» (DESIGN.md, «Datos y textos»).
 export function formatoRango(inicio, fin) {

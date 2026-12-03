@@ -123,6 +123,18 @@ describe("formatoRango (CA-3.1.1, DESIGN.md)", () => {
   });
 });
 
+describe("formatoMomento (Spec 19, S36)", () => {
+  test("«mié 2 dic · 16:40» en hora de Ecuador, aunque llegue en UTC", () => {
+    assert.equal(f.formatoMomento("2026-12-02T21:40:00.000Z"), "mié 2 dic · 16:40");
+  });
+  test("cerca de medianoche cuenta el día de Ecuador", () => {
+    assert.equal(f.formatoMomento("2026-12-03T04:30:00Z"), "mié 2 dic · 23:30");
+  });
+  test("sin fecha válida, texto vacío", () => {
+    assert.equal(f.formatoMomento("no es fecha"), "");
+  });
+});
+
 describe("almacen (cocoa.reserva)", () => {
   const memoria = () => {
     const datos = new Map();

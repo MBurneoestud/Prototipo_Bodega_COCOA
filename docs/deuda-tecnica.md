@@ -30,6 +30,7 @@ Del recorte del primer avance ([PRD §7](prd/PRD.md#recorte-del-primer-avance-2-
 | DT-10 | El perfil del estudiante es solo el semestre, en la bandeja y en Cuentas. No hay carrera, nivel, incidencias ni score. | El admin aprueba sin el historial que pidió el 11 nov. | HU-1.6, HU-4.6, HU-4.7, HU-4.8 |
 | DT-11 | La pantalla de políticas no existe: no hay texto del cliente. | El estudiante cancela o se atrasa sin haber leído las reglas. | HU-3.7 (texto del cliente) |
 | DT-12 | El idioma está fijo en español (`client/src/textos/index.js`). La interfaz tiene sus textos en inglés, pero no hay selector, y los mensajes de error de la API, los correos y el contenido del catálogo (`name_en`, `description_en`) existen solo en español. | Un estudiante de intercambio no puede usar la página en inglés (RN-42). | Alcance 32, después de cerrar los textos de las pantallas nuevas |
+| DT-43 | El admin no tiene una pantalla de historial: una aprobada que el estudiante canceló sale de Solicitudes a su hora de inicio y solo queda en la base de datos (`reservas` y `reserva_eventos`) (Spec 19). | El admin no puede consultar desde la app las canceladas que ya pasaron. | HU-4.6 (perfil del estudiante con su historial) |
 
 ## 2. Base de datos y seguridad
 

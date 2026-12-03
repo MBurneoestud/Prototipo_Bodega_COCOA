@@ -330,4 +330,11 @@ export default {
     "Marcaste como devuelta la reserva de {nombre}.",
   "solicitudes.marcadaNoRetirada":
     "Marcaste como no retirada la reserva de {nombre}.",
+  // Spec 19 (DD-16): aprobadas que el estudiante canceló.
+  "solicitudes.seccionCanceladas": "Canceladas",
+  "solicitudes.canceladasAviso":
+    "Las canceló el estudiante: no prepares el equipo.",
+  "solicitudes.estadoCancelada": "Cancelada",
+  "solicitudes.columnaCancelada": "Cancelada",
+  "solicitudes.canceladaEl": "Cancelada el {fecha}",
 };
