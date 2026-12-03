@@ -32,8 +32,8 @@ const {
 //   POST /:id/retirada        cambiar_estado_reserva → retirada  (Spec 13)
 //   POST /:id/devuelta        cambiar_estado_reserva → devuelta  (Spec 13)
 //   POST /:id/no-retirada     cambiar_estado_reserva → no retirada (Spec 13)
-// Las cuatro listas traen los mismos `contadores`, que no cuentan canceladas. La reserva se aprueba o se
-// rechaza completa (RN-20). La revisión de choques al aprobar y las
+// Las cuatro listas traen los mismos `contadores`, que no cuentan canceladas.
+// La reserva se aprueba o se rechaza completa (RN-20). La revisión de choques al aprobar y las
 // transiciones de RN-16 son atómicas en la base de datos (Spec 07). Nada marca
 // una reserva como «no retirada» por su cuenta: solo el admin (RN-23).
 
@@ -207,6 +207,8 @@ async function mensajeCancelada(supabase, id, nuevo, ahora) {
 
 // GET /?estado=cancelada: las canceladas que todavía no empiezan y sus
 // eventos; canceladasVisibles deja solo las que eran aprobadas (CA-4.9.4).
+// El filtro `inicio > ahora` de la consulta solo reduce filas: la regla
+// (S58) la aplica canceladasVisibles.
 async function leerCanceladas(supabase, ahora) {
   const filas = datosDe(
     await supabase

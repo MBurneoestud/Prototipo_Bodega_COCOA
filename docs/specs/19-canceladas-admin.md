@@ -78,6 +78,7 @@
 
 - No hay pantalla de historial para el admin: la cancelada sale de la bandeja a su hora de inicio y solo queda en la base de datos (DT-43, se paga con HU-4.6).
 - El 409 «Ana canceló esta reserva…» solo existe en español, como los demás mensajes de la API (DT-12).
+- La spec pone de ejemplo en inglés «Cancelled Wed 2 Dec · 16:40», pero también pide «el formato de fecha que ya usa la bandeja en inglés», que es «Wed Dec 2» (`fecha.corta`). Se siguió la segunda regla: el cliente y DESIGN.md dicen «Cancelled Wed Dec 2 · 16:40». Falta corregir el ejemplo de la spec. Como el idioma está fijo en español (DT-12), el texto en inglés no se comprobó en pantalla. (Revisión adversarial, baja.)
 
 ### Archivos
 
