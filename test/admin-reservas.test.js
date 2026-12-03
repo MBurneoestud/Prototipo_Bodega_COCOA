@@ -17,6 +17,10 @@ const MSG = {
   retirada: "Esta reserva no se puede marcar como retirada.",
   devuelta: "Esta reserva no se puede marcar como devuelta.",
   noRetirada: "Esta reserva no se puede marcar como no retirada.",
+  anaCanceloRetirada:
+    "Ana canceló esta reserva. Ya no se puede marcar como retirada.",
+  anaCanceloNoRetirada:
+    "Ana canceló esta reserva. Ya no se puede marcar como no retirada.",
 };
 
 // RN-16: las transiciones que permite cambiar_estado_reserva (Spec 07).
@@ -112,10 +116,11 @@ function tablasBase() {
       { id: 105, reserva_id: 43, tipo: "unidad", asset_id: 302, cantidad: 1 },
       { id: 70, reserva_id: 7, tipo: "unidad", asset_id: 182, cantidad: 1 },
     ],
+    reserva_eventos: [],
   };
 }
 
-// Doble de Supabase: Auth, tablas en memoria (select().eq().in().order()
+// Doble de Supabase: Auth, tablas en memoria (select().eq().in().gt().order()
 // .maybeSingle()) y las RPC `conflictos_reserva` (las filas configuradas por
 // reserva) y `cambiar_estado_reserva` (aplica la transición si RN-16 la
 // permite o devuelve el resultado configurado).
@@ -159,6 +164,10 @@ function crearSupabaseFalso({
       },
       in(col, valores) {
         filtros.push((f) => valores.includes(f[col]));
+        return c;
+      },
+      gt(col, valor) {
+        filtros.push((f) => Date.parse(f[col]) > Date.parse(valor));
         return c;
       },
       order(col) {
@@ -721,10 +730,11 @@ describe("POST /api/admin/reservas/:id/retirada, /devuelta y /no-retirada (Spec 
   });
 
   test("CA-13.3: pendiente, devuelta o cancelada no se marcan retirada ni devuelta (409)", async () => {
-    // 41 pendiente, 60 devuelta, 61 cancelada.
+    // 41 pendiente, 60 devuelta, 61 cancelada (de Ana: la Spec 19 cambia su
+    // mensaje al marcarla retirada).
     for (const id of [41, 60, 61]) {
       for (const [ruta, mensaje] of [
-        ["retirada", MSG.retirada],
+        ["retirada", id === 61 ? MSG.anaCanceloRetirada : MSG.retirada],
         ["devuelta", MSG.devuelta],
       ]) {
         const supabase = crearSupabaseFalso({ tablas: tablasRetiro() });
@@ -782,11 +792,169 @@ describe("POST /api/admin/reservas/:id/retirada, /devuelta y /no-retirada (Spec 
   });
 });
 
+// Spec 19: son las 10:00 del mar 1 dic (AHORA). Ana canceló a las 09:40 su
+// aprobada del jue 3 dic · 10:00 (70) y la de hoy a las 15:00 (73); Bruno
+// canceló una pendiente (71); la 72 era aprobada pero su inicio ya pasó.
+function tablasCanceladas() {
+  const tablas = tablasRetiro();
+  const cancelada = (id, estudiante, inicio, fin, nota = null) => ({
+    id,
+    estudiante_id: estudiante,
+    estado: "cancelada",
+    inicio: ec(inicio),
+    fin: ec(fin),
+    nota,
+  });
+  tablas.reservas.push(
+    cancelada(70, "id-ana", "2026-12-03T10:00", "2026-12-03T13:00", "Rodaje"),
+    cancelada(71, "id-bruno", "2026-12-04T09:00", "2026-12-04T13:00"),
+    cancelada(72, "id-carla", "2026-11-30T09:00", "2026-11-30T12:00"),
+    cancelada(73, "id-ana", "2026-12-01T15:00", "2026-12-01T17:00"),
+  );
+  tablas.reserva_items.push(
+    { id: 700, reserva_id: 70, tipo: "unidad", asset_id: 302, cantidad: 1 },
+    { id: 701, reserva_id: 70, tipo: "unidad", asset_id: 182, cantidad: 1 },
+    { id: 730, reserva_id: 73, tipo: "espacio", space_id: 2, cantidad: 1 },
+  );
+  const evento = (reservaId, anterior, nuevo, hechoEn, por = "id-ana") => ({
+    id: tablas.reserva_eventos.length + 1,
+    reserva_id: reservaId,
+    estado_anterior: anterior,
+    estado_nuevo: nuevo,
+    hecho_por: por,
+    hecho_en: ec(hechoEn),
+  });
+  tablas.reserva_eventos.push(
+    evento(70, "pendiente", "aprobada", "2026-11-30T11:00", "id-admin"),
+    evento(70, "aprobada", "cancelada", "2026-12-01T09:40"),
+    evento(71, "pendiente", "cancelada", "2026-11-30T16:00", "id-bruno"),
+    evento(72, "aprobada", "cancelada", "2026-11-29T10:00", "id-carla"),
+    evento(73, "aprobada", "cancelada", "2026-12-01T08:15"),
+  );
+  return tablas;
+}
+
+describe("GET /api/admin/reservas?estado=cancelada (Spec 19)", () => {
+  test("CA-19.2: la aprobada que Ana canceló, con estudiante, ítems, fechas y canceladaEn", async () => {
+    const supabase = crearSupabaseFalso({ tablas: tablasCanceladas() });
+    const r = await pedir(supabase, "GET", "/admin/reservas?estado=cancelada");
+    assert.equal(r.status, 200);
+    // Ni la pendiente cancelada (71) ni la que ya empezó (72); por inicio.
+    assert.deepEqual(
+      r.cuerpo.reservas.map((x) => x.id),
+      [73, 70],
+    );
+    const ana = r.cuerpo.reservas[1];
+    assert.equal(ana.estado, "cancelada");
+    assert.equal(ana.inicio, new Date(ec("2026-12-03T10:00")).toISOString());
+    assert.equal(ana.fin, new Date(ec("2026-12-03T13:00")).toISOString());
+    assert.equal(
+      ana.canceladaEn,
+      new Date(ec("2026-12-01T09:40")).toISOString(),
+    );
+    assert.equal(ana.nota, "Rodaje");
+    assert.equal(ana.estudiante.nombre, "Ana Pérez");
+    assert.equal(ana.estudiante.semestre, 5);
+    assert.deepEqual(ana.items, [
+      { tipo: "unidad", etiqueta: "Sony FS5 #2", cantidad: 1 },
+      { tipo: "unidad", etiqueta: "Oculus quest #2", cantidad: 1 },
+    ]);
+    assert.equal("conflictos" in ana, false);
+    assert.equal(supabase.llamadas.rpc.length, 0);
+    assert.ok(
+      supabase.llamadas.tablas.some((t) => t.nombre === "reserva_eventos"),
+    );
+  });
+
+  test("sin canceladas visibles, lista vacía sin leer ítems ni estudiantes", async () => {
+    const supabase = crearSupabaseFalso({ tablas: tablasRetiro() });
+    const r = await pedir(supabase, "GET", "/admin/reservas?estado=cancelada");
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.cuerpo.reservas, []);
+    assert.equal(
+      supabase.llamadas.tablas.some((t) => t.nombre === "reserva_items"),
+      false,
+    );
+  });
+
+  test("CA-19.3: los contadores no cuentan las canceladas, igual en las cuatro listas", async () => {
+    for (const estado of ["pendiente", "aprobada", "retirada", "cancelada"]) {
+      const r = await pedir(
+        crearSupabaseFalso({ tablas: tablasCanceladas() }),
+        "GET",
+        `/admin/reservas?estado=${estado}`,
+      );
+      assert.equal(r.status, 200, estado);
+      assert.deepEqual(
+        r.cuerpo.contadores,
+        { pendientes: 3, hoy: 1, retiradas: 2, atrasadas: 1 },
+        estado,
+      );
+    }
+  });
+
+  test("si reserva_eventos falla, responde 500", async () => {
+    const supabase = crearSupabaseFalso({
+      tablas: tablasCanceladas(),
+      falla: "reserva_eventos",
+    });
+    const r = await pedir(supabase, "GET", "/admin/reservas?estado=cancelada");
+    assert.equal(r.status, 500);
+    assert.equal(r.cuerpo.error, MSG.inesperado);
+  });
+});
+
+describe("POST retirada y no-retirada de una cancelada (Spec 19)", () => {
+  for (const [ruta, mensaje] of [
+    ["retirada", MSG.anaCanceloRetirada],
+    ["no-retirada", MSG.anaCanceloNoRetirada],
+  ]) {
+    test(`CA-19.4: ${ruta} de la que Ana canceló responde 409 con su nombre`, async () => {
+      const supabase = crearSupabaseFalso({ tablas: tablasCanceladas() });
+      const r = await pedir(supabase, "POST", `/admin/reservas/70/${ruta}`);
+      assert.equal(r.status, 409);
+      assert.equal(r.cuerpo.error, mensaje);
+      assert.equal(
+        supabase.tablas.reservas.find((x) => x.id === 70).estado,
+        "cancelada",
+      );
+    });
+  }
+
+  test("CA-19.4: si no se puede leer la reserva, el mensaje de la Spec 13", async () => {
+    const supabase = crearSupabaseFalso({
+      tablas: tablasCanceladas(),
+      cambio: { ok: false, motivo: "transicion", estado: "cancelada" },
+    });
+    supabase.tablas.reservas = supabase.tablas.reservas.filter(
+      (x) => x.id !== 70,
+    );
+    const r = await pedir(supabase, "POST", "/admin/reservas/70/retirada");
+    assert.equal(r.status, 409);
+    assert.equal(r.cuerpo.error, MSG.retirada);
+  });
+
+  test("CA-19.4: con otro estado, el 409 de la Spec 13 no cambia", async () => {
+    const supabase = crearSupabaseFalso({ tablas: tablasCanceladas() });
+    const r = await pedir(supabase, "POST", "/admin/reservas/52/no-retirada");
+    assert.equal(r.status, 409);
+    assert.equal(r.cuerpo.error, MSG.noRetirada);
+  });
+
+  test("devuelta de una cancelada conserva el mensaje de la Spec 13", async () => {
+    const supabase = crearSupabaseFalso({ tablas: tablasCanceladas() });
+    const r = await pedir(supabase, "POST", "/admin/reservas/70/devuelta");
+    assert.equal(r.status, 409);
+    assert.equal(r.cuerpo.error, MSG.devuelta);
+  });
+});
+
 describe("solo el admin", () => {
   const rutas = [
     ["GET", "/admin/reservas?estado=pendiente"],
     ["GET", "/admin/reservas?estado=aprobada"],
     ["GET", "/admin/reservas?estado=retirada"],
+    ["GET", "/admin/reservas?estado=cancelada"],
     ["POST", "/admin/reservas/41/aprobar"],
     ["POST", "/admin/reservas/41/rechazar"],
     ["POST", "/admin/reservas/7/retirada"],

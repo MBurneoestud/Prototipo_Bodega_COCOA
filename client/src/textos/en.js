@@ -334,4 +334,11 @@ export default {
     "You marked {nombre}’s reservation as returned.",
   "solicitudes.marcadaNoRetirada":
     "You marked {nombre}’s reservation as not picked up.",
+  // Spec 19 (DD-16): approved reservations the student cancelled.
+  "solicitudes.seccionCanceladas": "Cancelled",
+  "solicitudes.canceladasAviso":
+    "The student cancelled these: don’t prepare the equipment.",
+  "solicitudes.estadoCancelada": "Cancelled",
+  "solicitudes.columnaCancelada": "Cancelled",
+  "solicitudes.canceladaEl": "Cancelled {fecha}",
 };

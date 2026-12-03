@@ -4,11 +4,13 @@ const { requerirSesion, requerirAdmin } = require("../sesion");
 const { datosDe } = require("./catalogo");
 const {
   COLUMNA_ID,
+  primerNombre,
   idValido,
   etiquetasDeItems,
   unirConflictos,
   armarReserva,
   contarBandeja,
+  canceladasVisibles,
   mensajeConflicto,
   detallesConflicto,
 } = require("../dominio/bandeja");
@@ -23,12 +25,14 @@ const {
 //   GET  /?estado=pendiente   pendientes por inicio, con sus choques (S35)
 //   GET  /?estado=aprobada    aprobadas por inicio, sin choques (Spec 13)
 //   GET  /?estado=retirada    retiradas por fin, con `atrasada` (Spec 13)
+//   GET  /?estado=cancelada   aprobadas que el estudiante canceló, hasta su
+//                             inicio, con `canceladaEn` (Spec 19, S58)
 //   POST /:id/aprobar         cambiar_estado_reserva → aprobada  (S27)
 //   POST /:id/rechazar        cambiar_estado_reserva → rechazada (sin motivo, RN-21)
 //   POST /:id/retirada        cambiar_estado_reserva → retirada  (Spec 13)
 //   POST /:id/devuelta        cambiar_estado_reserva → devuelta  (Spec 13)
 //   POST /:id/no-retirada     cambiar_estado_reserva → no retirada (Spec 13)
-// Las tres listas traen los mismos `contadores`. La reserva se aprueba o se
+// Las cuatro listas traen los mismos `contadores`, que no cuentan canceladas. La reserva se aprueba o se
 // rechaza completa (RN-20). La revisión de choques al aprobar y las
 // transiciones de RN-16 son atómicas en la base de datos (Spec 07). Nada marca
 // una reserva como «no retirada» por su cuenta: solo el admin (RN-23).
@@ -54,6 +58,16 @@ const LISTAS = {
   pendiente: { orden: "inicio", conChoques: true },
   aprobada: { orden: "inicio", conChoques: false },
   retirada: { orden: "fin", conChoques: false },
+};
+// Los contadores (CA-4.1.1) solo miran estas tres; nunca las canceladas.
+const ESTADOS_CONTADOS = Object.keys(LISTAS);
+
+// Spec 19 (CA-4.9.2): 409 de marcar una reserva que el estudiante canceló.
+const MENSAJES_CANCELADA = {
+  retirada: (nombre) =>
+    `${nombre} canceló esta reserva. Ya no se puede marcar como retirada.`,
+  "no retirada": (nombre) =>
+    `${nombre} canceló esta reserva. Ya no se puede marcar como no retirada.`,
 };
 
 const COLUMNAS_RESERVA = "id, estudiante_id, estado, inicio, fin, nota";
@@ -179,6 +193,53 @@ async function leerReserva(supabase, id, ahora) {
   return completa;
 }
 
+// «Ana canceló esta reserva…» (Spec 19), o null si no se puede leer la
+// reserva o el nombre del estudiante: entonces queda el mensaje de la Spec 13.
+async function mensajeCancelada(supabase, id, nuevo, ahora) {
+  try {
+    const leida = await leerReserva(supabase, id, ahora);
+    const nombre = primerNombre(leida?.reserva.estudiante.nombre);
+    return nombre ? MENSAJES_CANCELADA[nuevo](nombre) : null;
+  } catch {
+    return null;
+  }
+}
+
+// GET /?estado=cancelada: las canceladas que todavía no empiezan y sus
+// eventos; canceladasVisibles deja solo las que eran aprobadas (CA-4.9.4).
+async function leerCanceladas(supabase, ahora) {
+  const filas = datosDe(
+    await supabase
+      .from("reservas")
+      .select(COLUMNAS_RESERVA)
+      .eq("estado", "cancelada")
+      .gt("inicio", ahora.toISOString())
+      .order("inicio"),
+    "las reservas canceladas",
+  );
+  if (filas.length === 0) return [];
+  const eventos = datosDe(
+    await supabase
+      .from("reserva_eventos")
+      .select("reserva_id, estado_anterior, estado_nuevo, hecho_en")
+      .in(
+        "reserva_id",
+        filas.map((f) => f.id),
+      )
+      .eq("estado_nuevo", "cancelada"),
+    "los eventos de las reservas canceladas",
+  );
+  const visibles = canceladasVisibles(filas, eventos, ahora);
+  const completas = await completar(supabase, visibles, {
+    ahora,
+    conChoques: false,
+  });
+  return completas.map((c, i) => ({
+    ...c.reserva,
+    canceladaEn: visibles[i].canceladaEn,
+  }));
+}
+
 // POST /:id/aprobar, /rechazar, /retirada, /devuelta y /no-retirada.
 function cambiarEstado(nuevo) {
   return async (req, res) => {
@@ -214,7 +275,11 @@ function cambiarEstado(nuevo) {
         );
       }
       if (resultado?.motivo === "transicion") {
-        throw new ErrorApi(409, MENSAJES_TRANSICION[nuevo]);
+        const mensaje =
+          resultado.estado === "cancelada" && nuevo in MENSAJES_CANCELADA
+            ? await mensajeCancelada(supabase, id, nuevo, reloj())
+            : null;
+        throw new ErrorApi(409, mensaje ?? MENSAJES_TRANSICION[nuevo]);
       }
       throw new Error(
         `cambiar_estado_reserva respondió algo inesperado: ${resultado?.motivo}`,
@@ -258,31 +323,37 @@ function rutasAdminReservas() {
       typeof estado === "string" && Object.hasOwn(LISTAS, estado)
         ? LISTAS[estado]
         : null;
-    if (!lista) throw new ErrorApi(400, MENSAJES.estado);
+    if (!lista && estado !== "cancelada") {
+      throw new ErrorApi(400, MENSAJES.estado);
+    }
 
     const ahora = reloj();
-    const [filas, paraContar] = await Promise.all([
-      supabase
-        .from("reservas")
-        .select(COLUMNAS_RESERVA)
-        .eq("estado", estado)
-        .order(lista.orden)
-        .then((r) => datosDe(r, "las reservas de la bandeja")),
-      // Solo lo que hace falta para los contadores de las tres listas.
+    const leerLista = async () => {
+      if (!lista) return leerCanceladas(supabase, ahora);
+      const filas = datosDe(
+        await supabase
+          .from("reservas")
+          .select(COLUMNAS_RESERVA)
+          .eq("estado", estado)
+          .order(lista.orden),
+        "las reservas de la bandeja",
+      );
+      const completas = await completar(supabase, filas, {
+        ahora,
+        conChoques: lista.conChoques,
+      });
+      return completas.map((c) => c.reserva);
+    };
+    const [reservas, paraContar] = await Promise.all([
+      leerLista(),
+      // Solo lo que hace falta para los contadores.
       supabase
         .from("reservas")
         .select("id, estado, inicio, fin")
-        .in("estado", Object.keys(LISTAS))
+        .in("estado", ESTADOS_CONTADOS)
         .then((r) => datosDe(r, "los contadores de la bandeja")),
     ]);
-    const completas = await completar(supabase, filas, {
-      ahora,
-      conChoques: lista.conChoques,
-    });
-    res.json({
-      contadores: contarBandeja(paraContar, ahora),
-      reservas: completas.map((c) => c.reserva),
-    });
+    res.json({ contadores: contarBandeja(paraContar, ahora), reservas });
   });
 
   router.post("/:id/aprobar", cambiarEstado("aprobada"));

@@ -8,6 +8,7 @@ const {
   detallesConflicto,
   idValido,
   contarBandeja,
+  canceladasVisibles,
 } = require("../../src/dominio/bandeja");
 
 // Bandeja del admin (Specs 10 y 13): funciones puras.
@@ -304,5 +305,84 @@ describe("idValido", () => {
     ]) {
       assert.equal(idValido(malo), null, malo);
     }
+  });
+});
+
+// Spec 19 (HU-4.9): aprobadas que el estudiante canceló, hasta su inicio (S58).
+describe("canceladasVisibles", () => {
+  const ec = (fechaHora) => `${fechaHora}:00-05:00`;
+  const fila = (id, inicio) => ({
+    id,
+    estudiante_id: "id-ana",
+    estado: "cancelada",
+    inicio: ec(inicio),
+    fin: ec(`${inicio.slice(0, 10)}T13:00`),
+    nota: null,
+  });
+  const evento = (reservaId, anterior, nuevo, hechoEn) => ({
+    reserva_id: reservaId,
+    estado_anterior: anterior,
+    estado_nuevo: nuevo,
+    hecho_en: ec(hechoEn),
+  });
+  const FILAS = [
+    fila(1, "2026-12-03T10:00"),
+    fila(2, "2026-12-03T08:30"),
+    fila(3, "2026-12-04T09:00"),
+    fila(4, "2026-12-01T09:00"),
+  ];
+  const EVENTOS = [
+    evento(1, null, "pendiente", "2026-12-01T09:00"),
+    evento(1, "pendiente", "aprobada", "2026-12-01T10:00"),
+    evento(1, "aprobada", "cancelada", "2026-12-02T16:40"),
+    evento(2, "aprobada", "cancelada", "2026-12-02T15:10"),
+    evento(3, "pendiente", "cancelada", "2026-12-02T12:00"),
+    evento(4, "aprobada", "cancelada", "2026-11-30T12:00"),
+  ];
+  const A_LAS_17 = new Date(ec("2026-12-02T17:00"));
+
+  test("CA-19.1: solo las aprobadas canceladas que todavía no empiezan, por inicio", () => {
+    const visibles = canceladasVisibles(FILAS, EVENTOS, A_LAS_17);
+    assert.deepEqual(
+      visibles.map((v) => [v.id, v.canceladaEn]),
+      [
+        [2, new Date(ec("2026-12-02T15:10")).toISOString()],
+        [1, new Date(ec("2026-12-02T16:40")).toISOString()],
+      ],
+    );
+    assert.equal(visibles[1].inicio, FILAS[0].inicio);
+  });
+
+  test("CA-19.1: a la hora exacta de inicio ya no sale (S58)", () => {
+    const ahora = new Date(ec("2026-12-03T10:00"));
+    assert.deepEqual(canceladasVisibles(FILAS, EVENTOS, ahora), []);
+  });
+
+  test("una cancelada sin el evento de cancelación no se devuelve", () => {
+    const sinEvento = fila(9, "2026-12-05T10:00");
+    assert.deepEqual(canceladasVisibles([sinEvento], EVENTOS, A_LAS_17), []);
+    assert.deepEqual(canceladasVisibles(FILAS, [], A_LAS_17), []);
+  });
+
+  test("solo filas en estado cancelada", () => {
+    const otra = { ...FILAS[0], estado: "aprobada" };
+    assert.deepEqual(canceladasVisibles([otra], EVENTOS, A_LAS_17), []);
+  });
+});
+
+describe("contarBandeja (Spec 19)", () => {
+  test("CA-19.3: una cancelada del día no cuenta en hoy ni en pendientes", () => {
+    const ahora = new Date("2026-12-02T15:00:00Z"); // 10:00 en Ecuador
+    const filas = [
+      { estado: "aprobada", inicio: "2026-12-02T19:00:00Z", fin: "2026-12-02T21:00:00Z" },
+      { estado: "cancelada", inicio: "2026-12-02T20:00:00Z", fin: "2026-12-02T22:00:00Z" },
+      { estado: "pendiente", inicio: "2026-12-04T15:00:00Z", fin: "2026-12-04T17:00:00Z" },
+    ];
+    assert.deepEqual(contarBandeja(filas, ahora), {
+      pendientes: 1,
+      hoy: 1,
+      retiradas: 0,
+      atrasadas: 0,
+    });
   });
 });

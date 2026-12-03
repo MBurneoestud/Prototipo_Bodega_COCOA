@@ -245,7 +245,13 @@ La misma estructura que en el celular, adaptada al ancho (DD-11). Ninguna pantal
 - **Tabla de solicitudes:** estudiante (con semestre e incidencias), ítems, fechas y estado. Los **conflictos se marcan** en la fila con icono y texto («FS5 #2 choca con la reserva de Ana») (S35).
 - Acciones: primario «Aprobar la de Ana», secundario «Editar unidades», enlace «Rechazar».
 - **En el celular, la tabla pasa a tarjetas:** nombre y semestre con incidencias arriba, etiqueta de estado, ítems, fechas, el conflicto marcado y las acciones debajo. Una solicitud con conflicto no ofrece «Aprobar», porque no se puede aprobar (RN-18, S35): solo «Editar unidades» y «Rechazar».
-- **Canceladas por el estudiante:** una reserva aprobada que el estudiante cancela sigue a la vista del admin con la etiqueta «Cancelada» (RN-48, S58).
+- **Canceladas por el estudiante:** una reserva aprobada que el estudiante cancela sigue a la vista del admin con la etiqueta «Cancelada» (RN-48, S58), en una sección propia, «Canceladas», entre «Por retirar» y «Retiradas» (DD-16):
+  - debajo del título, la línea gris «Las canceló el estudiante: no prepares el equipo.» (en inglés: «Cancelled» y «The student cancelled these: don't prepare the equipment.»);
+  - solo se muestra si hay alguna; van por inicio, la que empieza antes primero, y salen de la bandeja a su hora de inicio;
+  - la tarjeta tiene la estructura de una aprobada, con la etiqueta «Cancelada» (par de `--estado-cerrada`) y, debajo de las fechas, «Cancelada el mié 2 dic · 16:40» en texto secundario («Cancelled Wed Dec 2 · 16:40»). Sin botones ni enlaces y sin fondo resaltado;
+  - en la tabla, la última columna se llama «Cancelada» («Cancelled») y muestra `mié 2 dic · 16:40` en lugar de acciones;
+  - ningún contador las cuenta;
+  - si el admin marca retirada o no retirada una que ya se canceló, el error dice «Ana canceló esta reserva. Ya no se puede marcar como retirada.» (o «… como no retirada.») y la bandeja se recarga.
 - **Nueva cuenta de estudiante:** correo, nombre, semestre y carrera; solo si la carrera es Cine aparece además «Nivel de conocimiento», de 1 a 3 (RN-47, S56). Estos campos solo existen en el formulario del admin.
 - **Cuentas, en el celular:** cada tarjeta lleva sus acciones («Bloquear» o «Quitar bloqueo», «Generar reserva» y «Dar de baja»). Si no caben en una línea, bajan a la siguiente, con «Dar de baja» debajo de «Bloquear» y sin desplazamiento horizontal (DD-13).
 - **Reserva hecha por el admin** (DD-14): «Generar reserva» en cada cuenta abre el formulario con ese estudiante ya elegido; «Nueva reserva» en el panel pide primero si es para un estudiante (su correo institucional, antes de las fechas) o para un profesor (nota con el profesor y la clase). Después, fechas, ítems y envío, como en el flujo del estudiante.

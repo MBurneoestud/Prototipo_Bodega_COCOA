@@ -118,6 +118,38 @@ function contarBandeja(filas, ahora) {
   return contadores;
 }
 
+// Spec 19 (HU-4.9, S58): de las filas `cancelada`, solo las que eran aprobadas
+// (CA-4.9.4) y cuyo inicio todavía no llega (CA-4.9.3; a la hora exacta, ya no).
+// Cada fila sale con `canceladaEn` (el `hecho_en` del evento → cancelada, en
+// ISO), la que empieza antes primero. Sin ese evento, la fila no sale.
+function canceladasVisibles(filas, eventos, ahora) {
+  const cancelacion = new Map();
+  for (const e of eventos ?? []) {
+    if (e.estado_nuevo !== "cancelada") continue;
+    const previo = cancelacion.get(e.reserva_id);
+    const t = new Date(e.hecho_en).getTime();
+    if (!previo || t > new Date(previo.hecho_en).getTime()) {
+      cancelacion.set(e.reserva_id, e);
+    }
+  }
+  return filas
+    .filter((fila) => {
+      const e = cancelacion.get(fila.id);
+      return (
+        fila.estado === "cancelada" &&
+        e?.estado_anterior === "aprobada" &&
+        new Date(fila.inicio).getTime() > ahora.getTime()
+      );
+    })
+    .map((fila) => ({
+      ...fila,
+      canceladaEn: new Date(cancelacion.get(fila.id).hecho_en).toISOString(),
+    }))
+    .sort(
+      (a, b) => new Date(a.inicio).getTime() - new Date(b.inicio).getTime(),
+    );
+}
+
 // Reserva en el formato de la API (Spec 10). `vencida`: el inicio ya pasó (S18).
 // `atrasada`: retirada con el fin pasado (Spec 13). Sin `conflictos` (las
 // aprobadas y retiradas de la Spec 13), la reserva no trae ese campo.
@@ -196,6 +228,7 @@ module.exports = {
   unirConflictos,
   armarReserva,
   contarBandeja,
+  canceladasVisibles,
   mensajeConflicto,
   detallesConflicto,
 };
