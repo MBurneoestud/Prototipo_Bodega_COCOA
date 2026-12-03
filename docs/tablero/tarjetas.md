@@ -1254,10 +1254,144 @@ Lista: Por hacer
 
 `supabase/migrations/008_modificar_reserva.sql` · `supabase/verificaciones/008_modificar_reserva.sql` · `src/dominio/bandeja.js` · `src/routes/adminReservas.js` · `test/admin-reservas.test.js` · `test/dominio/bandeja.test.js` · `client/src/pantallas/Solicitudes.jsx` · `client/src/pantallas/EditarReserva.jsx` · `client/src/pantallas/AgregarItem.jsx` · `client/src/rutas.js` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
 
-## HU-2.2 · Mantener productos y unidades
-Lista: Backlog
+## Spec 21 · Mantener productos y unidades desde el panel
+Lista: Por hacer
 
-E2 · Catálogo e inventario. Criterios CA-2.2.1 a CA-2.2.9 en `docs/backlog/E2-catalogo-e-inventario.md`. Avance 3: Must (vuelve del recorte del 2 dic). En la demo del 2 dic, el cliente la pidió con un formulario como el de Cuentas, con foto, nivel y número de unidades, y no con un Excel externo (D3, S46, S55). Tiene pantallas: pasa por `/wireframes`.
+- **Historia:** HU-2.2 · Mantener productos y unidades (CA-2.2.1 a CA-2.2.9). **Reglas:** RN-27, RN-28, RN-29, RN-30, RN-34, RN-42. **Supuestos:** S3, S13, S46, S48, S49, S50, S53, S54, S55. **Decisiones:** DD-05, DD-07, DD-08, DD-09, DD-10, DD-11, DD-15, DD-18. **Origen:** en la demo del 2 dic, el cliente pidió un formulario como el de Cuentas y no un Excel externo (D3).
+- **Objetivo:** que el admin mantenga el catálogo desde el panel, también desde el celular:
+  - crear un producto con sus unidades;
+  - editar sus datos (en español y en inglés), su categoría, su nivel y sus fotos;
+  - agregar unidades, cambiarles la serie y el estado, y darlas de baja sin perder su historial.
+- **Depende de:** la migración 001 (estados, `unit_number`, `es_admin`, `admin gestiona`, vistas del estudiante), la Spec 04 (barra del panel, formulario de Cuentas), la Spec 06 (patrón de «Confirmar baja»), la Spec 07 (reservas, para la baja y «En uso») y la Spec 18 (`BarraPanel` con «Salir»). **Requisito previo:** el bucket público `catalogo` en Supabase Storage, con las fotos del demo (`catalogo_demo_estudiantes/LEEME.md`).
+- **Pantallas:** wireframes aprobados en `docs/specs/21-productos-unidades/wireframes/`. Su README tiene los estados y las decisiones, y son la referencia de estructura, orden y textos.
+
+### Reglas
+
+**Base de datos (`supabase/migrations/009_catalogo_admin.sql`; si la Spec 20 todavía no tomó el 008, se usa el número siguiente al mayor de la carpeta)**
+
+- **DEBE** agregar a `products` la columna `nivel smallint`, nula o de 1 a 3 (S55), con `add column if not exists` y su `check`. Como las demás columnas de la 001, se pierde si se restaura `catalogo_demo.sql`, así que la migración se vuelve a correr después (S48).
+- **DEBE** agregar a `product_images` un trigger `before insert` que rechace la foto si el producto ya tiene dos (RN-34), con `errcode = '23514'` y el mensaje «máximo dos fotos». No toca las tres fotos que ya traen tres productos del demo (S13).
+- **DEBE** crear `crear_producto(p_nombre, p_nombre_en, p_descripcion, p_descripcion_en, p_categoria bigint, p_nivel smallint, p_unidades integer)`, `security definer`, con `set search_path = ''`, que devuelve el id. En una sola transacción:
+  - inserta el producto con un `slug` único, sacado del nombre (sin tildes, en minúsculas, con guiones y `-2`, `-3`… si ya existe);
+  - inserta `p_unidades` unidades (1 a 50), con `name` = nombre del producto, `status = 'disponible'` y el número del trigger `asignar_numero_unidad` (#1 a #N, S53).
+- **DEBE** crear `dar_de_baja_unidad(p_asset_id bigint)`, `security definer`, que devuelve `jsonb`:
+  1. bloquea la unidad (`for update`) y toma el candado de las aprobaciones (`reservas_aprobar`), para que nadie la apruebe mientras se da de baja;
+  2. sin unidad, responde `no_existe`; si ya está de baja, `ya_baja`;
+  3. si está en una reserva `pendiente` o `aprobada` cuyo `fin` no pasó, o en una `retirada`, responde `{ ok: false, motivo: 'en_reserva', reserva_id, inicio, estudiante_nombre }` con la que empieza antes;
+  4. si no, pone `status = 'baja'` y responde `{ ok: true }`.
+
+  La fila y sus `reserva_items` no se borran (S49).
+- **DEBE** dar permiso de ejecutar las dos funciones solo a `service_role`. La migración se puede volver a ejecutar sin error.
+- **DEBE** agregar `supabase/verificaciones/009_catalogo_admin.sql` con los casos de CA-21.9, dentro de una transacción con `rollback`.
+
+**Dominio (`src/dominio/productos.js`, funciones puras)**
+
+- **DEBE** crear `validarProducto(cuerpo, { crear })`, que devuelve `{ datos }` o `{ detalles }` por campo:
+  - «Escribe el nombre del producto.» (de 1 a 120 caracteres; `nombreEn` es opcional, con el mismo largo);
+  - «Escribe una descripción.» (hasta 2000; `descripcionEn` es opcional);
+  - «Elige una categoría.»;
+  - «Elige un nivel de 1 a 3 o «Sin nivel».» (`nivel` es `null` o un entero de 1 a 3);
+  - solo con `crear`, «Indica entre 1 y 50 unidades.».
+
+  Los textos se recortan, y un texto opcional vacío se guarda como `null` (S50).
+- **DEBE** crear `validarUnidad(cuerpo)`:
+  - `serie` es opcional, hasta 60 caracteres, y vacía se guarda como `null`;
+  - `estado` es `disponible`, `mantenimiento`, `dañado` o `extraviado`. Cualquier otro, incluidos `en uso` y `baja`, da «Elige un estado: Disponible, Mantenimiento, Dañado o Extraviado.» (RN-27).
+- **DEBE** crear `resumenUnidades(unidades)`, que da el texto de la lista: «3 unidades · 1 en mantenimiento», «9 unidades · 1 dañada», «1 unidad». Las bajas no cuentan, y los estados que tienen unidades van en orden: mantenimiento, dañada, extraviada.
+
+**API** (rutas bajo `/api/admin`, todas con `requerirSesion` y `requerirAdmin`; un estudiante recibe 403. Escriben con la clave secreta, como el resto de la API)
+
+- **DEBE** exponer `GET /api/admin/categorias`: `{ categorias: [{ id, nombre, grupo }] }`, ordenadas por nombre.
+- **DEBE** exponer `GET /api/admin/productos?grupo=camaras|audio|luces|otros`, con los productos de ese grupo en orden alfabético (`localeCompare` en español):
+  - cada uno trae `{ id, nombre, categoria, grupo, nivel, foto, tipo, resumen }`;
+  - `tipo` es `unidad` o `cantidad` (DD-09), y `resumen` sale de `resumenUnidades` o es «Por cantidad · 18»;
+  - un grupo que no existe responde 400.
+- **DEBE** exponer `GET /api/admin/productos/:id`, con el producto y además:
+  - las dos primeras fotos `[{ id, url }]`;
+  - `unidades` sin las de baja: `[{ id, numero, serie, estado, enUsoPor }]`. `estado` es el de la tabla y `enUsoPor` es el primer nombre del estudiante si la unidad está en una reserva `retirada` (RN-27);
+  - `bajas` (los números dados de baja);
+  - `siguienteNumero` (el mayor número más uno, contando las bajas).
+
+  Con un producto que no existe o un id que no es entero, responde 404 «No encontramos ese producto.».
+- **DEBE** exponer `POST /api/admin/productos` (`validarProducto` con `crear`, después `crear_producto`), que responde 201 con el producto. Y `PATCH /api/admin/productos/:id`, que cambia solo los datos del producto, nunca sus unidades (CA-2.2.7). Los dos responden 400 con `detalles` si un campo no es válido, o si la categoría no existe.
+- **DEBE** exponer las rutas de las unidades:
+  - `POST /api/admin/productos/:id/unidades` con `{ serie }` crea una unidad `disponible` con el número siguiente y responde 201 (CA-2.2.2). Si dos admins agregan a la vez y choca el índice único `(product_id, unit_number)`, se reintenta una vez;
+  - `GET /api/admin/unidades/:id` da la unidad con su producto y cuántas reservas tiene por estado, para «En 4 reservas (1 aprobada, 3 pasadas)»;
+  - `PATCH /api/admin/unidades/:id` cambia `{ serie, estado }` con `validarUnidad` (CA-2.2.3, CA-2.2.7). Una unidad de baja responde 409 «Esta unidad está dada de baja y ya no se modifica.».
+- **DEBE** exponer `POST /api/admin/unidades/:id/baja`, que llama a `dar_de_baja_unidad`:
+  - `ok` → 200;
+  - `en_reserva` → 409 «La #3 está en la reserva de Ana del jue 3 dic. Cámbiala en esa reserva antes de darla de baja.» (fecha en Ecuador, S36);
+  - `ya_baja` → 409;
+  - `no_existe` → 404.
+- **DEBE** subir las fotos con una URL firmada de Storage, para que el cuerpo de la petición no lleve la imagen:
+  - `POST /api/admin/productos/:id/fotos/subida` con `{ tipo }` (`image/jpeg` o `image/png`; si no, 400) responde con `{ ruta, token }` de `createSignedUploadUrl` en el bucket `catalogo`, con la ruta `productos/<id>/<uuid>.<ext>`. Si el producto ya tiene dos fotos, responde 409 «Cada producto tiene como máximo dos fotos. Quita una para agregar otra.» (CA-2.2.5);
+  - `POST /api/admin/productos/:id/fotos` con `{ ruta }` registra la foto en `product_images`, con su URL pública y el siguiente `sort_order`. La primera es `is_primary`. Si el trigger la rechaza, responde el mismo 409. Una ruta que no es de ese producto responde 400;
+  - `DELETE /api/admin/productos/:id/fotos/:fotoId` borra la fila y el archivo. Si se borró la principal, la otra pasa a ser la principal.
+- **NO DEBE** dar de baja productos enteros, crear productos por cantidad ni cambiar `stock_items`, ni leer o mostrar el costo, el AIN o las notas internas de las unidades.
+
+**Cliente**
+
+- **DEBE** cambiar `BarraPanel` (DD-18):
+  - en el celular, dos filas: el logo reducido y «Salir» arriba, y «Solicitudes», «Catálogo» y «Cuentas» abajo;
+  - en la computadora, «Catálogo» va entre «Solicitudes» y «Cuentas».
+
+  El cambio vale en todas las pantallas del panel, sin desplazamiento horizontal desde 320 px.
+- **DEBE** crear las pantallas de los wireframes:
+  - `/admin/catalogo`: la lista con las pestañas Cámaras, Audio, Luces y Otros, y «Nuevo producto». Las tarjetas se tocan enteras; desde 1024 px, la tabla;
+  - `/admin/catalogo/nuevo` y `/admin/catalogo/:id/editar`: el formulario de una columna, de hasta 480 px;
+  - `/admin/catalogo/:id`: el producto, con sus unidades y «Agregar la unidad #N». Desde 1024 px, los datos a la izquierda (400 px) y la tabla a la derecha;
+  - `/admin/unidades/:id`: «Editar unidad», con el estado en cuatro opciones y «Dar de baja la unidad» al final;
+  - `/admin/unidades/:id/baja`: «Dar de baja la unidad #3».
+- **DEBE** mostrar los campos, ayudas y errores por campo como en el formulario de Cuentas: etiqueta arriba, ayuda debajo, y con error, borde, icono y mensaje. Los textos son los del README de los wireframes.
+- **DEBE**, al crear con fotos, crear primero el producto y después subir cada foto: pide la URL firmada, sube el archivo con `uploadToSignedUrl` del cliente de Supabase (con la clave publicable, nunca la secreta) y la registra. Si una foto falla, el producto queda creado, y la pantalla del producto muestra «El producto se creó, pero no se pudo subir una foto. Vuelve a intentarlo desde «Editar producto».».
+- **DEBE** deshabilitar «Agregar otra foto» con dos fotos y mostrar el aviso de RN-34. Mientras envía, los botones dicen «Creando…», «Guardando…», «Agregando…» o «Dando de baja…» (DD-05). Y debe mostrar los mensajes de éxito del README de los wireframes.
+- **DEBE** mostrar el nivel como etiqueta («Nivel 2» o «Sin nivel») solo en el panel. **NO DEBE** usarlo para impedir reservas ni mostrarlo al estudiante mientras S55 no se confirme (CA-2.2.9).
+- **DEBE** poner los textos nuevos en `es.js` y `en.js`, y agregar a DESIGN.md la sección «Catálogo» del panel, la barra en dos filas y los textos, citando DD-18.
+
+### Criterios de aceptación
+
+- **CA-21.1 (CA-2.2.1, CA-2.2.8, CA-2.2.9):** DADO un cuerpo con nombre «Zoom H6», descripción, la categoría Grabadoras y Mezcladoras, `nivel: 2` y `unidades: 4`, CUANDO el admin lo envía, ENTONCES responde 201 y se llamó a `crear_producto` con esos datos. Después, `GET /api/admin/productos?grupo=audio` lo trae con `nivel: 2` y «4 unidades».
+- **CA-21.2 (validación):** DADO un cuerpo sin nombre, con `nivel: 4` y `unidades: 0`, CUANDO el admin lo envía, ENTONCES responde 400 con los tres mensajes en `detalles` y no llama a `crear_producto`. Un `nombreEn` vacío se guarda como `null`.
+- **CA-21.3 (CA-2.2.2):** DADO la Tascam DR-05 con #1 a #3, CUANDO el admin agrega una unidad con la serie «18A0021», ENTONCES responde 201 con `numero: 4` y `estado: "disponible"`. Y si la #3 está de baja, la nueva sigue siendo la #4.
+- **CA-21.4 (CA-2.2.3):** DADO una unidad `disponible`, CUANDO el admin la cambia a `mantenimiento`, `dañado`, `extraviado` y de vuelta a `disponible`, ENTONCES cada cambio responde 200. Con `en uso` o `baja`, responde 400 con el mensaje de `validarUnidad`.
+- **CA-21.5 (CA-2.2.4):** DADO que `dar_de_baja_unidad` responde `ok`, CUANDO el admin da de baja la #3, ENTONCES responde 200 y `GET /api/admin/productos/:id` ya no la trae en `unidades`, pero sí en `bajas`. Con `en_reserva`, responde 409 con el mensaje que nombra la reserva.
+- **CA-21.6 (CA-2.2.5):** DADO un producto con dos fotos, CUANDO el admin pide subir una tercera, ENTONCES responde 409 «Cada producto tiene como máximo dos fotos. Quita una para agregar otra.» y no pide URL firmada.
+- **CA-21.7 (CA-2.2.7):** DADO la Tascam DR-40, CUANDO el admin cambia su nombre, descripción, categoría o nivel, o la serie de su #2, ENTONCES responde 200, se actualizó solo esa fila, y no se tocaron `assets.id` ni `reserva_items`.
+- **CA-21.8 (CA-2.2.6, API):** DADO un estudiante con sesión, CUANDO pide cualquier ruta de `/api/admin/productos`, `/api/admin/unidades` o `/api/admin/categorias`, ENTONCES responde 403 con «No tienes acceso al panel de la bodega.».
+- **CA-21.9 (BD, CA-2.2.4, CA-2.2.5, CA-2.2.6, CA-2.2.7, CA-2.2.8):** DADO Supabase, dentro de una transacción con `rollback`:
+  - `crear_producto` con 4 unidades deja #1 a #4 `disponible`, con un `slug` único;
+  - una tercera foto en `product_images` falla;
+  - `dar_de_baja_unidad` de una unidad con una reserva aprobada futura responde `en_reserva`, y de una con solo reservas pasadas, `ok`. Esta última deja la fila con `status = 'baja'`, fuera de `v_unidades_estudiante` y con sus `reserva_items` intactos;
+  - cambiar la serie no cambia el `asset_id` de sus reservas;
+  - con el rol `authenticated` y el correo de un estudiante en `request.jwt.claims`, insertar o actualizar en `products` o `assets` falla (S54), y no se pueden ejecutar las funciones.
+- **CA-21.10 (dominio):** DADO `validarProducto`, `validarUnidad` y `resumenUnidades`, CUANDO se prueban con los casos de las reglas, ENTONCES dan los mensajes y textos exactos.
+- **CA-21.11 (pantallas):** DADO los wireframes de `docs/specs/21-productos-unidades/wireframes/`, CUANDO se capturan sus estados a 390 px (y «Catálogo», «Nuevo producto» y «Producto» también a 1280 px), ENTONCES la estructura, el orden y los textos coinciden. Además: la barra del panel cabe en dos filas a 320 px en Solicitudes, Catálogo y Cuentas, no hay desplazamiento horizontal, y en inglés ningún texto queda en español.
+- **CA-21.12 (de punta a punta):** DADO la app con Supabase, CUANDO el admin crea «Zoom H6» con 4 unidades y una foto, ENTONCES el estudiante lo ve en la pestaña Audio de su catálogo con la foto y las unidades #1 a #4. Después del recorrido, el producto de prueba se borra.
+
+### Verificación
+
+| Criterio | Cómo se comprueba |
+| --- | --- |
+| CA-21.1 a CA-21.8 | Tests en `test/admin-catalogo.test.js`, con un doble de Supabase (tablas, `rpc` y `storage`) |
+| CA-21.10 | Tests en `test/dominio/productos.test.js` |
+| CA-21.9 | La migración se aplica con la CLI de Supabase (`apply_migration` declina en VS Code); después, `supabase/verificaciones/009_catalogo_admin.sql` con `execute_sql`, y la salida copiada en la spec |
+| CA-21.11 | Capturas con `npm run captura` y `--simular`, en `docs/specs/21-productos-unidades/capturas/`, una por wireframe, más la barra a 320 px |
+| CA-21.12 | Recorrido manual con la cuenta de admin y una de estudiante del equipo, con capturas, y borrado del producto de prueba al terminar |
+| Todos | `npm test` en verde |
+
+### Fuera de alcance
+
+Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
+
+- Dar de baja un producto entero.
+- Crear productos por cantidad y cambiar sus existencias (DD-09).
+- Kits (HU-2.3), espacios (HU-2.4), importar el Excel (HU-2.7) y la búsqueda (HU-4.10).
+- Avisar de las reservas aprobadas afectadas cuando una unidad pasa a `dañado` o `extraviado`.
+- Usar el nivel para impedir reservas (S55).
+
+### Archivos
+
+`supabase/migrations/009_catalogo_admin.sql` · `supabase/verificaciones/009_catalogo_admin.sql` · `src/dominio/productos.js` · `src/routes/adminCatalogo.js` · `src/app.js` · `test/admin-catalogo.test.js` · `test/dominio/productos.test.js` · `client/src/pantallas/Comunes.jsx` (`BarraPanel`) · `client/src/pantallas/admin/` (`CatalogoAdmin.jsx`, `FormularioProducto.jsx`, `Producto.jsx`, `Unidad.jsx`, `BajaUnidad.jsx`) · `client/src/rutas.js` · `client/src/navegacion.js` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
 
 ## HU-2.3 · Mantener kits
 Lista: Backlog
