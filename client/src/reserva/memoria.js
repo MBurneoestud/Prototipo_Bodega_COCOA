@@ -27,3 +27,9 @@ export function recordarEnviada(reserva) {
 }
 
 export const tomarEnviada = () => enviada;
+
+// Al cerrar la sesión (Spec 18) no queda nada de la sesión anterior en memoria.
+export function olvidarMemoria() {
+  ultima = null;
+  enviada = null;
+}

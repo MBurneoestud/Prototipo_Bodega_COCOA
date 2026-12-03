@@ -356,13 +356,13 @@ export function Catalogo() {
     if (destino !== null) window.scrollTo({ top: destino });
   }
 
-  if (!rango) return <BarraSuperior misReservas />;
+  if (!rango) return <BarraSuperior misReservas salir />;
 
   const lista = catalogo?.pestanas?.[activa] ?? [];
 
   return (
     <>
-      <BarraSuperior misReservas />
+      <BarraSuperior misReservas salir />
       <main
         ref={mainRef}
         className={

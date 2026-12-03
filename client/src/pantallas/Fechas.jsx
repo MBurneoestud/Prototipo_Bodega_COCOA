@@ -143,7 +143,7 @@ export function Fechas() {
 
   return (
     <>
-      <BarraSuperior misReservas />
+      <BarraSuperior misReservas salir />
       <main className="contenido contenido--angosto">
         <h1 className="titulo-pantalla">{texto("fechas.titulo")}</h1>
         <p className="subtitulo">

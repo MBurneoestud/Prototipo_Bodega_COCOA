@@ -29,7 +29,7 @@ export function Privacidad({ alContinuar }) {
 
   return (
     <>
-      <BarraSuperior />
+      <BarraSuperior salir />
       <main className="contenido contenido--angosto">
         <h1 className="titulo-pantalla">{texto("privacidad.titulo")}</h1>
         {error && <MensajeError>{error}</MensajeError>}

@@ -47,7 +47,7 @@ export function Enviada() {
   if (!reserva) {
     return (
       <>
-        <BarraSuperior misReservas />
+        <BarraSuperior misReservas salir />
         <main className="contenido">
           <MensajeCarga>{texto("sesion.cargando")}</MensajeCarga>
         </main>
@@ -57,7 +57,7 @@ export function Enviada() {
 
   return (
     <>
-      <BarraSuperior misReservas />
+      <BarraSuperior misReservas salir />
       <main className="contenido contenido--angosto">
         <h1 className="titulo-pantalla">{texto("enviada.titulo")}</h1>
         <p className="mensaje-pendiente" role="status">

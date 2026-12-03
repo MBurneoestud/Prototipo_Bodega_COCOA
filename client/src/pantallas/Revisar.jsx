@@ -105,7 +105,7 @@ export function Revisar() {
   if (destino) {
     return (
       <>
-        <BarraSuperior misReservas />
+        <BarraSuperior misReservas salir />
         <main className="contenido">
           <MensajeCarga>{texto("sesion.cargando")}</MensajeCarga>
         </main>
@@ -115,7 +115,7 @@ export function Revisar() {
 
   return (
     <>
-      <BarraSuperior misReservas />
+      <BarraSuperior misReservas salir />
       <main className="contenido contenido--angosto">
         <h1 className="titulo-pantalla">{texto("revisar.titulo")}</h1>
         {error && <MensajeError>{error}</MensajeError>}

@@ -68,3 +68,12 @@ export function guardarCarrito(items, almacen = almacenPorDefecto()) {
 export function vaciarCarrito(almacen = almacenPorDefecto()) {
   escribir({ items: [] }, almacen);
 }
+
+// Quita todo lo guardado (fechas y carrito) al cerrar la sesión (Spec 18).
+export function borrarReserva(almacen = almacenPorDefecto()) {
+  try {
+    almacen?.removeItem(CLAVE);
+  } catch {
+    // Sin localStorage disponible: no hay nada que borrar.
+  }
+}

@@ -95,7 +95,7 @@ export function MisReservas() {
 
   return (
     <>
-      <BarraSuperior misReservas activa />
+      <BarraSuperior misReservas activa salir />
       <main className="contenido contenido--angosto">
         <h1 className="titulo-pantalla">{texto("misReservas.titulo")}</h1>
         {exito && <MensajeExito>{exito}</MensajeExito>}

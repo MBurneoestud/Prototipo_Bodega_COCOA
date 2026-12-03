@@ -6,7 +6,7 @@ import { BarraSuperior } from "./Comunes.jsx";
 export function SinAcceso() {
   return (
     <>
-      <BarraSuperior misReservas />
+      <BarraSuperior misReservas salir />
       <main className="contenido contenido--angosto">
         <h1 className="titulo-pantalla">{texto("sinAcceso.titulo")}</h1>
         <p className="subtitulo">{texto("sinAcceso.texto")}</p>
