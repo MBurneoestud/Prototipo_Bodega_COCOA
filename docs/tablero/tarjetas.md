@@ -966,7 +966,7 @@ Se vio en la URL pública el 2 dic 2026:
 `client/src/App.css` · y, solo si hace falta una clase contenedora para la grilla o el ancho de 1200 px: `client/src/pantallas/Catalogo.jsx`, `Solicitudes.jsx` y `Cuentas.jsx`
 
 ## Spec 17 · Fijar las fechas y las categorías arriba del catálogo
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-2.8 · Fechas y categorías fijas al bajar por el catálogo (backlog de E2, CA-2.8.1 a CA-2.8.4). **Reglas:** DD-12; DD-11 (grilla y ancho del catálogo); DD-02 (solo variables de `tokens.css`); AGENTS.md («CSS plano, sin librerías»). **Fuente:** demo del 2 dic, pedido D5.
 - **Objetivo:** que el estudiante pueda bajar por el catálogo y cambiar de categoría sin volver a subir: el bloque «Tus fechas» y la fila de pestañas se quedan pegados arriba de la pantalla, en el celular y en la computadora.
@@ -1014,7 +1014,7 @@ Lista: Por hacer
 `client/src/pantallas/Catalogo.jsx` · `client/src/App.css` · `client/src/catalogo/desplazamiento.js` · `test/cliente/desplazamiento.test.js`
 
 ## Spec 18 · Cerrar sesión
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-1.5 · Cerrar sesión (backlog de E1, CA-1.5.1 a CA-1.5.4). **Reglas:** RN-01; S61 (decisión del equipo: enlace «Salir»); DD-15 (lugar y forma del enlace); DD-10 (barra del panel); RN-42 (español e inglés). **Origen:** al preparar la demo del 2 dic, una sesión iniciada no dejaba volver a «Entra a la bodega» sin borrar los datos del navegador.
 - **Objetivo:** que el estudiante y el admin puedan cerrar su sesión desde la barra superior, y que al salir no quede en ese navegador nada de la sesión anterior (ni la sesión ni las fechas ni el carrito), para que otra persona pueda entrar con su cuenta.
