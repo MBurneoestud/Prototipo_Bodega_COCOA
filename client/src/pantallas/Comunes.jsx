@@ -1,3 +1,4 @@
+import { createContext, useContext } from "react";
 import { texto } from "../textos/index.js";
 import { alHacerClic } from "../navegacion.js";
 import { fechaCorta } from "../formato.js";
@@ -77,27 +78,50 @@ export function MensajeCarga({ children }) {
   );
 }
 
+// Acción de cerrar la sesión (Spec 18). App.jsx la provee para que las barras
+// la usen sin que cada pantalla la pase a mano.
+export const ContextoSalir = createContext(() => {});
+
+// «Salir» (DD-15): un botón con el aspecto de los enlaces de la barra, porque
+// es una acción y no lleva a otra página. Va siempre último en la barra.
+function BotonSalir() {
+  const salir = useContext(ContextoSalir);
+  return (
+    <button className="barra__salir" type="button" onClick={salir}>
+      {texto("barra.salir")}
+    </button>
+  );
+}
+
 // Barra negra con el logo reducido. «Mis reservas» solo para el estudiante
 // que ya puede usar el catálogo. `activa`: en «Mis reservas» el enlace va en
-// negrita y subrayado, como los del panel (DD-10; Spec 12).
-export function BarraSuperior({ misReservas = false, activa = false }) {
+// negrita y subrayado, como los del panel (DD-10; Spec 12). `salir`: con
+// sesión iniciada, «Salir» al final de la barra (DD-15; Spec 18).
+export function BarraSuperior({
+  misReservas = false,
+  activa = false,
+  salir = false,
+}) {
   return (
     <header className="barra-superior">
       <p className="barra-superior__nombre">{texto("barra.logo")}</p>
-      {misReservas && (
-        <nav>
-          <a
-            className={
-              activa
-                ? "barra-superior__enlace barra-superior__enlace--activo"
-                : "barra-superior__enlace"
-            }
-            href="/mis-reservas"
-            aria-current={activa ? "page" : undefined}
-            onClick={alHacerClic}
-          >
-            {texto("barra.misReservas")}
-          </a>
+      {(misReservas || salir) && (
+        <nav className="barra-superior__enlaces">
+          {misReservas && (
+            <a
+              className={
+                activa
+                  ? "barra-superior__enlace barra-superior__enlace--activo"
+                  : "barra-superior__enlace"
+              }
+              href="/mis-reservas"
+              aria-current={activa ? "page" : undefined}
+              onClick={alHacerClic}
+            >
+              {texto("barra.misReservas")}
+            </a>
+          )}
+          {salir && <BotonSalir />}
         </nav>
       )}
     </header>
@@ -106,7 +130,8 @@ export function BarraSuperior({ misReservas = false, activa = false }) {
 
 // Barra del panel de la bodega (DD-10): logo y los enlaces «Solicitudes» y
 // «Cuentas», con el activo en negrita y subrayado. En escritorio, además,
-// «Panel de la bodega» y la fecha de hoy en Ecuador.
+// «Panel de la bodega» y la fecha de hoy en Ecuador. «Salir» va al final:
+// después de «Cuentas» en el celular y de la fecha en escritorio (DD-15).
 export function BarraPanel({ activa }) {
   const enlaces = [
     {
@@ -138,6 +163,7 @@ export function BarraPanel({ activa }) {
         ))}
       </nav>
       <p className="barra-panel__fecha">{fechaCorta(new Date())}</p>
+      <BotonSalir />
     </header>
   );
 }

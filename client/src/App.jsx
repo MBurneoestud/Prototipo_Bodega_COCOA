@@ -8,7 +8,13 @@ import {
   guardarAvisoPrivacidad,
   pedirSesion,
 } from "./sesion/api.js";
-import { BarraSuperior, MensajeCarga } from "./pantallas/Comunes.jsx";
+import { salir } from "./sesion/salir.js";
+import { olvidarMemoria } from "./reserva/memoria.js";
+import {
+  BarraSuperior,
+  ContextoSalir,
+  MensajeCarga,
+} from "./pantallas/Comunes.jsx";
 import { Entrar } from "./pantallas/Entrar.jsx";
 import { Privacidad } from "./pantallas/Privacidad.jsx";
 import { SinAcceso } from "./pantallas/Provisionales.jsx";
@@ -110,6 +116,24 @@ export default function App() {
     navegar(destino);
   }, []);
 
+  // «Salir» (Spec 18): borra lo guardado y la sesión de este navegador, y va a
+  // /entrar reemplazando la entrada del historial, para que «atrás» no vuelva
+  // a una pantalla con sesión. Sin confirmación ni mensaje de éxito (DD-15).
+  const alSalir = useCallback(async () => {
+    const { destino } = await salir({
+      auth: supabase.auth,
+      almacen:
+        typeof window.localStorage === "undefined"
+          ? undefined
+          : window.localStorage,
+    });
+    olvidarMemoria();
+    setMensajeEntrada(null);
+    setAvisoCuentas(null);
+    setSesion(null);
+    navegar(destino, { reemplazar: true });
+  }, []);
+
   const volverACuentas = useCallback((mensaje) => {
     setAvisoCuentas(mensaje);
     navegar("/admin/cuentas");
@@ -148,48 +172,56 @@ export default function App() {
     );
   }
 
-  switch (resultado.pantalla) {
-    case "entrar":
-      return <Entrar mensajeInicial={mensajeEntrada} alEntrar={alEntrar} />;
-    case "privacidad":
-      return <Privacidad alContinuar={alContinuarAviso} />;
-    case "fechas":
-      return <Fechas />;
-    case "catalogo":
-      return <Catalogo />;
-    case "revisar":
-      return <Revisar />;
-    case "enviada":
-      return <Enviada />;
-    case "misReservas":
-      return <MisReservas />;
-    case "solicitudes":
-      return <Solicitudes />;
-    case "cuentas":
-      return <Cuentas aviso={avisoCuentas} alLeerAviso={leerAvisoCuentas} />;
-    case "bloquear":
-      return (
-        <Bloquear
-          key={resultado.id}
-          id={resultado.id}
-          alTerminar={volverACuentas}
-        />
-      );
-    case "baja":
-      return (
-        <ConfirmarBaja
-          key={resultado.id}
-          id={resultado.id}
-          alTerminar={volverACuentas}
-        />
-      );
-    case "crearClave":
-      return <CrearClave alGuardar={alEntrar} />;
-    case "recuperar":
-      return <Recuperar />;
-    case "nuevaClave":
-      return <NuevaClave alGuardar={alEntrar} />;
-    default:
-      return <SinAcceso />;
+  return (
+    <ContextoSalir.Provider value={alSalir}>
+      {elegirPantalla()}
+    </ContextoSalir.Provider>
+  );
+
+  function elegirPantalla() {
+    switch (resultado.pantalla) {
+      case "entrar":
+        return <Entrar mensajeInicial={mensajeEntrada} alEntrar={alEntrar} />;
+      case "privacidad":
+        return <Privacidad alContinuar={alContinuarAviso} />;
+      case "fechas":
+        return <Fechas />;
+      case "catalogo":
+        return <Catalogo />;
+      case "revisar":
+        return <Revisar />;
+      case "enviada":
+        return <Enviada />;
+      case "misReservas":
+        return <MisReservas />;
+      case "solicitudes":
+        return <Solicitudes />;
+      case "cuentas":
+        return <Cuentas aviso={avisoCuentas} alLeerAviso={leerAvisoCuentas} />;
+      case "bloquear":
+        return (
+          <Bloquear
+            key={resultado.id}
+            id={resultado.id}
+            alTerminar={volverACuentas}
+          />
+        );
+      case "baja":
+        return (
+          <ConfirmarBaja
+            key={resultado.id}
+            id={resultado.id}
+            alTerminar={volverACuentas}
+          />
+        );
+      case "crearClave":
+        return <CrearClave alGuardar={alEntrar} />;
+      case "recuperar":
+        return <Recuperar />;
+      case "nuevaClave":
+        return <NuevaClave alGuardar={alEntrar} />;
+      default:
+        return <SinAcceso />;
+    }
   }
 }
