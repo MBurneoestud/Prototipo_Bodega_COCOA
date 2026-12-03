@@ -6,6 +6,7 @@ export default {
 
   "barra.logo": "COCOA · USFQ",
   "barra.misReservas": "Mis reservas",
+  "barra.salir": "Salir",
 
   "sesion.cargando": "Cargando tu sesión…",
 
