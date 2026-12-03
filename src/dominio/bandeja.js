@@ -4,6 +4,7 @@
 
 const { etiquetaItem } = require("./reservas");
 const { hoyEnEcuador } = require("./cuentas");
+const { partesEcuador } = require("./solicitud");
 
 // Etiqueta de respaldo si el ítem ya no está en el catálogo (Spec 09).
 const RESPALDO = {
@@ -220,7 +221,313 @@ function detallesConflicto(conflictos) {
   return detalles;
 }
 
+// ------------------------------------------------------------ Spec 20
+// Modificar los ítems de una reserva (HU-4.2; RN-19, S27, S36, S38).
+
+// Texto de un evento de estado (S27), por estado nuevo.
+const TEXTO_ESTADO = {
+  aprobada: "La aprobó.",
+  rechazada: "La rechazó.",
+  retirada: "La marcó como retirada.",
+  devuelta: "La marcó como devuelta.",
+  "no retirada": "La marcó como no retirada.",
+  cancelada: "La canceló.",
+};
+
+// Nombres del catálogo ({ productos, unidades, kits, espacios }) en mapas.
+function mapasDeNombres({ productos, unidades, kits, espacios } = {}) {
+  const porId = (filas) => new Map((filas ?? []).map((f) => [f.id, f]));
+  return {
+    producto: porId(productos),
+    unidad: porId(unidades),
+    kit: porId(kits),
+    espacio: porId(espacios),
+  };
+}
+
+// Etiqueta de un ítem { tipo, id, cantidad } (de `cambios` o de una lista
+// pedida), con los mapas de mapasDeNombres.
+function etiquetaRecurso(item, mapas) {
+  if (item.tipo === "unidad") {
+    const u = mapas.unidad.get(item.id);
+    const p = u && mapas.producto.get(u.product_id);
+    return p
+      ? etiquetaItem({ tipo: "unidad", nombre: p.name, numero: u.unit_number })
+      : RESPALDO.unidad;
+  }
+  if (item.tipo === "cantidad") {
+    const p = mapas.producto.get(item.id);
+    return p
+      ? etiquetaItem({
+          tipo: "cantidad",
+          nombre: p.name,
+          cantidad: item.cantidad,
+        })
+      : RESPALDO.cantidad;
+  }
+  if (item.tipo === "kit") return mapas.kit.get(item.id)?.name ?? RESPALDO.kit;
+  return mapas.espacio.get(item.id)?.name ?? RESPALDO.espacio;
+}
+
+// Frases de una modificación: primero lo que cambió (la cantidad de un
+// producto, u otra unidad del mismo producto), después lo quitado y lo agregado.
+function frasesModificacion({ quitados, agregados } = {}, mapas) {
+  const quitar = [...(quitados ?? [])];
+  const agregar = [...(agregados ?? [])];
+  const cambios = [];
+
+  for (const q of quitar.filter((i) => i.tipo === "cantidad")) {
+    const j = agregar.findIndex((a) => a.tipo === "cantidad" && a.id === q.id);
+    if (j === -1) continue;
+    const [a] = agregar.splice(j, 1);
+    quitar.splice(quitar.indexOf(q), 1);
+    const p = mapas.producto.get(q.id);
+    cambios.push(
+      `Cambió ${p?.name ?? RESPALDO.cantidad} de ${q.cantidad} a ${a.cantidad}.`,
+    );
+  }
+
+  for (const q of quitar.filter((i) => i.tipo === "unidad")) {
+    const uq = mapas.unidad.get(q.id);
+    if (!uq) continue;
+    const j = agregar.findIndex(
+      (a) =>
+        a.tipo === "unidad" &&
+        mapas.unidad.get(a.id)?.product_id === uq.product_id,
+    );
+    if (j === -1) continue;
+    const ua = mapas.unidad.get(agregar.splice(j, 1)[0].id);
+    quitar.splice(quitar.indexOf(q), 1);
+    cambios.push(
+      `Cambió ${etiquetaRecurso(q, mapas)} por la #${ua.unit_number}.`,
+    );
+  }
+
+  return [
+    ...cambios,
+    ...quitar.map((i) => `Quitó ${etiquetaRecurso(i, mapas)}.`),
+    ...agregar.map((i) => `Agregó ${etiquetaRecurso(i, mapas)}.`),
+  ];
+}
+
+// Texto de una línea de «Cambios» (CA-4.2.5). `etiquetas`: los nombres del
+// catálogo ({ productos, unidades, kits, espacios }), como en etiquetasDeItems.
+function describirEvento(evento, etiquetas) {
+  if (evento.cambios) {
+    const frases = frasesModificacion(
+      evento.cambios,
+      mapasDeNombres(etiquetas),
+    );
+    return frases.length > 0 ? frases.join(" ") : "Modificó la reserva.";
+  }
+  if (evento.estado_anterior == null) return "Envió la solicitud.";
+  return TEXTO_ESTADO[evento.estado_nuevo] ?? evento.estado_nuevo;
+}
+
+// { por, en } de la última modificación (evento con `cambios`), o null.
+// `por` es el nombre que la API ya le puso a cada evento.
+function ultimaModificacion(eventos) {
+  let ultima = null;
+  for (const e of eventos ?? []) {
+    if (!e.cambios) continue;
+    if (!ultima || Date.parse(e.hecho_en) > Date.parse(ultima.hecho_en)) {
+      ultima = e;
+    }
+  }
+  return ultima
+    ? { por: ultima.por ?? null, en: new Date(ultima.hecho_en).toISOString() }
+    : null;
+}
+
+// «jue 3 dic · 11:00 – 15:00»; con las dos fechas si son días distintos (S36).
+function rangoEcuador(inicio, fin) {
+  const a = partesEcuador(inicio);
+  const b = partesEcuador(fin);
+  const desde = `${a.corta} · ${a.hora}`;
+  return a.fecha === b.fecha
+    ? `${desde} – ${b.hora}`
+    : `${desde} – ${b.corta} · ${b.hora}`;
+}
+
+// Filas `conflicto` de modificar_reserva ({ tipo, id, reserva_id,
+// estudiante_nombre, reserva_inicio, reserva_fin }) unidas al ítem pedido
+// ({ tipo, id, cantidad }) y a su etiqueta. Las filas sin ítem se descartan.
+function unirConflictosModificacion(filas, items, etiquetas) {
+  const indice = new Map(
+    items.map((item, i) => [`${item.tipo}-${item.id}`, i]),
+  );
+  return (filas ?? [])
+    .filter((f) => indice.has(`${f.tipo}-${f.id}`))
+    .map((f) => ({
+      clave: `${f.tipo}-${f.id}`,
+      tipo: f.tipo,
+      etiqueta: etiquetas[indice.get(`${f.tipo}-${f.id}`)],
+      estudiante:
+        f.reserva_id == null ? null : primerNombre(f.estudiante_nombre),
+      inicio: f.reserva_inicio ?? null,
+      fin: f.reserva_fin ?? null,
+    }));
+}
+
+const PIDE_OTRO = {
+  unidad: "Elige otra unidad.",
+  kit: "Elige otro kit.",
+  espacio: "Elige otro espacio.",
+  cantidad: "Elige una cantidad menor.",
+};
+
+// «la Grabadora … #2 choca con la reserva de Diego (jue 3 dic · 11:00 – 15:00).»
+function choqueModificacion(c, articulo = "") {
+  if (!c.estudiante) return `no hay ${c.etiqueta} en la bodega.`;
+  const rango = c.inicio && c.fin ? ` (${rangoEcuador(c.inicio, c.fin)})` : "";
+  return `${articulo}${c.etiqueta} choca con la reserva de ${c.estudiante}${rango}.`;
+}
+
+// 409 de PUT /:id/items (CA-4.2.2). Solo una unidad lleva artículo.
+function mensajeModificacion(c) {
+  const choque = choqueModificacion(c, c.tipo === "unidad" ? "la " : "");
+  return c.estudiante
+    ? `No se guardaron los cambios: ${choque} ${PIDE_OTRO[c.tipo]}`
+    : `No se guardaron los cambios: ${choque}`;
+}
+
+// `detalles` del 409: una entrada por ítem; si choca con varias, la primera.
+function detallesModificacion(conflictos) {
+  const detalles = {};
+  for (const c of conflictos) {
+    if (!(c.clave in detalles)) {
+      detalles[c.clave] = mayuscula(choqueModificacion(c));
+    }
+  }
+  return detalles;
+}
+
+// La fila de ocupación que empieza antes, de las que cumplen `cumple`.
+function primeraOcupacion(ocupacion, cumple) {
+  let primera = null;
+  for (const f of ocupacion ?? []) {
+    if (!cumple(f)) continue;
+    if (
+      !primera ||
+      Date.parse(f.reserva_inicio) < Date.parse(primera.reserva_inicio)
+    ) {
+      primera = f;
+    }
+  }
+  return primera;
+}
+
+// { quien, rango } de la reserva que ocupa algo, para el selector del admin.
+function quienOcupa(fila) {
+  if (!fila) return {};
+  const anotacion = { quien: primerNombre(fila.estudiante_nombre) };
+  if (fila.reserva_inicio && fila.reserva_fin) {
+    anotacion.rango = {
+      inicio: new Date(fila.reserva_inicio).toISOString(),
+      fin: new Date(fila.reserva_fin).toISOString(),
+    };
+  }
+  return anotacion;
+}
+
+// Pestañas del catálogo (armarCatalogo) con `quien` y `rango` en cada unidad,
+// kit o espacio «en uso» (Spec 20): de quién es la reserva que lo ocupa y su
+// rango. Si lo ocupan varias, la que empieza antes. No modifica la entrada.
+function anotarOcupacion(pestanas, ocupacion) {
+  const anotar = (entrada, cumple) =>
+    entrada.estado === "en uso"
+      ? { ...entrada, ...quienOcupa(primeraOcupacion(ocupacion, cumple)) }
+      : entrada;
+  const resultado = {};
+  for (const [pestana, lista] of Object.entries(pestanas)) {
+    resultado[pestana] = lista.map((entrada) => {
+      if (pestana === "kits") {
+        return anotar(
+          entrada,
+          (f) => f.tipo === "kit" && f.kit_id === entrada.id,
+        );
+      }
+      if (pestana === "espacios") {
+        return anotar(
+          entrada,
+          (f) => f.tipo === "espacio" && f.space_id === entrada.id,
+        );
+      }
+      if (entrada.tipo !== "unidad") return entrada;
+      return {
+        ...entrada,
+        unidades: entrada.unidades.map((u) =>
+          anotar(u, (f) => f.tipo === "unidad" && f.asset_id === u.id),
+        ),
+      };
+    });
+  }
+  return resultado;
+}
+
+// «KIT Sony PXW-Z90V #1» → { base: «KIT Sony PXW-Z90V», numero: 1 }.
+function partesKit(nombre) {
+  const m = /^(.*?)\s*#(\d+)$/.exec(nombre ?? "");
+  return m
+    ? { base: m[1], numero: Number(m[2]) }
+    : { base: nombre ?? null, numero: null };
+}
+
+// Ítems de una reserva (filas de reserva_items) para «Editar la reserva»:
+// { tipo, id, cantidad, etiqueta, productoId, grupo, numero }. `grupo` junta
+// las unidades de un producto, o los kits con el mismo nombre base.
+function itemsParaEditar(items, nombres) {
+  const mapas = mapasDeNombres(nombres);
+  const etiquetas = etiquetasDeItems(items, nombres ?? {});
+  return items.map((item, i) => {
+    const id = item[COLUMNA_ID[item.tipo]];
+    const base = {
+      tipo: item.tipo,
+      id,
+      cantidad: item.cantidad,
+      etiqueta: etiquetas[i],
+      productoId: null,
+      grupo: null,
+      numero: null,
+    };
+    if (item.tipo === "unidad") {
+      const u = mapas.unidad.get(id);
+      const p = u && mapas.producto.get(u.product_id);
+      if (p)
+        return {
+          ...base,
+          productoId: p.id,
+          grupo: p.name,
+          numero: u.unit_number,
+        };
+    }
+    if (item.tipo === "cantidad") {
+      const p = mapas.producto.get(id);
+      if (p) return { ...base, productoId: p.id, grupo: p.name };
+    }
+    if (item.tipo === "kit") {
+      const k = mapas.kit.get(id);
+      if (k) {
+        const { base: grupo, numero } = partesKit(k.name);
+        return { ...base, grupo, numero };
+      }
+    }
+    return base;
+  });
+}
+
 module.exports = {
+  anotarOcupacion,
+  itemsParaEditar,
+  RESPALDO,
+  describirEvento,
+  ultimaModificacion,
+  rangoEcuador,
+  etiquetaRecurso,
+  mapasDeNombres,
+  unirConflictosModificacion,
+  mensajeModificacion,
+  detallesModificacion,
   COLUMNA_ID,
   primerNombre,
   idValido,

@@ -386,3 +386,257 @@ describe("contarBandeja (Spec 19)", () => {
     });
   });
 });
+
+// ------------------------------------------------------------ Spec 20
+const {
+  describirEvento,
+  ultimaModificacion,
+  rangoEcuador,
+  unirConflictosModificacion,
+  mensajeModificacion,
+  detallesModificacion,
+} = require("../../src/dominio/bandeja");
+
+const NOMBRES = {
+  productos: [
+    { id: 30, name: "Grabadora portátil Tascam DR-05" },
+    { id: 31, name: "Tascam DR-40" },
+    { id: 5, name: "Avenger Steel Baby Stand" },
+  ],
+  unidades: [
+    { id: 301, product_id: 30, unit_number: 1 },
+    { id: 302, product_id: 30, unit_number: 2 },
+    { id: 314, product_id: 31, unit_number: 4 },
+  ],
+  kits: [{ id: 4, name: "KIT Sony PXW-Z90V #1" }],
+  espacios: [{ id: 2, name: "Estudio Podcast" }],
+};
+
+const evento = (anterior, nuevo, cambios = null) => ({
+  estado_anterior: anterior,
+  estado_nuevo: nuevo,
+  cambios,
+});
+
+describe("describirEvento (Spec 20, CA-20.7)", () => {
+  test("eventos de estado", () => {
+    const casos = [
+      [evento(null, "pendiente"), "Envió la solicitud."],
+      [evento("pendiente", "aprobada"), "La aprobó."],
+      [evento("pendiente", "rechazada"), "La rechazó."],
+      [evento("aprobada", "retirada"), "La marcó como retirada."],
+      [evento("retirada", "devuelta"), "La marcó como devuelta."],
+      [evento("aprobada", "no retirada"), "La marcó como no retirada."],
+      [evento("pendiente", "cancelada"), "La canceló."],
+    ];
+    for (const [e, texto] of casos) {
+      assert.equal(describirEvento(e, NOMBRES), texto);
+    }
+  });
+
+  test("cambiar una unidad por otra del mismo producto", () => {
+    const e = evento("pendiente", "pendiente", {
+      quitados: [{ tipo: "unidad", id: 301, cantidad: 1 }],
+      agregados: [{ tipo: "unidad", id: 302, cantidad: 1 }],
+    });
+    assert.equal(
+      describirEvento(e, NOMBRES),
+      "Cambió Grabadora portátil Tascam DR-05 #1 por la #2.",
+    );
+  });
+
+  test("agregar, quitar y cambiar la cantidad", () => {
+    const e = evento("aprobada", "aprobada", {
+      quitados: [
+        { tipo: "kit", id: 4, cantidad: 1 },
+        { tipo: "cantidad", id: 5, cantidad: 3 },
+      ],
+      agregados: [
+        { tipo: "unidad", id: 314, cantidad: 1 },
+        { tipo: "cantidad", id: 5, cantidad: 2 },
+      ],
+    });
+    assert.equal(
+      describirEvento(e, NOMBRES),
+      "Cambió Avenger Steel Baby Stand de 3 a 2. Quitó KIT Sony PXW-Z90V #1. " +
+        "Agregó Tascam DR-40 #4.",
+    );
+  });
+
+  test("unidades de productos distintos no se emparejan", () => {
+    const e = evento("pendiente", "pendiente", {
+      quitados: [{ tipo: "unidad", id: 301, cantidad: 1 }],
+      agregados: [{ tipo: "unidad", id: 314, cantidad: 1 }],
+    });
+    assert.equal(
+      describirEvento(e, NOMBRES),
+      "Quitó Grabadora portátil Tascam DR-05 #1. Agregó Tascam DR-40 #4.",
+    );
+  });
+
+  test("un ítem que ya no está en el catálogo usa la etiqueta de respaldo", () => {
+    const e = evento("pendiente", "pendiente", {
+      quitados: [{ tipo: "espacio", id: 99, cantidad: 1 }],
+      agregados: [{ tipo: "espacio", id: 2, cantidad: 1 }],
+    });
+    assert.equal(
+      describirEvento(e, NOMBRES),
+      "Quitó Espacio. Agregó Estudio Podcast.",
+    );
+  });
+});
+
+describe("ultimaModificacion (Spec 20, CA-20.7)", () => {
+  const cambios = { quitados: [], agregados: [] };
+  test("devuelve la modificación más reciente", () => {
+    const eventos = [
+      { ...evento(null, "pendiente"), por: "Bruno", hecho_en: "2026-12-02T19:00:00Z" },
+      { ...evento("pendiente", "pendiente", cambios), por: "Santiago", hecho_en: "2026-12-02T20:20:00Z" },
+      { ...evento("pendiente", "pendiente", cambios), por: "Lucía", hecho_en: "2026-12-02T19:30:00Z" },
+      { ...evento("pendiente", "aprobada"), por: "Lucía", hecho_en: "2026-12-02T21:00:00Z" },
+    ];
+    assert.deepEqual(ultimaModificacion(eventos), {
+      por: "Santiago",
+      en: "2026-12-02T20:20:00.000Z",
+    });
+  });
+
+  test("sin modificaciones, null", () => {
+    assert.equal(ultimaModificacion([evento(null, "pendiente")]), null);
+    assert.equal(ultimaModificacion([]), null);
+    assert.equal(ultimaModificacion(undefined), null);
+  });
+});
+
+describe("rangoEcuador (Spec 20, S36)", () => {
+  test("mismo día: la fecha una vez, en hora de Ecuador", () => {
+    assert.equal(
+      rangoEcuador("2026-12-03T16:00:00Z", "2026-12-03T20:00:00Z"),
+      "jue 3 dic · 11:00 – 15:00",
+    );
+  });
+  test("varios días", () => {
+    assert.equal(
+      rangoEcuador("2026-12-03T16:00:00Z", "2026-12-04T18:00:00Z"),
+      "jue 3 dic · 11:00 – vie 4 dic · 13:00",
+    );
+  });
+});
+
+describe("mensaje del 409 de modificar (Spec 20, CA-20.2)", () => {
+  const items = [
+    { tipo: "unidad", id: 302, cantidad: 1 },
+    { tipo: "cantidad", id: 5, cantidad: 30 },
+  ];
+  const etiquetas = ["Grabadora portátil Tascam DR-05 #2", "30 × Avenger Steel Baby Stand"];
+  const filas = [
+    {
+      tipo: "unidad",
+      id: 302,
+      reserva_id: 7,
+      estudiante_nombre: "Diego Andrade",
+      reserva_inicio: "2026-12-03T16:00:00Z",
+      reserva_fin: "2026-12-03T20:00:00Z",
+    },
+    { tipo: "cantidad", id: 5, reserva_id: null, estudiante_nombre: null },
+    { tipo: "unidad", id: 999, reserva_id: 8, estudiante_nombre: "Ana" },
+  ];
+
+  test("une las filas a los ítems pedidos y arma el mensaje con el rango", () => {
+    const conflictos = unirConflictosModificacion(filas, items, etiquetas);
+    assert.equal(conflictos.length, 2);
+    assert.equal(
+      mensajeModificacion(conflictos[0]),
+      "No se guardaron los cambios: la Grabadora portátil Tascam DR-05 #2 choca " +
+        "con la reserva de Diego (jue 3 dic · 11:00 – 15:00). Elige otra unidad.",
+    );
+    assert.equal(
+      mensajeModificacion(conflictos[1]),
+      "No se guardaron los cambios: no hay 30 × Avenger Steel Baby Stand en la bodega.",
+    );
+    assert.deepEqual(detallesModificacion(conflictos), {
+      "unidad-302":
+        "Grabadora portátil Tascam DR-05 #2 choca con la reserva de Diego (jue 3 dic · 11:00 – 15:00).",
+      "cantidad-5": "No hay 30 × Avenger Steel Baby Stand en la bodega.",
+    });
+  });
+
+  test("kits, espacios y cantidades piden otra cosa", () => {
+    const base = {
+      estudiante: "Ana",
+      inicio: "2026-12-03T16:00:00Z",
+      fin: "2026-12-03T20:00:00Z",
+    };
+    assert.match(
+      mensajeModificacion({ ...base, tipo: "kit", etiqueta: "KIT A" }),
+      /: KIT A choca .*\. Elige otro kit\.$/,
+    );
+    assert.match(
+      mensajeModificacion({ ...base, tipo: "espacio", etiqueta: "Estudio" }),
+      /Elige otro espacio\.$/,
+    );
+    assert.match(
+      mensajeModificacion({ ...base, tipo: "cantidad", etiqueta: "3 × X" }),
+      /: 3 × X choca .*\. Elige una cantidad menor\.$/,
+    );
+  });
+});
+
+const { anotarOcupacion, itemsParaEditar } = require("../../src/dominio/bandeja");
+
+describe("anotarOcupacion (Spec 20)", () => {
+  test("agrega quien y el rango de la primera reserva a lo que está en uso", () => {
+    const pestanas = {
+      audio: [
+        {
+          id: 30,
+          tipo: "unidad",
+          unidades: [
+            { id: 301, etiqueta: "#1", estado: "en uso" },
+            { id: 302, etiqueta: "#2", estado: "disponible" },
+          ],
+        },
+        { id: 5, tipo: "cantidad", libres: 3 },
+      ],
+      kits: [{ id: 4, estado: "en uso" }],
+      espacios: [{ id: 2, estado: "mantenimiento" }],
+    };
+    const ocupacion = [
+      { tipo: "unidad", asset_id: 301, estudiante_nombre: "Carla Mena", reserva_inicio: "2026-12-03T15:00:00Z", reserva_fin: "2026-12-03T17:00:00Z" },
+      { tipo: "unidad", asset_id: 301, estudiante_nombre: "Ana Pérez", reserva_inicio: "2026-12-03T13:30:00Z", reserva_fin: "2026-12-03T14:30:00Z" },
+      { tipo: "kit", kit_id: 4, estudiante_nombre: "Diego", reserva_inicio: "2026-12-03T13:30:00Z", reserva_fin: "2026-12-03T14:30:00Z" },
+    ];
+    const r = anotarOcupacion(pestanas, ocupacion);
+    assert.deepEqual(r.audio[0].unidades[0], {
+      id: 301,
+      etiqueta: "#1",
+      estado: "en uso",
+      quien: "Ana",
+      rango: { inicio: "2026-12-03T13:30:00.000Z", fin: "2026-12-03T14:30:00.000Z" },
+    });
+    assert.deepEqual(r.audio[0].unidades[1], { id: 302, etiqueta: "#2", estado: "disponible" });
+    assert.equal(r.kits[0].quien, "Diego");
+    assert.equal(r.espacios[0].quien, undefined);
+    // No modifica la entrada.
+    assert.equal(pestanas.audio[0].unidades[0].quien, undefined);
+  });
+});
+
+describe("itemsParaEditar (Spec 20)", () => {
+  test("cada ítem con su id, etiqueta y con qué agruparlo", () => {
+    const items = [
+      { tipo: "unidad", asset_id: 302, cantidad: 1 },
+      { tipo: "kit", kit_id: 4, cantidad: 1 },
+      { tipo: "cantidad", product_id: 5, cantidad: 2 },
+      { tipo: "espacio", space_id: 2, cantidad: 1 },
+      { tipo: "unidad", asset_id: 999, cantidad: 1 },
+    ];
+    assert.deepEqual(itemsParaEditar(items, NOMBRES), [
+      { tipo: "unidad", id: 302, cantidad: 1, etiqueta: "Grabadora portátil Tascam DR-05 #2", productoId: 30, grupo: "Grabadora portátil Tascam DR-05", numero: 2 },
+      { tipo: "kit", id: 4, cantidad: 1, etiqueta: "KIT Sony PXW-Z90V #1", productoId: null, grupo: "KIT Sony PXW-Z90V", numero: 1 },
+      { tipo: "cantidad", id: 5, cantidad: 2, etiqueta: "2 × Avenger Steel Baby Stand", productoId: 5, grupo: "Avenger Steel Baby Stand", numero: null },
+      { tipo: "espacio", id: 2, cantidad: 1, etiqueta: "Estudio Podcast", productoId: null, grupo: null, numero: null },
+      { tipo: "unidad", id: 999, cantidad: 1, etiqueta: "Unidad", productoId: null, grupo: null, numero: null },
+    ]);
+  });
+});

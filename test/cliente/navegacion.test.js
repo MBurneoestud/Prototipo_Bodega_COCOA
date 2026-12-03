@@ -136,6 +136,29 @@ describe("resolverRuta", () => {
     });
   });
 
+  test("Spec 20: el admin edita una reserva y le agrega un ítem", () => {
+    assert.deepEqual(resolverRuta("/admin/solicitudes/41/editar", ADMIN), {
+      pantalla: "editarReserva",
+      id: "41",
+    });
+    assert.deepEqual(resolverRuta("/admin/solicitudes/41/agregar", ADMIN), {
+      pantalla: "agregarItem",
+      id: "41",
+    });
+    for (const ruta of [
+      "/admin/solicitudes/abc/editar",
+      "/admin/solicitudes/41/otra",
+      "/admin/solicitudes//editar",
+    ]) {
+      assert.deepEqual(resolverRuta(ruta, ADMIN), {
+        redirigir: "/admin/solicitudes",
+      });
+    }
+    assert.deepEqual(resolverRuta("/admin/solicitudes/41/editar", ESTUDIANTE), {
+      pantalla: "sinAcceso",
+    });
+  });
+
   test("Spec 06: un estudiante en bloquear o baja ve «sin acceso»", () => {
     const id = "11111111-1111-4111-8111-111111111111";
     for (const ruta of [

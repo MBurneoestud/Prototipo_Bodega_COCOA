@@ -1,0 +1,166 @@
+[
+  {
+    "url": "**/api/admin/reservas?estado=pendiente",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 1,
+        "hoy": 0,
+        "retiradas": 1,
+        "atrasadas": 0
+      },
+      "reservas": [
+        {
+          "id": 41,
+          "estado": "pendiente",
+          "inicio": "2026-12-03T14:00:00.000Z",
+          "fin": "2026-12-03T18:00:00.000Z",
+          "nota": "Para el corto de Cine II",
+          "vencida": false,
+          "atrasada": false,
+          "estudiante": {
+            "nombre": "Bruno Andrade",
+            "correo": "bruno.andrade@estud.usfq.edu.ec",
+            "semestre": 4
+          },
+          "items": [
+            {
+              "tipo": "unidad",
+              "etiqueta": "Grabadora portátil Tascam DR-05 #1",
+              "cantidad": 1
+            },
+            {
+              "tipo": "cantidad",
+              "etiqueta": "3 × Avenger Steel Baby Stand",
+              "cantidad": 3
+            }
+          ],
+          "modificada": null,
+          "conflictos": [
+            {
+              "etiqueta": "Grabadora portátil Tascam DR-05 #1",
+              "reservaId": 7,
+              "estudiante": "Ana"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=aprobada",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 1,
+        "hoy": 0,
+        "retiradas": 1,
+        "atrasadas": 0
+      },
+      "reservas": [
+        {
+          "id": 51,
+          "estado": "aprobada",
+          "inicio": "2026-12-03T13:30:00.000Z",
+          "fin": "2026-12-03T17:00:00.000Z",
+          "nota": null,
+          "vencida": false,
+          "atrasada": false,
+          "estudiante": {
+            "nombre": "Carla Mena",
+            "correo": "carla.mena@estud.usfq.edu.ec",
+            "semestre": 7
+          },
+          "items": [
+            {
+              "tipo": "unidad",
+              "etiqueta": "Grabadora portátil Tascam DR-05 #3",
+              "cantidad": 1
+            },
+            {
+              "tipo": "unidad",
+              "etiqueta": "Estudio Podcast",
+              "cantidad": 1
+            }
+          ],
+          "modificada": null
+        },
+        {
+          "id": 7,
+          "estado": "aprobada",
+          "inicio": "2026-12-03T18:00:00.000Z",
+          "fin": "2026-12-03T21:00:00.000Z",
+          "nota": null,
+          "vencida": false,
+          "atrasada": false,
+          "estudiante": {
+            "nombre": "Ana Pérez",
+            "correo": "ana.perez@estud.usfq.edu.ec",
+            "semestre": 5
+          },
+          "items": [
+            {
+              "tipo": "unidad",
+              "etiqueta": "Grabadora portátil Tascam DR-05 #1",
+              "cantidad": 1
+            }
+          ],
+          "modificada": null
+        }
+      ]
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=retirada",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 1,
+        "hoy": 0,
+        "retiradas": 1,
+        "atrasadas": 0
+      },
+      "reservas": [
+        {
+          "id": 60,
+          "estado": "retirada",
+          "inicio": "2026-12-02T14:00:00.000Z",
+          "fin": "2026-12-03T17:00:00.000Z",
+          "nota": null,
+          "vencida": false,
+          "atrasada": false,
+          "estudiante": {
+            "nombre": "Elena Ríos",
+            "correo": "elena.rios@estud.usfq.edu.ec",
+            "semestre": 3
+          },
+          "items": [
+            {
+              "tipo": "unidad",
+              "etiqueta": "Tascam DR-40 #6",
+              "cantidad": 1
+            }
+          ],
+          "modificada": null
+        }
+      ]
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=cancelada",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 1,
+        "hoy": 0,
+        "retiradas": 1,
+        "atrasadas": 0
+      },
+      "reservas": []
+    }
+  }
+]

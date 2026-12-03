@@ -3,6 +3,9 @@ import { texto, textoCon } from "../textos/index.js";
 import { actuarReserva, pedirBandeja } from "../sesion/api.js";
 import { tokenActual } from "../sesion/token.js";
 import { formatoMomento, formatoRango } from "../reserva/fechas.js";
+import { alHacerClic } from "../navegacion.js";
+import { olvidarEdicion } from "../reserva/memoria.js";
+import { textoModificada } from "../reserva/edicion.js";
 import {
   aplicarCambio,
   mensajeExito,
@@ -28,11 +31,15 @@ import {
 // Spec 19 (HU-4.9, DD-16): entre «Por retirar» y «Retiradas», «Canceladas»
 // (aprobadas que el estudiante canceló, hasta su inicio), solo si hay alguna,
 // sin acciones (S19).
+// Spec 20 (HU-4.2, DD-17): «Editar unidades» en las pendientes y en las
+// aprobadas, y «Modificada por…» debajo del rango y de la nota.
 // En el celular, tarjetas; en escritorio, una tabla por sección (DESIGN.md).
 
 const ESTADOS = ["pendiente", "aprobada", "retirada", "cancelada"];
 
-export function Solicitudes() {
+// `aviso`: el mensaje de éxito con el que se vuelve de «Editar la reserva»
+// (Spec 20); `alLeerAviso` lo borra para que no se repita.
+export function Solicitudes({ aviso = null, alLeerAviso } = {}) {
   // undefined = cargando; null = no se pudo cargar;
   // { contadores, pendientes, aprobadas, retiradas, canceladas } = respuestas
   // de la API.
@@ -40,7 +47,7 @@ export function Solicitudes() {
   const [errorCarga, setErrorCarga] = useState(null);
   // { id, accion } mientras se envía una acción (DD-05).
   const [enviando, setEnviando] = useState(null);
-  const [exito, setExito] = useState(null);
+  const [exito, setExito] = useState(aviso);
   const [error, setError] = useState(null);
 
   const cargar = useCallback(async () => {
@@ -75,6 +82,11 @@ export function Solicitudes() {
   useEffect(() => {
     cargar();
   }, [cargar]);
+
+  useEffect(() => {
+    if (aviso) alLeerAviso?.();
+    // Solo al montar: el aviso ya se copió en `exito`.
+  }, []);
 
   function actualizar() {
     setDatos(undefined);
@@ -253,6 +265,12 @@ function CanceladaEl({ reserva }) {
   );
 }
 
+// Spec 20 (S27): «Modificada por Santiago · mié 2 dic · 15:20», si se modificó.
+function Modificada({ reserva }) {
+  const linea = textoModificada(reserva.modificada);
+  return linea ? <p className="modificada-solicitud">{linea}</p> : null;
+}
+
 // La etiqueta de estado y, en una atrasada, «Atrasada» con icono y el par de
 // error, nunca solo color.
 function Etiquetas({ tipo, reserva }) {
@@ -339,64 +357,95 @@ function BotonAccion({
 const PRIMARIO = "boton boton--primario acciones-solicitud__aprobar";
 const ENLACE = "boton-enlace enlace acciones-solicitud__rechazar";
 
-// Pendiente: primario «Aprobar la de Bruno» (sin choque, RN-18) y enlace
-// «Rechazar». Aprobada: «Marcar retirada» y el enlace «No retirada».
-// Retirada: «Marcar devuelta» (una retirada no se marca no retirada, RN-16).
+// Spec 20 (DD-17): «Editar unidades» abre su propia pantalla, sin cambios
+// viejos de otra edición.
+function EditarUnidades({ reserva }) {
+  return (
+    <a
+      className="boton boton--secundario acciones-solicitud__editar"
+      href={`/admin/solicitudes/${reserva.id}/editar`}
+      onClick={(evento) => {
+        olvidarEdicion();
+        alHacerClic(evento);
+      }}
+    >
+      {texto("solicitudes.editar")}
+    </a>
+  );
+}
+
+// Pendiente: primario «Aprobar la de Bruno» (sin choque, RN-18), «Editar
+// unidades» y el enlace «Rechazar». Aprobada: «Marcar retirada», «Editar
+// unidades» y el enlace «No retirada». Retirada: «Marcar devuelta» (una
+// retirada no se marca no retirada, RN-16, ni se modifica, S38).
+// En el celular, el primario va solo en su fila, a todo el ancho, y debajo,
+// «Editar unidades» y el enlace (DD-17). En la tabla, todo en una fila.
 function Acciones({ tipo, reserva, ...envio }) {
   const marcando = texto("solicitudes.marcando");
+  let primario = null;
+  let enlace = null;
+  if (tipo === "pendiente") {
+    primario = sePuedeAprobar(reserva) && (
+      <BotonAccion
+        reserva={reserva}
+        accion="aprobar"
+        clase={PRIMARIO}
+        normal={textoAprobar(reserva)}
+        cargando={texto("solicitudes.aprobando")}
+        {...envio}
+      />
+    );
+    enlace = (
+      <BotonAccion
+        reserva={reserva}
+        accion="rechazar"
+        clase={ENLACE}
+        normal={texto("solicitudes.rechazar")}
+        cargando={texto("solicitudes.rechazando")}
+        {...envio}
+      />
+    );
+  } else if (tipo === "aprobada") {
+    primario = (
+      <BotonAccion
+        reserva={reserva}
+        accion="retirada"
+        clase={PRIMARIO}
+        normal={texto("solicitudes.marcarRetirada")}
+        cargando={marcando}
+        {...envio}
+      />
+    );
+    enlace = (
+      <BotonAccion
+        reserva={reserva}
+        accion="no-retirada"
+        clase={ENLACE}
+        normal={texto("solicitudes.noRetirada")}
+        cargando={marcando}
+        {...envio}
+      />
+    );
+  } else if (tipo === "retirada") {
+    primario = (
+      <BotonAccion
+        reserva={reserva}
+        accion="devuelta"
+        clase={PRIMARIO}
+        normal={texto("solicitudes.marcarDevuelta")}
+        cargando={marcando}
+        {...envio}
+      />
+    );
+  }
   return (
     <div className="acciones-solicitud">
-      {tipo === "pendiente" && (
-        <>
-          {sePuedeAprobar(reserva) && (
-            <BotonAccion
-              reserva={reserva}
-              accion="aprobar"
-              clase={PRIMARIO}
-              normal={textoAprobar(reserva)}
-              cargando={texto("solicitudes.aprobando")}
-              {...envio}
-            />
-          )}
-          <BotonAccion
-            reserva={reserva}
-            accion="rechazar"
-            clase={ENLACE}
-            normal={texto("solicitudes.rechazar")}
-            cargando={texto("solicitudes.rechazando")}
-            {...envio}
-          />
-        </>
-      )}
-      {tipo === "aprobada" && (
-        <>
-          <BotonAccion
-            reserva={reserva}
-            accion="retirada"
-            clase={PRIMARIO}
-            normal={texto("solicitudes.marcarRetirada")}
-            cargando={marcando}
-            {...envio}
-          />
-          <BotonAccion
-            reserva={reserva}
-            accion="no-retirada"
-            clase={ENLACE}
-            normal={texto("solicitudes.noRetirada")}
-            cargando={marcando}
-            {...envio}
-          />
-        </>
-      )}
-      {tipo === "retirada" && (
-        <BotonAccion
-          reserva={reserva}
-          accion="devuelta"
-          clase={PRIMARIO}
-          normal={texto("solicitudes.marcarDevuelta")}
-          cargando={marcando}
-          {...envio}
-        />
+      {primario}
+      {enlace && (
+        <div className="acciones-solicitud__fila">
+          <EditarUnidades reserva={reserva} />
+          {enlace}
+        </div>
       )}
     </div>
   );
@@ -437,6 +486,7 @@ function TarjetaSolicitud({ tipo, reserva, ...acciones }) {
           {textoCon("solicitudes.nota", { nota: reserva.nota })}
         </p>
       )}
+      <Modificada reserva={reserva} />
       {tipo === "pendiente" && <Choques reserva={reserva} />}
       {tipo !== "cancelada" && (
         <Acciones tipo={tipo} reserva={reserva} {...acciones} />
@@ -444,6 +494,14 @@ function TarjetaSolicitud({ tipo, reserva, ...acciones }) {
     </li>
   );
 }
+
+// En la tabla, el rango solo se parte en el guion: un rango de varios días
+// va en dos líneas (Spec 20).
+const rangoEnTabla = (reserva) =>
+  formatoRango(reserva.inicio, reserva.fin)
+    .split(" – ")
+    .map((parte) => parte.replace(/ /g, "\u00a0"))
+    .join(" – ");
 
 function TablaSolicitudes({ tipo, reservas, ...acciones }) {
   return (
@@ -482,7 +540,8 @@ function TablaSolicitudes({ tipo, reservas, ...acciones }) {
               {tipo === "pendiente" && <Choques reserva={reserva} />}
             </td>
             <td className="tabla-solicitudes__fechas">
-              {formatoRango(reserva.inicio, reserva.fin)}
+              {rangoEnTabla(reserva)}
+              <Modificada reserva={reserva} />
             </td>
             <td>
               <Etiquetas tipo={tipo} reserva={reserva} />

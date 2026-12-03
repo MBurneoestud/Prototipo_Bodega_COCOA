@@ -129,8 +129,37 @@ function crearSupabaseFalso({
   cambio = null,
   falla = null,
   tablas = tablasBase(),
+  modificar = null,
+  ocupacion = [],
 } = {}) {
   const llamadas = { rpc: [], tablas: [] };
+
+  // modificar_reserva (Spec 20): el resultado configurado o, si no hay,
+  // reemplaza los ítems de la reserva (con ids nuevos), como la función.
+  let siguienteItem = 900;
+  function modificarFalso({ p_reserva_id, p_items }) {
+    if (modificar) return { data: modificar, error: null };
+    const fila = tablas.reservas.find((r) => r.id === p_reserva_id);
+    if (!fila) return { data: { ok: false, motivo: "no_existe" }, error: null };
+    const columna = {
+      unidad: "asset_id",
+      cantidad: "product_id",
+      kit: "kit_id",
+      espacio: "space_id",
+    };
+    tablas.reserva_items = tablas.reserva_items
+      .filter((i) => i.reserva_id !== p_reserva_id)
+      .concat(
+        p_items.map((it) => ({
+          id: siguienteItem++,
+          reserva_id: p_reserva_id,
+          tipo: it.tipo,
+          [columna[it.tipo]]: it.id,
+          cantidad: it.cantidad,
+        })),
+      );
+    return { data: { ok: true }, error: null };
+  }
 
   function from(nombre) {
     assert.ok(nombre in tablas, `tabla inesperada: ${nombre}`);
@@ -189,6 +218,8 @@ function crearSupabaseFalso({
     if (nombre === "conflictos_reserva") {
       return { data: conflictos[args.p_reserva_id] ?? [], error: null };
     }
+    if (nombre === "modificar_reserva") return modificarFalso(args);
+    if (nombre === "ocupacion") return { data: ocupacion, error: null };
     assert.equal(nombre, "cambiar_estado_reserva");
     if (cambio) return { data: cambio, error: null };
     const fila = tablas.reservas.find((r) => r.id === args.p_reserva_id);
@@ -219,16 +250,18 @@ function crearSupabaseFalso({
   };
 }
 
-async function pedir(supabase, metodo, ruta, token = "token-admin") {
+async function pedir(supabase, metodo, ruta, token = "token-admin", cuerpo) {
   const app = crearApp({ supabase, reloj: () => AHORA });
   const servidor = app.listen(0);
   try {
     const { port } = servidor.address();
     const headers = {};
     if (token) headers.Authorization = `Bearer ${token}`;
+    if (cuerpo !== undefined) headers["Content-Type"] = "application/json";
     const r = await fetch(`http://127.0.0.1:${port}/api${ruta}`, {
       method: metodo,
       headers,
+      body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
     });
     return { status: r.status, cuerpo: await r.json() };
   } finally {
@@ -276,6 +309,7 @@ describe("GET /api/admin/reservas?estado=pendiente", () => {
         },
       ],
       conflictos: [],
+      modificada: null,
     });
     assert.deepEqual(r.cuerpo.reservas[1].items, [
       { tipo: "kit", etiqueta: "KIT Sony PXW-Z90V #1", cantidad: 1 },
@@ -978,5 +1012,468 @@ describe("solo el admin", () => {
       assert.equal(r.status, 401, ruta);
       assert.equal(r.cuerpo.error, MSG.sesion);
     }
+  });
+});
+
+// ------------------------------------------------------------ Spec 20
+// Modificar los ítems de una reserva (HU-4.2, CA-20.1 a CA-20.6).
+
+const MSG20 = {
+  sinItems: "La reserva necesita al menos un ítem.",
+  noExiste: "Ese ítem ya no está en el catálogo. Quítalo de tu reserva.",
+  repetido: "Cada unidad, kit o espacio va una sola vez en tu reserva.",
+  retirada:
+    "Solo se modifican las reservas pendientes o aprobadas. Esta está «Retirada».",
+  noRetirada:
+    "Solo se modifican las reservas pendientes o aprobadas. Esta está «No retirada».",
+  choqueDiego:
+    "No se guardaron los cambios: la Oculus quest #3 choca con la reserva de " +
+    "Diego (jue 3 dic · 11:00 – 15:00). Elige otra unidad.",
+  mantenimiento: "La Oculus quest #4 está en mantenimiento. Elige otra unidad.",
+};
+
+// Las tablas de la bandeja más el catálogo del estudiante (Spec 08), un admin
+// con perfil y una reserva de tres ítems.
+function tablasEdicion() {
+  const t = tablasBase();
+  t.perfiles.push({
+    id: "id-admin",
+    nombre: "Santiago",
+    correo: "santiago@usfq.edu.ec",
+    semestre: null,
+  });
+  t.products.push({ id: 31, name: "Tascam DR-40" });
+  t.v_catalogo_estudiante = [
+    { id: 18, name: "Oculus quest", description: null, grupo: "otros", tipo: "unidad", cantidad_total: null, image_url: null, image_url_2: null },
+    { id: 5, name: "Avenger Steel Baby Stand", description: null, grupo: "luces", tipo: "cantidad", cantidad_total: 10, image_url: null, image_url_2: null },
+    { id: 30, name: "Sony FS5", description: null, grupo: "camaras", tipo: "unidad", cantidad_total: null, image_url: null, image_url_2: null },
+    { id: 31, name: "Tascam DR-40", description: null, grupo: "audio", tipo: "unidad", cantidad_total: null, image_url: null, image_url_2: null },
+  ];
+  t.v_unidades_estudiante = [
+    { id: 182, product_id: 18, unit_number: 2, etiqueta: "#2", status: "disponible" },
+    { id: 183, product_id: 18, unit_number: 3, etiqueta: "#3", status: "disponible" },
+    { id: 184, product_id: 18, unit_number: 4, etiqueta: "#4", status: "mantenimiento" },
+    { id: 302, product_id: 30, unit_number: 2, etiqueta: "#2", status: "disponible" },
+    { id: 314, product_id: 31, unit_number: 4, etiqueta: "#4", status: "disponible" },
+  ];
+  t.v_kits = [{ id: 4, name: "KIT Sony PXW-Z90V #1", description: null, image_url: null, items: [] }];
+  t.spaces = [
+    { id: 2, name: "Estudio Podcast", description: null, status: "disponible", solo_profesores_admin: false },
+    { id: 3, name: "Sala de profesores", description: null, status: "disponible", solo_profesores_admin: true },
+  ];
+  t.reservas.push(
+    {
+      id: 44,
+      estudiante_id: "id-carla",
+      estado: "aprobada",
+      inicio: ec("2026-12-05T09:00"),
+      fin: ec("2026-12-05T12:00"),
+      nota: null,
+    },
+    {
+      id: 50,
+      estudiante_id: "id-ana",
+      estado: "devuelta",
+      inicio: ec("2026-11-20T09:00"),
+      fin: ec("2026-11-20T12:00"),
+      nota: null,
+    },
+  );
+  t.reserva_items.push(
+    { id: 441, reserva_id: 44, tipo: "unidad", asset_id: 302, cantidad: 1 },
+    { id: 442, reserva_id: 44, tipo: "cantidad", product_id: 5, cantidad: 2 },
+    { id: 443, reserva_id: 44, tipo: "espacio", space_id: 2, cantidad: 1 },
+    { id: 501, reserva_id: 50, tipo: "unidad", asset_id: 182, cantidad: 1 },
+  );
+  return t;
+}
+
+const guardar = (supabase, id, items, token = "token-admin") =>
+  pedir(supabase, "PUT", `/admin/reservas/${id}/items`, token, { items });
+
+const llamadasModificar = (supabase) =>
+  supabase.llamadas.rpc.filter((c) => c.nombre === "modificar_reserva");
+
+describe("PUT /api/admin/reservas/:id/items (Spec 20)", () => {
+  test("CA-20.1: cambiar la #2 que choca por la #3 libre guarda y quita el choque", async () => {
+    const supabase = crearSupabaseFalso({
+      tablas: tablasEdicion(),
+      conflictos: {
+        41: [{ item_id: 101, reserva_id: 7, estudiante_nombre: "Ana Pérez" }],
+      },
+    });
+    const items = [
+      { tipo: "unidad", id: 183 },
+      { tipo: "cantidad", id: 5, cantidad: 3 },
+    ];
+    const r = await guardar(supabase, 41, items);
+    assert.equal(r.status, 200);
+    assert.deepEqual(llamadasModificar(supabase).map((c) => c.args), [
+      {
+        p_reserva_id: 41,
+        p_items: [
+          { tipo: "unidad", id: 183, cantidad: 1 },
+          { tipo: "cantidad", id: 5, cantidad: 3 },
+        ],
+        p_por: "id-admin",
+      },
+    ]);
+    assert.equal(r.cuerpo.reserva.id, 41);
+    assert.equal(r.cuerpo.reserva.estado, "pendiente");
+    assert.deepEqual(
+      r.cuerpo.reserva.items.map((i) => i.etiqueta),
+      ["Oculus quest #3", "3 × Avenger Steel Baby Stand"],
+    );
+    // La bandeja ya no trae el choque: el ítem 101 ya no está en la reserva.
+    const b = await bandeja(supabase);
+    assert.deepEqual(b.cuerpo.reservas.find((x) => x.id === 41).conflictos, []);
+  });
+
+  test("CA-20.2: con conflicto responde 409 con la reserva de Diego en hora de Ecuador", async () => {
+    const supabase = crearSupabaseFalso({
+      tablas: tablasEdicion(),
+      modificar: {
+        ok: false,
+        motivo: "conflicto",
+        conflictos: [
+          {
+            item_id: 999,
+            reserva_id: 9,
+            estudiante_nombre: "Diego Salas",
+            tipo: "unidad",
+            id: 183,
+            reserva_inicio: "2026-12-03T16:00:00+00:00",
+            reserva_fin: "2026-12-03T20:00:00+00:00",
+          },
+        ],
+      },
+    });
+    const r = await guardar(supabase, 41, [
+      { tipo: "unidad", id: 183 },
+      { tipo: "cantidad", id: 5, cantidad: 3 },
+    ]);
+    assert.equal(r.status, 409);
+    assert.equal(r.cuerpo.error, MSG20.choqueDiego);
+    assert.deepEqual(r.cuerpo.detalles, {
+      "unidad-183":
+        "Oculus quest #3 choca con la reserva de Diego (jue 3 dic · 11:00 – 15:00).",
+    });
+  });
+
+  test("CA-20.3: quitar uno y agregar otro libre en una reserva de tres ítems", async () => {
+    const supabase = crearSupabaseFalso({ tablas: tablasEdicion() });
+    const r = await guardar(supabase, 44, [
+      { tipo: "unidad", id: 302 },
+      { tipo: "cantidad", id: 5, cantidad: 2 },
+      { tipo: "unidad", id: 314 },
+    ]);
+    assert.equal(r.status, 200);
+    assert.equal(llamadasModificar(supabase).length, 1);
+    assert.deepEqual(
+      r.cuerpo.reserva.items.map((i) => i.etiqueta),
+      ["Sony FS5 #2", "2 × Avenger Steel Baby Stand", "Tascam DR-40 #4"],
+    );
+    // Modificar no cambia el estado.
+    assert.equal(r.cuerpo.reserva.estado, "aprobada");
+  });
+
+  test("CA-20.3: una lista vacía responde 400 sin llamar a modificar_reserva", async () => {
+    const supabase = crearSupabaseFalso({ tablas: tablasEdicion() });
+    const r = await guardar(supabase, 44, []);
+    assert.equal(r.status, 400);
+    assert.equal(r.cuerpo.error, MSG20.sinItems);
+    assert.equal(llamadasModificar(supabase).length, 0);
+  });
+
+  test("CA-20.3: sin_items de la base de datos también responde 400", async () => {
+    const supabase = crearSupabaseFalso({
+      tablas: tablasEdicion(),
+      modificar: { ok: false, motivo: "sin_items" },
+    });
+    const r = await guardar(supabase, 44, [{ tipo: "unidad", id: 302 }]);
+    assert.equal(r.status, 400);
+    assert.equal(r.cuerpo.error, MSG20.sinItems);
+  });
+
+  test("CA-20.3: un ítem que no está en el catálogo o repetido responde 400", async () => {
+    const supabase = crearSupabaseFalso({ tablas: tablasEdicion() });
+    const fuera = await guardar(supabase, 44, [
+      { tipo: "unidad", id: 302 },
+      { tipo: "unidad", id: 9999 },
+    ]);
+    assert.equal(fuera.status, 400);
+    assert.equal(fuera.cuerpo.error, MSG20.noExiste);
+    assert.deepEqual(fuera.cuerpo.detalles, { "unidad-9999": MSG20.noExiste });
+
+    const repetido = await guardar(supabase, 44, [
+      { tipo: "unidad", id: 302 },
+      { tipo: "unidad", id: 302 },
+    ]);
+    assert.equal(repetido.status, 400);
+    assert.equal(repetido.cuerpo.error, MSG20.repetido);
+
+    const profesores = await guardar(supabase, 44, [{ tipo: "espacio", id: 3 }]);
+    assert.equal(profesores.status, 400);
+    assert.equal(
+      profesores.cuerpo.error,
+      "Ese espacio no se puede reservar desde tu cuenta.",
+    );
+
+    const forma = await guardar(supabase, 44, [{ tipo: "unidad", id: "a" }]);
+    assert.equal(forma.status, 400);
+
+    const sinLista = await pedir(supabase, "PUT", "/admin/reservas/44/items", "token-admin", {});
+    assert.equal(sinLista.status, 400);
+    assert.equal(llamadasModificar(supabase).length, 0);
+  });
+
+  test("una unidad en mantenimiento que se agrega responde 409", async () => {
+    const supabase = crearSupabaseFalso({ tablas: tablasEdicion() });
+    const r = await guardar(supabase, 41, [
+      { tipo: "unidad", id: 184 },
+      { tipo: "cantidad", id: 5, cantidad: 3 },
+    ]);
+    assert.equal(r.status, 409);
+    assert.equal(r.cuerpo.error, MSG20.mantenimiento);
+    assert.equal(llamadasModificar(supabase).length, 0);
+  });
+
+  test("un ítem que ya estaba en la reserva no se vuelve a revisar contra el catálogo", async () => {
+    const tablas = tablasEdicion();
+    // La #4 pasó a mantenimiento después de que se pidió.
+    tablas.reserva_items.push({ id: 444, reserva_id: 44, tipo: "unidad", asset_id: 184, cantidad: 1 });
+    const supabase = crearSupabaseFalso({ tablas });
+    const r = await guardar(supabase, 44, [
+      { tipo: "unidad", id: 302 },
+      { tipo: "unidad", id: 184 },
+    ]);
+    assert.equal(r.status, 200);
+  });
+
+  test("CA-20.4: una reserva retirada o no retirada responde 409 con su estado", async () => {
+    for (const [estado, mensaje] of [
+      ["retirada", MSG20.retirada],
+      ["no retirada", MSG20.noRetirada],
+    ]) {
+      const supabase = crearSupabaseFalso({
+        tablas: tablasEdicion(),
+        modificar: { ok: false, motivo: "estado", estado },
+      });
+      const r = await guardar(supabase, 44, [{ tipo: "unidad", id: 302 }]);
+      assert.equal(r.status, 409);
+      assert.equal(r.cuerpo.error, mensaje);
+    }
+  });
+
+  test("sin cambios responde 200 con la reserva", async () => {
+    const supabase = crearSupabaseFalso({
+      tablas: tablasEdicion(),
+      modificar: { ok: true, sin_cambios: true },
+    });
+    const r = await guardar(supabase, 44, [
+      { tipo: "unidad", id: 302 },
+      { tipo: "cantidad", id: 5, cantidad: 2 },
+      { tipo: "espacio", id: 2 },
+    ]);
+    assert.equal(r.status, 200);
+    assert.equal(r.cuerpo.reserva.id, 44);
+  });
+
+  test("no_existe o un id que no es entero responde 404", async () => {
+    const supabase = crearSupabaseFalso({ tablas: tablasEdicion() });
+    const r = await guardar(supabase, 999, [{ tipo: "unidad", id: 302 }]);
+    assert.equal(r.status, 404);
+    assert.equal(r.cuerpo.error, MSG.noExiste);
+    const abc = await guardar(supabase, "abc", [{ tipo: "unidad", id: 302 }]);
+    assert.equal(abc.status, 404);
+  });
+
+  test("NO DEBE enviar correos ni cambiar estado, fechas o nota", async () => {
+    const tablas = tablasEdicion();
+    const supabase = crearSupabaseFalso({ tablas });
+    const antes = { ...tablas.reservas.find((x) => x.id === 44) };
+    const r = await guardar(supabase, 44, [{ tipo: "unidad", id: 302 }]);
+    assert.equal(r.status, 200);
+    assert.deepEqual(tablas.reservas.find((x) => x.id === 44), antes);
+    assert.deepEqual(
+      supabase.llamadas.rpc.map((c) => c.nombre).filter((n) => n === "cambiar_estado_reserva"),
+      [],
+    );
+  });
+});
+
+describe("GET /api/admin/reservas/:id (Spec 20)", () => {
+  function conEventos() {
+    const t = tablasEdicion();
+    t.reserva_eventos = [
+      { id: 1, reserva_id: 7, estado_anterior: null, estado_nuevo: "pendiente", hecho_por: "id-ana", hecho_en: "2026-11-30T14:00:00+00:00", cambios: null },
+      { id: 2, reserva_id: 7, estado_anterior: "pendiente", estado_nuevo: "aprobada", hecho_por: "id-admin", hecho_en: "2026-11-30T16:00:00+00:00", cambios: null },
+      {
+        id: 3,
+        reserva_id: 7,
+        estado_anterior: "aprobada",
+        estado_nuevo: "aprobada",
+        hecho_por: "id-admin",
+        hecho_en: "2026-12-01T14:20:00+00:00",
+        cambios: {
+          quitados: [{ tipo: "unidad", id: 183, cantidad: 1 }],
+          agregados: [{ tipo: "unidad", id: 182, cantidad: 1 }],
+        },
+      },
+    ];
+    return t;
+  }
+
+  test("CA-20.5: los tres cambios, del más nuevo al más viejo, con quién y cuándo", async () => {
+    const supabase = crearSupabaseFalso({ tablas: conEventos() });
+    const r = await pedir(supabase, "GET", "/admin/reservas/7");
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.cuerpo.reserva.cambios, [
+      { en: "2026-12-01T14:20:00.000Z", por: "Santiago", texto: "Cambió Oculus quest #3 por la #2." },
+      { en: "2026-11-30T16:00:00.000Z", por: "Santiago", texto: "La aprobó." },
+      { en: "2026-11-30T14:00:00.000Z", por: "Ana Pérez", texto: "Envió la solicitud." },
+    ]);
+    assert.deepEqual(r.cuerpo.reserva.modificada, {
+      por: "Santiago",
+      en: "2026-12-01T14:20:00.000Z",
+    });
+    assert.equal(r.cuerpo.reserva.editable, true);
+    assert.equal(r.cuerpo.reserva.estudiante.nombre, "Ana Pérez");
+  });
+
+  test("CA-20.5: la bandeja trae modificada con el nombre del admin", async () => {
+    const supabase = crearSupabaseFalso({ tablas: conEventos() });
+    const r = await pedir(supabase, "GET", "/admin/reservas?estado=aprobada");
+    assert.equal(r.status, 200);
+    const siete = r.cuerpo.reservas.find((x) => x.id === 7);
+    assert.deepEqual(siete.modificada, {
+      por: "Santiago",
+      en: "2026-12-01T14:20:00.000Z",
+    });
+    assert.equal(r.cuerpo.reservas.find((x) => x.id === 44).modificada, null);
+  });
+
+  test("los ítems traen tipo, id, cantidad, etiqueta y con qué agruparlos", async () => {
+    const t = tablasEdicion();
+    t.reserva_items.push({ id: 445, reserva_id: 44, tipo: "kit", kit_id: 4, cantidad: 1 });
+    const supabase = crearSupabaseFalso({ tablas: t });
+    const r = await pedir(supabase, "GET", "/admin/reservas/44");
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.cuerpo.reserva.items, [
+      { tipo: "unidad", id: 302, cantidad: 1, etiqueta: "Sony FS5 #2", productoId: 30, grupo: "Sony FS5", numero: 2 },
+      { tipo: "cantidad", id: 5, cantidad: 2, etiqueta: "2 × Avenger Steel Baby Stand", productoId: 5, grupo: "Avenger Steel Baby Stand", numero: null },
+      { tipo: "espacio", id: 2, cantidad: 1, etiqueta: "Estudio Podcast", productoId: null, grupo: null, numero: null },
+      { tipo: "kit", id: 4, cantidad: 1, etiqueta: "KIT Sony PXW-Z90V #1", productoId: null, grupo: "KIT Sony PXW-Z90V", numero: 1 },
+    ]);
+  });
+
+  test("CA-20.4: una devuelta trae editable: false", async () => {
+    const supabase = crearSupabaseFalso({ tablas: tablasEdicion() });
+    const r = await pedir(supabase, "GET", "/admin/reservas/50");
+    assert.equal(r.status, 200);
+    assert.equal(r.cuerpo.reserva.editable, false);
+    assert.equal(r.cuerpo.reserva.estado, "devuelta");
+  });
+
+  test("una pendiente trae sus choques", async () => {
+    const supabase = crearSupabaseFalso({
+      tablas: tablasEdicion(),
+      conflictos: {
+        41: [{ item_id: 101, reserva_id: 7, estudiante_nombre: "Ana Pérez" }],
+      },
+    });
+    const r = await pedir(supabase, "GET", "/admin/reservas/41");
+    assert.deepEqual(r.cuerpo.reserva.conflictos, [
+      { etiqueta: "Oculus quest #2", reservaId: 7, estudiante: "Ana" },
+    ]);
+  });
+
+  test("una reserva que no existe o un id que no es entero responde 404", async () => {
+    const supabase = crearSupabaseFalso({ tablas: tablasEdicion() });
+    for (const ruta of ["/admin/reservas/999", "/admin/reservas/abc", "/admin/reservas/1.5"]) {
+      const r = await pedir(supabase, "GET", ruta);
+      assert.equal(r.status, 404, ruta);
+      assert.equal(r.cuerpo.error, MSG.noExiste);
+    }
+  });
+});
+
+describe("GET /api/admin/reservas/:id/catalogo (Spec 20)", () => {
+  test("el catálogo del rango de la reserva, sin chocar consigo misma y con quién ocupa", async () => {
+    const supabase = crearSupabaseFalso({
+      tablas: tablasEdicion(),
+      ocupacion: [
+        {
+          tipo: "unidad",
+          asset_id: 182,
+          reserva_id: 7,
+          reserva_inicio: "2026-12-03T18:00:00+00:00",
+          reserva_fin: "2026-12-03T20:00:00+00:00",
+          estudiante_nombre: "Ana Pérez",
+        },
+        {
+          tipo: "espacio",
+          space_id: 2,
+          reserva_id: 8,
+          reserva_inicio: "2026-12-03T13:30:00+00:00",
+          reserva_fin: "2026-12-03T17:00:00+00:00",
+          estudiante_nombre: "Carla Mena",
+        },
+        { tipo: "cantidad", product_id: 5, cantidad: 4, reserva_id: 8, estudiante_nombre: "Carla Mena" },
+      ],
+    });
+    const r = await pedir(supabase, "GET", "/admin/reservas/41/catalogo");
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.cuerpo.rango, {
+      inicio: "2026-12-03T14:00:00.000Z",
+      fin: "2026-12-03T18:00:00.000Z",
+    });
+    assert.deepEqual(
+      supabase.llamadas.rpc.filter((c) => c.nombre === "ocupacion").map((c) => c.args),
+      [{ p_inicio: "2026-12-03T14:00:00.000Z", p_fin: "2026-12-03T18:00:00.000Z", p_excluir: 41 }],
+    );
+    const oculus = r.cuerpo.pestanas.otros.find((p) => p.id === 18);
+    assert.deepEqual(oculus.unidades, [
+      {
+        id: 182,
+        etiqueta: "#2",
+        estado: "en uso",
+        quien: "Ana",
+        rango: { inicio: "2026-12-03T18:00:00.000Z", fin: "2026-12-03T20:00:00.000Z" },
+      },
+      { id: 183, etiqueta: "#3", estado: "disponible" },
+      { id: 184, etiqueta: "#4", estado: "mantenimiento" },
+    ]);
+    const estudio = r.cuerpo.pestanas.espacios.find((e) => e.id === 2);
+    assert.equal(estudio.quien, "Carla");
+    assert.equal(r.cuerpo.pestanas.luces.find((p) => p.id === 5).libres, 6);
+  });
+
+  test("no valida que el rango sea futuro: una reserva vencida también trae catálogo", async () => {
+    const supabase = crearSupabaseFalso({ tablas: tablasEdicion() });
+    const r = await pedir(supabase, "GET", "/admin/reservas/50/catalogo");
+    assert.equal(r.status, 200);
+  });
+
+  test("una reserva que no existe responde 404", async () => {
+    const supabase = crearSupabaseFalso({ tablas: tablasEdicion() });
+    const r = await pedir(supabase, "GET", "/admin/reservas/999/catalogo");
+    assert.equal(r.status, 404);
+  });
+});
+
+describe("solo el admin modifica (Spec 20, CA-20.6)", () => {
+  test("un estudiante recibe 403 en el detalle, el catálogo y el PUT", async () => {
+    const supabase = crearSupabaseFalso({ tablas: tablasEdicion() });
+    for (const [metodo, ruta, cuerpo] of [
+      ["GET", "/admin/reservas/41", undefined],
+      ["GET", "/admin/reservas/41/catalogo", undefined],
+      ["PUT", "/admin/reservas/41/items", { items: [{ tipo: "unidad", id: 183 }] }],
+    ]) {
+      const r = await pedir(supabase, metodo, ruta, "token-ana", cuerpo);
+      assert.equal(r.status, 403, ruta);
+      assert.equal(r.cuerpo.error, MSG.admin);
+    }
+    assert.equal(llamadasModificar(supabase).length, 0);
   });
 });

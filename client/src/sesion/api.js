@@ -108,3 +108,17 @@ export const cancelarReserva = (token, id) =>
   pedir(`/api/reservas/${encodeURIComponent(id)}/cancelar`, token, {
     method: "POST",
   });
+
+// Modificar una reserva (Spec 20): la reserva con sus cambios, lo libre en su
+// rango y la lista completa de ítems.
+export const pedirReservaAdmin = (token, id) =>
+  pedir(`/api/admin/reservas/${encodeURIComponent(id)}`, token);
+
+export const pedirCatalogoReserva = (token, id) =>
+  pedir(`/api/admin/reservas/${encodeURIComponent(id)}/catalogo`, token);
+
+export const guardarItemsReserva = (token, id, items) =>
+  pedir(`/api/admin/reservas/${encodeURIComponent(id)}/items`, token, {
+    method: "PUT",
+    cuerpo: { items },
+  });

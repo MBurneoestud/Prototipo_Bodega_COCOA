@@ -13,6 +13,9 @@ const SOLICITUDES = "/admin/solicitudes";
 // /admin/cuentas/<id>/bloquear y /admin/cuentas/<id>/baja (Spec 06).
 const ACCION_CUENTA = /^\/admin\/cuentas\/([^/]+)\/(bloquear|baja)$/;
 
+// /admin/solicitudes/<id>/editar y /admin/solicitudes/<id>/agregar (Spec 20).
+const EDITAR_RESERVA = /^\/admin\/solicitudes\/([1-9]\d*)\/(editar|agregar)$/;
+
 export function resolverRuta(ruta, sesion) {
   // El enlace de la invitación (Spec 04) abre esta pantalla con o sin sesión:
   // ella misma decide si el enlace sirve.
@@ -29,6 +32,13 @@ export function resolverRuta(ruta, sesion) {
   if (sesion.rol === "admin") {
     if (ruta === SOLICITUDES) return { pantalla: "solicitudes" };
     if (ruta === "/admin/cuentas") return { pantalla: "cuentas" };
+    const edicion = EDITAR_RESERVA.exec(ruta);
+    if (edicion) {
+      return {
+        pantalla: edicion[2] === "editar" ? "editarReserva" : "agregarItem",
+        id: edicion[1],
+      };
+    }
     const accion = ACCION_CUENTA.exec(ruta);
     if (accion) {
       try {

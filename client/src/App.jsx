@@ -19,6 +19,8 @@ import { Entrar } from "./pantallas/Entrar.jsx";
 import { Privacidad } from "./pantallas/Privacidad.jsx";
 import { SinAcceso } from "./pantallas/Provisionales.jsx";
 import { Solicitudes } from "./pantallas/Solicitudes.jsx";
+import { EditarReserva } from "./pantallas/EditarReserva.jsx";
+import { AgregarItem } from "./pantallas/AgregarItem.jsx";
 import { Fechas } from "./pantallas/Fechas.jsx";
 import { Catalogo } from "./pantallas/Catalogo.jsx";
 import { Revisar } from "./pantallas/Revisar.jsx";
@@ -67,6 +69,8 @@ export default function App() {
   const [mensajeEntrada, setMensajeEntrada] = useState(null);
   // Mensaje de éxito con el que se vuelve a «Cuentas» (Spec 06).
   const [avisoCuentas, setAvisoCuentas] = useState(null);
+  // Mensaje de éxito con el que se vuelve a «Solicitudes» (Spec 20).
+  const [avisoSolicitudes, setAvisoSolicitudes] = useState(null);
 
   // Si una llamada a la API corta la sesión (401, cuenta bloqueada o dada de
   // baja), se cierra la de Supabase y se vuelve a /entrar con el mensaje de la
@@ -130,6 +134,7 @@ export default function App() {
     olvidarMemoria();
     setMensajeEntrada(null);
     setAvisoCuentas(null);
+    setAvisoSolicitudes(null);
     setSesion(null);
     navegar(destino, { reemplazar: true });
   }, []);
@@ -139,6 +144,15 @@ export default function App() {
     navegar("/admin/cuentas");
   }, []);
   const leerAvisoCuentas = useCallback(() => setAvisoCuentas(null), []);
+
+  const volverASolicitudes = useCallback((mensaje) => {
+    setAvisoSolicitudes(mensaje);
+    navegar("/admin/solicitudes");
+  }, []);
+  const leerAvisoSolicitudes = useCallback(
+    () => setAvisoSolicitudes(null),
+    [],
+  );
 
   const alContinuarAviso = useCallback(async () => {
     try {
@@ -195,7 +209,22 @@ export default function App() {
       case "misReservas":
         return <MisReservas />;
       case "solicitudes":
-        return <Solicitudes />;
+        return (
+          <Solicitudes
+            aviso={avisoSolicitudes}
+            alLeerAviso={leerAvisoSolicitudes}
+          />
+        );
+      case "editarReserva":
+        return (
+          <EditarReserva
+            key={resultado.id}
+            id={resultado.id}
+            alGuardar={volverASolicitudes}
+          />
+        );
+      case "agregarItem":
+        return <AgregarItem key={resultado.id} id={resultado.id} />;
       case "cuentas":
         return <Cuentas aviso={avisoCuentas} alLeerAviso={leerAvisoCuentas} />;
       case "bloquear":

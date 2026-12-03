@@ -28,8 +28,26 @@ export function recordarEnviada(reserva) {
 
 export const tomarEnviada = () => enviada;
 
+// «Editar la reserva» (Spec 20): la reserva, su catálogo y el borrador sin
+// guardar, para ir a «Agregar un ítem» y volver sin perder los cambios. Solo
+// en memoria, nunca en localStorage; «Cancelar» y «Guardar» lo descartan.
+let edicion = null;
+
+export function recordarEdicion(datos) {
+  edicion = datos;
+}
+
+// La edición guardada de esa reserva, o null.
+export const tomarEdicion = (reservaId) =>
+  edicion && edicion.borrador?.reservaId === reservaId ? edicion : null;
+
+export function olvidarEdicion() {
+  edicion = null;
+}
+
 // Al cerrar la sesión (Spec 18) no queda nada de la sesión anterior en memoria.
 export function olvidarMemoria() {
   ultima = null;
   enviada = null;
+  edicion = null;
 }
