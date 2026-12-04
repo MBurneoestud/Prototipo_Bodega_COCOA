@@ -159,6 +159,34 @@ describe("resolverRuta", () => {
     });
   });
 
+  test("Spec 21: las pantallas del catálogo del panel", () => {
+    const casos = {
+      "/admin/catalogo": { pantalla: "catalogoAdmin" },
+      "/admin/catalogo/nuevo": { pantalla: "nuevoProducto" },
+      "/admin/catalogo/26": { pantalla: "producto", id: "26" },
+      "/admin/catalogo/26/editar": { pantalla: "editarProducto", id: "26" },
+      "/admin/unidades/263": { pantalla: "unidad", id: "263" },
+      "/admin/unidades/263/baja": { pantalla: "bajaUnidad", id: "263" },
+    };
+    for (const [ruta, esperado] of Object.entries(casos)) {
+      assert.deepEqual(resolverRuta(ruta, ADMIN), esperado, ruta);
+      assert.deepEqual(
+        resolverRuta(ruta, ESTUDIANTE),
+        { pantalla: "sinAcceso" },
+        ruta,
+      );
+    }
+    for (const ruta of [
+      "/admin/catalogo/0",
+      "/admin/catalogo/x/editar",
+      "/admin/unidades/2/x",
+    ]) {
+      assert.deepEqual(resolverRuta(ruta, ADMIN), {
+        redirigir: "/admin/solicitudes",
+      });
+    }
+  });
+
   test("Spec 06: un estudiante en bloquear o baja ve «sin acceso»", () => {
     const id = "11111111-1111-4111-8111-111111111111";
     for (const ruta of [

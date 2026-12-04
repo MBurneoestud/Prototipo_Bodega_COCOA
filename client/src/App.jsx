@@ -32,6 +32,11 @@ import { Recuperar } from "./pantallas/Recuperar.jsx";
 import { NuevaClave } from "./pantallas/NuevaClave.jsx";
 import { Bloquear } from "./pantallas/Bloquear.jsx";
 import { ConfirmarBaja } from "./pantallas/ConfirmarBaja.jsx";
+import { CatalogoAdmin } from "./pantallas/admin/CatalogoAdmin.jsx";
+import { FormularioProducto } from "./pantallas/admin/FormularioProducto.jsx";
+import { Producto } from "./pantallas/admin/Producto.jsx";
+import { Unidad } from "./pantallas/admin/Unidad.jsx";
+import { BajaUnidad } from "./pantallas/admin/BajaUnidad.jsx";
 import "./App.css";
 
 // Comprueba que la API responde (Spec 01). Devuelve el mensaje de error o null.
@@ -71,6 +76,8 @@ export default function App() {
   const [avisoCuentas, setAvisoCuentas] = useState(null);
   // Mensaje de éxito con el que se vuelve a «Solicitudes» (Spec 20).
   const [avisoSolicitudes, setAvisoSolicitudes] = useState(null);
+  // Mensajes ({ exito, error }) con los que se llega a un producto (Spec 21).
+  const [avisoProducto, setAvisoProducto] = useState(null);
 
   // Si una llamada a la API corta la sesión (401, cuenta bloqueada o dada de
   // baja), se cierra la de Supabase y se vuelve a /entrar con el mensaje de la
@@ -135,6 +142,7 @@ export default function App() {
     setMensajeEntrada(null);
     setAvisoCuentas(null);
     setAvisoSolicitudes(null);
+    setAvisoProducto(null);
     setSesion(null);
     navegar(destino, { reemplazar: true });
   }, []);
@@ -149,10 +157,13 @@ export default function App() {
     setAvisoSolicitudes(mensaje);
     navegar("/admin/solicitudes");
   }, []);
-  const leerAvisoSolicitudes = useCallback(
-    () => setAvisoSolicitudes(null),
-    [],
-  );
+  const leerAvisoSolicitudes = useCallback(() => setAvisoSolicitudes(null), []);
+
+  const irAProducto = useCallback((ruta, aviso) => {
+    setAvisoProducto(aviso);
+    navegar(ruta);
+  }, []);
+  const leerAvisoProducto = useCallback(() => setAvisoProducto(null), []);
 
   const alContinuarAviso = useCallback(async () => {
     try {
@@ -241,6 +252,43 @@ export default function App() {
             key={resultado.id}
             id={resultado.id}
             alTerminar={volverACuentas}
+          />
+        );
+      case "catalogoAdmin":
+        return <CatalogoAdmin />;
+      case "nuevoProducto":
+        return <FormularioProducto key="nuevo" alTerminar={irAProducto} />;
+      case "editarProducto":
+        return (
+          <FormularioProducto
+            key={`editar-${resultado.id}`}
+            id={resultado.id}
+            alTerminar={irAProducto}
+          />
+        );
+      case "producto":
+        return (
+          <Producto
+            key={resultado.id}
+            id={resultado.id}
+            aviso={avisoProducto}
+            alLeerAviso={leerAvisoProducto}
+          />
+        );
+      case "unidad":
+        return (
+          <Unidad
+            key={resultado.id}
+            id={resultado.id}
+            alTerminar={irAProducto}
+          />
+        );
+      case "bajaUnidad":
+        return (
+          <BajaUnidad
+            key={resultado.id}
+            id={resultado.id}
+            alTerminar={irAProducto}
           />
         );
       case "crearClave":

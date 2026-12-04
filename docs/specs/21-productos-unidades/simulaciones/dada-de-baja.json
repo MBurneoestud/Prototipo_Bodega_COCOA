@@ -1,0 +1,88 @@
+[
+  {
+    "url": "**/api/admin/unidades/103",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "id": 103,
+      "numero": 3,
+      "serie": "17X7738",
+      "estado": "mantenimiento",
+      "producto": {
+        "id": 10,
+        "nombre": "Grabadora portátil Tascam DR-05"
+      },
+      "reservas": {
+        "total": 6,
+        "pendiente": 0,
+        "aprobada": 0,
+        "retirada": 0,
+        "pasadas": 6
+      }
+    }
+  },
+  {
+    "url": "**/api/admin/unidades/103/baja",
+    "metodo": "POST",
+    "status": 200,
+    "cuerpo": {
+      "ok": true,
+      "numero": 3
+    }
+  },
+  {
+    "url": "**/api/admin/productos/10",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "id": 10,
+      "nombre": "Grabadora portátil Tascam DR-05",
+      "nombreEn": null,
+      "descripcion": "Grabadora estéreo portátil con micrófonos omnidireccionales.",
+      "descripcionEn": null,
+      "categoriaId": 5,
+      "categoria": "Grabadoras y Mezcladoras",
+      "grupo": "audio",
+      "nivel": 2,
+      "tipo": "unidad",
+      "cantidad": 0,
+      "fotos": [
+        {
+          "id": 1,
+          "url": "https://rgpfrliyodnpnurmxztu.supabase.co/storage/v1/object/public/catalogo/106102.jpg"
+        },
+        {
+          "id": 2,
+          "url": "https://rgpfrliyodnpnurmxztu.supabase.co/storage/v1/object/public/catalogo/305345.jpg"
+        }
+      ],
+      "unidades": [
+        {
+          "id": 101,
+          "numero": 1,
+          "serie": "17X4913",
+          "estado": "disponible",
+          "enUsoPor": null
+        },
+        {
+          "id": 102,
+          "numero": 2,
+          "serie": "0674786",
+          "estado": "disponible",
+          "enUsoPor": "Elena"
+        },
+        {
+          "id": 104,
+          "numero": 4,
+          "serie": "18A0021",
+          "estado": "disponible",
+          "enUsoPor": null
+        }
+      ],
+      "bajas": [
+        3
+      ],
+      "siguienteNumero": 5
+    }
+  }
+]

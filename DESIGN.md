@@ -240,7 +240,11 @@ La misma estructura que en el celular, adaptada al ancho (DD-11). Ninguna pantal
 
 ### Admin (panel de la bodega)
 
-- Barra superior negra con el logo en negativo, «Panel de la bodega» y la fecha, y los enlaces «Solicitudes» y «Cuentas», con el activo en negrita y subrayado. En el celular, solo el logo reducido y los dos enlaces (DD-10). Al final, «Salir»: después de «Cuentas» en el celular y después de la fecha en la computadora (DD-15).
+- Barra superior negra con el logo en negativo, «Panel de la bodega» y la fecha, y los enlaces «Solicitudes», «Catálogo» y «Cuentas», con el activo en negrita y subrayado (DD-10, DD-18). En el celular, en dos filas: arriba, el logo reducido y «Salir» a la derecha; abajo, los tres enlaces, para que quepa desde 320 px. En la computadora, una fila, con «Salir» después de la fecha (DD-15).
+- **Catálogo** (`/admin/catalogo`, DD-18): el título «Catálogo», el primario «Nuevo producto» y las pestañas Cámaras, Audio, Luces y Otros (DD-08). En el celular, cada producto es una tarjeta que se toca entera: miniatura (o «Sin foto», DD-07), nombre, categoría, «3 unidades · 1 en mantenimiento» y, si tiene, la etiqueta «Nivel 2». Desde 1024 px, una tabla con foto, producto, categoría, nivel, unidades y «Ver producto». Un producto por cantidad dice «Por cantidad · 18» (DD-09).
+- **Producto** (`/admin/catalogo/:id`): «← Catálogo», las fotos, el nombre, «Categoría · Pestaña», el nivel («Sin nivel» si no tiene), la descripción y el secundario «Editar producto». Después, «Unidades (3)»: cada una con «#2», «Serie …» o «Sin número de serie», su estado (Disponible, En uso con «retirada por Ana», En mantenimiento, Dañada, Extraviada) y el enlace «Editar». Las dadas de baja no aparecen: debajo, «Dadas de baja: #4». Al final, «Agregar unidad», con la serie (opcional) y el secundario «Agregar la unidad #4»; la recién agregada lleva un borde de 2 px. Desde 1024 px, los datos en una columna de 400 px a la izquierda y las unidades en tabla a la derecha.
+- **Formulario de producto** («Nuevo producto» y «Editar …»): una columna de 480 px, como Cuentas. Nombre, nombre en inglés (opcional), descripción y descripción en inglés, categoría (debajo, en qué pestaña aparece), nivel («Sin nivel» o 1 a 3), «Fotos» (hasta dos, JPG o PNG, cada una con «Quitar») y, solo al crear, «Número de unidades» (1 a 50). Primario «Crear producto» o «Guardar cambios» y secundario «Cancelar». Al crear: «Creaste Tascam DR-40 con 3 unidades. Ya se ve en la pestaña Audio.».
+- **Unidad** (`/admin/unidades/:id`): «← Producto», el título «Tascam DR-40 #2», la serie y el estado como opciones (Disponible, En mantenimiento, Dañada, Extraviada; nunca «En uso», RN-27), «Guardar cambios» y, al final, el enlace «Dar de baja la unidad», que se confirma en otra pantalla como la baja de una cuenta. Si está en una reserva pendiente o aprobada, la baja no se hace: «La #3 está en la reserva de Ana del jue 3 dic. Cámbiala en esa reserva antes de darla de baja.».
 - **Contadores** en píldoras: Pendientes, Hoy, Retiradas, Atrasadas.
 - **Tabla de solicitudes:** estudiante (con semestre e incidencias), ítems, fechas y estado. Los **conflictos se marcan** en la fila con icono y texto («FS5 #2 choca con la reserva de Ana») (S35).
 - Acciones: primario «Aprobar la de Ana», secundario «Editar unidades», enlace «Rechazar».
@@ -273,7 +277,8 @@ Las pantallas del panel también se centran (DD-11):
 
 - **Solicitudes:** centrada en un ancho máximo de 1200 px. De 768 a 1023 px, las tarjetas van en una **grilla de 2 columnas**. Desde 1024 px, la tabla, dentro de ese ancho.
 - **Cuentas:** centrada en un ancho máximo de 1200 px. Desde 1024 px, el formulario «Nueva cuenta de estudiante» va en una **columna de 320 px a la izquierda** y la tabla de estudiantes a su derecha.
-- **Bloquear y Confirmar baja:** ancho máximo de 480 px, centrados a cualquier ancho, como los formularios del estudiante.
+- **Catálogo y Producto:** centrados en un ancho máximo de 1200 px (DD-18).
+- **Bloquear, Confirmar baja, formulario de producto, Unidad y su baja:** ancho máximo de 480 px, centrados a cualquier ancho, como los formularios del estudiante.
 
 ## Datos y textos
 

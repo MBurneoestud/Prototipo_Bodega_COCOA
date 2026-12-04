@@ -1,0 +1,55 @@
+[
+  {
+    "url": "**/api/admin/productos/10",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "id": 10,
+      "nombre": "Grabadora portátil Tascam DR-05",
+      "nombreEn": null,
+      "descripcion": "Grabadora estéreo portátil con micrófonos omnidireccionales.",
+      "descripcionEn": null,
+      "categoriaId": 5,
+      "categoria": "Grabadoras y Mezcladoras",
+      "grupo": "audio",
+      "nivel": 2,
+      "tipo": "unidad",
+      "cantidad": 0,
+      "fotos": [
+        {
+          "id": 1,
+          "url": "https://rgpfrliyodnpnurmxztu.supabase.co/storage/v1/object/public/catalogo/106102.jpg"
+        },
+        {
+          "id": 2,
+          "url": "https://rgpfrliyodnpnurmxztu.supabase.co/storage/v1/object/public/catalogo/305345.jpg"
+        }
+      ],
+      "unidades": [
+        {
+          "id": 101,
+          "numero": 1,
+          "serie": "17X4913",
+          "estado": "disponible",
+          "enUsoPor": null
+        },
+        {
+          "id": 102,
+          "numero": 2,
+          "serie": "0674786",
+          "estado": "disponible",
+          "enUsoPor": "Elena"
+        },
+        {
+          "id": 103,
+          "numero": 3,
+          "serie": "17X7738",
+          "estado": "mantenimiento",
+          "enUsoPor": null
+        }
+      ],
+      "bajas": [],
+      "siguienteNumero": 4
+    }
+  }
+]

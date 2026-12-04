@@ -1,0 +1,148 @@
+[
+  {
+    "url": "**/api/admin/categorias",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "categorias": [
+        {
+          "id": 1,
+          "nombre": "Accesorios de Cámara",
+          "grupo": "camaras"
+        },
+        {
+          "id": 3,
+          "nombre": "Cámaras",
+          "grupo": "camaras"
+        },
+        {
+          "id": 4,
+          "nombre": "Foto",
+          "grupo": "luces"
+        },
+        {
+          "id": 5,
+          "nombre": "Grabadoras y Mezcladoras",
+          "grupo": "audio"
+        },
+        {
+          "id": 6,
+          "nombre": "Grip",
+          "grupo": "luces"
+        },
+        {
+          "id": 8,
+          "nombre": "Luces y Accesorios",
+          "grupo": "luces"
+        },
+        {
+          "id": 11,
+          "nombre": "Microfonía y Accesorios",
+          "grupo": "audio"
+        }
+      ]
+    }
+  },
+  {
+    "url": "**/api/admin/productos",
+    "metodo": "POST",
+    "status": 201,
+    "cuerpo": {
+      "id": 100,
+      "nombre": "Zoom H6",
+      "nombreEn": "Zoom H6",
+      "descripcion": "Grabadora de seis canales.",
+      "descripcionEn": null,
+      "categoriaId": 5,
+      "categoria": "Grabadoras y Mezcladoras",
+      "grupo": "audio",
+      "nivel": 2,
+      "tipo": "unidad",
+      "cantidad": 0,
+      "fotos": [],
+      "unidades": [
+        {
+          "id": 1001,
+          "numero": 1,
+          "serie": null,
+          "estado": "disponible",
+          "enUsoPor": null
+        },
+        {
+          "id": 1002,
+          "numero": 2,
+          "serie": null,
+          "estado": "disponible",
+          "enUsoPor": null
+        },
+        {
+          "id": 1003,
+          "numero": 3,
+          "serie": null,
+          "estado": "disponible",
+          "enUsoPor": null
+        },
+        {
+          "id": 1004,
+          "numero": 4,
+          "serie": null,
+          "estado": "disponible",
+          "enUsoPor": null
+        }
+      ],
+      "bajas": [],
+      "siguienteNumero": 5
+    }
+  },
+  {
+    "url": "**/api/admin/productos/100",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "id": 100,
+      "nombre": "Zoom H6",
+      "nombreEn": "Zoom H6",
+      "descripcion": "Grabadora de seis canales.",
+      "descripcionEn": null,
+      "categoriaId": 5,
+      "categoria": "Grabadoras y Mezcladoras",
+      "grupo": "audio",
+      "nivel": 2,
+      "tipo": "unidad",
+      "cantidad": 0,
+      "fotos": [],
+      "unidades": [
+        {
+          "id": 1001,
+          "numero": 1,
+          "serie": null,
+          "estado": "disponible",
+          "enUsoPor": null
+        },
+        {
+          "id": 1002,
+          "numero": 2,
+          "serie": null,
+          "estado": "disponible",
+          "enUsoPor": null
+        },
+        {
+          "id": 1003,
+          "numero": 3,
+          "serie": null,
+          "estado": "disponible",
+          "enUsoPor": null
+        },
+        {
+          "id": 1004,
+          "numero": 4,
+          "serie": null,
+          "estado": "disponible",
+          "enUsoPor": null
+        }
+      ],
+      "bajas": [],
+      "siguienteNumero": 5
+    }
+  }
+]
