@@ -163,7 +163,12 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 
 **CA-21.11:** capturas con `--simular` (`docs/specs/21-productos-unidades/simulaciones/`) en `docs/specs/21-productos-unidades/capturas/`: `catalogo-390`, `catalogo-1280`, `producto-390`, `producto-1280`, `nuevo-producto-390`, `nuevo-producto-1280`, `creado-390`, `unidad-agregada-390`, `editar-unidad-390`, `confirmar-baja-390`, `baja-en-reserva-390`, `dada-de-baja-390`, `editar-producto-390`, `errores-390` y la barra del panel a 320 px en Solicitudes, Catálogo y Cuentas (`barra-*-320`). La estructura, el orden y los textos coinciden con los wireframes, salvo lo que dice «Pendientes». Ninguna pantalla tiene desplazamiento horizontal a 320, 390, 768, 1024 ni 1280 px.
 
-**CA-21.12:** no se hizo el recorrido de punta a punta (ver «Pendientes»).
+**CA-21.12:** recorrido con Playwright, con la API y el cliente conectados a Supabase y las sesiones guardadas de una cuenta de admin y una de estudiante del equipo:
+
+1. El admin llenó «Nuevo producto» con «Zoom H6», la categoría Grabadoras y Mezcladoras, una foto JPG y 4 unidades (`e2e-1-formulario-390`), y tocó «Crear producto». La API respondió con el producto 34 (`slug` `zoom-h6`) y la pantalla dijo «Creaste Zoom H6 con 4 unidades. Ya se ve en la pestaña Audio.». En su pantalla, «Unidades (4)» con #1 a #4 «Disponible» (`e2e-2-producto-390`, tomada después de quitar la foto en el paso 3).
+2. El estudiante, con fechas elegidas, abrió la pestaña Audio: la tarjeta «Zoom H6» tiene la foto subida al bucket `catalogo` (cargada en el navegador) y el selector con #1, #2, #3 y #4 (`e2e-3-estudiante-audio-390`).
+3. El admin quitó la foto desde «Editar producto»: después, `product_images` del producto tenía 0 filas y `storage.objects` 0 archivos bajo `productos/34/`.
+4. Las 4 unidades y el producto se borraron con SQL; ninguna estaba en una reserva.
 
 **Decisiones al implementar:**
 
@@ -179,8 +184,12 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 - La pestaña del catálogo del panel no va en la URL: DT-48. Archivos huérfanos en el bucket: DT-49.
 - Los mensajes de la API solo existen en español, y el idioma está fijo en español (DT-12): los textos en inglés están en `en.js`, pero no se comprobaron en pantalla.
 - No se capturó el formulario con una foto recién elegida (el selector de archivos no se maneja con `scripts/captura.js`). En algunas capturas, las fotos del bucket no alcanzan a cargar.
-- CA-21.12, el recorrido manual con la base real (crear «Zoom H6» con 4 unidades y una foto, verlo como estudiante en Audio y borrarlo), queda por hacer con las cuentas del equipo antes de mover la tarjeta a «Hecho».
-- La tabla «Verificación» y «Archivos» de arriba (texto de la tarjeta) todavía dicen 009.
+- La tabla «Verificación» y «Archivos» de arriba (texto de la tarjeta) todavía dicen 009; los archivos reales son `010_catalogo_admin.sql`.
+- De la revisión adversarial (intento 1), sin corregir:
+  - `POST /api/admin/productos/:id/unidades` no revisa si el producto es por cantidad (tiene `stock_items`): solo el frontend esconde «Agregar unidad». Falta responder 409 y su test.
+  - `crear_producto` elige el slug con `while exists` sin candado: dos admins que crean a la vez productos con el mismo nombre chocan en el índice único y reciben un 500. Falta un `pg_advisory_xact_lock` sobre el slug base.
+  - CA-21.11 queda parcial en inglés (RN-42): no se capturó ninguna pantalla en inglés y los mensajes de la API solo existen en español (DT-12).
+  - `limitar_fotos_producto` usa `new.product_id::int` en el candado: fallaría si un id de `products` pasa de 2^31. Usar la versión de un argumento `bigint`.
 
 ### Archivos
 
