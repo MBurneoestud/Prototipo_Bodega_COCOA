@@ -1,0 +1,59 @@
+[
+  {
+    "url": "**/api/admin/categorias",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "categorias": [
+        {
+          "id": 1,
+          "nombre": "Accesorios de Cámara",
+          "grupo": "camaras"
+        },
+        {
+          "id": 3,
+          "nombre": "Cámaras",
+          "grupo": "camaras"
+        },
+        {
+          "id": 4,
+          "nombre": "Foto",
+          "grupo": "luces"
+        },
+        {
+          "id": 5,
+          "nombre": "Grabadoras y Mezcladoras",
+          "grupo": "audio"
+        },
+        {
+          "id": 6,
+          "nombre": "Grip",
+          "grupo": "luces"
+        },
+        {
+          "id": 8,
+          "nombre": "Luces y Accesorios",
+          "grupo": "luces"
+        },
+        {
+          "id": 11,
+          "nombre": "Microfonía y Accesorios",
+          "grupo": "audio"
+        }
+      ]
+    }
+  },
+  {
+    "url": "**/api/admin/productos",
+    "metodo": "POST",
+    "status": 400,
+    "cuerpo": {
+      "error": "Revisa los datos marcados.",
+      "detalles": {
+        "nombre": "Escribe el nombre del producto.",
+        "nivel": "Elige un nivel de 1 a 3 o «Sin nivel».",
+        "unidades": "Indica entre 1 y 50 unidades."
+      }
+    }
+  }
+]

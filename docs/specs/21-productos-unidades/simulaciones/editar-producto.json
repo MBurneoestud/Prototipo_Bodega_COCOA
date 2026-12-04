@@ -1,0 +1,92 @@
+[
+  {
+    "url": "**/api/admin/categorias",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "categorias": [
+        {
+          "id": 1,
+          "nombre": "Accesorios de Cámara",
+          "grupo": "camaras"
+        },
+        {
+          "id": 3,
+          "nombre": "Cámaras",
+          "grupo": "camaras"
+        },
+        {
+          "id": 4,
+          "nombre": "Foto",
+          "grupo": "luces"
+        },
+        {
+          "id": 5,
+          "nombre": "Grabadoras y Mezcladoras",
+          "grupo": "audio"
+        },
+        {
+          "id": 6,
+          "nombre": "Grip",
+          "grupo": "luces"
+        },
+        {
+          "id": 8,
+          "nombre": "Luces y Accesorios",
+          "grupo": "luces"
+        },
+        {
+          "id": 11,
+          "nombre": "Microfonía y Accesorios",
+          "grupo": "audio"
+        }
+      ]
+    }
+  },
+  {
+    "url": "**/api/admin/productos/26",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "id": 26,
+      "nombre": "Tascam DR-40",
+      "nombreEn": "Tascam DR-40",
+      "descripcion": "Grabadora portátil de cuatro pistas.",
+      "descripcionEn": null,
+      "categoriaId": 5,
+      "categoria": "Grabadoras y Mezcladoras",
+      "grupo": "audio",
+      "nivel": null,
+      "tipo": "unidad",
+      "cantidad": 0,
+      "fotos": [
+        {
+          "id": 11,
+          "url": "https://rgpfrliyodnpnurmxztu.supabase.co/storage/v1/object/public/catalogo/218332.jpg"
+        },
+        {
+          "id": 12,
+          "url": "https://rgpfrliyodnpnurmxztu.supabase.co/storage/v1/object/public/catalogo/106101.jpg"
+        }
+      ],
+      "unidades": [
+        {
+          "id": 261,
+          "numero": 1,
+          "serie": "1681720",
+          "estado": "disponible",
+          "enUsoPor": null
+        },
+        {
+          "id": 262,
+          "numero": 2,
+          "serie": "1681721",
+          "estado": "disponible",
+          "enUsoPor": null
+        }
+      ],
+      "bajas": [],
+      "siguienteNumero": 10
+    }
+  }
+]

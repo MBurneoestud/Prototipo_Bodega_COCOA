@@ -128,10 +128,11 @@ export function BarraSuperior({
   );
 }
 
-// Barra del panel de la bodega (DD-10): logo y los enlaces «Solicitudes» y
-// «Cuentas», con el activo en negrita y subrayado. En escritorio, además,
-// «Panel de la bodega» y la fecha de hoy en Ecuador. «Salir» va al final:
-// después de «Cuentas» en el celular y de la fecha en escritorio (DD-15).
+// Barra del panel de la bodega (DD-10, DD-18): logo y los enlaces
+// «Solicitudes», «Catálogo» y «Cuentas», con el activo en negrita y subrayado.
+// En escritorio, además, «Panel de la bodega» y la fecha de hoy en Ecuador.
+// «Salir» va al final (DD-15). En el celular, dos filas: arriba el logo y
+// «Salir»; abajo los tres enlaces (lo ordena el CSS).
 export function BarraPanel({ activa }) {
   const enlaces = [
     {
@@ -139,6 +140,7 @@ export function BarraPanel({ activa }) {
       href: "/admin/solicitudes",
       clave: "barraPanel.solicitudes",
     },
+    { id: "catalogo", href: "/admin/catalogo", clave: "barraPanel.catalogo" },
     { id: "cuentas", href: "/admin/cuentas", clave: "barraPanel.cuentas" },
   ];
   return (
@@ -170,18 +172,28 @@ export function BarraPanel({ activa }) {
 
 // Campo de DESIGN.md: etiqueta arriba, control con borde de 1 px y, debajo,
 // la ayuda o, si hay error, el error con icono (que reemplaza a la ayuda).
-export function Campo({ id, etiqueta, ayuda, error, ...entrada }) {
+// `como` cambia el control: "select" (con sus <option> como hijos) o "textarea".
+export function Campo({
+  id,
+  etiqueta,
+  ayuda,
+  error,
+  como: Control = "input",
+  ...entrada
+}) {
   const idNota = `${id}-nota`;
+  const clase =
+    Control === "textarea"
+      ? "campo__control campo__control--area"
+      : "campo__control";
   return (
     <div className="campo">
       <label className="campo__etiqueta" htmlFor={id}>
         {etiqueta}
       </label>
-      <input
+      <Control
         id={id}
-        className={
-          error ? "campo__control campo__control--error" : "campo__control"
-        }
+        className={error ? `${clase} campo__control--error` : clase}
         aria-invalid={error ? true : undefined}
         aria-describedby={error || ayuda ? idNota : undefined}
         {...entrada}

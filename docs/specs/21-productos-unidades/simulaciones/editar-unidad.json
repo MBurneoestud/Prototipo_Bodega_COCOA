@@ -1,0 +1,24 @@
+[
+  {
+    "url": "**/api/admin/unidades/262",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "id": 262,
+      "numero": 2,
+      "serie": "1681721",
+      "estado": "disponible",
+      "producto": {
+        "id": 26,
+        "nombre": "Tascam DR-40"
+      },
+      "reservas": {
+        "total": 4,
+        "pendiente": 0,
+        "aprobada": 1,
+        "retirada": 0,
+        "pasadas": 3
+      }
+    }
+  }
+]

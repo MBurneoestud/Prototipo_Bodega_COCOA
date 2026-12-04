@@ -1,0 +1,24 @@
+[
+  {
+    "url": "**/api/admin/unidades/103",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "id": 103,
+      "numero": 3,
+      "serie": "17X7738",
+      "estado": "mantenimiento",
+      "producto": {
+        "id": 10,
+        "nombre": "Grabadora portátil Tascam DR-05"
+      },
+      "reservas": {
+        "total": 6,
+        "pendiente": 0,
+        "aprobada": 0,
+        "retirada": 0,
+        "pasadas": 6
+      }
+    }
+  }
+]

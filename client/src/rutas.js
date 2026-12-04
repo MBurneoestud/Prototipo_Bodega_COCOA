@@ -16,6 +16,11 @@ const ACCION_CUENTA = /^\/admin\/cuentas\/([^/]+)\/(bloquear|baja)$/;
 // /admin/solicitudes/<id>/editar y /admin/solicitudes/<id>/agregar (Spec 20).
 const EDITAR_RESERVA = /^\/admin\/solicitudes\/([1-9]\d*)\/(editar|agregar)$/;
 
+// Catálogo del panel (Spec 21): /admin/catalogo/nuevo, /admin/catalogo/<id>,
+// /admin/catalogo/<id>/editar, /admin/unidades/<id> y /admin/unidades/<id>/baja.
+const PRODUCTO = /^\/admin\/catalogo\/([1-9]\d*)(\/editar)?$/;
+const UNIDAD = /^\/admin\/unidades\/([1-9]\d*)(\/baja)?$/;
+
 export function resolverRuta(ruta, sesion) {
   // El enlace de la invitación (Spec 04) abre esta pantalla con o sin sesión:
   // ella misma decide si el enlace sirve.
@@ -32,6 +37,19 @@ export function resolverRuta(ruta, sesion) {
   if (sesion.rol === "admin") {
     if (ruta === SOLICITUDES) return { pantalla: "solicitudes" };
     if (ruta === "/admin/cuentas") return { pantalla: "cuentas" };
+    if (ruta === "/admin/catalogo") return { pantalla: "catalogoAdmin" };
+    if (ruta === "/admin/catalogo/nuevo") return { pantalla: "nuevoProducto" };
+    const producto = PRODUCTO.exec(ruta);
+    if (producto) {
+      return {
+        pantalla: producto[2] ? "editarProducto" : "producto",
+        id: producto[1],
+      };
+    }
+    const unidad = UNIDAD.exec(ruta);
+    if (unidad) {
+      return { pantalla: unidad[2] ? "bajaUnidad" : "unidad", id: unidad[1] };
+    }
     const edicion = EDITAR_RESERVA.exec(ruta);
     if (edicion) {
       return {

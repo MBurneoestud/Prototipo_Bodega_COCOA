@@ -6,7 +6,8 @@
 //   npm run captura -- --salida capturas/error.png --rellenar "Correo institucional=ana@gmail.com" --clic "Entrar"
 //
 // Las acciones --clic (por texto o nombre accesible) y --rellenar ("Etiqueta=valor")
-// se ejecutan en el orden en que se escriben.
+// se ejecutan en el orden en que se escriben. En una lista (<select>), --rellenar
+// elige la opción con ese texto: --rellenar "Nivel=Nivel 2" (Spec 21).
 //
 // --sesion carga una sesión iniciada (storageState de Playwright) para capturar
 // pantallas que piden login. Se guarda una vez por rol, entrando a mano:
@@ -157,7 +158,13 @@ if (!opciones.salida) throw new Error("Falta --salida <archivo.png>");
     } else {
       const [etiqueta, ...resto] = paso.valor.split("=");
       // Etiqueta exacta: «Clave» no debe coincidir con «Repite la clave».
-      await pagina.getByLabel(etiqueta, { exact: true }).fill(resto.join("="));
+      // En un <select>, el valor es el texto de la opción (Spec 21).
+      const campo = pagina.getByLabel(etiqueta, { exact: true });
+      if ((await campo.evaluate((e) => e.tagName)) === "SELECT") {
+        await campo.selectOption({ label: resto.join("=") });
+      } else {
+        await campo.fill(resto.join("="));
+      }
     }
     await pagina.waitForTimeout(300);
   }

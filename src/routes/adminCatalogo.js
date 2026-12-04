@@ -1,0 +1,564 @@
+const express = require("express");
+const { randomUUID } = require("node:crypto");
+const { ErrorApi } = require("../errores");
+const { requerirSesion, requerirAdmin } = require("../sesion");
+const {
+  validarProducto,
+  validarUnidad,
+  resumenUnidades,
+  MENSAJES: MENSAJES_PRODUCTO,
+} = require("../dominio/productos");
+const { idValido, primerNombre } = require("../dominio/bandeja");
+const { partesEcuador } = require("../dominio/solicitud");
+
+// Catálogo del panel (Spec 21; HU-2.2): /api/admin/categorias, /productos y
+// /unidades. Solo el admin (S54). Escriben con la clave secreta; las unidades
+// se leen sin costo, AIN ni notas.
+
+const MSG = {
+  revisa: "Revisa los datos marcados.",
+  grupo: "Esa pestaña no está en el catálogo.",
+  noProducto: "No encontramos ese producto.",
+  noUnidad: "No encontramos esa unidad.",
+  noFoto: "No encontramos esa foto.",
+  fotos:
+    "Cada producto tiene como máximo dos fotos. Quita una para agregar otra.",
+  tipoFoto: "Sube una foto JPG o PNG.",
+  rutaFoto: "Esa foto no es de este producto.",
+  deBaja: "Esta unidad está dada de baja y ya no se modifica.",
+  yaBaja: "Esta unidad ya está dada de baja.",
+};
+const enReserva = (numero, nombre, inicio) =>
+  `La #${numero} está en la reserva de ${nombre} del ${partesEcuador(inicio).corta}. ` +
+  "Cámbiala en esa reserva antes de darla de baja.";
+
+const GRUPOS = new Set(["camaras", "audio", "luces", "otros"]);
+const EXTENSION = { "image/jpeg": "jpg", "image/png": "png" };
+const BUCKET = "catalogo";
+const COLUMNAS_UNIDAD = "id, product_id, unit_number, serial_number, status";
+const COLUMNAS_PRODUCTO =
+  "id, name, name_en, description, description_en, category_id, nivel";
+
+// Lanza un 500 con contexto si Supabase falla; si no, devuelve `data`.
+function datos({ data, error }, que) {
+  if (error) throw new Error(`No se pudo ${que}: ${error.message}`);
+  return data;
+}
+
+const porFoto = (a, b) =>
+  Number(b.is_primary) - Number(a.is_primary) || a.sort_order - b.sort_order;
+
+const aUnidad = (a, enUsoPor = null) => ({
+  id: a.id,
+  numero: a.unit_number,
+  serie: a.serial_number,
+  estado: a.status,
+  enUsoPor,
+});
+
+async function leerCategoria(supabase, id) {
+  return datos(
+    await supabase
+      .from("categories")
+      .select("id, name, grupo")
+      .eq("id", id)
+      .maybeSingle(),
+    "leer la categoría",
+  );
+}
+
+async function buscarProducto(supabase, texto) {
+  const id = idValido(texto);
+  if (id === null) throw new ErrorApi(404, MSG.noProducto);
+  const fila = datos(
+    await supabase
+      .from("products")
+      .select(COLUMNAS_PRODUCTO)
+      .eq("id", id)
+      .maybeSingle(),
+    "leer el producto",
+  );
+  if (!fila) throw new ErrorApi(404, MSG.noProducto);
+  return fila;
+}
+
+async function buscarUnidad(supabase, texto) {
+  const id = idValido(texto);
+  if (id === null) throw new ErrorApi(404, MSG.noUnidad);
+  const fila = datos(
+    await supabase
+      .from("assets")
+      .select(COLUMNAS_UNIDAD)
+      .eq("id", id)
+      .maybeSingle(),
+    "leer la unidad",
+  );
+  if (!fila) throw new ErrorApi(404, MSG.noUnidad);
+  return fila;
+}
+
+// Primer nombre de quien tiene retirada cada unidad (RN-27: «En uso»).
+async function enUsoPor(supabase, ids) {
+  const mapa = new Map();
+  if (ids.length === 0) return mapa;
+  const items = datos(
+    await supabase
+      .from("reserva_items")
+      .select("reserva_id, asset_id")
+      .in("asset_id", ids),
+    "leer las reservas de las unidades",
+  );
+  if (items.length === 0) return mapa;
+  const retiradas = datos(
+    await supabase
+      .from("reservas")
+      .select("id, estudiante_id")
+      .eq("estado", "retirada")
+      .in("id", [...new Set(items.map((i) => i.reserva_id))]),
+    "leer las reservas retiradas",
+  );
+  if (retiradas.length === 0) return mapa;
+  const perfiles = datos(
+    await supabase
+      .from("perfiles")
+      .select("id, nombre")
+      .in("id", [...new Set(retiradas.map((r) => r.estudiante_id))]),
+    "leer los estudiantes",
+  );
+  const nombre = new Map(perfiles.map((p) => [p.id, primerNombre(p.nombre)]));
+  const estudiante = new Map(retiradas.map((r) => [r.id, r.estudiante_id]));
+  for (const i of items) {
+    if (estudiante.has(i.reserva_id)) {
+      mapa.set(i.asset_id, nombre.get(estudiante.get(i.reserva_id)) ?? null);
+    }
+  }
+  return mapa;
+}
+
+// El producto con sus fotos, unidades, bajas y siguiente número.
+async function detalleProducto(supabase, p) {
+  const [categoria, fotos, unidades, stock] = await Promise.all([
+    p.category_id == null ? null : leerCategoria(supabase, p.category_id),
+    supabase
+      .from("product_images")
+      .select("id, url, is_primary, sort_order")
+      .eq("product_id", p.id)
+      .then((r) => datos(r, "leer las fotos")),
+    supabase
+      .from("assets")
+      .select(COLUMNAS_UNIDAD)
+      .eq("product_id", p.id)
+      .then((r) => datos(r, "leer las unidades")),
+    supabase
+      .from("stock_items")
+      .select("quantity")
+      .eq("product_id", p.id)
+      .then((r) => datos(r, "leer las existencias")),
+  ]);
+  unidades.sort((a, b) => a.unit_number - b.unit_number);
+  const vivas = unidades.filter((u) => u.status !== "baja");
+  const quien = await enUsoPor(
+    supabase,
+    vivas.map((u) => u.id),
+  );
+  return {
+    id: p.id,
+    nombre: p.name,
+    nombreEn: p.name_en,
+    descripcion: p.description,
+    descripcionEn: p.description_en,
+    categoriaId: p.category_id,
+    categoria: categoria?.name ?? null,
+    grupo: categoria?.grupo ?? "otros",
+    nivel: p.nivel,
+    tipo: stock.length > 0 ? "cantidad" : "unidad",
+    cantidad: stock.reduce((s, x) => s + x.quantity, 0),
+    // RN-34, S13: los del demo con tres fotos muestran las dos primeras.
+    fotos: fotos
+      .sort(porFoto)
+      .slice(0, 2)
+      .map((f) => ({ id: f.id, url: f.url })),
+    unidades: vivas.map((u) => aUnidad(u, quien.get(u.id) ?? null)),
+    bajas: unidades
+      .filter((u) => u.status === "baja")
+      .map((u) => u.unit_number),
+    siguienteNumero: Math.max(0, ...unidades.map((u) => u.unit_number)) + 1,
+  };
+}
+
+// 400 con los mensajes por campo, o si la categoría no existe.
+async function validarCuerpoProducto(supabase, cuerpo, opciones) {
+  const { datos: d, detalles } = validarProducto(cuerpo, opciones);
+  if (detalles) throw new ErrorApi(400, MSG.revisa, detalles);
+  if (!(await leerCategoria(supabase, d.categoria))) {
+    throw new ErrorApi(400, MSG.revisa, {
+      categoria: MENSAJES_PRODUCTO.categoria,
+    });
+  }
+  return d;
+}
+
+// Cuántas reservas tiene la unidad, para «En 4 reservas (1 aprobada, 3 pasadas)».
+// Las rechazadas y canceladas no cuentan.
+function contarReservas(reservas, ahora) {
+  const cuenta = {
+    total: 0,
+    pendiente: 0,
+    aprobada: 0,
+    retirada: 0,
+    pasadas: 0,
+  };
+  for (const r of reservas) {
+    if (r.estado === "rechazada" || r.estado === "cancelada") continue;
+    cuenta.total++;
+    const vigente =
+      r.estado === "retirada" ||
+      (["pendiente", "aprobada"].includes(r.estado) &&
+        Date.parse(r.fin) > ahora);
+    if (vigente) cuenta[r.estado]++;
+    else cuenta.pasadas++;
+  }
+  return cuenta;
+}
+
+function rutasAdminCatalogo() {
+  const router = express.Router();
+  router.use(
+    ["/categorias", "/productos", "/unidades"],
+    requerirSesion,
+    requerirAdmin,
+  );
+
+  router.get("/categorias", async (req, res) => {
+    const filas = datos(
+      await req.app.locals.supabase
+        .from("categories")
+        .select("id, name, grupo")
+        .order("name"),
+      "leer las categorías",
+    );
+    res.json({
+      categorias: filas
+        .map((c) => ({ id: c.id, nombre: c.name, grupo: c.grupo ?? "otros" }))
+        .sort((a, b) => a.nombre.localeCompare(b.nombre, "es")),
+    });
+  });
+
+  router.get("/productos", async (req, res) => {
+    const { supabase } = req.app.locals;
+    const grupo = req.query.grupo;
+    if (!GRUPOS.has(grupo)) throw new ErrorApi(400, MSG.grupo);
+
+    const [categorias, productos] = await Promise.all([
+      supabase
+        .from("categories")
+        .select("id, name, grupo")
+        .then((r) => datos(r, "leer las categorías")),
+      supabase
+        .from("products")
+        .select("id, name, category_id, nivel")
+        .then((r) => datos(r, "leer los productos")),
+    ]);
+    const cat = new Map(categorias.map((c) => [c.id, c]));
+    // Sin categoría, o con una sin grupo, va a «Otros», como en v_catalogo_estudiante.
+    const grupoDe = (p) => cat.get(p.category_id)?.grupo ?? "otros";
+    const delGrupo = productos.filter((p) => grupoDe(p) === grupo);
+    const ids = delGrupo.map((p) => p.id);
+
+    const [unidades, stock, fotos] = ids.length
+      ? await Promise.all([
+          supabase
+            .from("assets")
+            .select("product_id, status")
+            .in("product_id", ids)
+            .then((r) => datos(r, "leer las unidades")),
+          supabase
+            .from("stock_items")
+            .select("product_id, quantity")
+            .in("product_id", ids)
+            .then((r) => datos(r, "leer las existencias")),
+          supabase
+            .from("product_images")
+            .select("product_id, url, is_primary, sort_order")
+            .in("product_id", ids)
+            .then((r) => datos(r, "leer las fotos")),
+        ])
+      : [[], [], []];
+
+    res.json({
+      productos: delGrupo
+        .map((p) => {
+          const piezas = stock.filter((s) => s.product_id === p.id);
+          const tipo = piezas.length > 0 ? "cantidad" : "unidad";
+          const [foto] = fotos
+            .filter((f) => f.product_id === p.id)
+            .sort(porFoto);
+          return {
+            id: p.id,
+            nombre: p.name,
+            categoria: cat.get(p.category_id)?.name ?? null,
+            grupo,
+            nivel: p.nivel,
+            foto: foto?.url ?? null,
+            tipo,
+            resumen:
+              tipo === "cantidad"
+                ? `Por cantidad · ${piezas.reduce((s, x) => s + x.quantity, 0)}`
+                : resumenUnidades(
+                    unidades
+                      .filter((u) => u.product_id === p.id)
+                      .map((u) => ({ estado: u.status })),
+                  ),
+          };
+        })
+        .sort((a, b) => a.nombre.localeCompare(b.nombre, "es")),
+    });
+  });
+
+  router.get("/productos/:id", async (req, res) => {
+    const { supabase } = req.app.locals;
+    const p = await buscarProducto(supabase, req.params.id);
+    res.json(await detalleProducto(supabase, p));
+  });
+
+  router.post("/productos", async (req, res) => {
+    const { supabase } = req.app.locals;
+    const d = await validarCuerpoProducto(supabase, req.body, { crear: true });
+    const id = datos(
+      await supabase.rpc("crear_producto", {
+        p_nombre: d.nombre,
+        p_nombre_en: d.nombreEn,
+        p_descripcion: d.descripcion,
+        p_descripcion_en: d.descripcionEn,
+        p_categoria: d.categoria,
+        p_nivel: d.nivel,
+        p_unidades: d.unidades,
+      }),
+      "crear el producto",
+    );
+    const p = await buscarProducto(supabase, String(id));
+    res.status(201).json(await detalleProducto(supabase, p));
+  });
+
+  // Solo los datos del producto: nunca sus unidades (CA-2.2.7).
+  router.patch("/productos/:id", async (req, res) => {
+    const { supabase } = req.app.locals;
+    const actual = await buscarProducto(supabase, req.params.id);
+    const d = await validarCuerpoProducto(supabase, req.body, {});
+    const p = datos(
+      await supabase
+        .from("products")
+        .update({
+          name: d.nombre,
+          name_en: d.nombreEn,
+          description: d.descripcion,
+          description_en: d.descripcionEn,
+          category_id: d.categoria,
+          nivel: d.nivel,
+        })
+        .eq("id", actual.id)
+        .select(COLUMNAS_PRODUCTO)
+        .maybeSingle(),
+      "guardar el producto",
+    );
+    if (!p) throw new ErrorApi(404, MSG.noProducto);
+    res.json(await detalleProducto(supabase, p));
+  });
+
+  // Unidad nueva con el número siguiente (S53, lo pone el trigger). Si otro
+  // admin agrega a la vez y choca el índice único, se reintenta una vez.
+  router.post("/productos/:id/unidades", async (req, res) => {
+    const { supabase } = req.app.locals;
+    const p = await buscarProducto(supabase, req.params.id);
+    const { datos: d, detalles } = validarUnidad({
+      serie: req.body?.serie,
+      estado: "disponible",
+    });
+    if (detalles) throw new ErrorApi(400, MSG.revisa, detalles);
+    const insertar = () =>
+      supabase
+        .from("assets")
+        .insert({
+          product_id: p.id,
+          name: p.name,
+          serial_number: d.serie,
+          status: "disponible",
+        })
+        .select(COLUMNAS_UNIDAD)
+        .single();
+    let r = await insertar();
+    if (r.error?.code === "23505") r = await insertar();
+    res.status(201).json(aUnidad(datos(r, "agregar la unidad")));
+  });
+
+  router.get("/unidades/:id", async (req, res) => {
+    const { supabase, reloj } = req.app.locals;
+    const u = await buscarUnidad(supabase, req.params.id);
+    const [producto, items] = await Promise.all([
+      supabase
+        .from("products")
+        .select("id, name")
+        .eq("id", u.product_id)
+        .maybeSingle()
+        .then((r) => datos(r, "leer el producto")),
+      supabase
+        .from("reserva_items")
+        .select("reserva_id")
+        .eq("asset_id", u.id)
+        .then((r) => datos(r, "leer las reservas de la unidad")),
+    ]);
+    const reservas = items.length
+      ? datos(
+          await supabase
+            .from("reservas")
+            .select("id, estado, fin")
+            .in("id", [...new Set(items.map((i) => i.reserva_id))]),
+          "leer las reservas",
+        )
+      : [];
+    res.json({
+      id: u.id,
+      numero: u.unit_number,
+      serie: u.serial_number,
+      estado: u.status,
+      producto: { id: producto.id, nombre: producto.name },
+      reservas: contarReservas(reservas, reloj().getTime()),
+    });
+  });
+
+  router.patch("/unidades/:id", async (req, res) => {
+    const { supabase } = req.app.locals;
+    const u = await buscarUnidad(supabase, req.params.id);
+    if (u.status === "baja") throw new ErrorApi(409, MSG.deBaja);
+    const { datos: d, detalles } = validarUnidad(req.body);
+    if (detalles) throw new ErrorApi(400, MSG.revisa, detalles);
+    // Si la dieron de baja entre la lectura y la escritura, no se toca.
+    const fila = datos(
+      await supabase
+        .from("assets")
+        .update({ serial_number: d.serie, status: d.estado })
+        .eq("id", u.id)
+        .neq("status", "baja")
+        .select(COLUMNAS_UNIDAD)
+        .maybeSingle(),
+      "guardar la unidad",
+    );
+    if (!fila) throw new ErrorApi(409, MSG.deBaja);
+    res.json(aUnidad(fila));
+  });
+
+  router.post("/unidades/:id/baja", async (req, res) => {
+    const { supabase } = req.app.locals;
+    const u = await buscarUnidad(supabase, req.params.id);
+    const r = datos(
+      await supabase.rpc("dar_de_baja_unidad", { p_asset_id: u.id }),
+      "dar de baja la unidad",
+    );
+    if (r?.ok) return res.json({ ok: true, numero: u.unit_number });
+    if (r?.motivo === "en_reserva") {
+      throw new ErrorApi(
+        409,
+        enReserva(
+          u.unit_number,
+          primerNombre(r.estudiante_nombre) ?? "un estudiante",
+          r.inicio,
+        ),
+      );
+    }
+    if (r?.motivo === "ya_baja") throw new ErrorApi(409, MSG.yaBaja);
+    if (r?.motivo === "no_existe") throw new ErrorApi(404, MSG.noUnidad);
+    throw new Error(`dar_de_baja_unidad respondió ${JSON.stringify(r)}`);
+  });
+
+  // ---------------------------------------------------------------- fotos
+  // La imagen no pasa por la API: el cliente la sube a una URL firmada.
+
+  const fotosDe = async (supabase, productId) =>
+    datos(
+      await supabase
+        .from("product_images")
+        .select("id, storage_path, is_primary, sort_order")
+        .eq("product_id", productId),
+      "leer las fotos",
+    );
+
+  router.post("/productos/:id/fotos/subida", async (req, res) => {
+    const { supabase } = req.app.locals;
+    const ext = EXTENSION[req.body?.tipo];
+    if (!ext) throw new ErrorApi(400, MSG.tipoFoto);
+    const p = await buscarProducto(supabase, req.params.id);
+    if ((await fotosDe(supabase, p.id)).length >= 2) {
+      throw new ErrorApi(409, MSG.fotos);
+    }
+    const ruta = `productos/${p.id}/${randomUUID()}.${ext}`;
+    const firmada = datos(
+      await supabase.storage.from(BUCKET).createSignedUploadUrl(ruta),
+      "preparar la subida",
+    );
+    res.json({ ruta: firmada.path ?? ruta, token: firmada.token });
+  });
+
+  router.post("/productos/:id/fotos", async (req, res) => {
+    const { supabase } = req.app.locals;
+    const p = await buscarProducto(supabase, req.params.id);
+    const ruta = req.body?.ruta;
+    const propia = new RegExp(
+      `^productos/${p.id}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\\.(jpg|png)$`,
+    );
+    if (typeof ruta !== "string" || !propia.test(ruta)) {
+      throw new ErrorApi(400, MSG.rutaFoto);
+    }
+    const actuales = await fotosDe(supabase, p.id);
+    const { publicUrl } = supabase.storage.from(BUCKET).getPublicUrl(ruta).data;
+    const r = await supabase
+      .from("product_images")
+      .insert({
+        product_id: p.id,
+        storage_path: ruta,
+        url: publicUrl,
+        is_primary: actuales.length === 0,
+        sort_order: Math.max(-1, ...actuales.map((f) => f.sort_order)) + 1,
+      })
+      .select("id, url")
+      .single();
+    if (r.error?.code === "23514") {
+      // RN-34: el trigger la rechazó; el archivo subido sobra.
+      await supabase.storage.from(BUCKET).remove([ruta]);
+      throw new ErrorApi(409, MSG.fotos);
+    }
+    const fila = datos(r, "registrar la foto");
+    res.status(201).json({ id: fila.id, url: fila.url });
+  });
+
+  router.delete("/productos/:id/fotos/:fotoId", async (req, res) => {
+    const { supabase } = req.app.locals;
+    const p = await buscarProducto(supabase, req.params.id);
+    const fotoId = idValido(req.params.fotoId);
+    const fotos = await fotosDe(supabase, p.id);
+    const foto = fotos.find((f) => f.id === fotoId);
+    if (!foto) throw new ErrorApi(404, MSG.noFoto);
+    datos(
+      await supabase.from("product_images").delete().eq("id", foto.id),
+      "quitar la foto",
+    );
+    // Solo los archivos que subió el panel: los del demo los comparten los kits.
+    if (foto.storage_path.startsWith(`productos/${p.id}/`)) {
+      await supabase.storage.from(BUCKET).remove([foto.storage_path]);
+    }
+    const [siguiente] = fotos.filter((f) => f.id !== foto.id).sort(porFoto);
+    if (foto.is_primary && siguiente) {
+      datos(
+        await supabase
+          .from("product_images")
+          .update({ is_primary: true })
+          .eq("id", siguiente.id),
+        "cambiar la foto principal",
+      );
+    }
+    res.json({ ok: true });
+  });
+
+  return router;
+}
+
+module.exports = { rutasAdminCatalogo };

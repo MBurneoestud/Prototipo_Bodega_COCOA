@@ -1823,3 +1823,392 @@
   min-width: 0;
   padding-inline: var(--espacio-4);
 }
+
+/* ---------------------------------------------------------- barra del panel en dos filas (DD-18, Spec 21) */
+/* Celular: arriba el logo y «Salir»; abajo «Solicitudes», «Catálogo» y «Cuentas». */
+.barra-panel {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.barra-panel .barra__salir {
+  order: 1;
+  margin-left: auto;
+}
+
+.barra-panel .barra-panel__enlaces {
+  order: 2;
+  flex-basis: 100%;
+  margin-left: 0;
+  gap: var(--espacio-5);
+}
+
+@media (min-width: 768px) {
+  .barra-panel {
+    flex-wrap: nowrap;
+  }
+
+  .barra-panel .barra__salir {
+    order: 0;
+    margin-left: 0;
+  }
+
+  .barra-panel .barra-panel__enlaces {
+    order: 0;
+    flex-basis: auto;
+    margin-left: auto;
+    gap: var(--espacio-4);
+  }
+}
+
+/* ---------------------------------------------------------- catálogo del panel (Spec 21) */
+/* Un enlace con aspecto de botón («Nuevo producto», «Editar producto»). */
+.boton-ancla {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.etiqueta-nivel {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 0 var(--espacio-2);
+  font-size: var(--texto-minimo);
+  border: 1px solid var(--color-acento);
+  border-radius: var(--radio-pildora);
+  white-space: nowrap;
+}
+
+.tarjetas-producto {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--espacio-3);
+}
+
+.tarjeta-producto {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  min-height: 44px;
+  padding: var(--espacio-3);
+  color: var(--color-texto);
+  text-decoration: none;
+  border: 1px solid var(--color-superficie);
+  border-radius: var(--radio-tarjeta);
+}
+
+.tarjeta-producto__foto,
+.tabla-productos__foto {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  background: var(--color-superficie);
+  border-radius: var(--radio-control);
+}
+
+.tarjeta-producto__foto--sin-foto,
+.tabla-productos__foto--sin-foto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: var(--texto-minimo);
+  color: var(--color-texto-secundario);
+}
+
+.tarjeta-producto__datos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  min-width: 0;
+  flex: 1;
+}
+
+.tarjeta-producto__nombre {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.tarjeta-producto__linea {
+  font-size: var(--texto-minimo);
+  color: var(--color-texto-secundario);
+}
+
+.tarjeta-producto__flecha {
+  font-size: var(--texto-tarjeta);
+}
+
+.tabla-productos,
+.tabla-unidades {
+  display: none;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tabla-productos th,
+.tabla-unidades th {
+  padding: var(--espacio-3) var(--espacio-4);
+  background: var(--color-superficie);
+  font-size: var(--texto-minimo);
+  text-align: left;
+}
+
+.tabla-productos td,
+.tabla-unidades td {
+  padding: var(--espacio-3) var(--espacio-4);
+  border-bottom: 1px solid var(--color-superficie);
+}
+
+.tabla-productos__nombre {
+  font-weight: 700;
+}
+
+.tabla-productos th.tabla-productos__acciones,
+.tabla-productos td.tabla-productos__acciones,
+.tabla-unidades th.tabla-unidades__acciones,
+.tabla-unidades td.tabla-unidades__acciones {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Pantalla del producto */
+.producto-admin__datos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.producto-admin__datos p {
+  margin: 0;
+}
+
+.producto-admin__nombre {
+  margin: var(--espacio-3) 0 0;
+  font-size: var(--texto-tarjeta);
+  overflow-wrap: anywhere;
+}
+
+.producto-admin__categoria,
+.producto-admin__bajas {
+  font-size: var(--texto-minimo);
+  color: var(--color-texto-secundario);
+}
+
+.producto-admin__descripcion {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.producto-admin__datos .boton-ancla {
+  margin-top: var(--espacio-2);
+}
+
+.producto-admin__bajas {
+  margin: var(--espacio-3) 0 0;
+}
+
+.unidades-admin {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.unidad-admin {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  padding: var(--espacio-3);
+  border: 1px solid var(--color-superficie);
+  border-radius: var(--radio-tarjeta);
+}
+
+/* La recién agregada, con borde de 2 px hasta la siguiente acción. */
+.unidad-admin--nueva {
+  border: 2px solid var(--color-acento);
+}
+
+.tabla-unidades .fila-nueva td {
+  border-top: 2px solid var(--color-acento);
+  border-bottom: 2px solid var(--color-acento);
+}
+
+.unidad-admin__numero {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.unidad-admin__datos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  flex: 1;
+  min-width: 0;
+}
+
+.unidad-admin__serie {
+  font-size: var(--texto-minimo);
+  overflow-wrap: anywhere;
+}
+
+.unidad-admin__estado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.unidad-admin__quien {
+  font-size: var(--texto-minimo);
+  color: var(--color-texto-secundario);
+}
+
+.unidad-admin__editar {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.agregar-unidad__fila {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.agregar-unidad .boton {
+  margin-top: 0;
+}
+
+/* Formulario de producto: fotos */
+.campo-fotos {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.fotos-form {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-3);
+}
+
+.fotos-form__foto {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.formulario .fotos-form__agregar {
+  margin-top: 0;
+}
+
+/* Editar unidad: el estado en cuatro opciones; la elegida en negro. */
+.opciones-estado {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-2);
+}
+
+.opcion-estado {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-height: 44px;
+  padding: 0 var(--espacio-3);
+  border: 1px solid var(--color-acento);
+  border-radius: var(--radio-control);
+  cursor: pointer;
+}
+
+.opcion-estado--elegida {
+  background: var(--color-acento);
+  color: var(--color-fondo);
+  font-weight: 700;
+}
+
+.opcion-estado input:focus-visible {
+  outline: var(--foco);
+  outline-color: currentColor;
+}
+
+.unidad-baja {
+  margin: var(--espacio-6) 0 0;
+  padding-top: var(--espacio-4);
+  border-top: 1px solid var(--color-superficie);
+}
+
+.unidad-baja .enlace {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+@media (min-width: 768px) {
+  .catalogo-admin > .boton-ancla {
+    display: inline-flex;
+    width: auto;
+    padding-inline: var(--espacio-5);
+  }
+
+  .tarjetas-producto {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .tarjetas-producto,
+  .unidades-admin {
+    display: none;
+  }
+
+  .tabla-productos,
+  .tabla-unidades {
+    display: table;
+  }
+
+  /* Los datos en 400 px a la izquierda; las unidades a la derecha (DD-11). */
+  .producto-admin {
+    display: grid;
+    grid-template-columns: 400px minmax(0, 1fr);
+    align-items: start;
+    gap: var(--espacio-6);
+  }
+
+  .producto-admin__unidades > .titulo-seccion:first-child {
+    margin-top: 0;
+  }
+
+  .agregar-unidad__fila {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+
+  .agregar-unidad__fila .campo {
+    flex: 1;
+  }
+
+  .agregar-unidad__boton {
+    width: auto;
+  }
+}
+
+/* Un grupo de opciones con la forma de un campo (estado de la unidad, fotos). */
+fieldset.campo {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+fieldset.campo > legend {
+  padding: 0;
+}

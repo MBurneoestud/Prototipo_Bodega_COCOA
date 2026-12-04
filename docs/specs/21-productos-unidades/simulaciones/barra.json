@@ -1,0 +1,166 @@
+[
+  {
+    "url": "**/api/admin/cuentas",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": []
+  },
+  {
+    "url": "**/api/admin/reservas**",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "reservas": [],
+      "contadores": {
+        "pendientes": 0,
+        "hoy": 0,
+        "retiradas": 0,
+        "atrasadas": 0
+      }
+    }
+  },
+  {
+    "url": "**/api/admin/productos?grupo=camaras",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "productos": []
+    }
+  },
+  {
+    "url": "**/api/admin/productos?grupo=otros",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "productos": []
+    }
+  },
+  {
+    "url": "**/api/admin/productos?grupo=audio",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "productos": [
+        {
+          "id": 10,
+          "nombre": "Grabadora portátil Tascam DR-05",
+          "categoria": "Grabadoras y Mezcladoras",
+          "grupo": "audio",
+          "nivel": 2,
+          "foto": "https://rgpfrliyodnpnurmxztu.supabase.co/storage/v1/object/public/catalogo/106102.jpg",
+          "tipo": "unidad",
+          "resumen": "3 unidades · 1 en mantenimiento"
+        },
+        {
+          "id": 23,
+          "nombre": "Sony lavalier UWP-V1",
+          "categoria": "Microfonía y Accesorios",
+          "grupo": "audio",
+          "nivel": null,
+          "foto": "https://rgpfrliyodnpnurmxztu.supabase.co/storage/v1/object/public/catalogo/106110.jpg",
+          "tipo": "unidad",
+          "resumen": "5 unidades"
+        },
+        {
+          "id": 22,
+          "nombre": "Sony Lavalier UWP-D11",
+          "categoria": "Microfonía y Accesorios",
+          "grupo": "audio",
+          "nivel": null,
+          "foto": "https://rgpfrliyodnpnurmxztu.supabase.co/storage/v1/object/public/catalogo/106109.jpg",
+          "tipo": "unidad",
+          "resumen": "13 unidades"
+        },
+        {
+          "id": 26,
+          "nombre": "Tascam DR-40",
+          "categoria": "Grabadoras y Mezcladoras",
+          "grupo": "audio",
+          "nivel": null,
+          "foto": "https://rgpfrliyodnpnurmxztu.supabase.co/storage/v1/object/public/catalogo/218332.jpg",
+          "tipo": "unidad",
+          "resumen": "9 unidades · 1 dañada"
+        },
+        {
+          "id": 100,
+          "nombre": "Zoom H6",
+          "categoria": "Grabadoras y Mezcladoras",
+          "grupo": "audio",
+          "nivel": 2,
+          "foto": null,
+          "tipo": "unidad",
+          "resumen": "4 unidades"
+        }
+      ]
+    }
+  },
+  {
+    "url": "**/api/admin/productos?grupo=luces",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "productos": [
+        {
+          "id": 1,
+          "nombre": "2 x 23.6 x 35.4\" Softbox",
+          "categoria": "Foto",
+          "grupo": "luces",
+          "nivel": null,
+          "foto": null,
+          "tipo": "cantidad",
+          "resumen": "Por cantidad · 2"
+        },
+        {
+          "id": 2,
+          "nombre": "40\" Black and Silver Umbrella",
+          "categoria": "Foto",
+          "grupo": "luces",
+          "nivel": null,
+          "foto": "https://rgpfrliyodnpnurmxztu.supabase.co/storage/v1/object/public/catalogo/926912.jpg",
+          "tipo": "cantidad",
+          "resumen": "Por cantidad · 4"
+        },
+        {
+          "id": 5,
+          "nombre": "Avenger Steel Baby Stand",
+          "categoria": "Grip",
+          "grupo": "luces",
+          "nivel": null,
+          "foto": "https://rgpfrliyodnpnurmxztu.supabase.co/storage/v1/object/public/catalogo/212040.jpg",
+          "tipo": "cantidad",
+          "resumen": "Por cantidad · 18"
+        },
+        {
+          "id": 6,
+          "nombre": "Avenger Steel Combo Stand",
+          "categoria": "Grip",
+          "grupo": "luces",
+          "nivel": null,
+          "foto": "https://rgpfrliyodnpnurmxztu.supabase.co/storage/v1/object/public/catalogo/211880.jpg",
+          "tipo": "cantidad",
+          "resumen": "Por cantidad · 4"
+        },
+        {
+          "id": 12,
+          "nombre": "Ikan F200",
+          "categoria": "Luces y Accesorios",
+          "grupo": "luces",
+          "nivel": 1,
+          "foto": "https://rgpfrliyodnpnurmxztu.supabase.co/storage/v1/object/public/catalogo/212115.jpg",
+          "tipo": "unidad",
+          "resumen": "7 unidades"
+        },
+        {
+          "id": 17,
+          "nombre": "Luz Led individual",
+          "categoria": "Luces y Accesorios",
+          "grupo": "luces",
+          "nivel": null,
+          "foto": "https://rgpfrliyodnpnurmxztu.supabase.co/storage/v1/object/public/catalogo/106118.jpg",
+          "tipo": "unidad",
+          "resumen": "12 unidades · 2 en mantenimiento"
+        }
+      ]
+    }
+  }
+]

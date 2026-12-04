@@ -122,3 +122,47 @@ export const guardarItemsReserva = (token, id, items) =>
     method: "PUT",
     cuerpo: { items },
   });
+
+// Catálogo del panel (Spec 21).
+const idRuta = (id) => encodeURIComponent(id);
+export const pedirCategoriasAdmin = (token) =>
+  pedir("/api/admin/categorias", token);
+export const pedirProductosAdmin = (token, grupo) =>
+  pedir(`/api/admin/productos?grupo=${encodeURIComponent(grupo)}`, token);
+export const pedirProductoAdmin = (token, id) =>
+  pedir(`/api/admin/productos/${idRuta(id)}`, token);
+export const crearProducto = (token, datos) =>
+  pedir("/api/admin/productos", token, { method: "POST", cuerpo: datos });
+export const guardarProducto = (token, id, datos) =>
+  pedir(`/api/admin/productos/${idRuta(id)}`, token, {
+    method: "PATCH",
+    cuerpo: datos,
+  });
+export const agregarUnidad = (token, id, serie) =>
+  pedir(`/api/admin/productos/${idRuta(id)}/unidades`, token, {
+    method: "POST",
+    cuerpo: { serie },
+  });
+export const pedirUnidadAdmin = (token, id) =>
+  pedir(`/api/admin/unidades/${idRuta(id)}`, token);
+export const guardarUnidad = (token, id, datos) =>
+  pedir(`/api/admin/unidades/${idRuta(id)}`, token, {
+    method: "PATCH",
+    cuerpo: datos,
+  });
+export const darDeBajaUnidad = (token, id) =>
+  pedir(`/api/admin/unidades/${idRuta(id)}/baja`, token, { method: "POST" });
+export const pedirSubidaFoto = (token, id, tipo) =>
+  pedir(`/api/admin/productos/${idRuta(id)}/fotos/subida`, token, {
+    method: "POST",
+    cuerpo: { tipo },
+  });
+export const registrarFoto = (token, id, ruta) =>
+  pedir(`/api/admin/productos/${idRuta(id)}/fotos`, token, {
+    method: "POST",
+    cuerpo: { ruta },
+  });
+export const quitarFoto = (token, id, fotoId) =>
+  pedir(`/api/admin/productos/${idRuta(id)}/fotos/${idRuta(fotoId)}`, token, {
+    method: "DELETE",
+  });
