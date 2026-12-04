@@ -18,7 +18,10 @@ const rutaEstado = path.join(dir, ".claude", "estado", "spec-en-curso.json");
 if (process.env.REVISION_ADVERSARIAL === "1") process.exit(0);
 if (!fs.existsSync(rutaEstado)) process.exit(0);
 
-const estado = JSON.parse(fs.readFileSync(rutaEstado, "utf8"));
+// Sin el BOM que agrega Set-Content -Encoding utf8 en PowerShell 5.1.
+const estado = JSON.parse(
+  fs.readFileSync(rutaEstado, "utf8").replace(/^﻿/, ""),
+);
 if (estado.pr) process.exit(0); // PR ya abierto: falta solo actualizar Trello.
 
 // En Windows, claude y gh son scripts .cmd: necesitan shell y argumentos entre comillas.
