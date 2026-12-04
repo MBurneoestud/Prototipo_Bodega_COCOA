@@ -2,16 +2,20 @@
 //
 // Uso:
 //   npm run captura -- --salida capturas/login-movil.png --ancho 390 --url http://localhost:5173/login
-//   npm run captura -- --salida capturas/catalogo-movil.png --sesion .auth/estudiante.json --clic "Audio"
+//   npm run captura -- --salida capturas/catalogo-movil.png --rol estudiante --clic "Audio"
 //   npm run captura -- --salida capturas/error.png --rellenar "Correo institucional=ana@gmail.com" --clic "Entrar"
 //
 // Las acciones --clic (por texto o nombre accesible) y --rellenar ("Etiqueta=valor")
 // se ejecutan en el orden en que se escriben. En una lista (<select>), --rellenar
 // elige la opción con ese texto: --rellenar "Nivel=Nivel 2" (Spec 21).
 //
-// --sesion carga una sesión iniciada (storageState de Playwright) para capturar
-// pantallas que piden login. Se guarda una vez por rol, entrando a mano:
-//   npx playwright codegen --save-storage=.auth/estudiante.json http://localhost:5173
+// --rol admin|estudiante entra por /entrar antes de abrir --url, con las cuentas
+// de prueba del .env (CAPTURA_ADMIN_CORREO y CAPTURA_ADMIN_CLAVE,
+// CAPTURA_ESTUDIANTE_CORREO y CAPTURA_ESTUDIANTE_CLAVE). Entra en cada corrida:
+// una sesión guardada se vence porque Supabase usa cada token de renovación una
+// sola vez. Comprueba que el rol coincide (el admin cae en /admin).
+//
+// --sesion carga una sesión guardada (storageState de Playwright), por ejemplo de
 //   npx playwright codegen --save-storage=.auth/admin.json http://localhost:5173
 // La carpeta .auth/ tiene tokens de sesión: está en .gitignore y nunca se sube.
 //
@@ -46,6 +50,7 @@
 // --reloj 2026-12-01T10:00:00-05:00, para que «hoy» y los límites de
 // cancelación salgan como en los wireframes (Spec 12).
 
+require("dotenv").config({ quiet: true });
 const fs = require("node:fs");
 const { chromium } = require("playwright");
 
@@ -56,6 +61,7 @@ const opciones = {
   alto: 844,
   salida: null,
   sesion: undefined,
+  rol: null,
   idioma: "es-EC",
   simulaciones: [],
   locales: [],
@@ -69,6 +75,7 @@ for (let i = 0; i < args.length; i += 2) {
     i -= 1; // no lleva valor
   } else if (clave === "--url") opciones.url = valor;
   else if (clave === "--sesion") opciones.sesion = valor;
+  else if (clave === "--rol") opciones.rol = valor;
   else if (clave === "--idioma") opciones.idioma = valor;
   else if (clave === "--reloj") opciones.reloj = new Date(valor);
   else if (clave === "--ancho") opciones.ancho = Number(valor);
@@ -86,6 +93,35 @@ for (let i = 0; i < args.length; i += 2) {
   else throw new Error(`Opción desconocida: ${clave}`);
 }
 if (!opciones.salida) throw new Error("Falta --salida <archivo.png>");
+if (opciones.rol && !["admin", "estudiante"].includes(opciones.rol)) {
+  throw new Error("--rol debe ser admin o estudiante");
+}
+
+async function entrarComo(pagina, rol) {
+  const prefijo = `CAPTURA_${rol.toUpperCase()}_`;
+  const correo = process.env[prefijo + "CORREO"];
+  const clave = process.env[prefijo + "CLAVE"];
+  if (!correo || !clave) {
+    throw new Error(`Faltan ${prefijo}CORREO y ${prefijo}CLAVE en el .env`);
+  }
+  await pagina.goto(new URL("/entrar", opciones.url).href);
+  await pagina.getByLabel("Correo institucional", { exact: true }).fill(correo);
+  await pagina.getByLabel("Clave", { exact: true }).fill(clave);
+  await pagina.getByRole("button", { name: "Entrar", exact: true }).click();
+  try {
+    await pagina.waitForURL((u) => u.pathname !== "/entrar", {
+      timeout: 15000,
+    });
+  } catch {
+    throw new Error(
+      `No se pudo entrar como ${rol}: revisa ${prefijo}* en el .env`,
+    );
+  }
+  const enPanel = new URL(pagina.url()).pathname.startsWith("/admin");
+  if (enPanel !== (rol === "admin")) {
+    throw new Error(`La cuenta de ${prefijo}CORREO no es de ${rol}`);
+  }
+}
 
 (async () => {
   const navegador = await chromium.launch({
@@ -124,6 +160,7 @@ if (!opciones.salida) throw new Error("Falta --salida <archivo.png>");
       for (const [nombre, valor] of pares) localStorage.setItem(nombre, valor);
     }, opciones.locales);
   }
+  if (opciones.rol) await entrarComo(pagina, opciones.rol);
   await pagina.goto(opciones.url);
   await pagina.waitForLoadState("networkidle");
   for (const paso of opciones.pasos) {

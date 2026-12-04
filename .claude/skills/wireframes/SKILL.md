@@ -30,3 +30,4 @@ Historia: $ARGUMENTS
 
 7. Comprueba que cada criterio aparece en al menos un wireframe. Si alguno no se puede dibujar, dilo.
 8. No escribas código ni la spec. Termina con la tabla del README y pide al usuario que revise y apruebe los wireframes.
+9. Al final de la respuesta, revisa la primera tarjeta de «Por hacer» en Trello. Si su descripción pide una migración (cita `supabase/migrations/` o una función, tabla o política nueva), agrega una línea: «La siguiente spec (<título>) necesita una migración: corre `/siguiente-spec` desde `claude` en una terminal, porque en VS Code `apply_migration` se rechaza solo.» Si no la pide o «Por hacer» está vacía, no agregues nada.
