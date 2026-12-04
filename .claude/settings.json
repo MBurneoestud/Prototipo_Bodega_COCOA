@@ -40,8 +40,5 @@
         ]
       }
     ]
-  },
-  "enabledPlugins": {
-    "ponytail@ponytail": true
   }
 }
