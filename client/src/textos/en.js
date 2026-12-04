@@ -646,4 +646,5 @@ export default {
   "estacion.titulo": "{espacio} · station {n}",
   "estacion.guardada": "You saved the changes to station {n}.",
   "estacion.baja": "You retired station {n} of {espacio}.",
+  "estacion.bajaTitulo": "Retire station {n}",
 };

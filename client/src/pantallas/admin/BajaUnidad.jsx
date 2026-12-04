@@ -70,7 +70,10 @@ export function BajaUnidad({ id, alTerminar }) {
                 {textoCon("unidad.volver", { producto: tituloUnidad(unidad) })}
               </a>
               <h1 className="titulo-pantalla">
-                {textoCon("bajaUnidad.titulo", { n: unidad.numero })}
+                {textoCon(
+                  unidad.espacio ? "estacion.bajaTitulo" : "bajaUnidad.titulo",
+                  { n: unidad.numero },
+                )}
               </h1>
               {error && <MensajeError>{error}</MensajeError>}
               <div className="recuadro-baja">

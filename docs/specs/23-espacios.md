@@ -189,4 +189,3 @@ La estructura, el orden y los textos coinciden con los wireframes. Las seis pest
 - La lista de productos para armar un kit (`/api/admin/kits/productos`) todavía trae el producto de las estaciones de un espacio.
 - «del {espacio}» no se contrae: con un espacio cuyo nombre empiece con artículo («El …») diría «del El …». Ninguno de los cinco lo tiene.
 - Si dos admins cambian la foto de un mismo espacio a la vez, puede quedar un archivo sin usar en el bucket (comentario `shortcut:` en `cambiarFotoEspacio`).
-- La pantalla de baja de una estación dice «Dar de baja la unidad #1» y no «la estación 1», porque reusa la de la Spec 21.
