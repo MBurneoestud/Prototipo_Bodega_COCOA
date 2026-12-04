@@ -166,3 +166,29 @@ export const quitarFoto = (token, id, fotoId) =>
   pedir(`/api/admin/productos/${idRuta(id)}/fotos/${idRuta(fotoId)}`, token, {
     method: "DELETE",
   });
+
+// Kits del panel (Spec 22).
+export const pedirKitsAdmin = (token) => pedir("/api/admin/kits", token);
+export const pedirProductosParaKit = (token) =>
+  pedir("/api/admin/kits/productos", token);
+export const pedirKitAdmin = (token, id) =>
+  pedir(`/api/admin/kits/${idRuta(id)}`, token);
+export const crearKit = (token, datos) =>
+  pedir("/api/admin/kits", token, { method: "POST", cuerpo: datos });
+export const guardarKit = (token, id, datos) =>
+  pedir(`/api/admin/kits/${idRuta(id)}`, token, {
+    method: "PATCH",
+    cuerpo: datos,
+  });
+export const pedirSubidaFotoKit = (token, id, tipo) =>
+  pedir(`/api/admin/kits/${idRuta(id)}/foto/subida`, token, {
+    method: "POST",
+    cuerpo: { tipo },
+  });
+export const registrarFotoKit = (token, id, ruta) =>
+  pedir(`/api/admin/kits/${idRuta(id)}/foto`, token, {
+    method: "POST",
+    cuerpo: { ruta },
+  });
+export const quitarFotoKit = (token, id) =>
+  pedir(`/api/admin/kits/${idRuta(id)}/foto`, token, { method: "DELETE" });

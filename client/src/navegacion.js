@@ -2,18 +2,21 @@
 import { useEffect, useState } from "react";
 
 const EVENTO = "navegacion";
+const actual = () => window.location.pathname + window.location.search;
 
+// `ruta` puede llevar query (/admin/catalogo?pestana=kits, Spec 22).
 export function navegar(ruta, { reemplazar = false } = {}) {
-  if (ruta === window.location.pathname) return;
+  if (ruta === actual()) return;
   if (reemplazar) window.history.replaceState(null, "", ruta);
   else window.history.pushState(null, "", ruta);
   window.dispatchEvent(new Event(EVENTO));
 }
 
+// Devuelve el pathname, pero vuelve a dibujar también si solo cambia el query.
 export function useRuta() {
-  const [ruta, setRuta] = useState(window.location.pathname);
+  const [ruta, setRuta] = useState(actual);
   useEffect(() => {
-    const actualizar = () => setRuta(window.location.pathname);
+    const actualizar = () => setRuta(actual());
     window.addEventListener("popstate", actualizar);
     window.addEventListener(EVENTO, actualizar);
     return () => {
@@ -21,8 +24,12 @@ export function useRuta() {
       window.removeEventListener(EVENTO, actualizar);
     };
   }, []);
-  return ruta;
+  return ruta.split("?")[0];
 }
+
+// Valor de un parámetro del query de la URL actual, o null.
+export const parametro = (nombre) =>
+  new URLSearchParams(window.location.search).get(nombre);
 
 // Para los <a href> internos: navega sin recargar la página.
 export function alHacerClic(evento) {
@@ -37,5 +44,6 @@ export function alHacerClic(evento) {
     return;
   }
   evento.preventDefault();
-  navegar(new URL(evento.currentTarget.href).pathname);
+  const { pathname, search } = new URL(evento.currentTarget.href);
+  navegar(pathname + search);
 }

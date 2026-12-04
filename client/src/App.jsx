@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { texto } from "./textos/index.js";
-import { navegar, useRuta } from "./navegacion.js";
+import { navegar, parametro, useRuta } from "./navegacion.js";
 import { resolverRuta } from "./rutas.js";
 import { supabase } from "./supabase.js";
 import {
@@ -37,6 +37,8 @@ import { FormularioProducto } from "./pantallas/admin/FormularioProducto.jsx";
 import { Producto } from "./pantallas/admin/Producto.jsx";
 import { Unidad } from "./pantallas/admin/Unidad.jsx";
 import { BajaUnidad } from "./pantallas/admin/BajaUnidad.jsx";
+import { FormularioKit } from "./pantallas/admin/FormularioKit.jsx";
+import { Kit } from "./pantallas/admin/Kit.jsx";
 import "./App.css";
 
 // Comprueba que la API responde (Spec 01). Devuelve el mensaje de error o null.
@@ -76,7 +78,8 @@ export default function App() {
   const [avisoCuentas, setAvisoCuentas] = useState(null);
   // Mensaje de éxito con el que se vuelve a «Solicitudes» (Spec 20).
   const [avisoSolicitudes, setAvisoSolicitudes] = useState(null);
-  // Mensajes ({ exito, error }) con los que se llega a un producto (Spec 21).
+  // Mensajes con los que se llega a un producto (Spec 21), a un kit o a la
+  // pestaña Kits (Spec 22): { exito, error, quitados, resaltar }.
   const [avisoProducto, setAvisoProducto] = useState(null);
 
   // Si una llamada a la API corta la sesión (401, cuenta bloqueada o dada de
@@ -255,7 +258,32 @@ export default function App() {
           />
         );
       case "catalogoAdmin":
-        return <CatalogoAdmin />;
+        return (
+          <CatalogoAdmin
+            pestana={parametro("pestana")}
+            aviso={avisoProducto}
+            alLeerAviso={leerAvisoProducto}
+          />
+        );
+      case "nuevoKit":
+        return <FormularioKit key="nuevo-kit" alTerminar={irAProducto} />;
+      case "editarKit":
+        return (
+          <FormularioKit
+            key={`editar-kit-${resultado.id}`}
+            id={resultado.id}
+            alTerminar={irAProducto}
+          />
+        );
+      case "kit":
+        return (
+          <Kit
+            key={resultado.id}
+            id={resultado.id}
+            aviso={avisoProducto}
+            alLeerAviso={leerAvisoProducto}
+          />
+        );
       case "nuevoProducto":
         return <FormularioProducto key="nuevo" alTerminar={irAProducto} />;
       case "editarProducto":

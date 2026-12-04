@@ -21,6 +21,10 @@ const EDITAR_RESERVA = /^\/admin\/solicitudes\/([1-9]\d*)\/(editar|agregar)$/;
 const PRODUCTO = /^\/admin\/catalogo\/([1-9]\d*)(\/editar)?$/;
 const UNIDAD = /^\/admin\/unidades\/([1-9]\d*)(\/baja)?$/;
 
+// Kits del panel (Spec 22): /admin/kits/nuevo, /admin/kits/<id> y
+// /admin/kits/<id>/editar. La lista es la pestaña Kits de /admin/catalogo.
+const KIT = /^\/admin\/kits\/([1-9]\d*)(\/editar)?$/;
+
 export function resolverRuta(ruta, sesion) {
   // El enlace de la invitación (Spec 04) abre esta pantalla con o sin sesión:
   // ella misma decide si el enlace sirve.
@@ -46,6 +50,9 @@ export function resolverRuta(ruta, sesion) {
         id: producto[1],
       };
     }
+    if (ruta === "/admin/kits/nuevo") return { pantalla: "nuevoKit" };
+    const kit = KIT.exec(ruta);
+    if (kit) return { pantalla: kit[2] ? "editarKit" : "kit", id: kit[1] };
     const unidad = UNIDAD.exec(ruta);
     if (unidad) {
       return { pantalla: unidad[2] ? "bajaUnidad" : "unidad", id: unidad[1] };

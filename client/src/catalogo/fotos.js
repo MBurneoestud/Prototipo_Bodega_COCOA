@@ -2,10 +2,19 @@
 // da una URL firmada del bucket `catalogo`, el navegador sube el archivo con el
 // cliente de Supabase (clave publicable) y después la API la registra.
 import { supabase } from "../supabase.js";
-import { pedirSubidaFoto, quitarFoto, registrarFoto } from "../sesion/api.js";
+import {
+  pedirSubidaFoto,
+  pedirSubidaFotoKit,
+  quitarFoto,
+  quitarFotoKit,
+  registrarFoto,
+  registrarFotoKit,
+} from "../sesion/api.js";
 
-async function subirUna(token, productoId, archivo) {
-  const firmada = await pedirSubidaFoto(token, productoId, archivo.type);
+// Pide la URL firmada, sube el archivo y lo registra. `ok` es el status que
+// devuelve el registro cuando sale bien.
+async function subir(token, id, archivo, { pedirSubida, registrar, ok }) {
+  const firmada = await pedirSubida(token, id, archivo.type);
   if (firmada.status !== 200) return false;
   const { ruta, token: tokenSubida } = firmada.cuerpo;
   const { error } = await supabase.storage
@@ -14,7 +23,32 @@ async function subirUna(token, productoId, archivo) {
       contentType: archivo.type,
     });
   if (error) return false;
-  return (await registrarFoto(token, productoId, ruta)).status === 201;
+  return (await registrar(token, id, ruta)).status === ok;
+}
+
+const subirUna = (token, productoId, archivo) =>
+  subir(token, productoId, archivo, {
+    pedirSubida: pedirSubidaFoto,
+    registrar: registrarFoto,
+    ok: 201,
+  });
+
+// La foto del kit (Spec 22): una sola. `archivo` la cambia; `quitar` sin
+// archivo la quita. Devuelve true si salió bien.
+export async function cambiarFotoKit(token, kitId, { archivo, quitar }) {
+  try {
+    if (archivo) {
+      return await subir(token, kitId, archivo, {
+        pedirSubida: pedirSubidaFotoKit,
+        registrar: registrarFotoKit,
+        ok: 200,
+      });
+    }
+    if (quitar) return (await quitarFotoKit(token, kitId)).status === 200;
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 // Quita las fotos `quitar` (ids) y sube los `archivos`, en ese orden, para no

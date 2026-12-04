@@ -1,0 +1,34 @@
+[
+  {
+    "url": "**/api/admin/kits/1",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "id": 1,
+      "nombre": "KIT Sony PXW-Z90V #1",
+      "descripcion": null,
+      "descripcionEn": null,
+      "foto": "https://rgpfrliyodnpnurmxztu.supabase.co/storage/v1/object/public/catalogo/478365.jpg",
+      "contenido": [
+        {
+          "productoId": 24,
+          "producto": "Sony PXW-Z90V",
+          "cantidad": 1,
+          "categoria": "Cámaras"
+        },
+        {
+          "productoId": 28,
+          "producto": "Trípode Manfrotto MVH500A",
+          "cantidad": 1,
+          "categoria": "Trípodes"
+        },
+        {
+          "productoId": 25,
+          "producto": "Sony VPLL - Converter",
+          "cantidad": 1,
+          "categoria": "Óptica"
+        }
+      ]
+    }
+  }
+]

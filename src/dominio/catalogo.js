@@ -141,4 +141,4 @@ function armarCatalogo({ productos, unidades, kits, espacios, ocupacion }) {
   return pestanas;
 }
 
-module.exports = { armarCatalogo, PESTANAS };
+module.exports = { armarCatalogo, contenidoDe, PESTANAS };

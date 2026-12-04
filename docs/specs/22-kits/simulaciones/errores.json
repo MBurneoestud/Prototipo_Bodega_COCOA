@@ -1,0 +1,14 @@
+[
+  {
+    "url": "**/api/admin/kits",
+    "metodo": "POST",
+    "status": 400,
+    "cuerpo": {
+      "error": "Falta el nombre y al menos un componente. El kit no se creó.",
+      "detalles": {
+        "nombre": "Escribe el nombre del kit.",
+        "componentes": "Agrega al menos un componente."
+      }
+    }
+  }
+]

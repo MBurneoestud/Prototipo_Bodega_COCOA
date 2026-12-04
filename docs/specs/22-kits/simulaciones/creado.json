@@ -1,0 +1,186 @@
+[
+  {
+    "url": "**/api/admin/kits",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "kits": [
+        {
+          "id": 3,
+          "nombre": "KIT GODOX foto estudio #1",
+          "foto": "https://rgpfrliyodnpnurmxztu.supabase.co/storage/v1/object/public/catalogo/926912.jpg",
+          "contenido": [
+            {
+              "productoId": 1,
+              "producto": "2 x 23.6 x 35.4\" Softbox",
+              "cantidad": 1
+            },
+            {
+              "productoId": 2,
+              "producto": "40\" Black and Silver Umbrella",
+              "cantidad": 2
+            },
+            {
+              "productoId": 21,
+              "producto": "SK 400 II GODOX",
+              "cantidad": 3
+            },
+            {
+              "productoId": 30,
+              "producto": "Trípodes GODOX",
+              "cantidad": 3
+            },
+            {
+              "productoId": 9,
+              "producto": "Godox XT-16 Wireless Power-Control Flash Trigger 2.4G (Transmitter and Receiver)",
+              "cantidad": 1
+            }
+          ],
+          "resumen": "5 productos · 10 piezas"
+        },
+        {
+          "id": 4,
+          "nombre": "KIT GODOX foto estudio #2",
+          "foto": "https://rgpfrliyodnpnurmxztu.supabase.co/storage/v1/object/public/catalogo/926912.jpg",
+          "contenido": [
+            {
+              "productoId": 1,
+              "producto": "2 x 23.6 x 35.4\" Softbox",
+              "cantidad": 1
+            },
+            {
+              "productoId": 2,
+              "producto": "40\" Black and Silver Umbrella",
+              "cantidad": 2
+            },
+            {
+              "productoId": 21,
+              "producto": "SK 400 II GODOX",
+              "cantidad": 3
+            },
+            {
+              "productoId": 30,
+              "producto": "Trípodes GODOX",
+              "cantidad": 3
+            },
+            {
+              "productoId": 9,
+              "producto": "Godox XT-16 Wireless Power-Control Flash Trigger 2.4G (Transmitter and Receiver)",
+              "cantidad": 1
+            }
+          ],
+          "resumen": "5 productos · 10 piezas"
+        },
+        {
+          "id": 5,
+          "nombre": "KIT ikan Onyx-Periodismo",
+          "foto": "https://rgpfrliyodnpnurmxztu.supabase.co/storage/v1/object/public/catalogo/1252603.jpg",
+          "contenido": [
+            {
+              "productoId": 19,
+              "producto": "Onyx Half x 1 Bi-Color LED 3-Point Light",
+              "cantidad": 3
+            },
+            {
+              "productoId": 13,
+              "producto": "ikan NP-F750 L-Series Compatible Battery (7.4V, 5800 mAh)",
+              "cantidad": 6
+            },
+            {
+              "productoId": 14,
+              "producto": "IKAN stands",
+              "cantidad": 3
+            }
+          ],
+          "resumen": "3 productos · 12 piezas"
+        },
+        {
+          "id": 1,
+          "nombre": "KIT Sony PXW-Z90V #1",
+          "foto": "https://rgpfrliyodnpnurmxztu.supabase.co/storage/v1/object/public/catalogo/478365.jpg",
+          "contenido": [
+            {
+              "productoId": 24,
+              "producto": "Sony PXW-Z90V",
+              "cantidad": 1
+            },
+            {
+              "productoId": 28,
+              "producto": "Trípode Manfrotto MVH500A",
+              "cantidad": 1
+            },
+            {
+              "productoId": 25,
+              "producto": "Sony VPLL - Converter",
+              "cantidad": 1
+            }
+          ],
+          "resumen": "3 productos · 3 piezas"
+        },
+        {
+          "id": 2,
+          "nombre": "KIT Sony PXW-Z90V #2",
+          "foto": "https://rgpfrliyodnpnurmxztu.supabase.co/storage/v1/object/public/catalogo/478365.jpg",
+          "contenido": [
+            {
+              "productoId": 24,
+              "producto": "Sony PXW-Z90V",
+              "cantidad": 1
+            },
+            {
+              "productoId": 28,
+              "producto": "Trípode Manfrotto MVH500A",
+              "cantidad": 1
+            }
+          ],
+          "resumen": "2 productos · 2 piezas"
+        },
+        {
+          "id": 6,
+          "nombre": "KIT Sony PXW-Z90V #3",
+          "foto": null,
+          "contenido": [
+            {
+              "productoId": 24,
+              "producto": "Sony PXW-Z90V",
+              "cantidad": 1
+            },
+            {
+              "productoId": 28,
+              "producto": "Trípode Manfrotto MVH500A",
+              "cantidad": 1
+            }
+          ],
+          "resumen": "2 productos · 2 piezas"
+        }
+      ]
+    }
+  },
+  {
+    "url": "**/api/admin/kits",
+    "metodo": "POST",
+    "status": 201,
+    "cuerpo": {
+      "id": 6,
+      "nombre": "KIT Sony PXW-Z90V #3",
+      "descripcion": null,
+      "descripcionEn": null,
+      "foto": null,
+      "contenido": [
+        {
+          "productoId": 24,
+          "producto": "Sony PXW-Z90V",
+          "cantidad": 1,
+          "categoria": "Cámaras"
+        },
+        {
+          "productoId": 28,
+          "producto": "Trípode Manfrotto MVH500A",
+          "cantidad": 1,
+          "categoria": "Trípodes"
+        }
+      ],
+      "quitados": []
+    }
+  }
+]
