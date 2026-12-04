@@ -39,6 +39,19 @@ function idValido(texto) {
 // «unidad-182»: la misma clave de `detalles` que la Spec 09.
 const claveItem = (item) => `${item.tipo}-${item[COLUMNA_ID[item.tipo]]}`;
 
+// Etiqueta de una unidad (fila con product_id, unit_number y space_id). Una
+// estación usa el nombre de su espacio (Spec 23): «Laboratorio MS-204 · estación 2».
+function etiquetaUnidad(u, producto, espacio) {
+  const p = u && producto.get(u.product_id);
+  if (!p) return RESPALDO.unidad;
+  return etiquetaItem({
+    tipo: "unidad",
+    nombre: p.name,
+    numero: u.unit_number,
+    espacio: u.space_id == null ? null : espacio.get(u.space_id)?.name,
+  });
+}
+
 // Etiqueta de cada fila de reserva_items, con los nombres del catálogo
 // ({ productos, unidades, kits, espacios }, como arreglos de filas).
 function etiquetasDeItems(items, { productos, unidades, kits, espacios }) {
@@ -50,15 +63,7 @@ function etiquetasDeItems(items, { productos, unidades, kits, espacios }) {
 
   return items.map((item) => {
     if (item.tipo === "unidad") {
-      const u = unidad.get(item.asset_id);
-      const p = u && producto.get(u.product_id);
-      return p
-        ? etiquetaItem({
-            tipo: "unidad",
-            nombre: p.name,
-            numero: u.unit_number,
-          })
-        : RESPALDO.unidad;
+      return etiquetaUnidad(unidad.get(item.asset_id), producto, espacio);
     }
     if (item.tipo === "cantidad") {
       const p = producto.get(item.product_id);
@@ -204,10 +209,15 @@ function textoChoque({ etiqueta, estudiante }, articulo = "") {
 
 const mayuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
+// Solo una unidad «Producto #N» lleva artículo, como en la Spec 09; una
+// estación («Laboratorio MS-204 · estación 2», Spec 23) no.
+const articuloDe = (c) =>
+  c.tipo === "unidad" && /#\d+$/.test(c.etiqueta ?? "") ? "la " : "";
+
 // 409 de aprobar (CA-4.3.3): «No se puede aprobar: la Oculus quest #2 choca con
-// la reserva de Ana.» Solo una unidad lleva artículo, como en la Spec 09.
+// la reserva de Ana.»
 function mensajeConflicto(conflicto) {
-  const articulo = conflicto.tipo === "unidad" ? "la " : "";
+  const articulo = articuloDe(conflicto);
   return `No se puede aprobar: ${textoChoque(conflicto, articulo)}`;
 }
 
@@ -249,11 +259,11 @@ function mapasDeNombres({ productos, unidades, kits, espacios } = {}) {
 // pedida), con los mapas de mapasDeNombres.
 function etiquetaRecurso(item, mapas) {
   if (item.tipo === "unidad") {
-    const u = mapas.unidad.get(item.id);
-    const p = u && mapas.producto.get(u.product_id);
-    return p
-      ? etiquetaItem({ tipo: "unidad", nombre: p.name, numero: u.unit_number })
-      : RESPALDO.unidad;
+    return etiquetaUnidad(
+      mapas.unidad.get(item.id),
+      mapas.producto,
+      mapas.espacio,
+    );
   }
   if (item.tipo === "cantidad") {
     const p = mapas.producto.get(item.id);
@@ -385,7 +395,7 @@ function choqueModificacion(c, articulo = "") {
 
 // 409 de PUT /:id/items (CA-4.2.2). Solo una unidad lleva artículo.
 function mensajeModificacion(c) {
-  const choque = choqueModificacion(c, c.tipo === "unidad" ? "la " : "");
+  const choque = choqueModificacion(c, articuloDe(c));
   return c.estudiante
     ? `No se guardaron los cambios: ${choque} ${PIDE_OTRO[c.tipo]}`
     : `No se guardaron los cambios: ${choque}`;

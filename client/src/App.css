@@ -2324,3 +2324,45 @@ fieldset.campo > legend {
   justify-content: center;
   min-height: 44px;
 }
+
+/* ---------------------------------------------------------- espacios del panel (Spec 23, DD-20) */
+/* Casilla «Solo para profesores y admin»: zona táctil de 44 px y su ayuda. */
+.casilla__etiqueta {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  min-height: 44px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.casilla__control {
+  width: var(--espacio-5);
+  height: var(--espacio-5);
+  margin: 0;
+  flex-shrink: 0;
+  accent-color: var(--color-acento);
+}
+
+.casilla__control:focus-visible {
+  outline: var(--foco);
+  outline-offset: 2px;
+}
+
+
+/* «Completo» en el selector «Qué reservas» de un espacio: es más largo que «Est. N». */
+.talla--completo {
+  grid-column: span 2;
+}
+
+/* Seis pestañas (DD-20) en una fila sin desplazamiento desde 320 px: sin relleno
+   propio, el ancho que sobra se reparte entre ellas (flex-grow). */
+@media (max-width: 389px) {
+  .pestanas {
+    gap: 0;
+  }
+
+  .pestana {
+    padding: 0;
+  }
+}

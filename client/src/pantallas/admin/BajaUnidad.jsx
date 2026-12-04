@@ -6,6 +6,11 @@ import { alHacerClic } from "../../navegacion.js";
 import { textoEstadoUnidad, textoHistorial } from "../../catalogo/panel.js";
 import { BarraPanel, MensajeCarga, MensajeError } from "../Comunes.jsx";
 import { useUnidad } from "./Unidad.jsx";
+import {
+  nombreVolverUnidad,
+  rutaVolverUnidad,
+  tituloUnidad,
+} from "../../catalogo/espacios.js";
 
 // «Dar de baja la unidad #3» (Spec 21, CA-2.2.4, S49), como «Confirmar baja»
 // de Cuentas (Spec 06): resumen, consecuencia y botón que nombra la unidad.
@@ -27,11 +32,17 @@ export function BajaUnidad({ id, alTerminar }) {
     }
     setEnviando(false);
     if (r?.status === 200) {
-      alTerminar(`/admin/catalogo/${unidad.producto.id}`, {
-        exito: textoCon("bajaUnidad.exito", {
-          n: unidad.numero,
-          producto: unidad.producto.nombre,
-        }),
+      // Una estación (Spec 23) vuelve a su espacio.
+      alTerminar(rutaVolverUnidad(unidad), {
+        exito: unidad.espacio
+          ? textoCon("estacion.baja", {
+              n: unidad.numero,
+              espacio: unidad.espacio.nombre,
+            })
+          : textoCon("bajaUnidad.exito", {
+              n: unidad.numero,
+              producto: unidad.producto.nombre,
+            }),
       });
       return;
     }
@@ -56,18 +67,18 @@ export function BajaUnidad({ id, alTerminar }) {
                 href={rutaUnidad}
                 onClick={alHacerClic}
               >
-                {textoCon("bajaUnidad.volver", {
-                  producto: unidad.producto.nombre,
-                  n: unidad.numero,
-                })}
+                {textoCon("unidad.volver", { producto: tituloUnidad(unidad) })}
               </a>
               <h1 className="titulo-pantalla">
-                {textoCon("bajaUnidad.titulo", { n: unidad.numero })}
+                {textoCon(
+                  unidad.espacio ? "estacion.bajaTitulo" : "bajaUnidad.titulo",
+                  { n: unidad.numero },
+                )}
               </h1>
               {error && <MensajeError>{error}</MensajeError>}
               <div className="recuadro-baja">
                 <p className="recuadro-baja__correo">
-                  {unidad.producto.nombre}
+                  {nombreVolverUnidad(unidad)}
                 </p>
                 <p className="recuadro-baja__datos">
                   {textoCon("bajaUnidad.datos", {

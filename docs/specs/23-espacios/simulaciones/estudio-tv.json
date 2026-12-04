@@ -1,0 +1,54 @@
+[
+  {
+    "url": "**/api/admin/espacios/1",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "id": 1,
+      "nombre": "Estudio de TV",
+      "nombreEn": "TV Studio",
+      "descripcion": null,
+      "descripcionEn": null,
+      "foto": null,
+      "soloProfesoresAdmin": true,
+      "estaciones": [],
+      "bajas": [],
+      "siguienteNumero": 1
+    }
+  },
+  {
+    "url": "**/api/admin/espacios/1",
+    "metodo": "PATCH",
+    "status": 200,
+    "cuerpo": {
+      "id": 1,
+      "nombre": "Estudio de TV",
+      "nombreEn": "TV Studio",
+      "descripcion": null,
+      "descripcionEn": null,
+      "foto": null,
+      "soloProfesoresAdmin": true,
+      "estaciones": [],
+      "bajas": [],
+      "siguienteNumero": 1
+    }
+  },
+  {
+    "url": "**/api/admin/espacios/1",
+    "metodo": "GET",
+    "status": 200,
+    "veces": 2,
+    "cuerpo": {
+      "id": 1,
+      "nombre": "Estudio de TV",
+      "nombreEn": "TV Studio",
+      "descripcion": null,
+      "descripcionEn": null,
+      "foto": null,
+      "soloProfesoresAdmin": false,
+      "estaciones": [],
+      "bajas": [],
+      "siguienteNumero": 1
+    }
+  }
+]

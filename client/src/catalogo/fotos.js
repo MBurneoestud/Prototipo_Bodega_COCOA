@@ -4,10 +4,13 @@
 import { supabase } from "../supabase.js";
 import {
   pedirSubidaFoto,
+  pedirSubidaFotoEspacio,
   pedirSubidaFotoKit,
   quitarFoto,
+  quitarFotoEspacio,
   quitarFotoKit,
   registrarFoto,
+  registrarFotoEspacio,
   registrarFotoKit,
 } from "../sesion/api.js";
 
@@ -33,23 +36,37 @@ const subirUna = (token, productoId, archivo) =>
     ok: 201,
   });
 
-// La foto del kit (Spec 22): una sola. `archivo` la cambia; `quitar` sin
-// archivo la quita. Devuelve true si salió bien.
-export async function cambiarFotoKit(token, kitId, { archivo, quitar }) {
+// Una sola foto (kit, Spec 22; espacio, Spec 23). `archivo` la cambia;
+// `quitar` sin archivo la quita. Devuelve true si salió bien.
+async function cambiarFotoUnica(token, id, { archivo, quitar }, api) {
   try {
     if (archivo) {
-      return await subir(token, kitId, archivo, {
-        pedirSubida: pedirSubidaFotoKit,
-        registrar: registrarFotoKit,
+      return await subir(token, id, archivo, {
+        pedirSubida: api.pedirSubida,
+        registrar: api.registrar,
         ok: 200,
       });
     }
-    if (quitar) return (await quitarFotoKit(token, kitId)).status === 200;
+    if (quitar) return (await api.quitar(token, id)).status === 200;
     return true;
   } catch {
     return false;
   }
 }
+
+export const cambiarFotoKit = (token, kitId, opciones) =>
+  cambiarFotoUnica(token, kitId, opciones, {
+    pedirSubida: pedirSubidaFotoKit,
+    registrar: registrarFotoKit,
+    quitar: quitarFotoKit,
+  });
+
+export const cambiarFotoEspacio = (token, espacioId, opciones) =>
+  cambiarFotoUnica(token, espacioId, opciones, {
+    pedirSubida: pedirSubidaFotoEspacio,
+    registrar: registrarFotoEspacio,
+    quitar: quitarFotoEspacio,
+  });
 
 // Quita las fotos `quitar` (ids) y sube los `archivos`, en ese orden, para no
 // pasar de dos. Devuelve true si todo salió bien; si algo falla, sigue con lo demás.

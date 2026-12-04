@@ -193,6 +193,14 @@ function crearSupabaseFalso({
         return { data: null, error: { message: "rpc falló" } };
       return { data: ocupacion, error: null };
     },
+    // La foto de un espacio (Spec 23) es una ruta del bucket público.
+    storage: {
+      from: (bucket) => ({
+        getPublicUrl: (ruta) => ({
+          data: { publicUrl: `https://x/public/${bucket}/${ruta}` },
+        }),
+      }),
+    },
   };
   return { supabase, llamadas };
 }
@@ -459,5 +467,75 @@ describe("GET /api/catalogo · disponibilidad", () => {
     const r = await pedir(base, rutaCatalogo(INICIO, FIN));
     assert.equal(r.status, 500);
     assert.equal(r.cuerpo.error, MSG.inesperado);
+  });
+});
+
+describe("GET /api/catalogo · espacios y estaciones (Spec 23)", () => {
+  // El laboratorio con tres estaciones (CA-23.5), la foto (CA-23.7) y el
+  // Estudio de TV marcado como solo para profesores (CA-23.3).
+  function conEstaciones() {
+    const tablas = tablasBase();
+    tablas.v_catalogo_estudiante.push({
+      id: 90,
+      name: "Estación · Laboratorio MS-204",
+      description: null,
+      grupo: "otros",
+      tipo: "unidad",
+      cantidad_total: 0,
+      image_url: null,
+      image_url_2: null,
+    });
+    for (const n of [1, 2, 3]) {
+      tablas.v_unidades_estudiante.push({
+        id: 900 + n,
+        product_id: 90,
+        unit_number: n,
+        etiqueta: `#${n}`,
+        status: n === 3 ? "mantenimiento" : "disponible",
+        space_id: 4,
+      });
+    }
+    tablas.spaces.push({
+      id: 4,
+      name: "Laboratorio MS-204",
+      name_en: null,
+      description: null,
+      status: "disponible",
+      solo_profesores_admin: false,
+      image_path: "espacios/4/foto.jpg",
+    });
+    return tablas;
+  }
+
+  test("el laboratorio trae Est. 1 a Est. 3 con su estado y su foto; el producto no sale en equipos", async () => {
+    const doble = crearSupabaseFalso({
+      tablas: conEstaciones(),
+      ocupacion: [{ tipo: "unidad", asset_id: 902, cantidad: 1 }],
+    });
+    const base = await levantar(doble);
+    const r = await pedir(base, rutaCatalogo(INICIO, FIN));
+    assert.equal(r.status, 200);
+    const lab = r.cuerpo.pestanas.espacios.find((e) => e.id === 4);
+    assert.deepEqual(lab.estaciones, [
+      { id: 901, numero: 1, etiqueta: "Est. 1", estado: "disponible" },
+      { id: 902, numero: 2, etiqueta: "Est. 2", estado: "en uso" },
+      { id: 903, numero: 3, etiqueta: "Est. 3", estado: "mantenimiento" },
+    ]);
+    assert.equal(lab.foto, "https://x/public/catalogo/espacios/4/foto.jpg");
+    for (const p of ["camaras", "audio", "luces", "otros"]) {
+      assert.ok(!r.cuerpo.pestanas[p].some((x) => x.id === 90), p);
+    }
+    // Pide space_id de las unidades e image_path de los espacios, nunca assets (S51).
+    const columnas = (n) => doble.llamadas.tablas.find((t) => t.nombre === n).columnas;
+    assert.match(columnas("v_unidades_estudiante"), /space_id/);
+    assert.match(columnas("spaces"), /image_path/);
+    assert.ok(!doble.llamadas.tablas.some((t) => t.nombre === "assets"));
+  });
+
+  test("un espacio solo para profesores no sale en espacios (CA-23.3)", async () => {
+    const base = await levantar(crearSupabaseFalso({ tablas: conEstaciones() }));
+    const r = await pedir(base, rutaCatalogo(INICIO, FIN));
+    assert.ok(!r.cuerpo.pestanas.espacios.some((e) => e.nombre === "Estudio de TV"));
+    assert.ok(r.cuerpo.pestanas.espacios.some((e) => e.nombre === "Laboratorio MS-204"));
   });
 });

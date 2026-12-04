@@ -16,9 +16,10 @@ const MENSAJE_REVISA = "Revisa tus fechas.";
 const COLUMNAS = {
   productos:
     "id, name, description, grupo, tipo, cantidad_total, image_url, image_url_2",
-  unidades: "id, product_id, unit_number, etiqueta, status",
+  unidades: "id, product_id, unit_number, etiqueta, status, space_id",
   kits: "id, name, description, image_url, items",
-  espacios: "id, name, description, status, solo_profesores_admin",
+  espacios:
+    "id, name, name_en, description, status, solo_profesores_admin, image_path",
 };
 
 // Lanza un error inesperado (500) si Supabase no respondió.
@@ -57,7 +58,14 @@ async function leerCatalogo(supabase) {
     productos: datosDe(productos, "el catálogo"),
     unidades: datosDe(unidades, "las unidades"),
     kits: datosDe(kits, "los kits"),
-    espacios: datosDe(espacios, "los espacios"),
+    // La foto del espacio (Spec 23) se guarda como ruta del bucket público.
+    espacios: datosDe(espacios, "los espacios").map((e) => ({
+      ...e,
+      image_url: e.image_path
+        ? supabase.storage.from("catalogo").getPublicUrl(e.image_path).data
+            .publicUrl
+        : null,
+    })),
   };
 }
 

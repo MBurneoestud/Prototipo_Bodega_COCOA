@@ -187,6 +187,33 @@ describe("resolverRuta", () => {
     }
   });
 
+  test("Spec 23: las pantallas de espacios del panel", () => {
+    const casos = {
+      "/admin/espacios/nuevo": { pantalla: "nuevoEspacio" },
+      "/admin/espacios/4": { pantalla: "espacio", id: "4" },
+      "/admin/espacios/4/editar": { pantalla: "editarEspacio", id: "4" },
+    };
+    for (const [ruta, esperado] of Object.entries(casos)) {
+      assert.deepEqual(resolverRuta(ruta, ADMIN), esperado, ruta);
+      assert.deepEqual(
+        resolverRuta(ruta, ESTUDIANTE),
+        { pantalla: "sinAcceso" },
+        ruta,
+      );
+    }
+    for (const ruta of [
+      "/admin/espacios",
+      "/admin/espacios/0",
+      "/admin/espacios/x/editar",
+    ]) {
+      assert.deepEqual(
+        resolverRuta(ruta, ADMIN),
+        { redirigir: "/admin/solicitudes" },
+        ruta,
+      );
+    }
+  });
+
   test("Spec 22: las pantallas de kits del panel", () => {
     const casos = {
       "/admin/kits/nuevo": { pantalla: "nuevoKit" },

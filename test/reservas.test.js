@@ -466,3 +466,63 @@ describe("POST /api/reservas · permisos", () => {
     assert.equal(r.cuerpo.error, MSG.inesperado);
   });
 });
+
+describe("POST /api/reservas · estaciones (Spec 23, CA-23.5)", () => {
+  function conLaboratorio(doble) {
+    doble.tablas.v_catalogo_estudiante.push({
+      id: 90,
+      name: "Estación · Laboratorio MS-204",
+      tipo: "unidad",
+      cantidad_total: 0,
+    });
+    doble.tablas.v_unidades_estudiante.push({
+      id: 902,
+      product_id: 90,
+      unit_number: 2,
+      etiqueta: "#2",
+      status: "disponible",
+      space_id: 4,
+    });
+    doble.tablas.spaces.push({
+      id: 4,
+      name: "Laboratorio MS-204",
+      status: "disponible",
+      solo_profesores_admin: false,
+    });
+    return doble;
+  }
+
+  test("la estación 2 y el espacio completo, en solicitudes aparte: 201 las dos", async () => {
+    const doble = conLaboratorio(crearSupabaseFalso());
+    const base = await levantar(doble);
+    const estacion = await enviar(
+      base,
+      solicitud({ items: [{ tipo: "unidad", id: 902 }] }),
+    );
+    assert.equal(estacion.status, 201);
+    assert.deepEqual(estacion.cuerpo.reserva.items, [
+      { tipo: "unidad", etiqueta: "Laboratorio MS-204 · estación 2", cantidad: 1 },
+    ]);
+    const completo = await enviar(
+      base,
+      solicitud({
+        clave: "9a1b2c3d-4e5f-4a6b-8c7d-0e1f2a3b4c5d",
+        items: [{ tipo: "espacio", id: 4 }],
+      }),
+    );
+    assert.equal(completo.status, 201);
+    assert.deepEqual(completo.cuerpo.reserva.items, [
+      { tipo: "espacio", etiqueta: "Laboratorio MS-204", cantidad: 1 },
+    ]);
+  });
+
+  test("una estación de un espacio solo para profesores: 400", async () => {
+    const doble = conLaboratorio(crearSupabaseFalso());
+    doble.tablas.spaces.find((e) => e.id === 4).solo_profesores_admin = true;
+    const base = await levantar(doble);
+    const r = await enviar(base, solicitud({ items: [{ tipo: "unidad", id: 902 }] }));
+    assert.equal(r.status, 400);
+    assert.equal(r.cuerpo.detalles["unidad-902"], MSG.soloProfesores);
+    assert.equal(llamadasA(doble, "crear_reserva").length, 0);
+  });
+});

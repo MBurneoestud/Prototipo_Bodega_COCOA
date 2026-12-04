@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { texto, textoCon } from "../textos/index.js";
+import { nombreEnIdioma, texto, textoCon } from "../textos/index.js";
 import { alHacerClic, navegar } from "../navegacion.js";
 import { pedirCatalogo } from "../sesion/api.js";
 import { tokenActual } from "../sesion/token.js";
@@ -10,6 +10,11 @@ import { agregarItem, estaEnCarrito } from "../reserva/carrito.js";
 import { BarraSuperior, MensajeCarga, MensajeError } from "./Comunes.jsx";
 import { BarraCarrito } from "./BarraCarrito.jsx";
 import { desplazamientoAlCambiarPestana } from "../catalogo/desplazamiento.js";
+import {
+  botonEspacio,
+  itemDeEspacio,
+  opcionesEspacio,
+} from "../catalogo/espacios.js";
 
 // Catálogo disponible en tus fechas (Spec 08; HU-2.1, HU-3.2) con el carrito
 // (Spec 09; HU-3.3). Wireframes: catalogo-*-movil.svg (Spec 08) y
@@ -249,21 +254,62 @@ function TarjetaKit({ kit, carrito, alAgregar }) {
   );
 }
 
+// Un espacio con estaciones (Spec 23, CA-2.4.4) lleva el selector «Qué
+// reservas»: «Completo» y «Est. 1», «Est. 2»…, como tallas. Sin estaciones,
+// se agrega entero, como en la Spec 08.
 function TarjetaEspacio({ espacio, carrito, alAgregar }) {
+  const [elegido, setElegido] = useState(null);
+  const conEstaciones = espacio.estaciones?.length > 0;
+  const idRotulo = `espacio-${espacio.id}`;
+  // El nombre de un espacio se traduce (S50).
+  const nombre = nombreEnIdioma(espacio.nombre, espacio.nombreEn);
   return (
     <article className="tarjeta">
-      <Fotos nombre={espacio.nombre} fotos={[]} />
+      <Fotos nombre={nombre} fotos={espacio.foto ? [espacio.foto] : []} />
       <Encabezado
-        nombre={espacio.nombre}
+        nombre={nombre}
         descripcion={espacio.descripcion}
-        estado={espacio.estado}
+        estado={conEstaciones ? undefined : espacio.estado}
       />
-      <BotonAgregar
-        {...botonEntero("espacio", espacio, carrito)}
-        alAgregar={() =>
-          alAgregar({ tipo: "espacio", id: espacio.id, nombre: espacio.nombre })
-        }
-      />
+      {conEstaciones ? (
+        <>
+          <p className="selector__rotulo" id={idRotulo}>
+            {texto("catalogo.queReservas")}
+          </p>
+          <div className="tallas" role="group" aria-labelledby={idRotulo}>
+            {opcionesEspacio(espacio).map((o) => (
+              <button
+                key={o.valor}
+                type="button"
+                className={
+                  o.valor === "completo" ? "talla talla--completo" : "talla"
+                }
+                disabled={Boolean(o.motivo)}
+                aria-pressed={elegido === o.valor}
+                onClick={() => setElegido(elegido === o.valor ? null : o.valor)}
+              >
+                <span>{o.texto}</span>
+                {o.motivo && <span className="talla__nota">{o.motivo}</span>}
+              </button>
+            ))}
+          </div>
+          <BotonAgregar
+            {...botonEspacio(espacio, elegido, carrito)}
+            alAgregar={() => alAgregar(itemDeEspacio(espacio, elegido))}
+          />
+        </>
+      ) : (
+        <BotonAgregar
+          {...botonEntero("espacio", espacio, carrito)}
+          alAgregar={() =>
+            alAgregar({
+              tipo: "espacio",
+              id: espacio.id,
+              nombre: espacio.nombre,
+            })
+          }
+        />
+      )}
     </article>
   );
 }

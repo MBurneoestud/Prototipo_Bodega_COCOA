@@ -33,7 +33,9 @@ function resumirOcupacion(ocupacion) {
   return { unidades, kits, espacios, cantidades };
 }
 
-function unidadesPorProducto(unidades, ocupadas) {
+// Unidades visibles agrupadas por `clave` (producto, o espacio para las
+// estaciones, Spec 23), ordenadas por número.
+function agruparUnidades(unidades, ocupadas, clave, etiqueta) {
   const mapa = new Map();
   for (const u of unidades ?? []) {
     if (!UNIDAD_VISIBLE.has(u.status)) continue;
@@ -44,14 +46,14 @@ function unidadesPorProducto(unidades, ocupadas) {
         : ocupadas.has(u.id)
           ? "en uso"
           : "disponible";
-    const lista = mapa.get(u.product_id) ?? [];
+    const lista = mapa.get(clave(u)) ?? [];
     lista.push({
-      numero: u.unit_number,
       id: u.id,
-      etiqueta: u.etiqueta,
+      numero: u.unit_number,
+      etiqueta: etiqueta(u),
       estado,
     });
-    mapa.set(u.product_id, lista);
+    mapa.set(clave(u), lista);
   }
   for (const lista of mapa.values()) lista.sort((a, b) => a.numero - b.numero);
   return mapa;
@@ -80,7 +82,22 @@ function contenidoDe(items) {
 function armarCatalogo({ productos, unidades, kits, espacios, ocupacion }) {
   const pestanas = Object.fromEntries(PESTANAS.map((p) => [p, []]));
   const ocupado = resumirOcupacion(ocupacion);
-  const unidadesDe = unidadesPorProducto(unidades, ocupado.unidades);
+  // Una unidad con space_id es una estación (RN-33): va en su espacio, y el
+  // producto de las estaciones queda sin unidades (CA-2.1.4).
+  const sueltas = (unidades ?? []).filter((u) => u.space_id == null);
+  const estaciones = (unidades ?? []).filter((u) => u.space_id != null);
+  const unidadesDe = agruparUnidades(
+    sueltas,
+    ocupado.unidades,
+    (u) => u.product_id,
+    (u) => u.etiqueta,
+  );
+  const estacionesDe = agruparUnidades(
+    estaciones,
+    ocupado.unidades,
+    (u) => u.space_id,
+    (u) => `Est. ${u.unit_number}`,
+  );
 
   for (const p of productos ?? []) {
     const grupo = GRUPOS.has(p.grupo) ? p.grupo : "otros";
@@ -126,8 +143,10 @@ function armarCatalogo({ productos, unidades, kits, espacios, ocupacion }) {
     pestanas.espacios.push({
       id: e.id,
       nombre: e.name,
+      nombreEn: e.name_en ?? null,
       descripcion: e.description ?? null,
-      foto: null,
+      foto: e.image_url ?? null,
+      estaciones: estacionesDe.get(e.id) ?? [],
       estado:
         e.status === "mantenimiento"
           ? "mantenimiento"

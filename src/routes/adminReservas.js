@@ -119,24 +119,34 @@ async function leerNombres(supabase, items) {
     sinRepetir(
       items.filter((i) => i.tipo === tipo).map((i) => i[COLUMNA_ID[tipo]]),
     );
-  const [unidades, kits, espacios] = await Promise.all([
+  const [unidades, kits] = await Promise.all([
     porIds(
       supabase,
       "v_unidades_estudiante",
-      "id, product_id, unit_number",
+      "id, product_id, unit_number, space_id",
       ids("unidad"),
       "las unidades",
     ),
     porIds(supabase, "kits", "id, name", ids("kit"), "los kits"),
-    porIds(supabase, "spaces", "id, name", ids("espacio"), "los espacios"),
   ]);
-  const productos = await porIds(
-    supabase,
-    "products",
-    "id, name",
-    sinRepetir([...ids("cantidad"), ...unidades.map((u) => u.product_id)]),
-    "los productos",
-  );
+  // Una estación (Spec 23) se etiqueta con el nombre de su espacio.
+  const espacioDe = unidades.map((u) => u.space_id).filter((s) => s != null);
+  const [productos, espacios] = await Promise.all([
+    porIds(
+      supabase,
+      "products",
+      "id, name",
+      sinRepetir([...ids("cantidad"), ...unidades.map((u) => u.product_id)]),
+      "los productos",
+    ),
+    porIds(
+      supabase,
+      "spaces",
+      "id, name",
+      sinRepetir([...ids("espacio"), ...espacioDe]),
+      "los espacios",
+    ),
+  ]);
   return { productos, unidades, kits, espacios };
 }
 

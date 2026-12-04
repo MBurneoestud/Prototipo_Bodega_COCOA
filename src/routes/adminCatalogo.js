@@ -13,6 +13,11 @@ const {
   resumenKit,
   RESUMEN: RESUMEN_KIT,
 } = require("../dominio/kits");
+const {
+  validarEspacio,
+  resumenEstaciones,
+  MENSAJES: MENSAJES_ESPACIO,
+} = require("../dominio/espacios");
 const { idValido, primerNombre } = require("../dominio/bandeja");
 const { partesEcuador } = require("../dominio/solicitud");
 
@@ -39,6 +44,8 @@ const MSG = {
     "Elige productos del catálogo, con entre 1 y 50 piezas cada uno.",
   unidadesFijas:
     "Este kit tiene unidades asignadas y todavía no se edita desde el panel.",
+  noEspacio: "No encontramos ese espacio.",
+  rutaFotoEspacio: "Esa foto no es de este espacio.",
 };
 const enReserva = (numero, nombre, inicio) =>
   `La #${numero} está en la reserva de ${nombre} del ${partesEcuador(inicio).corta}. ` +
@@ -47,7 +54,8 @@ const enReserva = (numero, nombre, inicio) =>
 const GRUPOS = new Set(["camaras", "audio", "luces", "otros"]);
 const EXTENSION = { "image/jpeg": "jpg", "image/png": "png" };
 const BUCKET = "catalogo";
-const COLUMNAS_UNIDAD = "id, product_id, unit_number, serial_number, status";
+const COLUMNAS_UNIDAD =
+  "id, product_id, unit_number, serial_number, status, space_id";
 const COLUMNAS_PRODUCTO =
   "id, name, name_en, description, description_en, category_id, nivel";
 
@@ -236,7 +244,7 @@ function contarReservas(reservas, ahora) {
 function rutasAdminCatalogo() {
   const router = express.Router();
   router.use(
-    ["/categorias", "/productos", "/unidades", "/kits"],
+    ["/categorias", "/productos", "/unidades", "/kits", "/espacios"],
     requerirSesion,
     requerirAdmin,
   );
@@ -268,13 +276,16 @@ function rutasAdminCatalogo() {
         .then((r) => datos(r, "leer las categorías")),
       supabase
         .from("products")
-        .select("id, name, category_id, nivel")
+        .select("id, name, category_id, nivel, space_id")
         .then((r) => datos(r, "leer los productos")),
     ]);
     const cat = new Map(categorias.map((c) => [c.id, c]));
     // Sin categoría, o con una sin grupo, va a «Otros», como en v_catalogo_estudiante.
     const grupoDe = (p) => cat.get(p.category_id)?.grupo ?? "otros";
-    const delGrupo = productos.filter((p) => grupoDe(p) === grupo);
+    // El producto de las estaciones de un espacio no es un equipo (Spec 23).
+    const delGrupo = productos.filter(
+      (p) => p.space_id == null && grupoDe(p) === grupo,
+    );
     const ids = delGrupo.map((p) => p.id);
 
     const [unidades, stock, fotos] = ids.length
@@ -406,13 +417,22 @@ function rutasAdminCatalogo() {
   router.get("/unidades/:id", async (req, res) => {
     const { supabase, reloj } = req.app.locals;
     const u = await buscarUnidad(supabase, req.params.id);
-    const [producto, items] = await Promise.all([
+    const [producto, espacio, items] = await Promise.all([
       supabase
         .from("products")
         .select("id, name")
         .eq("id", u.product_id)
         .maybeSingle()
         .then((r) => datos(r, "leer el producto")),
+      // Una estación (Spec 23) vuelve a su espacio.
+      u.space_id == null
+        ? null
+        : supabase
+            .from("spaces")
+            .select("id, name")
+            .eq("id", u.space_id)
+            .maybeSingle()
+            .then((r) => datos(r, "leer el espacio")),
       supabase
         .from("reserva_items")
         .select("reserva_id")
@@ -434,6 +454,7 @@ function rutasAdminCatalogo() {
       serie: u.serial_number,
       estado: u.status,
       producto: { id: producto.id, nombre: producto.name },
+      ...(espacio && { espacio: { id: espacio.id, nombre: espacio.name } }),
       reservas: contarReservas(reservas, reloj().getTime()),
     });
   });
@@ -571,6 +592,7 @@ function rutasAdminCatalogo() {
   });
 
   rutasKits(router);
+  rutasEspacios(router);
   return router;
 }
 
@@ -840,6 +862,245 @@ function rutasKits(router) {
     const { supabase } = req.app.locals;
     const k = await buscarKit(supabase, req.params.id);
     await cambiarFoto(supabase, k, null);
+    res.json({ ok: true });
+  });
+}
+
+// ------------------------------------------------------------------ espacios
+// Spec 23 (HU-2.4, RN-32, RN-33): espacios y sus estaciones. Una estación es
+// una unidad (assets con space_id) del producto propio del espacio, que crea
+// agregar_estacion (migración 012). Nunca cambian el estado de un espacio.
+
+const COLUMNAS_ESPACIO =
+  "id, name, name_en, description, description_en, solo_profesores_admin, status, image_path";
+
+const urlFoto = (supabase, ruta) =>
+  ruta ? supabase.storage.from(BUCKET).getPublicUrl(ruta).data.publicUrl : null;
+
+async function buscarEspacio(supabase, texto) {
+  const id = idValido(texto);
+  if (id === null) throw new ErrorApi(404, MSG.noEspacio);
+  const fila = datos(
+    await supabase
+      .from("spaces")
+      .select(COLUMNAS_ESPACIO)
+      .eq("id", id)
+      .maybeSingle(),
+    "leer el espacio",
+  );
+  if (!fila || fila.status === "baja") throw new ErrorApi(404, MSG.noEspacio);
+  return fila;
+}
+
+async function detalleEspacio(supabase, e) {
+  const unidades = datos(
+    await supabase.from("assets").select(COLUMNAS_UNIDAD).eq("space_id", e.id),
+    "leer las estaciones",
+  );
+  unidades.sort((a, b) => a.unit_number - b.unit_number);
+  return {
+    id: e.id,
+    nombre: e.name,
+    nombreEn: e.name_en,
+    descripcion: e.description,
+    descripcionEn: e.description_en,
+    foto: urlFoto(supabase, e.image_path),
+    soloProfesoresAdmin: e.solo_profesores_admin,
+    estaciones: unidades
+      .filter((u) => u.status !== "baja")
+      .map((u) => ({
+        id: u.id,
+        numero: u.unit_number,
+        serie: u.serial_number,
+        estado: u.status,
+      })),
+    bajas: unidades
+      .filter((u) => u.status === "baja")
+      .map((u) => u.unit_number),
+    siguienteNumero: Math.max(0, ...unidades.map((u) => u.unit_number)) + 1,
+  };
+}
+
+// Respuesta de insert/update en spaces: 400 si el nombre ya existe (único).
+function filaEspacio(r, que) {
+  if (r.error?.code === "23505") {
+    throw new ErrorApi(400, MSG.revisa, { nombre: MENSAJES_ESPACIO.repetido });
+  }
+  return datos(r, que);
+}
+
+function rutasEspacios(router) {
+  router.get("/espacios", async (req, res) => {
+    const { supabase } = req.app.locals;
+    const espacios = datos(
+      await supabase.from("spaces").select(COLUMNAS_ESPACIO),
+      "leer los espacios",
+    ).filter((e) => e.status !== "baja");
+    const ids = espacios.map((e) => e.id);
+    const estaciones = ids.length
+      ? datos(
+          await supabase
+            .from("assets")
+            .select("space_id, status")
+            .in("space_id", ids),
+          "leer las estaciones",
+        )
+      : [];
+    res.json({
+      espacios: espacios
+        .map((e) => {
+          const n = estaciones.filter(
+            (u) => u.space_id === e.id && u.status !== "baja",
+          ).length;
+          return {
+            id: e.id,
+            nombre: e.name,
+            foto: urlFoto(supabase, e.image_path),
+            soloProfesoresAdmin: e.solo_profesores_admin,
+            estaciones: n,
+            resumen: resumenEstaciones(n),
+          };
+        })
+        .sort((a, b) => a.nombre.localeCompare(b.nombre, "es")),
+    });
+  });
+
+  router.get("/espacios/:id", async (req, res) => {
+    const { supabase } = req.app.locals;
+    const e = await buscarEspacio(supabase, req.params.id);
+    res.json(await detalleEspacio(supabase, e));
+  });
+
+  const aFila = (d) => ({
+    name: d.nombre,
+    name_en: d.nombreEn,
+    description: d.descripcion,
+    description_en: d.descripcionEn,
+    solo_profesores_admin: d.soloProfesoresAdmin,
+  });
+
+  function validar(cuerpo) {
+    const { datos: d, detalles } = validarEspacio(cuerpo);
+    if (detalles) throw new ErrorApi(400, MSG.revisa, detalles);
+    return d;
+  }
+
+  router.post("/espacios", async (req, res) => {
+    const { supabase } = req.app.locals;
+    const d = validar(req.body);
+    const e = filaEspacio(
+      await supabase
+        .from("spaces")
+        .insert(aFila(d))
+        .select(COLUMNAS_ESPACIO)
+        .single(),
+      "crear el espacio",
+    );
+    res.status(201).json(await detalleEspacio(supabase, e));
+  });
+
+  // Solo los datos del espacio: nunca su estado ni sus reservas.
+  router.patch("/espacios/:id", async (req, res) => {
+    const { supabase } = req.app.locals;
+    const actual = await buscarEspacio(supabase, req.params.id);
+    const d = validar(req.body);
+    const e = filaEspacio(
+      await supabase
+        .from("spaces")
+        .update(aFila(d))
+        .eq("id", actual.id)
+        .select(COLUMNAS_ESPACIO)
+        .maybeSingle(),
+      "guardar el espacio",
+    );
+    if (!e) throw new ErrorApi(404, MSG.noEspacio);
+    // Siempre, no solo si cambió: si esto falló antes, el siguiente PATCH lo arregla.
+    datos(
+      await supabase
+        .from("products")
+        .update({ name: `Estación · ${e.name}` })
+        .eq("space_id", e.id),
+      "renombrar las estaciones",
+    );
+    res.json(await detalleEspacio(supabase, e));
+  });
+
+  // Estación nueva con el número siguiente (S53). Si otro admin agrega a la
+  // vez y choca el índice único, se reintenta una vez.
+  router.post("/espacios/:id/estaciones", async (req, res) => {
+    const { supabase } = req.app.locals;
+    const e = await buscarEspacio(supabase, req.params.id);
+    const { datos: d, detalles } = validarUnidad({
+      serie: req.body?.serie,
+      estado: "disponible",
+    });
+    if (detalles) throw new ErrorApi(400, MSG.revisa, detalles);
+    const agregar = () =>
+      supabase.rpc("agregar_estacion", { p_space_id: e.id, p_serie: d.serie });
+    let r = await agregar();
+    if (r.error?.code === "23505") r = await agregar();
+    const resultado = datos(r, "agregar la estación");
+    if (resultado?.ok) {
+      return res.status(201).json({
+        id: resultado.id,
+        numero: resultado.numero,
+        estado: "disponible",
+      });
+    }
+    if (resultado?.motivo === "no_existe") {
+      throw new ErrorApi(404, MSG.noEspacio);
+    }
+    throw new Error(`agregar_estacion respondió ${JSON.stringify(resultado)}`);
+  });
+
+  // La imagen no pasa por la API: el cliente la sube a una URL firmada.
+  router.post("/espacios/:id/foto/subida", async (req, res) => {
+    const { supabase } = req.app.locals;
+    const ext = EXTENSION[req.body?.tipo];
+    if (!ext) throw new ErrorApi(400, MSG.tipoFoto);
+    const e = await buscarEspacio(supabase, req.params.id);
+    const ruta = `espacios/${e.id}/${randomUUID()}.${ext}`;
+    const firmada = datos(
+      await supabase.storage.from(BUCKET).createSignedUploadUrl(ruta),
+      "preparar la subida",
+    );
+    res.json({ ruta: firmada.path ?? ruta, token: firmada.token });
+  });
+
+  // Cambia (o quita, con ruta nula) la foto y borra la anterior si la subió el panel.
+  // shortcut: la anterior es la leída al inicio; dos admins cambiando la foto a
+  // la vez pueden dejar un archivo huérfano. Pasar a una RPC como cambiar_foto_kit si molesta.
+  async function cambiarFotoEspacio(supabase, e, ruta) {
+    datos(
+      await supabase.from("spaces").update({ image_path: ruta }).eq("id", e.id),
+      "cambiar la foto del espacio",
+    );
+    const anterior = e.image_path;
+    if (
+      typeof anterior === "string" &&
+      anterior !== ruta &&
+      anterior.startsWith(`espacios/${e.id}/`)
+    ) {
+      await supabase.storage.from(BUCKET).remove([anterior]);
+    }
+    return urlFoto(supabase, ruta);
+  }
+
+  router.post("/espacios/:id/foto", async (req, res) => {
+    const { supabase } = req.app.locals;
+    const e = await buscarEspacio(supabase, req.params.id);
+    const ruta = req.body?.ruta;
+    const propia = new RegExp(`^espacios/${e.id}/${RUTA_UUID}\\.(jpg|png)$`);
+    if (typeof ruta !== "string" || !propia.test(ruta)) {
+      throw new ErrorApi(400, MSG.rutaFotoEspacio);
+    }
+    res.json({ foto: await cambiarFotoEspacio(supabase, e, ruta) });
+  });
+
+  router.delete("/espacios/:id/foto", async (req, res) => {
+    const { supabase } = req.app.locals;
+    const e = await buscarEspacio(supabase, req.params.id);
+    await cambiarFotoEspacio(supabase, e, null);
     res.json({ ok: true });
   });
 }

@@ -4,6 +4,8 @@
 // o `cantidad` (ítem por cantidad). Cada unidad, kit o espacio va una sola vez
 // (RN-13); el mismo producto por cantidad suma a su línea.
 
+import { nombreEnIdioma, textoCon } from "../textos/index.js";
+
 const TIPOS = new Set(["unidad", "cantidad", "kit", "espacio"]);
 
 export const claveItem = (item) => `${item.tipo}-${item.id}`;
@@ -55,7 +57,14 @@ export function resumenCarrito(items) {
 }
 
 // «Oculus quest #2», «3 × Avenger Steel Baby Stand», «Estudio Podcast».
+// Una estación (Spec 23, `estacion`: su número): «Laboratorio MS-204 · estación 2».
 export function etiqueta(item) {
+  if (item.tipo === "unidad" && Number.isSafeInteger(item.estacion)) {
+    return textoCon("catalogo.etiquetaEstacion", {
+      espacio: nombreEnIdioma(item.nombre, item.nombreEn),
+      n: item.estacion,
+    });
+  }
   if (item.tipo === "unidad") return `${item.nombre} ${item.etiqueta}`;
   if (item.tipo === "cantidad") return `${item.cantidad} × ${item.nombre}`;
   return item.nombre;

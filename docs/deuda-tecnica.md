@@ -18,8 +18,6 @@ Del recorte del primer avance ([PRD §7](prd/PRD.md#recorte-del-primer-avance-2-
 
 | Id | Atajo de hoy | Riesgo | Se paga con |
 | --- | --- | --- | --- |
-| DT-01 | Los espacios no se mantienen desde la app: son los del catálogo demo y la migración 001. Los productos y las unidades (Spec 21) y los kits (Spec 22) ya se mantienen desde el panel, salvo lo que dicen DT-45 a DT-47 y DT-50 a DT-52. | Cualquier cambio de un espacio pide SQL. | HU-2.4 |
-| DT-02 | La marca «solo profesores y admin» de un espacio existe en la base y se respeta, pero el admin no la cambia desde la app. Las estaciones de laboratorio no existen. | Igual que DT-01. | HU-2.4 |
 | DT-03 | El horario es el general de la Spec 02, sin pantalla ni horarios especiales. Los feriados (25 dic 2026 y 1 ene 2027) se cargan por migración. | Un feriado nuevo o un sábado con espacios abiertos pide una migración. | HU-2.6 |
 | DT-04 | `fin_semestre` es `2026-12-18`, provisional (migración 005). | Si la fecha real es otra, se aceptan o se rechazan reservas por error. Se cambia con una migración. | HU-2.6 o confirmación del admin |
 | DT-05 | Un kit se reserva como un ítem entero y solo choca con otra reserva del mismo kit; no bloquea las unidades sueltas de sus componentes, ni al revés. Un espacio solo choca con otra reserva del mismo espacio. Vale porque en el catálogo demo ningún kit tiene unidades asignadas (`kit_items.asset_id` vacío, S1). | En cuanto un kit tenga unidades reales, se puede prestar dos veces la misma cámara. | HU-3.2 (después de HU-2.3 y HU-2.4) |
@@ -37,6 +35,10 @@ Del recorte del primer avance ([PRD §7](prd/PRD.md#recorte-del-primer-avance-2-
 | DT-50 | Desde el panel no se borra un kit entero, no se le asignan unidades fijas (`kit_items.asset_id`, S1) y no se editan los kits que ya tienen alguna: `guardar_kit` responde `unidades_fijas` (Spec 22). Ninguno del demo la tiene. | Borrar un kit o fijar sus unidades pide SQL. | Una spec de unidades fijas y baja de kits |
 | DT-51 | El kit no tiene nombre en inglés: `kits.name_en` queda nulo y en inglés se ve el nombre propio (Spec 22, S50). | Ninguno mientras los nombres sean propios (RN-31). | Confirmar con el cliente si hace falta |
 | DT-52 | Al cambiar el contenido de un kit no se avisa al admin de las reservas que ya lo tienen: se preparan con el contenido que tenga al retirarlas (Spec 22). El panel tampoco muestra la disponibilidad del kit, y sigue sin bloqueo cruzado entre kits y componentes (HU-3.2, CA-3.2.5). | El admin prepara una reserva vieja con otro contenido. | HU-3.2 y una spec de avisos de reservas afectadas |
+| DT-53 | El espacio completo y sus estaciones no se bloquean entre sí: una solicitud con el Laboratorio MS-204 completo y otra con su estación 2 en las mismas horas se aceptan las dos (Spec 23, S2, CA-3.2.6). | Se presta el laboratorio entero a un grupo y una estación a otro estudiante. | HU-3.2 |
+| DT-54 | Desde el panel no se cambia el estado de un espacio (mantenimiento o baja) ni se borra (Spec 23). | Cerrar un espacio por arreglos pide SQL. | Una spec de estado y baja de espacios |
+| DT-55 | La reserva del admin con espacios solo para profesores y admin no existe (HU-4.5), y al marcar un espacio así no se avisa de las solicitudes de estudiantes que ya lo tenían (Spec 23). | El admin decide esas solicitudes en la bandeja sin aviso. | HU-4.5 y una spec de avisos de reservas afectadas |
+| DT-56 | Los espacios y estaciones son los cinco del Excel (S52); el cliente no dijo cuántas estaciones tiene cada uno (revisión de catálogos, preguntas 9 a 11). El recorrido de la Spec 23 dejó el producto «Estación · Laboratorio MS-204» con las estaciones #1 y #2 de baja: la siguiente que se agregue será la #3 (S53). | El laboratorio no tiene estaciones reservables hasta que el admin las agregue. | Respuesta del cliente |
 
 ## 2. Base de datos y seguridad
 
@@ -100,6 +102,8 @@ Del recorte del primer avance ([PRD §7](prd/PRD.md#recorte-del-primer-avance-2-
 
 | Id | Deuda | Pagada con |
 | --- | --- | --- |
+| DT-01 | Los espacios no se mantenían desde la app: eran los del catálogo demo y la migración 001. Lo que falta está en DT-53 a DT-56. | Spec 23, migración 012 |
+| DT-02 | La marca «solo profesores y admin» de un espacio no se cambiaba desde la app, y las estaciones de laboratorio no existían. | Spec 23, migración 012 |
 | DT-48 | La pestaña activa del catálogo del panel se guardaba en memoria, no en la URL: al recargar volvía a Cámaras (Spec 21). | Spec 22 (`?pestana=`) |
 | DT-07 | Una solicitud con choque no se editaba: el admin la rechazaba y hablaba con el estudiante (contradecía RN-19). | Spec 20, migración 009 |
 | — | La API no tenía permisos de lectura sobre las tablas y vistas que usa: `service_role` recibía «permission denied» contra la base real (Spec 08). | Migración 006 |
