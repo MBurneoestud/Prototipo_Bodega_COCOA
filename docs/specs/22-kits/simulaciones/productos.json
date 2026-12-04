@@ -1,0 +1,161 @@
+[
+  {
+    "url": "**/api/admin/kits/productos",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "productos": [
+        {
+          "id": 1,
+          "nombre": "2 x 23.6 x 35.4\" Softbox",
+          "categoria": "Foto"
+        },
+        {
+          "id": 2,
+          "nombre": "40\" Black and Silver Umbrella",
+          "categoria": "Foto"
+        },
+        {
+          "id": 3,
+          "nombre": "Atomos Disco duro Mastercaddy 4k",
+          "categoria": "Accesorios de Cámara"
+        },
+        {
+          "id": 4,
+          "nombre": "Atomos Ninja Flame 7\"",
+          "categoria": "Accesorios de Cámara"
+        },
+        {
+          "id": 5,
+          "nombre": "Avenger Steel Baby Stand",
+          "categoria": "Grip"
+        },
+        {
+          "id": 6,
+          "nombre": "Avenger Steel Combo Stand",
+          "categoria": "Grip"
+        },
+        {
+          "id": 7,
+          "nombre": "Boya lavalier",
+          "categoria": "MOJO"
+        },
+        {
+          "id": 8,
+          "nombre": "Fotómetro Spectra",
+          "categoria": "Accesorios de Video"
+        },
+        {
+          "id": 9,
+          "nombre": "Godox XT-16 Wireless Power-Control Flash Trigger 2.4G (Transmitter and Receiver)",
+          "categoria": "Foto"
+        },
+        {
+          "id": 10,
+          "nombre": "Grabadora portátil Tascam DR-05",
+          "categoria": "Grabadoras y Mezcladoras"
+        },
+        {
+          "id": 11,
+          "nombre": "Hensel 9900 Soft Bag",
+          "categoria": "Foto"
+        },
+        {
+          "id": 12,
+          "nombre": "Ikan F200",
+          "categoria": "Luces y Accesorios"
+        },
+        {
+          "id": 13,
+          "nombre": "ikan NP-F750 L-Series Compatible Battery (7.4V, 5800 mAh)",
+          "categoria": "Accesorios de Video"
+        },
+        {
+          "id": 14,
+          "nombre": "IKAN stands",
+          "categoria": "Luces y Accesorios"
+        },
+        {
+          "id": 15,
+          "nombre": "Insta360 X3 360° Camera",
+          "categoria": "Cámaras"
+        },
+        {
+          "id": 16,
+          "nombre": "LUME CUBE",
+          "categoria": "MOJO"
+        },
+        {
+          "id": 17,
+          "nombre": "Luz Led individual",
+          "categoria": "Luces y Accesorios"
+        },
+        {
+          "id": 18,
+          "nombre": "Oculus quest",
+          "categoria": "Interactividad"
+        },
+        {
+          "id": 19,
+          "nombre": "Onyx Half x 1 Bi-Color LED 3-Point Light",
+          "categoria": "Luces y Accesorios"
+        },
+        {
+          "id": 20,
+          "nombre": "Samsung Galaxy S21 5G",
+          "categoria": "Medios interactivos"
+        },
+        {
+          "id": 21,
+          "nombre": "SK 400 II GODOX",
+          "categoria": "Foto"
+        },
+        {
+          "id": 22,
+          "nombre": "Sony Lavalier UWP-D11",
+          "categoria": "Microfonía y Accesorios"
+        },
+        {
+          "id": 23,
+          "nombre": "Sony lavalier UWP-V1",
+          "categoria": "Microfonía y Accesorios"
+        },
+        {
+          "id": 24,
+          "nombre": "Sony PXW-Z90V",
+          "categoria": "Cámaras"
+        },
+        {
+          "id": 25,
+          "nombre": "Sony VPLL - Converter",
+          "categoria": "Óptica"
+        },
+        {
+          "id": 26,
+          "nombre": "Tascam DR-40",
+          "categoria": "Grabadoras y Mezcladoras"
+        },
+        {
+          "id": 27,
+          "nombre": "Trípode Manfrotto MH804",
+          "categoria": "Foto"
+        },
+        {
+          "id": 28,
+          "nombre": "Trípode Manfrotto MVH500A",
+          "categoria": "Trípodes"
+        },
+        {
+          "id": 29,
+          "nombre": "Trípode Manfrotto MVH502A",
+          "categoria": "Trípodes"
+        },
+        {
+          "id": 30,
+          "nombre": "Trípodes GODOX",
+          "categoria": "Foto"
+        }
+      ]
+    }
+  }
+]

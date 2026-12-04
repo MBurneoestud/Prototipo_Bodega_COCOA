@@ -8,6 +8,11 @@ const {
   resumenUnidades,
   MENSAJES: MENSAJES_PRODUCTO,
 } = require("../dominio/productos");
+const {
+  validarKit,
+  resumenKit,
+  RESUMEN: RESUMEN_KIT,
+} = require("../dominio/kits");
 const { idValido, primerNombre } = require("../dominio/bandeja");
 const { partesEcuador } = require("../dominio/solicitud");
 
@@ -27,6 +32,13 @@ const MSG = {
   rutaFoto: "Esa foto no es de este producto.",
   deBaja: "Esta unidad está dada de baja y ya no se modifica.",
   yaBaja: "Esta unidad ya está dada de baja.",
+  noKit: "No encontramos ese kit.",
+  rutaFotoKit: "Esa foto no es de este kit.",
+  kitRepetido: "Ya hay un kit con ese nombre. Cambia el número o el modelo.",
+  componenteInvalido:
+    "Elige productos del catálogo, con entre 1 y 50 piezas cada uno.",
+  unidadesFijas:
+    "Este kit tiene unidades asignadas y todavía no se edita desde el panel.",
 };
 const enReserva = (numero, nombre, inicio) =>
   `La #${numero} está en la reserva de ${nombre} del ${partesEcuador(inicio).corta}. ` +
@@ -224,7 +236,7 @@ function contarReservas(reservas, ahora) {
 function rutasAdminCatalogo() {
   const router = express.Router();
   router.use(
-    ["/categorias", "/productos", "/unidades"],
+    ["/categorias", "/productos", "/unidades", "/kits"],
     requerirSesion,
     requerirAdmin,
   );
@@ -558,7 +570,278 @@ function rutasAdminCatalogo() {
     res.json({ ok: true });
   });
 
+  rutasKits(router);
   return router;
+}
+
+// ------------------------------------------------------------------ kits
+// Spec 22 (HU-2.3, RN-31, S1): un componente es un producto con su cantidad.
+// Las escrituras pasan por guardar_kit y cambiar_foto_kit (migración 011).
+
+const RUTA_UUID =
+  "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}";
+
+async function buscarKit(supabase, texto) {
+  const id = idValido(texto);
+  if (id === null) throw new ErrorApi(404, MSG.noKit);
+  const fila = datos(
+    await supabase
+      .from("kits")
+      .select("id, name, description, description_en, image_path, image_url")
+      .eq("id", id)
+      .maybeSingle(),
+    "leer el kit",
+  );
+  if (!fila) throw new ErrorApi(404, MSG.noKit);
+  return fila;
+}
+
+// Filas de kit_items (en orden de id) → una línea por producto, sumadas, en
+// el orden en que se agregaron al kit, como en los wireframes.
+// Con `categorias`, cada línea lleva también la suya (pantalla del kit).
+function lineasDeKit(items, productos, categorias = null) {
+  const lineas = new Map();
+  for (const i of items) {
+    const linea = lineas.get(i.product_id);
+    if (linea) {
+      linea.cantidad += i.quantity;
+      continue;
+    }
+    const p = productos.get(i.product_id);
+    lineas.set(i.product_id, {
+      productoId: i.product_id,
+      producto: p?.name ?? "",
+      ...(categorias && {
+        categoria: categorias.get(p?.category_id) ?? null,
+      }),
+      cantidad: i.quantity,
+    });
+  }
+  return [...lineas.values()];
+}
+
+async function detalleKit(supabase, k) {
+  const items = datos(
+    await supabase
+      .from("kit_items")
+      .select("product_id, quantity")
+      .eq("kit_id", k.id)
+      .order("id"),
+    "leer el contenido del kit",
+  );
+  const ids = [...new Set(items.map((i) => i.product_id))];
+  const productos = ids.length
+    ? datos(
+        await supabase
+          .from("products")
+          .select("id, name, category_id")
+          .in("id", ids),
+        "leer los productos del kit",
+      )
+    : [];
+  const catIds = [
+    ...new Set(productos.map((p) => p.category_id).filter((c) => c != null)),
+  ];
+  const categorias = catIds.length
+    ? datos(
+        await supabase.from("categories").select("id, name").in("id", catIds),
+        "leer las categorías",
+      )
+    : [];
+  return {
+    id: k.id,
+    nombre: k.name,
+    descripcion: k.description,
+    descripcionEn: k.description_en,
+    foto: k.image_url,
+    contenido: lineasDeKit(
+      items,
+      new Map(productos.map((p) => [p.id, p])),
+      new Map(categorias.map((c) => [c.id, c.name])),
+    ),
+  };
+}
+
+// Respuesta de guardar_kit → error de la API, o el id del kit y `quitados`.
+function resultadoGuardar(r) {
+  if (r?.ok) return r;
+  switch (r?.motivo) {
+    case "incompleto":
+      throw new ErrorApi(400, RESUMEN_KIT.ambos, {
+        nombre: "Escribe el nombre del kit.",
+        componentes: "Agrega al menos un componente.",
+      });
+    case "nombre_repetido":
+      throw new ErrorApi(400, RESUMEN_KIT.otro, { nombre: MSG.kitRepetido });
+    case "componente_invalido":
+      throw new ErrorApi(400, RESUMEN_KIT.otro, {
+        componentes: MSG.componenteInvalido,
+      });
+    case "unidades_fijas":
+      throw new ErrorApi(409, MSG.unidadesFijas);
+    case "no_existe":
+      throw new ErrorApi(404, MSG.noKit);
+    default:
+      throw new Error(`guardar_kit respondió ${JSON.stringify(r)}`);
+  }
+}
+
+function rutasKits(router) {
+  router.get("/kits", async (req, res) => {
+    const { supabase } = req.app.locals;
+    const [kits, items, productos] = await Promise.all([
+      supabase
+        .from("kits")
+        .select("id, name, image_url")
+        .then((r) => datos(r, "leer los kits")),
+      supabase
+        .from("kit_items")
+        .select("kit_id, product_id, quantity")
+        .order("id")
+        .then((r) => datos(r, "leer el contenido de los kits")),
+      supabase
+        .from("products")
+        .select("id, name")
+        .then((r) => datos(r, "leer los productos")),
+    ]);
+    const porId = new Map(productos.map((p) => [p.id, p]));
+    res.json({
+      kits: kits
+        .map((k) => {
+          const propios = items.filter((i) => i.kit_id === k.id);
+          return {
+            id: k.id,
+            nombre: k.name,
+            foto: k.image_url,
+            contenido: lineasDeKit(propios, porId),
+            resumen: resumenKit(propios),
+          };
+        })
+        .sort((a, b) => a.nombre.localeCompare(b.nombre, "es")),
+    });
+  });
+
+  // Antes de /kits/:id: la lista «Agregar un producto».
+  router.get("/kits/productos", async (req, res) => {
+    const { supabase } = req.app.locals;
+    const [productos, categorias] = await Promise.all([
+      supabase
+        .from("products")
+        .select("id, name, category_id")
+        .then((r) => datos(r, "leer los productos")),
+      supabase
+        .from("categories")
+        .select("id, name")
+        .then((r) => datos(r, "leer las categorías")),
+    ]);
+    const cat = new Map(categorias.map((c) => [c.id, c.name]));
+    res.json({
+      productos: productos
+        .map((p) => ({
+          id: p.id,
+          nombre: p.name,
+          categoria: cat.get(p.category_id) ?? null,
+        }))
+        .sort((a, b) => a.nombre.localeCompare(b.nombre, "es")),
+    });
+  });
+
+  router.get("/kits/:id", async (req, res) => {
+    const { supabase } = req.app.locals;
+    res.json(
+      await detalleKit(supabase, await buscarKit(supabase, req.params.id)),
+    );
+  });
+
+  async function guardar(req, kitId) {
+    const { supabase } = req.app.locals;
+    const { datos: d, error, detalles } = validarKit(req.body);
+    if (error) throw new ErrorApi(400, error, detalles);
+    const r = resultadoGuardar(
+      datos(
+        await supabase.rpc("guardar_kit", {
+          p_kit_id: kitId,
+          p_nombre: d.nombre,
+          p_descripcion: d.descripcion,
+          p_descripcion_en: d.descripcionEn,
+          p_componentes: d.componentes.map((c) => ({
+            producto_id: c.productoId,
+            cantidad: c.cantidad,
+          })),
+        }),
+        "guardar el kit",
+      ),
+    );
+    const kit = await buscarKit(supabase, String(r.id));
+    return { ...(await detalleKit(supabase, kit)), quitados: r.quitados ?? [] };
+  }
+
+  router.post("/kits", async (req, res) => {
+    res.status(201).json(await guardar(req, null));
+  });
+
+  router.patch("/kits/:id", async (req, res) => {
+    const id = idValido(req.params.id);
+    if (id === null) throw new ErrorApi(404, MSG.noKit);
+    res.json(await guardar(req, id));
+  });
+
+  // La imagen no pasa por la API: el cliente la sube a una URL firmada.
+  router.post("/kits/:id/foto/subida", async (req, res) => {
+    const { supabase } = req.app.locals;
+    const ext = EXTENSION[req.body?.tipo];
+    if (!ext) throw new ErrorApi(400, MSG.tipoFoto);
+    const k = await buscarKit(supabase, req.params.id);
+    const ruta = `kits/${k.id}/${randomUUID()}.${ext}`;
+    const firmada = datos(
+      await supabase.storage.from(BUCKET).createSignedUploadUrl(ruta),
+      "preparar la subida",
+    );
+    res.json({ ruta: firmada.path ?? ruta, token: firmada.token });
+  });
+
+  // Cambia (o quita, con ruta nula) la foto. Borra el archivo anterior solo si
+  // lo subió el panel: los kits del demo comparten fotos (#1 y #2, 478365.jpg).
+  async function cambiarFoto(supabase, k, ruta) {
+    const url =
+      ruta === null
+        ? null
+        : supabase.storage.from(BUCKET).getPublicUrl(ruta).data.publicUrl;
+    const anterior = datos(
+      await supabase.rpc("cambiar_foto_kit", {
+        p_kit_id: k.id,
+        p_ruta: ruta,
+        p_url: url,
+      }),
+      "cambiar la foto del kit",
+    );
+    if (
+      typeof anterior === "string" &&
+      anterior !== ruta &&
+      anterior.startsWith(`kits/${k.id}/`)
+    ) {
+      await supabase.storage.from(BUCKET).remove([anterior]);
+    }
+    return url;
+  }
+
+  router.post("/kits/:id/foto", async (req, res) => {
+    const { supabase } = req.app.locals;
+    const k = await buscarKit(supabase, req.params.id);
+    const ruta = req.body?.ruta;
+    const propia = new RegExp(`^kits/${k.id}/${RUTA_UUID}\\.(jpg|png)$`);
+    if (typeof ruta !== "string" || !propia.test(ruta)) {
+      throw new ErrorApi(400, MSG.rutaFotoKit);
+    }
+    res.json({ foto: await cambiarFoto(supabase, k, ruta) });
+  });
+
+  router.delete("/kits/:id/foto", async (req, res) => {
+    const { supabase } = req.app.locals;
+    const k = await buscarKit(supabase, req.params.id);
+    await cambiarFoto(supabase, k, null);
+    res.json({ ok: true });
+  });
 }
 
 module.exports = { rutasAdminCatalogo };

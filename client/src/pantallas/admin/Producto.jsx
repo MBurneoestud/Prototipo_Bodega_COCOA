@@ -16,6 +16,7 @@ import {
   MensajeError,
   MensajeExito,
 } from "../Comunes.jsx";
+import { rutaCatalogo } from "./CatalogoAdmin.jsx";
 
 // Datos de un producto del panel (GET /api/admin/productos/:id).
 // Devuelve [producto, setProducto, error]: producto undefined mientras carga.
@@ -112,7 +113,7 @@ export function Producto({ id, aviso = null, alLeerAviso }) {
         {error && <MensajeError>{error}</MensajeError>}
         <a
           className="enlace enlace-volver"
-          href="/admin/catalogo"
+          href={rutaCatalogo(producto?.grupo)}
           onClick={alHacerClic}
         >
           {texto("producto.volver")}

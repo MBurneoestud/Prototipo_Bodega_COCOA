@@ -2212,3 +2212,115 @@ fieldset.campo {
 fieldset.campo > legend {
   padding: 0;
 }
+
+/* ---------------------------------------------------------- kits del panel (Spec 22, DD-19) */
+/* El kit recién creado, con borde de 2 px hasta la siguiente acción. */
+.tarjeta-producto--nueva {
+  border: 2px solid var(--color-acento);
+}
+
+.tabla-productos .fila-nueva td {
+  border-top: 2px solid var(--color-acento);
+  border-bottom: 2px solid var(--color-acento);
+}
+
+/* Contenido cortado con «…»; el detalle está en «Ver kit». */
+.tabla-kits__contenido {
+  max-width: 0;
+  width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tabla-kits__piezas {
+  white-space: nowrap;
+}
+
+/* Pantalla del kit */
+.kit-admin .producto-admin__datos .tarjeta__foto,
+.kit-admin .tarjeta__sin-foto {
+  max-width: 240px;
+}
+
+.contenido-kit {
+  list-style: none;
+  margin: 0 0 var(--espacio-2);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.contenido-kit__producto,
+.componente-kit__producto {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* Formulario de kit: componentes */
+.componentes-kit__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.componente-kit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2) var(--espacio-3);
+  padding: var(--espacio-3);
+  border: 1px solid var(--color-superficie);
+  border-radius: var(--radio-tarjeta);
+}
+
+.componente-kit__datos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.componente-kit .contador {
+  margin: 0;
+}
+
+.componente-kit__quitar {
+  margin-left: auto;
+}
+
+/* «Quitaste …. Se quita del kit al guardar.» en gris, con «Deshacer». */
+.componentes-kit__quitado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--espacio-3);
+  margin: var(--espacio-2) 0 0;
+  padding: 0 var(--espacio-3);
+  font-size: var(--texto-minimo);
+  color: var(--color-texto-secundario);
+  background: var(--color-superficie);
+  border-radius: var(--radio-control);
+}
+
+.agregar-componente {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.formulario .agregar-componente .boton {
+  margin-top: 0;
+}
+
+.enlace-cancelar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+}

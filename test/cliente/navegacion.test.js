@@ -187,6 +187,31 @@ describe("resolverRuta", () => {
     }
   });
 
+  test("Spec 22: las pantallas de kits del panel", () => {
+    const casos = {
+      "/admin/kits/nuevo": { pantalla: "nuevoKit" },
+      "/admin/kits/1": { pantalla: "kit", id: "1" },
+      "/admin/kits/1/editar": { pantalla: "editarKit", id: "1" },
+    };
+    for (const [ruta, esperado] of Object.entries(casos)) {
+      assert.deepEqual(resolverRuta(ruta, ADMIN), esperado, ruta);
+      assert.deepEqual(
+        resolverRuta(ruta, ESTUDIANTE),
+        { pantalla: "sinAcceso" },
+        ruta,
+      );
+    }
+    for (const ruta of [
+      "/admin/kits",
+      "/admin/kits/0",
+      "/admin/kits/x/editar",
+    ]) {
+      assert.deepEqual(resolverRuta(ruta, ADMIN), {
+        redirigir: "/admin/solicitudes",
+      });
+    }
+  });
+
   test("Spec 06: un estudiante en bloquear o baja ve «sin acceso»", () => {
     const id = "11111111-1111-4111-8111-111111111111";
     for (const ruta of [

@@ -18,7 +18,7 @@ Del recorte del primer avance ([PRD §7](prd/PRD.md#recorte-del-primer-avance-2-
 
 | Id | Atajo de hoy | Riesgo | Se paga con |
 | --- | --- | --- | --- |
-| DT-01 | Los kits y los espacios no se mantienen desde la app: son los del catálogo demo y la migración 001. Los productos y las unidades ya se mantienen desde el panel (Spec 21), salvo lo que dicen DT-45 a DT-47. | Cualquier cambio de un kit o de un espacio pide SQL. | HU-2.3, HU-2.4 |
+| DT-01 | Los espacios no se mantienen desde la app: son los del catálogo demo y la migración 001. Los productos y las unidades (Spec 21) y los kits (Spec 22) ya se mantienen desde el panel, salvo lo que dicen DT-45 a DT-47 y DT-50 a DT-52. | Cualquier cambio de un espacio pide SQL. | HU-2.4 |
 | DT-02 | La marca «solo profesores y admin» de un espacio existe en la base y se respeta, pero el admin no la cambia desde la app. Las estaciones de laboratorio no existen. | Igual que DT-01. | HU-2.4 |
 | DT-03 | El horario es el general de la Spec 02, sin pantalla ni horarios especiales. Los feriados (25 dic 2026 y 1 ene 2027) se cargan por migración. | Un feriado nuevo o un sábado con espacios abiertos pide una migración. | HU-2.6 |
 | DT-04 | `fin_semestre` es `2026-12-18`, provisional (migración 005). | Si la fecha real es otra, se aceptan o se rechazan reservas por error. Se cambia con una migración. | HU-2.6 o confirmación del admin |
@@ -34,6 +34,9 @@ Del recorte del primer avance ([PRD §7](prd/PRD.md#recorte-del-primer-avance-2-
 | DT-45 | Desde el panel no se da de baja un producto entero, ni se crea un producto por cantidad, ni se cambian sus existencias (`stock_items`) (Spec 21). Los productos por cantidad solo se editan en sus datos y fotos. | Cambiar las existencias o retirar un producto pide SQL. | Una spec de productos por cantidad y baja de productos (DD-09) |
 | DT-46 | Al pasar una unidad a `dañado` o `extraviado` no se avisa de las reservas aprobadas que la tienen (Spec 21). La bandeja sigue mostrando la reserva sin choque. | El admin aprueba o entrega algo que ya no está. | Una spec que marque esas reservas en la bandeja |
 | DT-47 | El nivel del producto (S55) se guarda y se muestra al admin, pero no impide ninguna reserva ni se le muestra al estudiante (Spec 21, CA-2.2.9). | Si el cliente confirma S55, falta la regla. | Confirmar S55 con el cliente (RN-47) |
+| DT-50 | Desde el panel no se borra un kit entero, no se le asignan unidades fijas (`kit_items.asset_id`, S1) y no se editan los kits que ya tienen alguna: `guardar_kit` responde `unidades_fijas` (Spec 22). Ninguno del demo la tiene. | Borrar un kit o fijar sus unidades pide SQL. | Una spec de unidades fijas y baja de kits |
+| DT-51 | El kit no tiene nombre en inglés: `kits.name_en` queda nulo y en inglés se ve el nombre propio (Spec 22, S50). | Ninguno mientras los nombres sean propios (RN-31). | Confirmar con el cliente si hace falta |
+| DT-52 | Al cambiar el contenido de un kit no se avisa al admin de las reservas que ya lo tienen: se preparan con el contenido que tenga al retirarlas (Spec 22). El panel tampoco muestra la disponibilidad del kit, y sigue sin bloqueo cruzado entre kits y componentes (HU-3.2, CA-3.2.5). | El admin prepara una reserva vieja con otro contenido. | HU-3.2 y una spec de avisos de reservas afectadas |
 
 ## 2. Base de datos y seguridad
 
@@ -60,7 +63,6 @@ Del recorte del primer avance ([PRD §7](prd/PRD.md#recorte-del-primer-avance-2-
 | DT-26 | `prettier --check` marca archivos por los finales de línea CRLF de Windows; no hay `.gitattributes` ni `endOfLine` en Prettier (Spec 04). | Diffs ruidosos y formato que no se puede comprobar. | Agregar `.gitattributes` o `endOfLine` y reformatear en un commit aparte |
 | DT-27 | `npm install` en `client/` avisa que el `postinstall` de esbuild quedó sin aprobar (Spec 01). Vite compila igual. | Puede romper la compilación en otro entorno. | Revisar `npm approve-scripts` |
 | DT-28 | `scripts/captura.js` no puede bajar la página antes de capturar (Spec 17). | Lo que pasa al hacer scroll se prueba a mano. | Una opción `--bajar <px>` |
-| DT-48 | La pestaña activa del catálogo del panel se guarda en memoria, no en la URL: al recargar vuelve a Cámaras (Spec 21). | Incomodidad al recargar. | La Spec 22 (`?pestana=`) |
 | DT-49 | Un archivo que se sube al bucket `catalogo` y después no se registra (se corta la red entre la subida y el registro) queda huérfano. Al quitar una foto del demo no se borra su archivo, porque los kits comparten fotos (Spec 21). | Archivos que nadie usa en Storage. | Una limpieza periódica de `catalogo/productos/` contra `product_images` |
 
 ## 4. Configuración, datos y operación
@@ -98,6 +100,7 @@ Del recorte del primer avance ([PRD §7](prd/PRD.md#recorte-del-primer-avance-2-
 
 | Id | Deuda | Pagada con |
 | --- | --- | --- |
+| DT-48 | La pestaña activa del catálogo del panel se guardaba en memoria, no en la URL: al recargar volvía a Cámaras (Spec 21). | Spec 22 (`?pestana=`) |
 | DT-07 | Una solicitud con choque no se editaba: el admin la rechazaba y hablaba con el estudiante (contradecía RN-19). | Spec 20, migración 009 |
 | — | La API no tenía permisos de lectura sobre las tablas y vistas que usa: `service_role` recibía «permission denied» contra la base real (Spec 08). | Migración 006 |
 | — | La API no podía escribir en `perfiles`: el aviso de privacidad, el alta de cuentas, el bloqueo y la baja daban 403. Para probar en Render, el aviso se marcó a mano en el SQL Editor (Specs 09 y 14). | Spec 15, migración 007 |
