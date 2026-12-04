@@ -262,15 +262,19 @@ describe("armarCatalogo", () => {
       {
         id: 2,
         nombre: "Estudio Podcast",
+        nombreEn: null,
         descripcion: null,
         foto: null,
+        estaciones: [],
         estado: "en uso",
       },
       {
         id: 4,
         nombre: "Sala de sonido",
+        nombreEn: null,
         descripcion: null,
         foto: null,
+        estaciones: [],
         estado: "mantenimiento",
       },
     ]);

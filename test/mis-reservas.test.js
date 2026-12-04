@@ -255,6 +255,38 @@ describe("GET /api/reservas", () => {
     assert.equal(r.cuerpo.reservas[0].cancelable, false);
   });
 
+  test("CA-23.6: una estación se etiqueta con el nombre de su espacio", async () => {
+    const supabase = crearSupabaseFalso();
+    supabase.tablas.products.push({
+      id: 90,
+      name: "Estación · Laboratorio MS-204",
+    });
+    supabase.tablas.v_unidades_estudiante.push({
+      id: 902,
+      product_id: 90,
+      unit_number: 2,
+      space_id: 4,
+    });
+    supabase.tablas.spaces.push({ id: 4, name: "Laboratorio MS-204" });
+    supabase.tablas.reserva_items.push({
+      id: 104,
+      reserva_id: 41,
+      tipo: "unidad",
+      asset_id: 902,
+      cantidad: 1,
+    });
+    const r = await pedir(supabase, "GET", "/reservas");
+    assert.deepEqual(
+      r.cuerpo.reservas[0].items.map((i) => i.etiqueta),
+      [
+        "Oculus quest #2",
+        "KIT Sony PXW-Z90V #1",
+        "Estudio Podcast",
+        "Laboratorio MS-204 · estación 2",
+      ],
+    );
+  });
+
   test("sin reservas responde una lista vacía", async () => {
     const supabase = crearSupabaseFalso();
     supabase.tablas.reservas.length = 0;

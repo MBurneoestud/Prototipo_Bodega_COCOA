@@ -196,24 +196,31 @@ function revisarItems({
     if (item.tipo === "unidad") {
       const u = unidadPorId.get(item.id);
       const p = u && productoPorId.get(u.product_id);
-      if (!u || !p) {
+      // Una estación (Spec 23) sigue las reglas de su espacio (RN-32).
+      const e = u?.space_id == null ? null : espacioPorId.get(u.space_id);
+      if (!u || !p || (u.space_id != null && (!e || e.status === "baja"))) {
         invalidos[clave] = MENSAJES.noExiste;
+      } else if (e?.solo_profesores_admin) {
+        invalidos[clave] = MENSAJES.soloProfesores;
       } else {
         etiqueta = etiquetaItem({
           tipo: "unidad",
           nombre: p.name,
           numero: u.unit_number,
+          espacio: e?.name,
         });
+        // «La Oculus quest #2…»; una estación va sin artículo.
+        const sujeto = e ? etiqueta : `La ${etiqueta}`;
         const ocupada = filas.filter(
           (f) => f.tipo === "unidad" && f.asset_id === item.id,
         );
         if (u.status === "mantenimiento") {
           conflictos[clave] =
-            `La ${etiqueta} está en mantenimiento. Elige otra unidad.`;
+            `${sujeto} está en mantenimiento. Elige otra unidad.`;
         } else if (ocupada.length > 0) {
           const r = primera(ocupada);
           conflictos[clave] =
-            `La ${etiqueta} ya no está libre ${cuando(r.reserva_inicio, r.reserva_fin)}. ` +
+            `${sujeto} ya no está libre ${cuando(r.reserva_inicio, r.reserva_fin)}. ` +
             "Elige otra unidad o cambia las fechas.";
         }
       }

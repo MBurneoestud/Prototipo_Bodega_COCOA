@@ -1,0 +1,29 @@
+[
+  {
+    "url": "**/api/admin/espacios/4",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "id": 4,
+      "nombre": "Laboratorio MS-204",
+      "nombreEn": null,
+      "descripcion": null,
+      "descripcionEn": null,
+      "foto": null,
+      "soloProfesoresAdmin": false,
+      "estaciones": [
+        { "id": 901, "numero": 1, "serie": null, "estado": "disponible" },
+        { "id": 902, "numero": 2, "serie": null, "estado": "disponible" },
+        { "id": 903, "numero": 3, "serie": null, "estado": "mantenimiento" }
+      ],
+      "bajas": [],
+      "siguienteNumero": 4
+    }
+  },
+  {
+    "url": "**/api/admin/espacios/4/estaciones",
+    "metodo": "POST",
+    "status": 201,
+    "cuerpo": { "id": 904, "numero": 4, "estado": "disponible" }
+  }
+]

@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
 import { texto } from "../../textos/index.js";
-import { pedirKitsAdmin, pedirProductosAdmin } from "../../sesion/api.js";
+import {
+  pedirEspaciosAdmin,
+  pedirKitsAdmin,
+  pedirProductosAdmin,
+} from "../../sesion/api.js";
 import { tokenActual } from "../../sesion/token.js";
 import { alHacerClic, navegar } from "../../navegacion.js";
 import { textoNivel } from "../../catalogo/panel.js";
@@ -9,6 +13,7 @@ import {
   textoPiezas,
   textoResumenKit,
 } from "../../catalogo/kits.js";
+import { textoEstaciones } from "../../catalogo/espacios.js";
 import {
   BarraPanel,
   MensajeCarga,
@@ -16,8 +21,36 @@ import {
   MensajeExito,
 } from "../Comunes.jsx";
 
-// Pestañas del panel (DD-08, DD-18, DD-19): sin Espacios (HU-2.4).
-const PESTANAS = ["camaras", "audio", "luces", "otros", "kits"];
+// Pestañas del panel (DD-08, DD-18, DD-19, DD-20).
+const PESTANAS = ["camaras", "audio", "luces", "otros", "kits", "espacios"];
+
+// Lo que cambia según la pestaña: el primario, a dónde lleva y los textos.
+const PROPIAS = {
+  kits: {
+    nuevo: "/admin/kits/nuevo",
+    textoNuevo: "catalogoAdmin.nuevoKit",
+    cargando: "catalogoAdmin.cargandoKits",
+    vacia: "catalogoAdmin.vaciaKits",
+    pedir: (token) => pedirKitsAdmin(token),
+    lista: (cuerpo) => cuerpo.kits,
+  },
+  espacios: {
+    nuevo: "/admin/espacios/nuevo",
+    textoNuevo: "catalogoAdmin.nuevoEspacio",
+    cargando: "catalogoAdmin.cargandoEspacios",
+    vacia: "catalogoAdmin.vaciaEspacios",
+    pedir: (token) => pedirEspaciosAdmin(token),
+    lista: (cuerpo) => cuerpo.espacios,
+  },
+};
+const PRODUCTOS = {
+  nuevo: "/admin/catalogo/nuevo",
+  textoNuevo: "catalogoAdmin.nuevo",
+  cargando: "catalogoAdmin.cargando",
+  vacia: "catalogoAdmin.vacia",
+  pedir: (token, pestana) => pedirProductosAdmin(token, pestana),
+  lista: (cuerpo) => cuerpo.productos,
+};
 
 // La pestaña activa va en la URL (/admin/catalogo?pestana=kits, Spec 22).
 export const rutaCatalogo = (pestana) =>
@@ -25,16 +58,19 @@ export const rutaCatalogo = (pestana) =>
     ? `/admin/catalogo?pestana=${pestana}`
     : "/admin/catalogo";
 
-// «Catálogo» del panel (Spec 21, HU-2.2; Spec 22, HU-2.3): pestañas, el botón
-// primario («Nuevo producto» o, en Kits, «Nuevo kit») y la lista; en el
-// celular, tarjetas que se tocan enteras; desde 1024 px, tabla. `pestana`
-// viene de la URL; `aviso` ({ exito, resaltar }) es el mensaje con el que se
-// vuelve después de crear un kit.
+// «Catálogo» del panel (Spec 21, HU-2.2; Spec 22, HU-2.3; Spec 23, HU-2.4):
+// pestañas, el botón primario («Nuevo producto», «Nuevo kit» o «Nuevo
+// espacio») y la lista; en el celular, tarjetas que se tocan enteras; desde
+// 1024 px, tabla. `pestana` viene de la URL; `aviso` ({ exito, resaltar }) es
+// el mensaje con el que se vuelve después de crear un kit o un espacio.
 export function CatalogoAdmin({ pestana, aviso = null, alLeerAviso }) {
   const activa = PESTANAS.includes(pestana) ? pestana : "camaras";
-  const kits = activa === "kits";
-  // undefined = cargando; null = error; arreglo = productos o kits.
-  const [lista, setLista] = useState(undefined);
+  const propia = PROPIAS[activa] ?? PRODUCTOS;
+  // undefined = cargando; null = error; arreglo = productos, kits o espacios.
+  // Va con su pestaña: al cambiar, la lista anterior no se dibuja con la nueva.
+  const [cargada, setCargada] = useState({ de: null, lista: undefined });
+  const lista = cargada.de === activa ? cargada.lista : undefined;
+  const setLista = (valor) => setCargada({ de: activa, lista: valor });
   const [error, setError] = useState(null);
   // El mensaje y el kit resaltado duran hasta la siguiente acción.
   const [exito, setExito] = useState(aviso?.exito ?? null);
@@ -57,13 +93,10 @@ export function CatalogoAdmin({ pestana, aviso = null, alLeerAviso }) {
     setLista(undefined);
     (async () => {
       try {
-        const token = await tokenActual();
-        const r = kits
-          ? await pedirKitsAdmin(token)
-          : await pedirProductosAdmin(token, activa);
+        const r = await propia.pedir(await tokenActual(), activa);
         if (!vigente) return;
         if (r.status === 200) {
-          setLista(kits ? r.cuerpo.kits : r.cuerpo.productos);
+          setLista(propia.lista(r.cuerpo));
           return;
         }
         setError(r.cuerpo?.error ?? texto("conexion.error"));
@@ -75,7 +108,7 @@ export function CatalogoAdmin({ pestana, aviso = null, alLeerAviso }) {
     return () => {
       vigente = false;
     };
-  }, [activa, kits]);
+  }, [activa, propia]);
 
   return (
     <>
@@ -84,10 +117,10 @@ export function CatalogoAdmin({ pestana, aviso = null, alLeerAviso }) {
         <h1 className="titulo-pantalla">{texto("catalogoAdmin.titulo")}</h1>
         <a
           className="boton boton--primario boton-ancla"
-          href={kits ? "/admin/kits/nuevo" : "/admin/catalogo/nuevo"}
+          href={propia.nuevo}
           onClick={alHacerClic}
         >
-          {texto(kits ? "catalogoAdmin.nuevoKit" : "catalogoAdmin.nuevo")}
+          {texto(propia.textoNuevo)}
         </a>
         <div
           className="pestanas"
@@ -116,21 +149,17 @@ export function CatalogoAdmin({ pestana, aviso = null, alLeerAviso }) {
         >
           {exito && <MensajeExito>{exito}</MensajeExito>}
           {lista === undefined && (
-            <MensajeCarga>
-              {texto(
-                kits ? "catalogoAdmin.cargandoKits" : "catalogoAdmin.cargando",
-              )}
-            </MensajeCarga>
+            <MensajeCarga>{texto(propia.cargando)}</MensajeCarga>
           )}
           {lista === null && <MensajeError>{error}</MensajeError>}
           {lista?.length === 0 && (
-            <p className="lista-vacia">
-              {texto(kits ? "catalogoAdmin.vaciaKits" : "catalogoAdmin.vacia")}
-            </p>
+            <p className="lista-vacia">{texto(propia.vacia)}</p>
           )}
           {lista?.length > 0 &&
-            (kits ? (
+            (activa === "kits" ? (
               <ListaKits kits={lista} resaltado={resaltado} />
+            ) : activa === "espacios" ? (
+              <ListaEspacios espacios={lista} resaltado={resaltado} />
             ) : (
               <ListaProductos productos={lista} />
             ))}
@@ -293,6 +322,86 @@ function ListaKits({ kits, resaltado }) {
                   onClick={alHacerClic}
                 >
                   {texto("catalogoAdmin.verKit")}
+                </a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  );
+}
+
+// Pestaña Espacios (Spec 23, DD-20): foto o «Sin foto», nombre, estaciones y,
+// si corresponde, «Solo profesores y admin». El recién creado va resaltado.
+function ListaEspacios({ espacios, resaltado }) {
+  const solo = (
+    <span className="etiqueta-nivel">{texto("espacio.soloProfesores")}</span>
+  );
+  return (
+    <>
+      <ul className="tarjetas-producto">
+        {espacios.map((e) => (
+          <li key={e.id}>
+            <a
+              className={
+                e.id === resaltado
+                  ? "tarjeta-producto tarjeta-producto--nueva"
+                  : "tarjeta-producto"
+              }
+              href={`/admin/espacios/${e.id}`}
+              onClick={alHacerClic}
+            >
+              <Miniatura foto={e.foto} clase="tarjeta-producto__foto" />
+              <span className="tarjeta-producto__datos">
+                <span className="tarjeta-producto__nombre">{e.nombre}</span>
+                <span className="tarjeta-producto__linea">
+                  {textoEstaciones(e.estaciones)}
+                </span>
+                {e.soloProfesoresAdmin && solo}
+              </span>
+              <span className="tarjeta-producto__flecha" aria-hidden="true">
+                ›
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <table className="tabla-productos">
+        <thead>
+          <tr>
+            <th scope="col">{texto("catalogoAdmin.columnaFoto")}</th>
+            <th scope="col">{texto("catalogoAdmin.columnaEspacio")}</th>
+            <th scope="col">{texto("catalogoAdmin.columnaEstaciones")}</th>
+            <th scope="col">{texto("catalogoAdmin.columnaQuien")}</th>
+            <th scope="col" className="tabla-productos__acciones">
+              <span className="oculto">
+                {texto("catalogoAdmin.columnaAcciones")}
+              </span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {espacios.map((e) => (
+            <tr
+              key={e.id}
+              className={e.id === resaltado ? "fila-nueva" : undefined}
+            >
+              <td>
+                <Miniatura foto={e.foto} clase="tabla-productos__foto" />
+              </td>
+              <td className="tabla-productos__nombre">{e.nombre}</td>
+              <td>{e.estaciones || texto("catalogoAdmin.ninguna")}</td>
+              <td>
+                {e.soloProfesoresAdmin ? solo : texto("catalogoAdmin.todos")}
+              </td>
+              <td className="tabla-productos__acciones">
+                <a
+                  className="enlace"
+                  href={`/admin/espacios/${e.id}`}
+                  onClick={alHacerClic}
+                >
+                  {texto("catalogoAdmin.verEspacio")}
                 </a>
               </td>
             </tr>

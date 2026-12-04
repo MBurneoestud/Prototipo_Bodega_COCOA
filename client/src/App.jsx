@@ -39,6 +39,8 @@ import { Unidad } from "./pantallas/admin/Unidad.jsx";
 import { BajaUnidad } from "./pantallas/admin/BajaUnidad.jsx";
 import { FormularioKit } from "./pantallas/admin/FormularioKit.jsx";
 import { Kit } from "./pantallas/admin/Kit.jsx";
+import { FormularioEspacio } from "./pantallas/admin/FormularioEspacio.jsx";
+import { Espacio } from "./pantallas/admin/Espacio.jsx";
 import "./App.css";
 
 // Comprueba que la API responde (Spec 01). Devuelve el mensaje de error o null.
@@ -79,7 +81,8 @@ export default function App() {
   // Mensaje de éxito con el que se vuelve a «Solicitudes» (Spec 20).
   const [avisoSolicitudes, setAvisoSolicitudes] = useState(null);
   // Mensajes con los que se llega a un producto (Spec 21), a un kit o a la
-  // pestaña Kits (Spec 22): { exito, error, quitados, resaltar }.
+  // pestaña Kits (Spec 22), o a un espacio o a la pestaña Espacios (Spec 23):
+  // { exito, error, quitados, resaltar }.
   const [avisoProducto, setAvisoProducto] = useState(null);
 
   // Si una llamada a la API corta la sesión (401, cuenta bloqueada o dada de
@@ -278,6 +281,27 @@ export default function App() {
       case "kit":
         return (
           <Kit
+            key={resultado.id}
+            id={resultado.id}
+            aviso={avisoProducto}
+            alLeerAviso={leerAvisoProducto}
+          />
+        );
+      case "nuevoEspacio":
+        return (
+          <FormularioEspacio key="nuevo-espacio" alTerminar={irAProducto} />
+        );
+      case "editarEspacio":
+        return (
+          <FormularioEspacio
+            key={`editar-espacio-${resultado.id}`}
+            id={resultado.id}
+            alTerminar={irAProducto}
+          />
+        );
+      case "espacio":
+        return (
+          <Espacio
             key={resultado.id}
             id={resultado.id}
             aviso={avisoProducto}

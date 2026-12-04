@@ -14,6 +14,11 @@ export function texto(clave) {
   return valor;
 }
 
+// Nombre del catálogo en el idioma de la pantalla: en inglés, el `nombreEn`
+// si lo tiene; si no, el español (S50).
+export const nombreEnIdioma = (nombre, nombreEn) =>
+  idioma === "en" && nombreEn ? nombreEn : nombre;
+
 // Texto con valores: «Estudiantes ({n})» + { n: 3 } → «Estudiantes (3)».
 export function textoCon(clave, valores) {
   return texto(clave).replace(/\{(\w+)\}/g, (marca, nombre) =>

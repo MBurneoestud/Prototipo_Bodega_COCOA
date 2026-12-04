@@ -5,6 +5,11 @@ import { tokenActual } from "../../sesion/token.js";
 import { alHacerClic, navegar } from "../../navegacion.js";
 import { textoReservasUnidad } from "../../catalogo/panel.js";
 import {
+  nombreVolverUnidad,
+  rutaVolverUnidad,
+  tituloUnidad,
+} from "../../catalogo/espacios.js";
+import {
   BarraPanel,
   Campo,
   IconoError,
@@ -44,7 +49,8 @@ export function useUnidad(id) {
 }
 
 // «Editar unidad» (Spec 21, CA-2.2.3, CA-2.2.7): serie y estado; al final,
-// separado, «Dar de baja la unidad». Con 200 vuelve al producto.
+// separado, «Dar de baja la unidad». Con 200 vuelve al producto, o al espacio
+// si es una estación (Spec 23).
 export function Unidad({ id, alTerminar }) {
   const { unidad, error: errorCarga } = useUnidad(id);
   const [serie, setSerie] = useState("");
@@ -76,8 +82,11 @@ export function Unidad({ id, alTerminar }) {
     }
     setEnviando(false);
     if (r?.status === 200) {
-      alTerminar(`/admin/catalogo/${unidad.producto.id}`, {
-        exito: textoCon("unidad.guardada", { n: unidad.numero }),
+      alTerminar(rutaVolverUnidad(unidad), {
+        exito: textoCon(
+          unidad.espacio ? "estacion.guardada" : "unidad.guardada",
+          { n: unidad.numero },
+        ),
       });
       return;
     }
@@ -88,9 +97,7 @@ export function Unidad({ id, alTerminar }) {
     setError(r?.cuerpo?.error ?? texto("conexion.error"));
   }
 
-  const rutaProducto = unidad
-    ? `/admin/catalogo/${unidad.producto.id}`
-    : "/admin/catalogo";
+  const rutaProducto = unidad ? rutaVolverUnidad(unidad) : "/admin/catalogo";
   const deBaja = unidad?.estado === "baja";
 
   return (
@@ -110,15 +117,10 @@ export function Unidad({ id, alTerminar }) {
                 onClick={alHacerClic}
               >
                 {textoCon("unidad.volver", {
-                  producto: unidad.producto.nombre,
+                  producto: nombreVolverUnidad(unidad),
                 })}
               </a>
-              <h1 className="titulo-pantalla">
-                {textoCon("unidad.titulo", {
-                  producto: unidad.producto.nombre,
-                  n: unidad.numero,
-                })}
-              </h1>
+              <h1 className="titulo-pantalla">{tituloUnidad(unidad)}</h1>
               <p className="subtitulo">
                 {textoReservasUnidad(unidad.reservas)}
               </p>

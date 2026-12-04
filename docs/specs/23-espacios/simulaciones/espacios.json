@@ -1,0 +1,51 @@
+[
+  {
+    "url": "**/api/admin/espacios",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "espacios": [
+        {
+          "id": 1,
+          "nombre": "Estudio de TV",
+          "foto": null,
+          "soloProfesoresAdmin": true,
+          "estaciones": 0,
+          "resumen": "Sin estaciones"
+        },
+        {
+          "id": 2,
+          "nombre": "Estudio Podcast",
+          "foto": null,
+          "soloProfesoresAdmin": false,
+          "estaciones": 0,
+          "resumen": "Sin estaciones"
+        },
+        {
+          "id": 3,
+          "nombre": "H104",
+          "foto": null,
+          "soloProfesoresAdmin": false,
+          "estaciones": 0,
+          "resumen": "Sin estaciones"
+        },
+        {
+          "id": 4,
+          "nombre": "Laboratorio MS-204",
+          "foto": null,
+          "soloProfesoresAdmin": false,
+          "estaciones": 3,
+          "resumen": "3 estaciones"
+        },
+        {
+          "id": 5,
+          "nombre": "Sala de sonido",
+          "foto": null,
+          "soloProfesoresAdmin": false,
+          "estaciones": 0,
+          "resumen": "Sin estaciones"
+        }
+      ]
+    }
+  }
+]

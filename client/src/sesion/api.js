@@ -192,3 +192,33 @@ export const registrarFotoKit = (token, id, ruta) =>
   });
 export const quitarFotoKit = (token, id) =>
   pedir(`/api/admin/kits/${idRuta(id)}/foto`, token, { method: "DELETE" });
+
+// Espacios y estaciones del panel (Spec 23).
+export const pedirEspaciosAdmin = (token) =>
+  pedir("/api/admin/espacios", token);
+export const pedirEspacioAdmin = (token, id) =>
+  pedir(`/api/admin/espacios/${idRuta(id)}`, token);
+export const crearEspacio = (token, datos) =>
+  pedir("/api/admin/espacios", token, { method: "POST", cuerpo: datos });
+export const guardarEspacio = (token, id, datos) =>
+  pedir(`/api/admin/espacios/${idRuta(id)}`, token, {
+    method: "PATCH",
+    cuerpo: datos,
+  });
+export const agregarEstacion = (token, id, serie) =>
+  pedir(`/api/admin/espacios/${idRuta(id)}/estaciones`, token, {
+    method: "POST",
+    cuerpo: { serie },
+  });
+export const pedirSubidaFotoEspacio = (token, id, tipo) =>
+  pedir(`/api/admin/espacios/${idRuta(id)}/foto/subida`, token, {
+    method: "POST",
+    cuerpo: { tipo },
+  });
+export const registrarFotoEspacio = (token, id, ruta) =>
+  pedir(`/api/admin/espacios/${idRuta(id)}/foto`, token, {
+    method: "POST",
+    cuerpo: { ruta },
+  });
+export const quitarFotoEspacio = (token, id) =>
+  pedir(`/api/admin/espacios/${idRuta(id)}/foto`, token, { method: "DELETE" });
