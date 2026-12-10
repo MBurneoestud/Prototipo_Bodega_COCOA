@@ -1075,7 +1075,7 @@ Lista: Hecho
 `client/src/sesion/salir.js` · `client/src/reserva/almacen.js` · `client/src/pantallas/Comunes.jsx` · las pantallas que usan `BarraSuperior` (prop `salir`) · `client/src/App.jsx` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `test/cliente/salir.test.js`
 
 ## Spec 19 · Ver en la bandeja las reservas aprobadas que el estudiante canceló
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-4.9 · Ver las reservas aprobadas que el estudiante canceló (CA-4.9.1 a CA-4.9.4). **Reglas:** RN-16, RN-22, RN-48. **Supuestos:** S19 (solo el estudiante cancela), S27, S36, S58. **Decisiones:** DD-05, DD-11, DD-16. **Origen:** pedido del cliente en la demo del 2 dic (D1).
 - **Objetivo:** que el admin no prepare equipo que ya no se va a retirar. Si el estudiante cancela una reserva que ya estaba aprobada, el admin la sigue viendo en Solicitudes, marcada «Cancelada» y sin acciones, hasta la hora de inicio que tenía.
@@ -1156,7 +1156,7 @@ Lista: Por hacer
 `src/dominio/bandeja.js` · `src/routes/adminReservas.js` · `test/dominio/bandeja.test.js` · `test/admin-reservas.test.js` · `supabase/verificaciones/spec-19-canceladas.sql` · `supabase/migrations/008_permiso_eventos_api.sql` · `supabase/verificaciones/008_permiso_eventos_api.sql` · `client/src/pantallas/Solicitudes.jsx` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `DESIGN.md` · `docs/deuda-tecnica.md`
 
 ## Spec 20 · Modificar los ítems de una reserva
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-4.2 · Modificar una reserva (CA-4.2.1 a CA-4.2.6). **Reglas:** RN-13, RN-17, RN-18, RN-19, RN-20. **Supuestos:** S1 (solo lo que ya cubre la Spec 07), S27, S35, S36, S38. **Decisiones:** DD-05, DD-08, DD-11, DD-17.
 - **Objetivo:** que el admin pueda resolver un choque sin rechazar la reserva: cambiar una unidad por otra libre, agregar o quitar ítems y cambiar cantidades, en una reserva pendiente o aprobada. Cada cambio queda registrado con quién lo hizo y cuándo.
@@ -1262,7 +1262,7 @@ Lista: Por hacer
 `supabase/migrations/008_modificar_reserva.sql` · `supabase/verificaciones/008_modificar_reserva.sql` · `src/dominio/bandeja.js` · `src/routes/adminReservas.js` · `test/admin-reservas.test.js` · `test/dominio/bandeja.test.js` · `client/src/pantallas/Solicitudes.jsx` · `client/src/pantallas/EditarReserva.jsx` · `client/src/pantallas/AgregarItem.jsx` · `client/src/rutas.js` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
 
 ## Spec 21 · Mantener productos y unidades desde el panel
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-2.2 · Mantener productos y unidades (CA-2.2.1 a CA-2.2.9). **Reglas:** RN-27, RN-28, RN-29, RN-30, RN-34, RN-42. **Supuestos:** S3, S13, S46, S48, S49, S50, S53, S54, S55. **Decisiones:** DD-05, DD-07, DD-08, DD-09, DD-10, DD-11, DD-15, DD-18. **Origen:** en la demo del 2 dic, el cliente pidió un formulario como el de Cuentas y no un Excel externo (D3).
 - **Objetivo:** que el admin mantenga el catálogo desde el panel, también desde el celular:
@@ -1401,7 +1401,7 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 `supabase/migrations/009_catalogo_admin.sql` · `supabase/verificaciones/009_catalogo_admin.sql` · `src/dominio/productos.js` · `src/routes/adminCatalogo.js` · `src/app.js` · `test/admin-catalogo.test.js` · `test/dominio/productos.test.js` · `client/src/pantallas/Comunes.jsx` (`BarraPanel`) · `client/src/pantallas/admin/` (`CatalogoAdmin.jsx`, `FormularioProducto.jsx`, `Producto.jsx`, `Unidad.jsx`, `BajaUnidad.jsx`) · `client/src/rutas.js` · `client/src/navegacion.js` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
 
 ## Spec 22 · Mantener kits desde el panel
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-2.3 · Mantener kits (CA-2.3.1 a CA-2.3.3). **Reglas:** RN-31, RN-42. **Supuestos:** S1, S13, S48, S50, S54. **Decisiones:** DD-05, DD-07, DD-08, DD-09, DD-11, DD-18, DD-19.
 - **Objetivo:** que el admin mantenga los kits desde el panel, también desde el celular:
@@ -1523,7 +1523,7 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 `supabase/migrations/010_kits.sql` · `supabase/verificaciones/010_kits.sql` · `src/dominio/kits.js` · `src/dominio/catalogo.js` (exportar `contenidoDe`) · `src/routes/adminCatalogo.js` · `test/admin-kits.test.js` · `test/dominio/kits.test.js` · `client/src/pantallas/admin/` (`CatalogoAdmin.jsx`, `FormularioKit.jsx`, `Kit.jsx`) · `client/src/rutas.js` · `client/src/navegacion.js` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
 
 ## Spec 23 · Mantener espacios y estaciones desde el panel
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-2.4 · Mantener espacios (CA-2.4.1, CA-2.4.2 y CA-2.4.4; CA-2.4.3 ya lo cubre la Spec 09). **Reglas:** RN-13, RN-27, RN-32, RN-33, RN-42. **Supuestos:** S2, S48, S50, S51, S52, S53, S54. **Decisiones:** DD-05, DD-07, DD-08, DD-11, DD-18, DD-20.
 - **Objetivo:** que el admin mantenga los espacios desde el panel, también desde el celular:
@@ -1652,10 +1652,179 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 
 `supabase/migrations/011_espacios.sql` · `supabase/verificaciones/011_espacios.sql` · `src/dominio/espacios.js` · `src/dominio/catalogo.js` · `src/dominio/reservas.js` · `src/dominio/bandeja.js` · `src/dominio/solicitud.js` · `src/routes/adminCatalogo.js` · `src/routes/catalogo.js` · `src/routes/adminReservas.js` · `test/admin-espacios.test.js` · `test/dominio/espacios.test.js` · `test/catalogo.test.js` · `test/reservas.test.js` · `client/src/pantallas/admin/` (`CatalogoAdmin.jsx`, `FormularioEspacio.jsx`, `Espacio.jsx`, `Unidad.jsx`) · la tarjeta de espacio y el carrito del catálogo del estudiante · `client/src/rutas.js` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
 
-## HU-2.6 · Configurar horarios y feriados
-Lista: Backlog
+## Spec 24 · Configurar el horario, los feriados y los horarios especiales
+Lista: Por hacer
 
-E2 · Catálogo e inventario. La Spec 07 carga los feriados y el fin de semestre por migración (CA-2.6.1). Queda la pantalla de configuración (CA-2.6.2, CA-2.6.3 y CA-2.6.5 desde la app), los horarios especiales (CA-2.6.4) y, desde la demo del 2 dic, los días con solo espacios, como los sábados (CA-2.6.6, D4, S57), en `docs/backlog/E2-catalogo-e-inventario.md`. Avance 3: Must (vuelve del recorte del 2 dic). Tiene pantallas: pasa por `/wireframes`.
+- **Historia:** HU-2.6 · Configurar horarios y feriados (CA-2.6.1 a CA-2.6.6). **Reglas:** RN-08, RN-09, RN-10, RN-11, RN-14, RN-42. **Supuestos:** S8, S21, S36, S37, S51, S54, S57. **Decisiones:** DD-05, DD-10, DD-11, DD-18, DD-20, DD-21. Paga DT-03 y DT-04.
+- **Objetivo:** que el admin configure desde el panel, también desde el celular:
+  - el horario general de la bodega;
+  - el fin del semestre en curso;
+  - los feriados;
+  - un horario especial por producto o por espacio (por ejemplo, un espacio que abre los sábados).
+
+  El servidor valida cada reserva con el horario que le toca a cada ítem. El estudiante ve al elegir las fechas qué días solo abren espacios.
+- **Depende de:**
+  - la migración 005: `configuracion_bodega` y `feriados`, con RLS;
+  - la Spec 02: `validarRango`;
+  - las Specs 08 y 09: `GET /api/horario`, `GET /api/catalogo`, `POST /api/reservas`, «Tus fechas» y la tarjeta del catálogo;
+  - las Specs 21 y 23: las pantallas de producto y de espacio, y `src/routes/adminCatalogo.js`.
+- **Pantallas:** wireframes aprobados en `docs/specs/24-horarios/wireframes/`. Su README tiene los estados y las decisiones, y son la referencia de estructura, orden y textos.
+
+### Reglas
+
+**Base de datos (`supabase/migrations/013_horarios.sql`; si el número ya está tomado, se usa el siguiente al mayor de la carpeta)**
+
+- **DEBE** agregar el horario general a `configuracion_bodega`, con `add column if not exists` y valores por defecto iguales a los de hoy (CA-2.6.1):
+  - `dias smallint[] not null default '{1,2,3,4,5}'`;
+  - `desde text not null default '08:30'`;
+  - `hasta text not null default '17:00'`.
+
+  Lleva restricciones `check`, que se quitan y se vuelven a crear por nombre:
+  - las horas cumplen `^([01][0-9]|2[0-3]):(00|30)$`;
+  - `hasta > desde`;
+  - `dias` no está vacío y solo tiene valores de 1 (lunes) a 7 (domingo).
+- **DEBE** crear `horarios_especiales` con:
+  - `id bigint generated by default as identity primary key`;
+  - `product_id bigint` y `space_id bigint`, con exactamente uno de los dos lleno (`check (num_nonnulls(product_id, space_id) = 1)`);
+  - `dias smallint[]`, `desde text` y `hasta text`, con las mismas restricciones que el horario general.
+
+  Cada fila es un tramo. Además:
+  - las claves foráneas a `products` y a `spaces` llevan `on delete cascade`;
+  - la de `products` se quita y se vuelve a crear: `catalogo_demo.sql` borra `products` en cascada (S48). Antes de crearla, se borran los tramos cuyo producto ya no existe;
+  - lleva índices por `product_id` y por `space_id`;
+  - tiene RLS, con lectura para `authenticated` y escritura solo del admin (`public.es_admin()`, S54), con una política por acción, como en la migración 005.
+- **DEBE** crear `guardar_horario_especial(p_product_id bigint, p_space_id bigint, p_tramos jsonb)`, `security definer`, con `set search_path = ''`, que devuelve `jsonb`. En una sola transacción:
+  1. bloquea el producto o el espacio (`for update`). Si no existe, está de `baja` o es un producto de estaciones (`products.space_id` no nulo), responde `{ ok: false, motivo: 'no_existe' }`;
+  2. borra sus tramos;
+  3. inserta los de `p_tramos` (`[{ dias, desde, hasta }]`). Con `[]`, el ítem vuelve al horario general.
+
+  Responde `{ ok: true }`. Las restricciones `check` son la última barrera, pero la API valida antes.
+- **DEBE** dar permiso de ejecutar la función solo a `service_role`. La migración se puede volver a ejecutar sin error.
+- **DEBE** agregar `supabase/verificaciones/013_horarios.sql` con los casos de CA-24.10, dentro de una transacción con `rollback`.
+
+**Dominio (funciones puras, en `src/dominio/horario.js`)**
+
+- **DEBE** crear `validarTramo({ dias, desde, hasta })`, que devuelve `{ datos }` o `{ detalles }` por campo:
+  - `dias`: un arreglo sin repetidos de enteros de 1 a 7, ordenado al devolverlo. Si está vacío: «Marca al menos un día.»;
+  - `desde` y `hasta`: `HH:MM` de 00:00 a 23:30, en punto o y media. Si no: «Usa una hora en punto o y media: 08:30.»;
+  - con las dos horas válidas y `hasta <= desde`, `hasta` dice «Pon un fin después del inicio.» (CA-2.6.5).
+- **DEBE** crear `validarHorarioEspecial(tramos)`: de 1 a 7 tramos, cada uno con `validarTramo`. Los detalles van con la clave `tramo<N>.<campo>` (`tramo2.hasta`), con N desde 1. Un día que está en dos tramos da, en el segundo, `dias`: «El sáb ya está en el tramo 1.».
+- **DEBE** crear `abreEn(tramos, instante, feriados)`: verdadero si, en hora de Ecuador (S36), la fecha no es feriado y algún tramo tiene ese día de la semana y una hora entre `desde` y `hasta`, los dos incluidos. **Un feriado cierra también los horarios especiales** (DD-21).
+- **DEBE** crear `textoHorario(tramos)`, por ejemplo «lun a vie · 08:30 – 17:00 y sáb · 09:00 – 13:00»:
+  - tres o más días seguidos van como «lun a vie»;
+  - los sueltos van con comas y «y» («lun, mié y vie»);
+  - en inglés, «Mon–Fri · 08:30 – 17:00 and Sat · 09:00 – 13:00».
+
+  La función recibe el idioma, o vive en el cliente: la versión en inglés no se arma en el servidor.
+- **DEBE** cambiar `validarRango` (Spec 02):
+  - `contexto.horario` sigue siendo el horario general, que ahora llega de la base de datos;
+  - el nuevo `contexto.especiales`, una lista de tramos, abre los días y horas que el general cierra. Una hora vale si la abre el general o algún tramo especial;
+  - si no la abre ninguno, los mensajes son los de hoy («La bodega no atiende los fines de semana.», «La bodega atiende de 08:30 a 17:00.»…), calculados con el general;
+  - sin `especiales`, se comporta como hoy, y los tests de la Spec 02 siguen pasando.
+- **DEBE** cambiar `armarCatalogo` para recibir `{ horario, especiales, feriados, rango }`. Cada ítem tiene su horario: el de su producto, el de su espacio (las estaciones usan el de su espacio) o el general. Los kits usan el general. Con eso:
+  - un ítem con el horario general que no abre en el retiro o en la devolución **no aparece**;
+  - un ítem con horario especial lleva `horario` (sus tramos). Si no abre en el retiro o en la devolución, lleva además `fueraDeHorario: true` y no se puede agregar;
+  - la respuesta lleva `soloEspacios: true` cuando el horario general no abre en el retiro o en la devolución y todo lo que aparece son espacios. Las pestañas que quedan vacías no se mandan.
+- **DEBE** cambiar `revisarItems` (`src/dominio/solicitud.js`): un ítem que no abre en el retiro o en la devolución se rechaza con un 400 que lo nombra: «Sala de sonido se retira y devuelve lun a vie · 14:00 – 17:00. Cambia las fechas o quítala de la reserva.». Con el horario general: «Tascam DR-40 #2 no se retira ni se devuelve en esas fechas.» (CA-2.6.4).
+
+**API**
+
+- **DEBE** cambiar `leerCalendario` (`src/routes/catalogo.js`) para leer también `dias`, `desde` y `hasta` de `configuracion_bodega`, y los tramos de `horarios_especiales` de los ítems que ve el estudiante: productos de `v_catalogo_estudiante` y espacios que no son `solo_profesores_admin` ni están de `baja`.
+- **DEBE** cambiar `GET /api/horario`: responde `{ horario, feriados, finSemestre, especiales }`, donde `especiales` es `[{ tipo: "producto" | "espacio", dias, desde, hasta }]`, sin ids ni nombres. El horario general sale de la base de datos, no de la constante.
+- **DEBE** usar en `GET /api/catalogo` y en `POST /api/reservas` el horario general de la base de datos y los especiales, con `validarRango`, `armarCatalogo` y `revisarItems`.
+- **DEBE** exponer las rutas de admin bajo `/api/admin`, todas con `requerirSesion` y `requerirAdmin` (un estudiante recibe 403), en un router nuevo, `src/routes/adminHorario.js`:
+  - `GET /api/admin/horario` responde `{ horario: { dias, desde, hasta }, finSemestre, feriados: [{ fecha, nombre }] }`. Los feriados son los de hoy en adelante, en hora de Ecuador y ordenados por fecha;
+  - `PUT /api/admin/horario/general` recibe `{ dias, desde, hasta }` y valida con `validarTramo`. Responde 200 o 400 con «El horario general no se guardó.» y `detalles`;
+  - `PUT /api/admin/horario/semestre` recibe `{ finSemestre: "AAAA-MM-DD" }`. Una fecha que no existe da `detalles.finSemestre` «Elige una fecha válida.», y una fecha pasada, «Elige una fecha que todavía no haya pasado.». Cambiarla no toca las reservas que ya existen;
+  - `POST /api/admin/feriados` recibe `{ fecha, nombre }` y responde 201. El nombre es obligatorio («Escribe el nombre del feriado.», hasta 80 caracteres). Una fecha que ya es feriado (`23505`) da `detalles.fecha` «Ese día ya es feriado.»;
+  - `DELETE /api/admin/feriados/:fecha` responde 204, o 404 «No encontramos ese feriado.».
+- **DEBE** exponer el horario especial en `src/routes/adminCatalogo.js`:
+  - `GET /api/admin/productos/:id/horario` y `GET /api/admin/espacios/:id/horario` responden `{ tramos }`: `[]` si el ítem usa el general;
+  - `PUT` en las mismas rutas recibe `{ tramos }`, valida con `validarHorarioEspecial` y llama a `guardar_horario_especial`. Un error de validación responde 400 con «El horario no se guardó. Revisa el tramo 2.», nombrando el primer tramo con error;
+  - `DELETE` en las mismas rutas vuelve al general (llama a la función con `[]`) y responde 204;
+  - si la función responde `no_existe`, se responde 404 «No encontramos ese producto.» o «No encontramos ese espacio.»;
+  - `GET /api/admin/productos/:id` y `GET /api/admin/espacios/:id` traen también `tramos`.
+- **NO DEBE**:
+  - validar el horario en las reservas que hace o edita el admin (Spec 20, HU-4.5): el admin puede salirse del horario;
+  - cambiar las reservas que ya existen al guardar un horario, un feriado o el fin de semestre;
+  - leer `assets` para el estudiante (S51).
+
+**Cliente**
+
+- **DEBE** agregar el enlace «Horario» a la barra del panel, después de «Cuentas», con la ruta `/admin/horario`. En el celular va en la segunda fila y cabe desde 320 px sin desplazamiento horizontal (DD-10, DD-18, DD-21).
+- **DEBE** crear las pantallas de los wireframes:
+  - `/admin/horario`: «Horario general», «Fin de semestre» y «Feriados (N)», cada bloque con su botón secundario. Desde 1024 px, dos columnas (480 px a la izquierda y la tabla de feriados a la derecha), centradas en un máximo de 1200 px;
+  - la sección «Horario especial» en las pantallas de producto y de espacio, debajo de «Editar …»;
+  - `/admin/catalogo/:id/horario` y `/admin/espacios/:id/horario`: el formulario por tramos, de hasta 480 px. Al crear el primer horario especial, el tramo 1 empieza igual al general. Los días que ya están en otro tramo se ven deshabilitados.
+- **DEBE** mostrar los mensajes del README de los wireframes:
+  - éxito: «Agregaste el feriado del viernes 25 de diciembre. Ese día no se puede elegir para retirar ni para devolver.», con el feriado nuevo resaltado con borde de 2 px; «Guardaste el fin de semestre: viernes 8 de enero. Ninguna reserva puede terminar después.»; y «Guardaste el horario general.» y «Guardaste el horario especial de Estudio Podcast.»;
+  - errores: arriba del bloque o del formulario, con el error de cada campo debajo de él (DESIGN.md, «Campo»).
+
+  Mientras envía, los botones dicen «Guardando…» o «Agregando…» (DD-05).
+- **DEBE** cambiar «Tus fechas» (`proximosDias` y `franjas` de `client/src/reserva/fechas.js`):
+  - un feriado sigue «cerrado»;
+  - un día que el general abre muestra las franjas del general más las de los tramos especiales de ese día;
+  - un día que el general cierra y que solo abren tramos de espacios se puede elegir, dice «solo esp.» y muestra solo esas franjas, con el aviso gris «El sáb 5 dic solo hay espacios disponibles, de 09:00 a 13:00.»;
+  - un día que el general cierra y que abre algún tramo de un producto se puede elegir, sin etiqueta;
+  - si no lo abre ninguno, sigue «cerrado» (CA-2.6.6).
+
+  Debajo de la cuadrícula, si algún día dice «solo esp.», va la ayuda «"solo esp.": ese día solo abre algún espacio, no se retiran equipos.».
+- **DEBE** cambiar el catálogo del estudiante:
+  - con `soloEspacios`, muestra solo las pestañas que llegan, con el aviso «El sáb 5 dic solo hay espacios disponibles. Para llevar equipos, elige un día de lunes a viernes.»;
+  - la tarjeta de un ítem con `horario` dice «Horario: <textoHorario>»;
+  - con `fueraDeHorario`, la tarjeta lleva la píldora «fuera de horario», la línea «Tus fechas no caen en ese horario.» y el botón deshabilitado «Fuera de su horario».
+- **DEBE** poner los textos nuevos en `es.js` y `en.js` (en inglés: «Schedule», «Holidays», «End of semester», «Special schedule», «spaces only», «outside hours»…) y agregar a DESIGN.md la sección «Horario» del panel, el horario especial, «solo esp.» en el selector de hora y la píldora «fuera de horario», citando DD-21.
+- **DEBE** pasar DT-03 y DT-04 a «Pagada» en `docs/deuda-tecnica.md`, con esta spec.
+
+### Criterios de aceptación
+
+- **CA-24.1 (CA-2.6.1):** DADO la base de datos recién migrada, CUANDO se pide `GET /api/horario` o `GET /api/admin/horario`, ENTONCES el horario es `{ dias: [1,2,3,4,5], desde: "08:30", hasta: "17:00" }`, y un retiro el `jue 3 dic · 08:30` sigue siendo válido.
+- **CA-24.2 (CA-2.6.5, general):** DADO el admin, CUANDO envía `{ dias: [1,2,3,4,5], desde: "08:45", hasta: "08:00" }` o `dias: []`, ENTONCES responde 400 con «Usa una hora en punto o y media: 08:30.» en `detalles.desde`, «Marca al menos un día.» en `detalles.dias` o, con `desde: "09:00", hasta: "08:00"`, «Pon un fin después del inicio.» en `detalles.hasta`. Nada se guarda. Con `hasta: "16:00"`, responde 200 y un retiro a las 16:30 da «La bodega atiende de 08:30 a 16:00.».
+- **CA-24.3 (CA-2.6.2):** DADO el admin, CUANDO agrega `{ fecha: "2026-12-25", nombre: "Navidad" }`, ENTONCES responde 201, y `GET /api/catalogo` y `POST /api/reservas` con un retiro o una devolución el 25 dic responden 400 con «La bodega no atiende ese día porque es feriado.». Agregarlo otra vez da «Ese día ya es feriado.». Después de `DELETE`, el día vuelve a abrir.
+- **CA-24.4 (CA-2.6.3):** DADO el admin, CUANDO guarda `finSemestre: "2027-01-08"`, ENTONCES responde 200, una devolución el `vie 8 ene` vale y una el `lun 11 ene` da «Puedes reservar hasta el viernes 8 de enero.». Con una fecha pasada, responde 400.
+- **CA-24.5 (CA-2.6.5, especial):** DADO el admin, CUANDO guarda para el Estudio Podcast los tramos `[{ dias: [1,2,3,4,5], desde: "08:30", hasta: "17:00" }, { dias: [6, 5], desde: "09:15", hasta: "09:00" }]`, ENTONCES responde 400 con «El horario no se guardó. Revisa el tramo 2.» y, en `detalles`, `tramo2.dias` («El vie ya está en el tramo 1.»), `tramo2.desde` y `tramo2.hasta`. Nada se guarda.
+- **CA-24.6 (CA-2.6.4):** DADO la Sala de sonido con el tramo `lun a vie · 14:00 – 17:00`, CUANDO el estudiante pide el catálogo del `jue 3 dic · 09:00 – 13:00`, ENTONCES la sala aparece con `horario` y `fueraDeHorario: true`, y `POST /api/reservas` con ella responde 400 con «Sala de sonido se retira y devuelve lun a vie · 14:00 – 17:00. Cambia las fechas o quítala de la reserva.». Con `14:00 – 17:00`, se puede reservar. Un ítem sin horario especial usa el general.
+- **CA-24.7 (CA-2.6.6):** DADO el Estudio Podcast con los tramos `lun a vie · 08:30 – 17:00` y `sáb · 09:00 – 13:00`, CUANDO el estudiante pide el catálogo del `sáb 5 dic · 09:00 – 13:00`, ENTONCES `validarRango` lo acepta, la respuesta trae `soloEspacios: true` y solo la pestaña Espacios, con el Podcast, y ningún equipo ni kit. `GET /api/horario` trae el tramo con `tipo: "espacio"`. Sin ningún tramo el sábado, el mismo rango da «La bodega no atiende los fines de semana.».
+- **CA-24.8 (feriado sobre especial):** DADO el Estudio Podcast abierto los sábados y el `sáb 26 dic` como feriado, CUANDO el estudiante pide ese día, ENTONCES responde 400 con el mensaje de feriado (DD-21).
+- **CA-24.9 (S54, API):** DADO un estudiante con sesión, CUANDO pide cualquier ruta de `/api/admin/horario`, `/api/admin/feriados` o de horario especial, ENTONCES responde 403 «No tienes acceso al panel de la bodega.».
+- **CA-24.10 (BD):** DADO Supabase, dentro de una transacción con `rollback`:
+  - `configuracion_bodega` tiene `{1,2,3,4,5}`, `08:30` y `17:00`, y actualizarla con `desde = '08:45'` o `hasta = '08:00'` falla por la restricción;
+  - `guardar_horario_especial` con dos tramos en el Estudio Podcast deja dos filas, y con `[]`, ninguna;
+  - con un espacio de `baja` o un producto de estaciones, responde `no_existe`;
+  - con el rol `authenticated` y el correo de un estudiante en `request.jwt.claims`, insertar en `horarios_especiales` o en `feriados` falla y no se puede ejecutar la función.
+- **CA-24.11 (dominio):** DADO `validarTramo`, `validarHorarioEspecial`, `abreEn`, `textoHorario`, `validarRango` con `especiales`, `armarCatalogo` y `revisarItems`, CUANDO se prueban con los casos de las reglas (incluidos un tramo de madrugada `00:00 – 06:00`, S21, y la hora en otra zona, S36), ENTONCES dan los datos y textos exactos. Los tests de las Specs 02, 08 y 09 siguen pasando.
+- **CA-24.12 (pantallas):** DADO los wireframes de `docs/specs/24-horarios/wireframes/`, CUANDO se capturan sus estados a 390 px (y Horario y el Estudio Podcast también a 1280 px), ENTONCES la estructura, el orden y los textos coinciden. Además, a 320 px la barra del panel con cuatro enlaces no tiene desplazamiento horizontal, y en inglés ningún texto queda en español.
+- **CA-24.13 (de punta a punta):** DADO la app con Supabase, CUANDO el admin:
+  - le da al Estudio Podcast un tramo los sábados de 09:00 a 13:00;
+  - agrega un feriado de prueba un martes;
+  - confirma el fin de semestre,
+
+  ENTONCES el estudiante ve el sábado con «solo esp.», elige 09:00 – 13:00, solo ve el Podcast, envía la solicitud, y ve el martes «cerrado». Después del recorrido, se quitan el tramo, el feriado y la solicitud de prueba.
+
+### Verificación
+
+| Criterio | Cómo se comprueba |
+| --- | --- |
+| CA-24.1 a CA-24.9 | Tests en `test/admin-horario.test.js`, con un doble de Supabase (tablas y `rpc`), y en `test/catalogo.test.js` y `test/reservas.test.js` para el estudiante |
+| CA-24.11 | Tests en `test/dominio/horario.test.js` y en los del catálogo y la solicitud |
+| CA-24.10 | La migración se aplica con la CLI de Supabase (`apply_migration` declina en VS Code); después, `supabase/verificaciones/013_horarios.sql` con `execute_sql`, y la salida copiada en la spec |
+| CA-24.12 | Capturas con `npm run captura` y `--simular`, en `docs/specs/24-horarios/capturas/`, una por wireframe, más la barra del panel a 320 px |
+| CA-24.13 | Recorrido manual con la cuenta de admin y una de estudiante del equipo, con capturas. Al terminar, se deja todo como estaba |
+| Todos | `npm test` en verde |
+
+### Fuera de alcance
+
+Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
+
+- El horario real de los espacios que abren los sábados y quién entrega ese día (S57), y el de las computadoras de la sala de edición (S21): los carga el admin cuando el cliente los dé.
+- El horario propio de un kit o de una unidad. Los kits usan el general, aunque traigan un producto con horario especial.
+- Avisar al estudiante o al admin de las reservas que ya existen y que quedan fuera de un horario, de un feriado o del fin de semestre nuevos.
+- Validar el horario en las reservas que hace o edita el admin (HU-4.5, Spec 20).
+- Feriados que se repiten cada año: se cargan uno por uno.
+
+### Archivos
+
+`supabase/migrations/013_horarios.sql` · `supabase/verificaciones/013_horarios.sql` · `src/dominio/horario.js` · `src/dominio/catalogo.js` · `src/dominio/solicitud.js` · `src/routes/catalogo.js` · `src/routes/reservas.js` · `src/routes/adminHorario.js` · `src/routes/adminCatalogo.js` · `src/app.js` · `test/admin-horario.test.js` · `test/dominio/horario.test.js` · `test/catalogo.test.js` · `test/reservas.test.js` · `client/src/pantallas/admin/` (`Horario.jsx`, `HorarioEspecial.jsx`, `Producto.jsx`, `Espacio.jsx`) · `client/src/pantallas/Comunes.jsx` (barra del panel) · `client/src/pantallas/Fechas.jsx` · `client/src/pantallas/Catalogo.jsx` · `client/src/reserva/fechas.js` · `client/src/rutas.js` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
 
 ## HU-3.2 · Ver lo disponible en mis fechas
 Lista: Backlog
