@@ -26,6 +26,7 @@
 --   25.9_7_permisos          = service_role=true authenticated=false anon=false
 --   25.9_8_antes             = 0
 --   25.9_8_kits_sin_piezas   = 0
+--   25.9_9_baja_pieza        = en_reserva|disponible
 begin;
 
 insert into auth.users (id, email, aud, role) values
@@ -73,6 +74,12 @@ begin
   insert into resultado
   select '25.9_2_unidad_en_kit', 'kit_id=' || string_agg(c.kit_id::text, ',')
     from public.conflictos_reserva(v_r2) c;
+
+  -- Caso 9: la Sony PXW-Z90V #1, pieza del kit aprobado, no se da de baja (S49).
+  -- La reserva es de 2027, así que no terminó.
+  insert into resultado
+  select '25.9_9_baja_pieza', (public.dar_de_baja_unidad(70) ->> 'motivo')
+         || '|' || (select status from public.assets where id = 70);
 
   -- Caso 5: al cancelar la reserva del kit, sus unidades dejan de ocupar.
   perform public.cambiar_estado_reserva(v_r, 'cancelada', v_est);

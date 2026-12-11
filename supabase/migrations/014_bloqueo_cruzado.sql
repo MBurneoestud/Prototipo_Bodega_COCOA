@@ -14,6 +14,7 @@
 --    · asignar_piezas_kit()      asigna las piezas al aprobar o al modificar
 --    · cambiar_estado_reserva()  asigna las piezas al aprobar
 --    · modificar_reserva()       reasigna las piezas de una aprobada
+--    · dar_de_baja_unidad()      tampoco da de baja una pieza de un kit reservado
 -- =====================================================================
 
 begin;
@@ -587,6 +588,65 @@ grant execute on function public.conflictos_reserva(bigint) to service_role;
 grant execute on function public.asignar_piezas_kit(bigint) to service_role;
 grant execute on function public.cambiar_estado_reserva(bigint, text, uuid) to service_role;
 grant execute on function public.modificar_reserva(bigint, jsonb, uuid) to service_role;
+
+-- ------------------------------------------------------------ dar_de_baja_unidad
+-- Como en la 010, y además una unidad que es pieza de un kit de una reserva
+-- aprobada que no terminó, o retirada, tampoco se da de baja (S49, DD-22).
+create or replace function public.dar_de_baja_unidad(p_asset_id bigint)
+returns jsonb
+language plpgsql
+volatile
+security definer
+set search_path = ''
+as $$
+declare
+  v_status text;
+  v_res    record;
+begin
+  -- El mismo candado que las aprobaciones: nadie la aprueba mientras tanto.
+  perform pg_advisory_xact_lock(hashtext('reservas_aprobar'));
+
+  select a.status into v_status
+    from public.assets a
+   where a.id = p_asset_id
+     for update;
+
+  if not found then
+    return jsonb_build_object('ok', false, 'motivo', 'no_existe');
+  end if;
+  if v_status = 'baja' then
+    return jsonb_build_object('ok', false, 'motivo', 'ya_baja');
+  end if;
+
+  select r.id, r.inicio, pf.nombre
+    into v_res
+    from public.reservas r
+    left join public.perfiles pf on pf.id = r.estudiante_id
+   where ((r.estado in ('pendiente', 'aprobada') and r.fin > now())
+          or r.estado = 'retirada')
+     and exists (
+           select 1 from public.reserva_items ri
+            where ri.reserva_id = r.id and ri.asset_id = p_asset_id
+           union all
+           select 1 from public.reserva_items ri
+             join public.reserva_kit_piezas k on k.reserva_item_id = ri.id
+            where ri.reserva_id = r.id and k.asset_id = p_asset_id)
+   order by r.inicio
+   limit 1;
+
+  if found then
+    return jsonb_build_object('ok', false, 'motivo', 'en_reserva',
+      'reserva_id', v_res.id, 'inicio', v_res.inicio,
+      'estudiante_nombre', v_res.nombre);
+  end if;
+
+  update public.assets set status = 'baja' where id = p_asset_id;
+  return jsonb_build_object('ok', true);
+end
+$$;
+
+revoke execute on function public.dar_de_baja_unidad(bigint) from public, anon, authenticated;
+grant execute on function public.dar_de_baja_unidad(bigint) to service_role;
 
 -- ------------------------------------------------------------ piezas que faltan
 -- Las reservas con kit aprobadas o retiradas antes de esta migración, o

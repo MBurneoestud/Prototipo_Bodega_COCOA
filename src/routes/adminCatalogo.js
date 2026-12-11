@@ -119,17 +119,44 @@ async function buscarUnidad(supabase, texto) {
   return fila;
 }
 
+// { reserva_id, asset_id } de cada reserva de las unidades: pedidas sueltas o
+// como pieza de un kit (Spec 25, DD-22).
+async function reservasDeUnidades(supabase, ids) {
+  const [sueltas, piezas] = await Promise.all([
+    supabase
+      .from("reserva_items")
+      .select("reserva_id, asset_id")
+      .in("asset_id", ids)
+      .then((r) => datos(r, "leer las reservas de las unidades")),
+    supabase
+      .from("reserva_kit_piezas")
+      .select("reserva_item_id, asset_id")
+      .in("asset_id", ids)
+      .then((r) => datos(r, "leer las piezas de los kits")),
+  ]);
+  if (piezas.length === 0) return sueltas;
+  const kits = datos(
+    await supabase
+      .from("reserva_items")
+      .select("id, reserva_id")
+      .in("id", [...new Set(piezas.map((p) => p.reserva_item_id))]),
+    "leer los kits de las piezas",
+  );
+  const reserva = new Map(kits.map((k) => [k.id, k.reserva_id]));
+  return [
+    ...sueltas,
+    ...piezas.map((p) => ({
+      reserva_id: reserva.get(p.reserva_item_id),
+      asset_id: p.asset_id,
+    })),
+  ];
+}
+
 // Primer nombre de quien tiene retirada cada unidad (RN-27: «En uso»).
 async function enUsoPor(supabase, ids) {
   const mapa = new Map();
   if (ids.length === 0) return mapa;
-  const items = datos(
-    await supabase
-      .from("reserva_items")
-      .select("reserva_id, asset_id")
-      .in("asset_id", ids),
-    "leer las reservas de las unidades",
-  );
+  const items = await reservasDeUnidades(supabase, ids);
   if (items.length === 0) return mapa;
   const retiradas = datos(
     await supabase
@@ -450,11 +477,7 @@ function rutasAdminCatalogo() {
             .eq("id", u.space_id)
             .maybeSingle()
             .then((r) => datos(r, "leer el espacio")),
-      supabase
-        .from("reserva_items")
-        .select("reserva_id")
-        .eq("asset_id", u.id)
-        .then((r) => datos(r, "leer las reservas de la unidad")),
+      reservasDeUnidades(supabase, [u.id]),
     ]);
     const reservas = items.length
       ? datos(

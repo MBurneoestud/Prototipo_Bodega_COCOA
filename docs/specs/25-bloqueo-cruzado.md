@@ -156,6 +156,13 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 | 25.9_7_permisos | `service_role=true authenticated=false anon=false` | igual |
 | 25.9_8_antes | `0` | `0` (aprobada con kit sin piezas, como antes de la 014) |
 | 25.9_8_kits_sin_piezas | `0` | `0` (el bloque final de la migración se las asigna) |
+| 25.9_9_baja_pieza | `en_reserva\|disponible` | igual (una pieza de un kit aprobado no se da de baja, S49) |
+
+En la segunda revisión adversarial salió un problema más: una unidad asignada a un kit se podía dar de baja, y en el panel salía «disponible» aunque estuviera retirada. Se corrigió en dos lugares:
+- la 014 redefine `dar_de_baja_unidad` para que también busque en `reserva_kit_piezas`;
+- en la API (`src/routes/adminCatalogo.js`), `enUsoPor` y `GET /unidades/:id` cuentan también las reservas que llegan por las piezas de un kit (RN-27).
+
+La migración se volvió a aplicar y la verificación completa dio lo de arriba. `npm test` da 828 pruebas sin fallos, con dos nuevas en `test/admin-catalogo.test.js` («Spec 25 · unidad que es pieza de un kit»).
 
 Después de la revisión adversarial se agregó al final de la migración un bloque que se puede volver a ejecutar. Asigna piezas a las reservas aprobadas o retiradas que tienen un kit sin piezas: las de antes de la 014 y las que quedan así al restaurar el catálogo (S48). Se volvió a aplicar con `apply_migration`. La verificación completa se repitió y dio lo de arriba. En la base real, después de aplicarla, quedan 0 ítems kit sin piezas en esos estados.
 

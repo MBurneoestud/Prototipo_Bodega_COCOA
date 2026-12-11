@@ -76,6 +76,7 @@ function tablasBase() {
       },
     ],
     reserva_items: [],
+    reserva_kit_piezas: [],
     reservas: [],
     spaces: [
       espacio(1, "Estudio de TV"),
