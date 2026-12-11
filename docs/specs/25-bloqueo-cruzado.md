@@ -192,12 +192,28 @@ La versión en inglés no se puede capturar: el idioma de la app sigue fijo en e
 - En el catálogo del estudiante de ese rango, la Sony #4 y el Trípode #1 salen «en uso».
 - Al terminar, el admin rechazó la 59 y el estudiante canceló la 58. `ocupacion` del kit quedó en 0.
 
+**CA-25.12, segundo recorrido, con dos cuentas de estudiante (Supabase real, 11 dic):** con la app y la API locales contra el Supabase real. Un script de Playwright entró por `/entrar` con las cuentas de prueba del `.env`: admin, estudiante y estudiante 2 (`CAPTURA_ESTUDIANTE2_*`). Usó la API con el token de cada sesión.
+- **Kit, mié 16 dic · 09:00 – 13:00:**
+  - el estudiante 1 pidió el KIT Sony PXW-Z90V #1 (111);
+  - el estudiante 2 pidió las seis Sony libres, #1 y #4 a #8 (113);
+  - el admin aprobó la 111. Como todas las Sony libres estaban en la pendiente 113, el kit recibió la Sony PXW-Z90V #1 y el Trípode Manfrotto MVH500A #1;
+  - en la bandeja, el kit muestra sus piezas, y la 113 sale con «Sony PXW-Z90V #1 choca con el KIT Sony PXW-Z90V #1 de la reserva de Ana» y sin «Aprobar» (`capturas/e2e-kit-choque-movil.png` y `-escritorio.png`). Aprobarla respondió 409 con ese texto;
+  - en el catálogo del estudiante 2, la Sony #1 sale «en uso» y el kit también.
+- **Laboratorio, jue 17 dic · 09:00 – 13:00:**
+  - para la prueba, la estación 1 (id 114, de baja por DT-56) se pasó a «disponible»;
+  - el estudiante 1 pidió el Laboratorio MS-204 completo (114) y el estudiante 2 la estación 1 (115);
+  - el admin aprobó la 114. La 115 sale con «Laboratorio MS-204 · estación 1 choca con el Laboratorio MS-204 completo de la reserva de Ana» y sin «Aprobar» (`capturas/e2e-lab-choque-movil.png` y `-escritorio.png`). Aprobarla respondió 409;
+  - en el catálogo, el espacio y la estación 1 salen «en uso». La solicitud se nombra «Laboratorio MS-204 (completo)».
+- **Al terminar:**
+  - el admin rechazó la 113 y la 115, y el estudiante 1 canceló la 111 y la 114;
+  - la estación 114 volvió a «baja»;
+  - `ocupacion` quedó en 0 en las dos fechas.
+- **El perfil del estudiante 2:** la cuenta estaba en Supabase Auth sin fila en `perfiles`, y la API respondió 500 al reservar, por la llave foránea `reservas_estudiante_id_fkey`. Se le creó el perfil con SQL («Estudiante Prueba 2», 5.° semestre). Ese 500 no es de esta spec: la API no valida que el estudiante tenga perfil.
+
 ### Pendientes
 
-- **CA-25.12, incompleto:**
-  - **Solicitud que choca con la unidad asignada, sin «Aprobar»:** no se puede crear desde la app. Después de aprobar, el catálogo y el 409 bloquean esa unidad. Antes de aprobar, el servidor prefiere las unidades que no están en otra pendiente. Lo comprueban la verificación (25.9_2) y los tests de API (bandeja con el choque y 409 al aprobar).
-  - **Laboratorio MS-204 completo con una estación:** no se hizo, porque sus dos estaciones están de baja (DT-56) y agregar una cambiaría el catálogo real. Lo comprueban 25.9_3 y los tests de dominio y de cliente.
-  - **Cuentas de estudiante:** se usó una sola, con dos solicitudes. El `.env` tiene una sola cuenta de estudiante de prueba.
+- **CA-25.12, sin capturas del estudiante:** el segundo recorrido capturó la bandeja del admin. El catálogo del estudiante se comprobó por la API (`GET /api/catalogo`), sin capturas.
+- **Un estudiante sin fila en `perfiles` recibe un 500 al reservar** (la llave foránea de `reservas`), en vez de un mensaje claro. No es de esta spec.
 - **Fuera de alcance de la spec, anotado en `docs/deuda-tecnica.md`:**
   - elegir o cambiar a mano las piezas de un kit (DT-63);
   - las unidades fijas desde el panel (DT-50);
@@ -213,7 +229,6 @@ La versión en inglés no se puede capturar: el idioma de la app sigue fijo en e
   - **`leerNombres` usa `v_unidades_estudiante` para saber si un espacio tiene estaciones.** Un espacio cuyas estaciones están todas dañadas o extraviadas sale sin «(completo)». Debería leer `assets` sin las de baja (DT-65).
   - **(Baja) Estación aprobada que pasa a mantenimiento.** El catálogo muestra el espacio completo «disponible», pero `revisarItems` y `conflictos_reserva` responden con un choque.
   - **(Baja) Espacio con estaciones recién agregado en «Editar la reserva».** Sale sin «(completo)» hasta guardar (`itemEntero`).
-  - **CA-25.12, recorrido incompleto.** En la app real no se probó el Laboratorio MS-204 completo con una estación, ni la solicitud con la unidad asignada sin «Aprobar». Se usó una sola cuenta de estudiante.
   - **`«(completo)»` como sufijo de texto.** El cliente lo traduce comparando el sufijo de la cadena de la API. Sería más firme que la API mande un campo estructurado (DT-65).
   - **(Baja) `client/src/App.css`.** Tiene cambios de formato ajenos a la spec (una línea en blanco y el salto final).
   - **CA-25.11, sin comprobar en inglés.** No hay captura ni revisión de la versión en inglés, solo el test de paridad de claves. `etiquetaItem` traduce «(completo)» comparando el sufijo de la cadena de la API (DT-65).
