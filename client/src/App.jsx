@@ -41,6 +41,8 @@ import { FormularioKit } from "./pantallas/admin/FormularioKit.jsx";
 import { Kit } from "./pantallas/admin/Kit.jsx";
 import { FormularioEspacio } from "./pantallas/admin/FormularioEspacio.jsx";
 import { Espacio } from "./pantallas/admin/Espacio.jsx";
+import { Horario } from "./pantallas/admin/Horario.jsx";
+import { HorarioEspecial } from "./pantallas/admin/HorarioEspecial.jsx";
 import "./App.css";
 
 // Comprueba que la API responde (Spec 01). Devuelve el mensaje de error o null.
@@ -306,6 +308,22 @@ export default function App() {
             id={resultado.id}
             aviso={avisoProducto}
             alLeerAviso={leerAvisoProducto}
+          />
+        );
+      case "horario":
+        return <Horario />;
+      case "horarioProducto":
+      case "horarioEspacio":
+        return (
+          <HorarioEspecial
+            key={`${resultado.pantalla}-${resultado.id}`}
+            tipo={
+              resultado.pantalla === "horarioProducto"
+                ? "productos"
+                : "espacios"
+            }
+            id={resultado.id}
+            alTerminar={irAProducto}
           />
         );
       case "nuevoProducto":

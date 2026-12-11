@@ -55,6 +55,7 @@ function tablasBase() {
       },
     ],
     stock_items: [],
+    horarios_especiales: [],
     product_images: [],
     assets: [
       {
@@ -350,6 +351,7 @@ describe("CA-23.1 · crear y editar un espacio", () => {
       estaciones: [],
       bajas: [],
       siguienteNumero: 1,
+      tramos: [],
     });
     // No toca el estado del espacio.
     assert.ok(sb.llamadas.updates.every((u) => !("status" in u.cambios)));

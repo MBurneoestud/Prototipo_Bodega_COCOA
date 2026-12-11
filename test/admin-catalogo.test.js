@@ -110,6 +110,7 @@ function tablasBase() {
       },
     ],
     stock_items: [{ id: 1, product_id: 5, quantity: 18 }],
+    horarios_especiales: [],
     product_images: [
       {
         id: 2,

@@ -6,7 +6,12 @@
 // Las horas se escriben en hora de Ecuador con Intl, nunca con los métodos
 // locales de Date (S36).
 
-const { validarRango } = require("./horario");
+const {
+  validarRango,
+  abreEn,
+  textoHorario,
+  HORARIO_GENERAL,
+} = require("./horario");
 const { etiquetaItem } = require("./reservas");
 
 const MENSAJES = {
@@ -178,7 +183,28 @@ function revisarItems({
   kits,
   espacios,
   ocupacion,
+  horario = HORARIO_GENERAL,
+  especiales,
+  feriados = [],
+  rango,
 }) {
+  // Spec 24 (CA-2.6.4): cada ítem con su horario especial o con el general.
+  // Sin `rango` no se revisa el horario.
+  const tramosDe = (campo, id) =>
+    (especiales ?? []).filter((t) => t[campo] === id);
+  const fueraDeHorario = (tramos, nombre) => {
+    if (!rango) return null;
+    const usa = tramos.length > 0 ? tramos : [horario];
+    if (
+      abreEn(usa, rango.inicio, feriados) &&
+      abreEn(usa, rango.fin, feriados)
+    ) {
+      return null;
+    }
+    return tramos.length > 0
+      ? `${nombre} se retira y devuelve ${textoHorario(tramos)}. Cambia las fechas o quítala de la reserva.`
+      : `${nombre} no se retira ni se devuelve en esas fechas.`;
+  };
   const productoPorId = new Map((productos ?? []).map((p) => [p.id, p]));
   const unidadPorId = new Map((unidades ?? []).map((u) => [u.id, u]));
   const kitPorId = new Map((kits ?? []).map((k) => [k.id, k]));
@@ -214,7 +240,14 @@ function revisarItems({
         const ocupada = filas.filter(
           (f) => f.tipo === "unidad" && f.asset_id === item.id,
         );
-        if (u.status === "mantenimiento") {
+        // Una estación sigue el horario de su espacio.
+        const fuera = fueraDeHorario(
+          e ? tramosDe("space_id", e.id) : tramosDe("product_id", p.id),
+          etiqueta,
+        );
+        if (fuera) {
+          invalidos[clave] = fuera;
+        } else if (u.status === "mantenimiento") {
           conflictos[clave] =
             `${sujeto} está en mantenimiento. Elige otra unidad.`;
         } else if (ocupada.length > 0) {
@@ -238,7 +271,10 @@ function revisarItems({
           .filter((f) => f.tipo === "cantidad" && f.product_id === item.id)
           .reduce((suma, f) => suma + Number(f.cantidad ?? 0), 0);
         const libres = Math.max(0, Number(p.cantidad_total ?? 0) - ocupado);
-        if (item.cantidad > libres) {
+        const fuera = fueraDeHorario(tramosDe("product_id", p.id), p.name);
+        if (fuera) {
+          invalidos[clave] = fuera;
+        } else if (item.cantidad > libres) {
           conflictos[clave] =
             libres > 0
               ? `Solo quedan ${libres} ${p.name} libres en tus fechas.`
@@ -254,7 +290,10 @@ function revisarItems({
         const ocupado = filas.filter(
           (f) => f.tipo === "kit" && f.kit_id === item.id,
         );
-        if (ocupado.length > 0) {
+        const fuera = fueraDeHorario([], k.name);
+        if (fuera) {
+          invalidos[clave] = fuera;
+        } else if (ocupado.length > 0) {
           const r = primera(ocupado);
           conflictos[clave] =
             `${k.name} ya no está libre ${cuando(r.reserva_inicio, r.reserva_fin)}. ` +
@@ -272,7 +311,10 @@ function revisarItems({
         const ocupado = filas.filter(
           (f) => f.tipo === "espacio" && f.space_id === item.id,
         );
-        if (e.status === "mantenimiento") {
+        const fuera = fueraDeHorario(tramosDe("space_id", e.id), e.name);
+        if (fuera) {
+          invalidos[clave] = fuera;
+        } else if (e.status === "mantenimiento") {
           conflictos[clave] =
             `${e.name} está en mantenimiento. Elige otro espacio.`;
         } else if (ocupado.length > 0) {

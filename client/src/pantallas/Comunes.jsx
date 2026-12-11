@@ -128,8 +128,8 @@ export function BarraSuperior({
   );
 }
 
-// Barra del panel de la bodega (DD-10, DD-18): logo y los enlaces
-// «Solicitudes», «Catálogo» y «Cuentas», con el activo en negrita y subrayado.
+// Barra del panel de la bodega (DD-10, DD-18, DD-21): logo y los enlaces
+// «Solicitudes», «Catálogo», «Cuentas» y «Horario», con el activo en negrita y subrayado.
 // En escritorio, además, «Panel de la bodega» y la fecha de hoy en Ecuador.
 // «Salir» va al final (DD-15). En el celular, dos filas: arriba el logo y
 // «Salir»; abajo los tres enlaces (lo ordena el CSS).
@@ -142,6 +142,8 @@ export function BarraPanel({ activa }) {
     },
     { id: "catalogo", href: "/admin/catalogo", clave: "barraPanel.catalogo" },
     { id: "cuentas", href: "/admin/cuentas", clave: "barraPanel.cuentas" },
+    // DD-21: cuarto enlace, después de Cuentas.
+    { id: "horario", href: "/admin/horario", clave: "barraPanel.horario" },
   ];
   return (
     <header className="barra-superior barra-panel">

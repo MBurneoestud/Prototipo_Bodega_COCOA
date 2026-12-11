@@ -644,4 +644,83 @@ export default {
   "estacion.guardada": "Guardaste los cambios de la estación {n}.",
   "estacion.baja": "Diste de baja la estación {n} del {espacio}.",
   "estacion.bajaTitulo": "Dar de baja la estación {n}",
+
+  // Horario, feriados y horarios especiales (Spec 24; DD-21)
+  "barraPanel.horario": "Horario",
+  "horario.y": " y ",
+  "horario.diasRango": "{a} a {b}",
+  "horario.titulo": "Horario",
+  "horario.subtitulo": "Cuándo se retira y se devuelve en la bodega.",
+  "horario.cargando": "Cargando el horario…",
+  "horario.general": "Horario general",
+  "horario.dias": "Días",
+  "horario.inicio": "Inicio",
+  "horario.fin": "Fin",
+  "horario.ayudaGeneral":
+    "Franjas cada 30 min, en 24 h. El fin es la última franja para retirar o devolver.",
+  "horario.guardarGeneral": "Guardar horario general",
+  "horario.guardando": "Guardando…",
+  "horario.generalGuardado": "Guardaste el horario general.",
+  "horario.errorGeneral":
+    "El horario general no se guardó. Revisa las horas marcadas.",
+  "horario.semestre": "Fin de semestre",
+  "horario.semestreAyuda":
+    "Ninguna reserva puede terminar después de esta fecha.",
+  "horario.fecha": "Fecha",
+  "horario.guardarSemestre": "Guardar fin de semestre",
+  "horario.semestreGuardado":
+    "Guardaste el fin de semestre: {fecha}. Ninguna reserva puede terminar después.",
+  "horario.feriados": "Feriados ({n})",
+  "horario.feriadosAyuda": "Ese día no se retira ni se devuelve.",
+  "horario.sinFeriados": "No hay feriados próximos.",
+  "horario.columnaFecha": "Fecha",
+  "horario.columnaNombre": "Nombre",
+  "horario.columnaAcciones": "Acciones",
+  "horario.quitar": "Quitar",
+  "horario.quitarFeriado": "Quitar el feriado del {fecha}",
+  "horario.agregarFeriado": "Agregar feriado",
+  "horario.nombre": "Nombre",
+  "horario.agregando": "Agregando…",
+  "horario.feriadoAgregado":
+    "Agregaste el feriado del {fecha}. Ese día no se puede elegir para retirar ni para devolver.",
+  "horario.feriadoQuitado": "Quitaste el feriado del {fecha}.",
+  "horarioEsp.titulo": "Horario especial",
+  "horarioEsp.usaGeneral": "Usa el horario general: {horario}.",
+  "horarioEsp.agregar": "Agregar horario especial",
+  "horarioEsp.ayuda.espacios":
+    "Reemplaza al horario general solo para este espacio. Los demás días está cerrado.",
+  "horarioEsp.ayuda.productos":
+    "Reemplaza al horario general solo para este producto. Los demás días está cerrado.",
+  "horarioEsp.loVe": "Lo ve el estudiante al elegir las fechas.",
+  "horarioEsp.editar": "Editar horario especial",
+  "horarioEsp.volverGeneral": "Volver al horario general",
+  "horarioEsp.vuelto": "{nombre} vuelve a usar el horario general.",
+  "formHorario.titulo": "Horario de {nombre}",
+  "formHorario.volver": "← {nombre}",
+  "formHorario.ayuda.espacios":
+    "Reemplaza al horario general solo para este espacio. Los días que no marques, está cerrado.",
+  "formHorario.ayuda.productos":
+    "Reemplaza al horario general solo para este producto. Los días que no marques, está cerrado.",
+  "formHorario.tramo": "Tramo {n}",
+  "formHorario.quitarTramo": "Quitar tramo",
+  "formHorario.ayudaTramos":
+    "Un día va en un solo tramo. Las horas van de 00:00 a 23:30, cada 30 min.",
+  "formHorario.agregarTramo": "Agregar tramo",
+  "formHorario.guardar": "Guardar horario especial",
+  "formHorario.guardando": "Guardando…",
+  "formHorario.cancelar": "Cancelar",
+  "formHorario.error": "El horario no se guardó. Revisa el tramo {n}.",
+  "formHorario.errorGeneral": "El horario no se guardó.",
+  "formHorario.guardado": "Guardaste el horario especial de {nombre}.",
+  "fechas.soloEsp": "solo esp.",
+  "fechas.soloEspAyuda":
+    "«solo esp.»: ese día solo abre algún espacio, no se retiran equipos.",
+  "fechas.soloEspAviso":
+    "El {dia} solo hay espacios disponibles, de {desde} a {hasta}.",
+  "catalogo.soloEspacios":
+    "El {dia} solo hay espacios disponibles. Para llevar equipos, elige un día de lunes a viernes.",
+  "catalogo.horario": "Horario: {horario}",
+  "catalogo.fueraDeHorario": "fuera de horario",
+  "catalogo.fueraAyuda": "Tus fechas no caen en ese horario.",
+  "catalogo.boton.fuera": "Fuera de su horario",
 };

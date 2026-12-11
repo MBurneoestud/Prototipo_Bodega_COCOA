@@ -17,6 +17,7 @@ import {
   MensajeExito,
 } from "../Comunes.jsx";
 import { rutaCatalogo } from "./CatalogoAdmin.jsx";
+import { SeccionHorarioEspecial } from "./HorarioEspecial.jsx";
 
 // Datos de un producto del panel (GET /api/admin/productos/:id).
 // Devuelve [producto, setProducto, error]: producto undefined mientras carga.
@@ -125,69 +126,84 @@ export function Producto({ id, aviso = null, alLeerAviso }) {
         {producto && (
           <div className="producto-admin">
             <DatosProducto producto={producto} />
-            <section
-              className="producto-admin__unidades"
-              aria-labelledby="titulo-unidades"
-            >
-              {producto.tipo === "cantidad" ? (
-                <>
-                  <h2 className="titulo-seccion" id="titulo-unidades">
-                    {textoCon("producto.porCantidad", { n: producto.cantidad })}
-                  </h2>
-                  <p className="campo__ayuda">
-                    {texto("producto.cantidadAyuda")}
-                  </p>
-                </>
-              ) : (
-                <>
-                  <h2 className="titulo-seccion" id="titulo-unidades">
-                    {textoCon("producto.unidades", {
-                      n: producto.unidades.length,
-                    })}
-                  </h2>
-                  <ListaUnidades unidades={producto.unidades} nueva={nueva} />
-                  {producto.bajas.length > 0 && (
-                    <p className="producto-admin__bajas">
-                      {textoCon("producto.bajas", {
-                        numeros: producto.bajas.map((n) => `#${n}`).join(", "),
+            <div className="producto-admin__columna">
+              <SeccionHorarioEspecial
+                tipo="productos"
+                item={producto}
+                alCambiar={(tramos, aviso) => {
+                  setProducto((p) => ({ ...p, tramos }));
+                  setExito(aviso.exito ?? null);
+                  setError(aviso.error ?? null);
+                }}
+              />
+              <section
+                className="producto-admin__unidades"
+                aria-labelledby="titulo-unidades"
+              >
+                {producto.tipo === "cantidad" ? (
+                  <>
+                    <h2 className="titulo-seccion" id="titulo-unidades">
+                      {textoCon("producto.porCantidad", {
+                        n: producto.cantidad,
                       })}
-                    </p>
-                  )}
-                  <form
-                    className="agregar-unidad"
-                    onSubmit={agregar}
-                    noValidate
-                  >
-                    <h2 className="titulo-seccion">
-                      {texto("producto.agregar")}
                     </h2>
-                    <div className="agregar-unidad__fila">
-                      <Campo
-                        id="serie-nueva"
-                        etiqueta={texto("producto.serieCampo")}
-                        error={errorSerie}
-                        type="text"
-                        autoComplete="off"
-                        value={serie}
-                        onChange={(e) => setSerie(e.target.value)}
-                        disabled={agregando}
-                      />
-                      <button
-                        className="boton boton--secundario agregar-unidad__boton"
-                        type="submit"
-                        disabled={agregando}
-                      >
-                        {agregando
-                          ? texto("producto.agregando")
-                          : textoCon("producto.agregarBoton", {
-                              n: producto.siguienteNumero,
-                            })}
-                      </button>
-                    </div>
-                  </form>
-                </>
-              )}
-            </section>
+                    <p className="campo__ayuda">
+                      {texto("producto.cantidadAyuda")}
+                    </p>
+                  </>
+                ) : (
+                  <>
+                    <h2 className="titulo-seccion" id="titulo-unidades">
+                      {textoCon("producto.unidades", {
+                        n: producto.unidades.length,
+                      })}
+                    </h2>
+                    <ListaUnidades unidades={producto.unidades} nueva={nueva} />
+                    {producto.bajas.length > 0 && (
+                      <p className="producto-admin__bajas">
+                        {textoCon("producto.bajas", {
+                          numeros: producto.bajas
+                            .map((n) => `#${n}`)
+                            .join(", "),
+                        })}
+                      </p>
+                    )}
+                    <form
+                      className="agregar-unidad"
+                      onSubmit={agregar}
+                      noValidate
+                    >
+                      <h2 className="titulo-seccion">
+                        {texto("producto.agregar")}
+                      </h2>
+                      <div className="agregar-unidad__fila">
+                        <Campo
+                          id="serie-nueva"
+                          etiqueta={texto("producto.serieCampo")}
+                          error={errorSerie}
+                          type="text"
+                          autoComplete="off"
+                          value={serie}
+                          onChange={(e) => setSerie(e.target.value)}
+                          disabled={agregando}
+                        />
+                        <button
+                          className="boton boton--secundario agregar-unidad__boton"
+                          type="submit"
+                          disabled={agregando}
+                        >
+                          {agregando
+                            ? texto("producto.agregando")
+                            : textoCon("producto.agregarBoton", {
+                                n: producto.siguienteNumero,
+                              })}
+                        </button>
+                      </div>
+                    </form>
+                  </>
+                )}
+              </section>
+            </div>
           </div>
         )}
       </main>

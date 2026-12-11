@@ -7,7 +7,8 @@
 //
 // Las acciones --clic (por texto o nombre accesible) y --rellenar ("Etiqueta=valor")
 // se ejecutan en el orden en que se escriben. En una lista (<select>), --rellenar
-// elige la opción con ese texto: --rellenar "Nivel=Nivel 2" (Spec 21).
+// elige la opción con ese texto: --rellenar "Nivel=Nivel 2" (Spec 21). Con « @n»
+// tras la etiqueta rellena el n-ésimo campo: --rellenar "Inicio @2=09:00" (Spec 24).
 //
 // --rol admin|estudiante entra por /entrar antes de abrir --url, con las cuentas
 // de prueba del .env (CAPTURA_ADMIN_CORREO y CAPTURA_ADMIN_CLAVE,
@@ -193,10 +194,16 @@ async function entrarComo(pagina, rol) {
             : pagina.getByText(nombre).nth(indice);
       await objetivo.click();
     } else {
-      const [etiqueta, ...resto] = paso.valor.split("=");
+      const [conIndice, ...resto] = paso.valor.split("=");
+      // « @n» elige el n-ésimo campo con esa etiqueta: «Inicio @2» es el del
+      // tramo 2 (Spec 24).
+      const n = / @(\d+)$/.exec(conIndice);
+      const etiqueta = n ? conIndice.slice(0, n.index) : conIndice;
       // Etiqueta exacta: «Clave» no debe coincidir con «Repite la clave».
       // En un <select>, el valor es el texto de la opción (Spec 21).
-      const campo = pagina.getByLabel(etiqueta, { exact: true });
+      const campo = pagina
+        .getByLabel(etiqueta, { exact: true })
+        .nth(n ? Number(n[1]) - 1 : 0);
       if ((await campo.evaluate((e) => e.tagName)) === "SELECT") {
         await campo.selectOption({ label: resto.join("=") });
       } else {

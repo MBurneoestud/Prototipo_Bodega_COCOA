@@ -20,6 +20,7 @@ const {
 } = require("../dominio/espacios");
 const { idValido, primerNombre } = require("../dominio/bandeja");
 const { partesEcuador } = require("../dominio/solicitud");
+const { validarHorarioEspecial } = require("../dominio/horario");
 
 // Catálogo del panel (Spec 21; HU-2.2): /api/admin/categorias, /productos y
 // /unidades. Solo el admin (S54). Escriben con la clave secreta; las unidades
@@ -45,6 +46,7 @@ const MSG = {
   unidadesFijas:
     "Este kit tiene unidades asignadas y todavía no se edita desde el panel.",
   noEspacio: "No encontramos ese espacio.",
+  horarioNoGuardado: "El horario no se guardó.",
   rutaFotoEspacio: "Esa foto no es de este espacio.",
 };
 const enReserva = (numero, nombre, inicio) =>
@@ -155,9 +157,22 @@ async function enUsoPor(supabase, ids) {
   return mapa;
 }
 
-// El producto con sus fotos, unidades, bajas y siguiente número.
+// Tramos del horario especial de un producto o de un espacio (Spec 24); [] si
+// usa el horario general.
+async function leerTramos(supabase, campo, id) {
+  return datos(
+    await supabase
+      .from("horarios_especiales")
+      .select("dias, desde, hasta")
+      .eq(campo, id)
+      .order("id"),
+    "leer el horario especial",
+  );
+}
+
+// El producto con sus fotos, unidades, bajas, siguiente número y horario.
 async function detalleProducto(supabase, p) {
-  const [categoria, fotos, unidades, stock] = await Promise.all([
+  const [categoria, fotos, unidades, stock, tramos] = await Promise.all([
     p.category_id == null ? null : leerCategoria(supabase, p.category_id),
     supabase
       .from("product_images")
@@ -174,6 +189,7 @@ async function detalleProducto(supabase, p) {
       .select("quantity")
       .eq("product_id", p.id)
       .then((r) => datos(r, "leer las existencias")),
+    leerTramos(supabase, "product_id", p.id),
   ]);
   unidades.sort((a, b) => a.unit_number - b.unit_number);
   const vivas = unidades.filter((u) => u.status !== "baja");
@@ -203,6 +219,7 @@ async function detalleProducto(supabase, p) {
       .filter((u) => u.status === "baja")
       .map((u) => u.unit_number),
     siguienteNumero: Math.max(0, ...unidades.map((u) => u.unit_number)) + 1,
+    tramos,
   };
 }
 
@@ -593,6 +610,20 @@ function rutasAdminCatalogo() {
 
   rutasKits(router);
   rutasEspacios(router);
+  rutasHorarioEspecial(
+    router,
+    "/productos",
+    "product_id",
+    buscarProducto,
+    MSG.noProducto,
+  );
+  rutasHorarioEspecial(
+    router,
+    "/espacios",
+    "space_id",
+    buscarEspacio,
+    MSG.noEspacio,
+  );
   return router;
 }
 
@@ -893,10 +924,14 @@ async function buscarEspacio(supabase, texto) {
 }
 
 async function detalleEspacio(supabase, e) {
-  const unidades = datos(
-    await supabase.from("assets").select(COLUMNAS_UNIDAD).eq("space_id", e.id),
-    "leer las estaciones",
-  );
+  const [unidades, tramos] = await Promise.all([
+    supabase
+      .from("assets")
+      .select(COLUMNAS_UNIDAD)
+      .eq("space_id", e.id)
+      .then((r) => datos(r, "leer las estaciones")),
+    leerTramos(supabase, "space_id", e.id),
+  ]);
   unidades.sort((a, b) => a.unit_number - b.unit_number);
   return {
     id: e.id,
@@ -918,7 +953,55 @@ async function detalleEspacio(supabase, e) {
       .filter((u) => u.status === "baja")
       .map((u) => u.unit_number),
     siguienteNumero: Math.max(0, ...unidades.map((u) => u.unit_number)) + 1,
+    tramos,
   };
+}
+
+// Horario especial de un producto o de un espacio (Spec 24; CA-2.6.4,
+// CA-2.6.5): GET, PUT { tramos } y DELETE (vuelve al general).
+function rutasHorarioEspecial(router, ruta, campo, buscar, noExiste) {
+  router.get(`${ruta}/:id/horario`, async (req, res) => {
+    const { supabase } = req.app.locals;
+    const fila = await buscar(supabase, req.params.id);
+    res.json({ tramos: await leerTramos(supabase, campo, fila.id) });
+  });
+
+  async function guardar(supabase, texto, tramos) {
+    const id = idValido(texto);
+    if (id === null) throw new ErrorApi(404, noExiste);
+    const r = datos(
+      await supabase.rpc("guardar_horario_especial", {
+        p_product_id: campo === "product_id" ? id : null,
+        p_space_id: campo === "space_id" ? id : null,
+        p_tramos: tramos,
+      }),
+      "guardar el horario especial",
+    );
+    if (!r?.ok) throw new ErrorApi(404, noExiste);
+  }
+
+  router.put(`${ruta}/:id/horario`, async (req, res) => {
+    const r = validarHorarioEspecial(req.body?.tramos);
+    if (r.detalles) {
+      const n = Object.keys(r.detalles)
+        .map((k) => /^tramo(\d+)\./.exec(k)?.[1])
+        .find(Boolean);
+      throw new ErrorApi(
+        400,
+        n
+          ? `${MSG.horarioNoGuardado} Revisa el tramo ${n}.`
+          : MSG.horarioNoGuardado,
+        r.detalles,
+      );
+    }
+    await guardar(req.app.locals.supabase, req.params.id, r.datos);
+    res.json({ tramos: r.datos });
+  });
+
+  router.delete(`${ruta}/:id/horario`, async (req, res) => {
+    await guardar(req.app.locals.supabase, req.params.id, []);
+    res.status(204).end();
+  });
 }
 
 // Respuesta de insert/update en spaces: 400 si el nombre ya existe (único).

@@ -35,6 +35,7 @@ function tablasBase() {
       { fecha: "2027-01-01", nombre: "Año Nuevo" },
     ],
     configuracion_bodega: [{ id: 1, fin_semestre: "2026-12-18" }],
+    horarios_especiales: [],
     v_catalogo_estudiante: [
       {
         id: 18,
@@ -230,10 +231,13 @@ describe("GET /api/horario", () => {
     const base = await levantar(crearSupabaseFalso());
     const r = await pedir(base, "/api/horario");
     assert.equal(r.status, 200);
+    // Sin dias/desde/hasta en la fila, usa el general de la Spec 02.
+    const { dias, desde, hasta } = HORARIO_GENERAL;
     assert.deepEqual(r.cuerpo, {
-      horario: { ...HORARIO_GENERAL },
+      horario: { dias: [...dias], desde, hasta },
       feriados: ["2026-12-25", "2027-01-01"],
       finSemestre: "2026-12-18",
+      especiales: [],
     });
   });
 
@@ -440,6 +444,7 @@ describe("GET /api/catalogo · disponibilidad", () => {
     assert.deepEqual([...leidas].sort(), [
       "configuracion_bodega",
       "feriados",
+      "horarios_especiales",
       "perfiles",
       "spaces",
       "v_catalogo_estudiante",
@@ -526,16 +531,26 @@ describe("GET /api/catalogo · espacios y estaciones (Spec 23)", () => {
       assert.ok(!r.cuerpo.pestanas[p].some((x) => x.id === 90), p);
     }
     // Pide space_id de las unidades e image_path de los espacios, nunca assets (S51).
-    const columnas = (n) => doble.llamadas.tablas.find((t) => t.nombre === n).columnas;
+    const columnas = (n) =>
+      doble.llamadas.tablas
+        .filter((t) => t.nombre === n)
+        .map((t) => t.columnas)
+        .join(" | ");
     assert.match(columnas("v_unidades_estudiante"), /space_id/);
     assert.match(columnas("spaces"), /image_path/);
     assert.ok(!doble.llamadas.tablas.some((t) => t.nombre === "assets"));
   });
 
   test("un espacio solo para profesores no sale en espacios (CA-23.3)", async () => {
-    const base = await levantar(crearSupabaseFalso({ tablas: conEstaciones() }));
+    const base = await levantar(
+      crearSupabaseFalso({ tablas: conEstaciones() }),
+    );
     const r = await pedir(base, rutaCatalogo(INICIO, FIN));
-    assert.ok(!r.cuerpo.pestanas.espacios.some((e) => e.nombre === "Estudio de TV"));
-    assert.ok(r.cuerpo.pestanas.espacios.some((e) => e.nombre === "Laboratorio MS-204"));
+    assert.ok(
+      !r.cuerpo.pestanas.espacios.some((e) => e.nombre === "Estudio de TV"),
+    );
+    assert.ok(
+      r.cuerpo.pestanas.espacios.some((e) => e.nombre === "Laboratorio MS-204"),
+    );
   });
 });

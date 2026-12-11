@@ -129,31 +129,184 @@ function fechaLarga(aaaammdd) {
   return `${DIAS_LARGOS[diaSemana]} ${dia} de ${MESES[mes - 1]}`;
 }
 
-function validarCampo(campo, texto, horario, feriados, errores) {
+// ---------------------------------------------------------------- tramos (Spec 24)
+
+const HORA = /^([01][0-9]|2[0-3]):(00|30)$/;
+const MAX_TRAMOS = 7;
+const DIAS_CORTOS = {
+  es: ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"],
+  en: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+};
+const MENSAJES_TRAMO = {
+  dias: "Marca al menos un día.",
+  hora: "Usa una hora en punto o y media: 08:30.",
+  orden: "Pon un fin después del inicio.",
+  repetido: (dia, n) =>
+    `El ${DIAS_CORTOS.es[dia - 1]} ya está en el tramo ${n}.`,
+  sinTramos: "Agrega al menos un tramo.",
+  demasiados: `Puedes tener hasta ${MAX_TRAMOS} tramos.`,
+};
+
+/**
+ * Valida un tramo { dias, desde, hasta } del horario general o de uno especial.
+ * @returns {{ datos: { dias: number[], desde: string, hasta: string } } | { detalles: Record<string, string> }}
+ */
+function validarTramo(tramo) {
+  const { dias, desde, hasta } =
+    tramo && typeof tramo === "object" ? tramo : {};
+  const detalles = {};
+  const diasOk =
+    Array.isArray(dias) &&
+    dias.length > 0 &&
+    dias.every((d) => Number.isInteger(d) && d >= 1 && d <= 7);
+  if (!diasOk) detalles.dias = MENSAJES_TRAMO.dias;
+  const desdeOk = typeof desde === "string" && HORA.test(desde);
+  const hastaOk = typeof hasta === "string" && HORA.test(hasta);
+  if (!desdeOk) detalles.desde = MENSAJES_TRAMO.hora;
+  if (!hastaOk) detalles.hasta = MENSAJES_TRAMO.hora;
+  else if (desdeOk && hasta <= desde) detalles.hasta = MENSAJES_TRAMO.orden;
+
+  if (Object.keys(detalles).length > 0) return { detalles };
+  return {
+    datos: { dias: [...new Set(dias)].sort((a, b) => a - b), desde, hasta },
+  };
+}
+
+/**
+ * Valida los tramos de un horario especial (DD-21): de 1 a 7, y un día en un solo tramo.
+ * @returns {{ datos: object[] } | { detalles: Record<string, string> }} detalles con claves `tramo<N>.<campo>`.
+ */
+function validarHorarioEspecial(tramos) {
+  if (!Array.isArray(tramos) || tramos.length === 0) {
+    return { detalles: { tramos: MENSAJES_TRAMO.sinTramos } };
+  }
+  if (tramos.length > MAX_TRAMOS) {
+    return { detalles: { tramos: MENSAJES_TRAMO.demasiados } };
+  }
+  const detalles = {};
+  const datos = [];
+  const tramoDelDia = new Map();
+  tramos.forEach((tramo, i) => {
+    const n = i + 1;
+    const r = validarTramo(tramo);
+    for (const [campo, mensaje] of Object.entries(r.detalles ?? {})) {
+      detalles[`tramo${n}.${campo}`] = mensaje;
+    }
+    // Días repetidos: se revisan aunque las horas tengan error.
+    const dias = r.detalles?.dias
+      ? []
+      : [...new Set(tramo.dias)].sort((a, b) => a - b);
+    for (const d of dias) {
+      if (tramoDelDia.has(d)) {
+        detalles[`tramo${n}.dias`] ??= MENSAJES_TRAMO.repetido(
+          d,
+          tramoDelDia.get(d),
+        );
+      } else tramoDelDia.set(d, n);
+    }
+    if (r.datos) datos.push(r.datos);
+  });
+  if (Object.keys(detalles).length > 0) return { detalles };
+  return { datos };
+}
+
+// Algún tramo abre ese instante (partes de Ecuador), sin mirar feriados.
+const abreTramos = (tramos, ec) =>
+  (tramos ?? []).some(
+    (t) =>
+      t.dias.includes(ec.diaSemana) &&
+      ec.minutosDelDia >= aMinutos(t.desde) &&
+      ec.minutosDelDia <= aMinutos(t.hasta),
+  );
+
+/**
+ * Verdadero si, en hora de Ecuador (S36), la fecha no es feriado y algún tramo la abre,
+ * con `desde` y `hasta` incluidos. Un feriado cierra también los horarios especiales (DD-21).
+ * @param {object[]} tramos [{ dias, desde, hasta }]
+ * @param {Date | number | string} instante
+ * @param {string[]} feriados "AAAA-MM-DD"
+ */
+function abreEn(tramos, instante, feriados = []) {
+  const ms = new Date(instante).valueOf();
+  if (Number.isNaN(ms)) return false;
+  const ec = partesEcuador(ms);
+  if ((feriados ?? []).includes(ec.fecha)) return false;
+  return abreTramos(tramos, ec);
+}
+
+// «lun, mié y vie» / «Mon, Wed and Fri».
+function lista(partes, idioma) {
+  if (partes.length <= 1) return partes.join("");
+  const y = idioma === "en" ? " and " : " y ";
+  return `${partes.slice(0, -1).join(", ")}${y}${partes.at(-1)}`;
+}
+
+// [1,2,3,4,5,7] → «lun a vie y dom»: tres o más días seguidos van como rango.
+function textoDias(dias, idioma) {
+  const nombres = DIAS_CORTOS[idioma] ?? DIAS_CORTOS.es;
+  const ordenados = [...new Set(dias)].sort((a, b) => a - b);
+  const partes = [];
+  for (let i = 0; i < ordenados.length;) {
+    let j = i;
+    while (j + 1 < ordenados.length && ordenados[j + 1] === ordenados[j] + 1)
+      j++;
+    if (j - i >= 2) {
+      const a = nombres[ordenados[i] - 1];
+      const b = nombres[ordenados[j] - 1];
+      partes.push(idioma === "en" ? `${a}–${b}` : `${a} a ${b}`);
+    } else {
+      for (let k = i; k <= j; k++) partes.push(nombres[ordenados[k] - 1]);
+    }
+    i = j + 1;
+  }
+  return lista(partes, idioma);
+}
+
+/**
+ * «lun a vie · 08:30 – 17:00 y sáb · 09:00 – 13:00» (en: «Mon–Fri · 08:30 – 17:00 and Sat · 09:00 – 13:00»).
+ * @param {object[]} tramos [{ dias, desde, hasta }]
+ * @param {"es" | "en"} idioma
+ */
+function textoHorario(tramos, idioma = "es") {
+  const ordenados = [...(tramos ?? [])].sort(
+    (a, b) => Math.min(...a.dias) - Math.min(...b.dias),
+  );
+  return lista(
+    ordenados.map(
+      (t) => `${textoDias(t.dias, idioma)} · ${t.desde} – ${t.hasta}`,
+    ),
+    idioma,
+  );
+}
+
+function validarCampo(campo, texto, horario, especiales, feriados, errores) {
   const leido = leerInstante(texto);
   if (!leido) {
     errores.push({ campo, mensaje: MENSAJES.fechaNoValida });
     return null;
   }
   const ec = partesEcuador(leido.instante);
+  // Un tramo especial abre lo que el general cierra (Spec 24); el feriado no.
+  const abreEspecial = abreTramos(especiales, ec);
 
   if (
-    ec.minutosDelDia % horario.franjaMin !== 0 ||
+    ec.minutosDelDia % (horario.franjaMin ?? 30) !== 0 ||
     ec.segundo !== 0 ||
     leido.fraccionNoCero
   ) {
     errores.push({ campo, mensaje: MENSAJES.franja });
   }
   if (
-    ec.minutosDelDia < aMinutos(horario.desde) ||
-    ec.minutosDelDia > aMinutos(horario.hasta)
+    !abreEspecial &&
+    (ec.minutosDelDia < aMinutos(horario.desde) ||
+      ec.minutosDelDia > aMinutos(horario.hasta))
   ) {
     errores.push({
       campo,
       mensaje: MENSAJES.horario(horario.desde, horario.hasta),
     });
   }
-  if (!horario.dias.includes(ec.diaSemana)) {
+  if (!abreEspecial && !horario.dias.includes(ec.diaSemana)) {
     errores.push({ campo, mensaje: MENSAJES.finDeSemana });
   }
   if (feriados.includes(ec.fecha)) {
@@ -165,17 +318,28 @@ function validarCampo(campo, texto, horario, feriados, errores) {
 /**
  * Valida el horario de una reserva.
  * @param {{ inicio: string, fin: string }} rango ISO 8601 con zona.
- * @param {{ ahora: Date, horario?: object, feriados?: string[], finSemestre?: string }} contexto
+ * @param {{ ahora: Date, horario?: object, especiales?: object[], feriados?: string[], finSemestre?: string }} contexto
+ *   `horario` es el general (de la base de datos); `especiales`, los tramos que abren lo que el general cierra.
  * @returns {{ campo: "inicio" | "fin" | "rango", mensaje: string }[]} vacía si es válido.
  */
 function validarRango(rango, contexto = {}) {
   const { inicio, fin } = rango ?? {};
   const horario = contexto.horario ?? HORARIO_GENERAL;
+  const especiales = Array.isArray(contexto.especiales)
+    ? contexto.especiales
+    : [];
   const feriados = Array.isArray(contexto.feriados) ? contexto.feriados : [];
   const errores = [];
 
-  const ini = validarCampo("inicio", inicio, horario, feriados, errores);
-  const fn = validarCampo("fin", fin, horario, feriados, errores);
+  const ini = validarCampo(
+    "inicio",
+    inicio,
+    horario,
+    especiales,
+    feriados,
+    errores,
+  );
+  const fn = validarCampo("fin", fin, horario, especiales, feriados, errores);
 
   if (ini && fn && fn.instante <= ini.instante) {
     errores.push({ campo: "rango", mensaje: MENSAJES.orden });
@@ -199,4 +363,12 @@ function validarRango(rango, contexto = {}) {
   return errores;
 }
 
-module.exports = { HORARIO_GENERAL, validarRango, fechaLarga };
+module.exports = {
+  HORARIO_GENERAL,
+  validarRango,
+  fechaLarga,
+  validarTramo,
+  validarHorarioEspecial,
+  abreEn,
+  textoHorario,
+};

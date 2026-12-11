@@ -2366,3 +2366,151 @@ fieldset.campo > legend {
     padding: 0;
   }
 }
+/* ---------------------------------------------------------- horario (Spec 24, DD-21) */
+/* Avisos en gris: «El sáb 5 dic solo hay espacios disponibles…». */
+.aviso-gris {
+  margin: var(--espacio-3) 0;
+  padding: var(--espacio-4);
+  font-size: var(--texto-minimo);
+  background: var(--color-superficie);
+}
+
+/* Una sola pestaña (día «solo esp.»): no se estira a todo el ancho. */
+.pestana:only-child {
+  flex-grow: 0;
+}
+
+/* «Horario: lun a vie · 08:30 – 17:00 y sáb · 09:00 – 13:00» en la tarjeta. */
+.tarjeta__horario {
+  margin: 0 0 var(--espacio-2);
+  font-size: var(--texto-minimo);
+  color: var(--color-texto-secundario);
+}
+
+/* Días lun … dom como tallas, los siete en una fila. */
+.tallas--dias {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--espacio-1);
+}
+
+.tallas--dias .talla {
+  min-height: 44px;
+  font-size: var(--texto-minimo);
+}
+
+/* «Inicio» y «Fin» lado a lado. */
+.horas-fila {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-3);
+}
+
+.horario-bloque {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  margin-bottom: var(--espacio-6);
+}
+
+.horario-bloque .boton {
+  margin-top: 0;
+}
+
+.agregar-feriado__fila {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.agregar-feriado .boton {
+  margin-top: 0;
+}
+
+/* Horario especial en la pantalla de producto y de espacio. */
+.horario-especial {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espacio-2);
+  margin-bottom: var(--espacio-5);
+}
+
+.horario-especial > .titulo-seccion {
+  margin-bottom: 0;
+}
+
+.horario-especial .boton-ancla {
+  align-self: stretch;
+}
+
+.horario-especial__caja {
+  align-self: stretch;
+  padding: var(--espacio-3);
+  border: 1px solid var(--color-superficie);
+  border-radius: var(--radio-tarjeta);
+}
+
+.horario-especial__tramos {
+  margin: 0 0 var(--espacio-2);
+  padding: 0;
+  list-style: none;
+  line-height: 1.9;
+}
+
+/* Formulario por tramos: cada tramo en un recuadro. */
+.tramo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  padding: var(--espacio-4);
+  border: 1px solid var(--color-superficie);
+  border-radius: var(--radio-tarjeta);
+}
+
+.tramo__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tramo__titulo {
+  margin: 0;
+  font-size: var(--texto-base);
+}
+
+/* Cuatro enlaces en la segunda fila de la barra desde 320 px (DD-21). */
+@media (max-width: 389px) {
+  .barra-panel .barra-panel__enlaces {
+    gap: var(--espacio-3);
+  }
+}
+
+/* Desde 1024 px: una columna de 480 px a la izquierda y los feriados en
+   tabla a la derecha, dentro de 1200 px; «Agregar feriado» en una fila. */
+@media (min-width: 1024px) {
+  .horario-admin {
+    display: grid;
+    grid-template-columns: 480px minmax(0, 1fr);
+    align-items: start;
+    gap: var(--espacio-6);
+  }
+
+  .producto-admin__columna > .horario-especial > .titulo-seccion,
+  .horario-admin .horario-bloque > .titulo-seccion:first-child,
+  .horario-admin__feriados > .titulo-seccion:first-of-type {
+    margin-top: 0;
+  }
+
+  .agregar-feriado__fila {
+    flex-direction: row;
+    align-items: flex-end;
+  }
+
+  .agregar-feriado__fila .campo {
+    flex: 1;
+  }
+
+  .agregar-feriado__boton {
+    width: auto;
+  }
+}

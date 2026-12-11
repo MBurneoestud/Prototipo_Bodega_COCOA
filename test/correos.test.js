@@ -33,6 +33,7 @@ function tablasBase() {
     ],
     feriados: [{ fecha: "2026-12-25" }],
     configuracion_bodega: [{ id: 1, fin_semestre: "2026-12-18" }],
+    horarios_especiales: [],
     v_catalogo_estudiante: [
       { id: 18, name: "Oculus quest", tipo: "unidad", cantidad_total: 0 },
     ],

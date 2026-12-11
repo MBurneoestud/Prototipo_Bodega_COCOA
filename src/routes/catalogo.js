@@ -2,7 +2,7 @@ const express = require("express");
 const { ErrorApi } = require("../errores");
 const { requerirSesion } = require("../sesion");
 const { HORARIO_GENERAL, validarRango } = require("../dominio/horario");
-const { armarCatalogo } = require("../dominio/catalogo");
+const { armarCatalogo, soloEspacios } = require("../dominio/catalogo");
 
 // Horario y catálogo disponible del estudiante (Spec 08; HU-3.1, HU-2.1, HU-3.2).
 //   GET /api/horario                   horario general, feriados y fin de semestre
@@ -28,21 +28,49 @@ function datosDe({ data, error }, que) {
   return data;
 }
 
-// Feriados ("AAAA-MM-DD") y fin de semestre de la base de datos (Spec 07).
+// Horario general, feriados ("AAAA-MM-DD"), fin de semestre y tramos
+// especiales de la base de datos (Specs 07 y 24). `especiales` trae solo los
+// tramos de lo que ve el estudiante: productos de v_catalogo_estudiante y
+// espacios que no son solo_profesores_admin ni están de baja (S51).
 async function leerCalendario(supabase) {
-  const [feriados, config] = await Promise.all([
+  const [feriados, config, tramos, productos, espacios] = await Promise.all([
     supabase.from("feriados").select("fecha").order("fecha"),
     supabase
       .from("configuracion_bodega")
-      .select("fin_semestre")
+      .select("fin_semestre, dias, desde, hasta")
       .eq("id", 1)
       .maybeSingle(),
+    supabase
+      .from("horarios_especiales")
+      .select("product_id, space_id, dias, desde, hasta")
+      .order("id"),
+    supabase.from("v_catalogo_estudiante").select("id"),
+    supabase.from("spaces").select("id, status, solo_profesores_admin"),
   ]);
+  const fila = datosDe(config, "la configuración");
+  const productosVisibles = new Set(
+    datosDe(productos, "el catálogo").map((p) => p.id),
+  );
+  const espaciosVisibles = new Set(
+    datosDe(espacios, "los espacios")
+      .filter((e) => !e.solo_profesores_admin && e.status !== "baja")
+      .map((e) => e.id),
+  );
   return {
+    horario: {
+      dias: fila?.dias ?? [...HORARIO_GENERAL.dias],
+      desde: fila?.desde ?? HORARIO_GENERAL.desde,
+      hasta: fila?.hasta ?? HORARIO_GENERAL.hasta,
+    },
     feriados: datosDe(feriados, "los feriados")
       .map((f) => f.fecha)
       .sort(),
-    finSemestre: datosDe(config, "la configuración")?.fin_semestre ?? null,
+    finSemestre: fila?.fin_semestre ?? null,
+    especiales: datosDe(tramos, "los horarios especiales").filter((t) =>
+      t.product_id != null
+        ? productosVisibles.has(t.product_id)
+        : espaciosVisibles.has(t.space_id),
+    ),
   };
 }
 
@@ -84,8 +112,20 @@ function rutasCatalogo() {
 
   router.get("/horario", requerirSesion, async (req, res) => {
     const { supabase } = req.app.locals;
-    const calendario = await leerCalendario(supabase);
-    res.json({ horario: { ...HORARIO_GENERAL }, ...calendario });
+    const { horario, feriados, finSemestre, especiales } =
+      await leerCalendario(supabase);
+    // Sin ids ni nombres: solo qué tipo de ítem abre cada tramo (Spec 24).
+    res.json({
+      horario,
+      feriados,
+      finSemestre,
+      especiales: especiales.map((t) => ({
+        tipo: t.product_id != null ? "producto" : "espacio",
+        dias: t.dias,
+        desde: t.desde,
+        hasta: t.hasta,
+      })),
+    });
   });
 
   router.get("/catalogo", requerirSesion, async (req, res) => {
@@ -93,10 +133,10 @@ function rutasCatalogo() {
     const inicio = parametro(req.query.inicio);
     const fin = parametro(req.query.fin);
 
-    const { feriados, finSemestre } = await leerCalendario(supabase);
+    const calendario = await leerCalendario(supabase);
     const errores = validarRango(
       { inicio, fin },
-      { ahora: reloj(), feriados, finSemestre },
+      { ahora: reloj(), ...calendario },
     );
     if (errores.length > 0) {
       throw new ErrorApi(400, MENSAJE_REVISA, aDetalles(errores));
@@ -114,8 +154,16 @@ function rutasCatalogo() {
     const pestanas = armarCatalogo({
       ...catalogo,
       ocupacion: datosDe(ocupacion, "la ocupación"),
+      horario: calendario.horario,
+      especiales: calendario.especiales,
+      feriados: calendario.feriados,
+      rango,
     });
-    res.json({ rango, pestanas });
+    res.json({
+      rango,
+      pestanas,
+      ...(soloEspacios(pestanas) && { soloEspacios: true }),
+    });
   });
 
   return router;
