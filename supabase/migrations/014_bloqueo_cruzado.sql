@@ -267,8 +267,9 @@ $$;
 --      solicitud pendiente del rango;
 --   3. por cantidad, una fila con el producto y la cantidad.
 -- Dos kits de la reserva no reciben la misma unidad, ni una que la reserva ya
--- pide suelta o que es la fija de alguno de sus kits. La llaman cambiar_estado_reserva y modificar_reserva, con el
--- candado de las aprobaciones tomado.
+-- pide suelta o que es la fija de alguno de sus kits. La llaman
+-- cambiar_estado_reserva y modificar_reserva, con el candado de las
+-- aprobaciones tomado.
 create or replace function public.asignar_piezas_kit(p_reserva_id bigint)
 returns void
 language plpgsql
