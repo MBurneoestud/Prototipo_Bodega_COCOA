@@ -132,7 +132,7 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 
 ### Resultados de la verificación
 
-**`npm test`:** 826 pruebas, 0 fallan. Los tests nuevos de dominio están en `test/dominio/bloqueo-cruzado.test.js`; los de API, en `test/admin-reservas.test.js` («Spec 25: …»), y los del cliente, en `test/cliente/bandeja.test.js`, `espacios.test.js` y `edicion.test.js`. Cambian, porque la spec cambia lo que miden:
+**`npm test`:** 840 pruebas, 0 fallan (después de la corrección de CA-25.11). Los tests nuevos de dominio están en `test/dominio/bloqueo-cruzado.test.js`; los de API, en `test/admin-reservas.test.js` («Spec 25: …»), y los del cliente, en `test/cliente/bandeja.test.js`, `espacios.test.js` y `edicion.test.js`. Cambian, porque la spec cambia lo que miden:
 - `contenido` ahora trae `libres`;
 - el kit cuya única Sony está en mantenimiento sale «faltan piezas»;
 - el espacio con estaciones se nombra «(completo)» y choca con su estación;

@@ -6,8 +6,16 @@ import en from "./en.js";
 // localStorage («cocoa.idioma») muestra el inglés, para capturas y tests.
 // shortcut: sin selector visible, hasta la spec del selector de idioma (DT-12).
 const textos = { es, en };
-const idioma =
-  globalThis.localStorage?.getItem("cocoa.idioma") === "en" ? "en" : "es";
+function leerIdioma() {
+  try {
+    return globalThis.localStorage?.getItem("cocoa.idioma") === "en"
+      ? "en"
+      : "es";
+  } catch {
+    return "es"; // almacenamiento bloqueado (SecurityError): la app igual arranca
+  }
+}
+const idioma = leerIdioma();
 
 export function texto(clave) {
   const valor = textos[idioma][clave] ?? textos.es[clave];
