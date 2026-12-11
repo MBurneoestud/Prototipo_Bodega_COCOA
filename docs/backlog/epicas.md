@@ -116,12 +116,12 @@ Decisión del equipo del 2 dic 2026 (S31). Criterios, en este orden: (1) lo que 
 | 16 | HU-4.10 · Buscar en el panel | Equipo (S60) | La búsqueda en el catálogo del admin necesita HU-2.2 | HU-2.2; validación del cliente |
 | 17 | HU-3.7 · Políticas de la bodega | Should | Pantalla simple, pero sin texto no hay nada que mostrar | Texto de las políticas (cliente) |
 | 18 | HU-2.7 · Importar el catálogo desde el Excel | Should | Carga inicial del catálogo real (criterio de éxito 10) | Formato del Excel y revisión de catálogos (cliente) |
-| 19 | HU-4.7 · Incidencias | Should | De ella depende el score | Faltan criterios |
-| 20 | HU-4.8 · Score | Should | Usa las incidencias de HU-4.7 | HU-4.7; fórmula (cliente, S4, S22) |
-| 21 | HU-5.3 · PDF y Excel para seguridad | Should | El correo de texto ya cubre lo básico (Spec 11) | Faltan criterios (S7, S39) |
-| 22 | HU-5.4 · Recordatorio y aviso de retraso | Should | Tareas programadas; los correos dependen del dominio (D8) | Faltan criterios |
-| 23 | HU-5.5 · Resumen diario | Should | Igual que HU-5.4 | Faltan criterios |
-| 24 | HU-5.6 · Reporte semestral | Should | Necesita datos de un semestre de uso | Faltan criterios |
+| 19 | HU-4.7 · Incidencias | Should | De ella depende el score | Criterios propuestos (S62); el cliente los valida |
+| 20 | HU-4.8 · Score | Should | Usa las incidencias de HU-4.7 | HU-4.7; criterios propuestos (S63); el cliente valida la fórmula (S4, S22) |
+| 21 | HU-5.3 · PDF y Excel para seguridad | Should | El correo de texto ya cubre lo básico (Spec 11) | Criterios propuestos (S64); el cliente los valida |
+| 22 | HU-5.4 · Recordatorio y aviso de retraso | Should | Tareas programadas; los correos dependen del dominio (D8) | Criterios propuestos (S65); el cliente los valida |
+| 23 | HU-5.5 · Resumen diario | Should | Igual que HU-5.4 | Criterios propuestos (S66); el cliente los valida |
+| 24 | HU-5.6 · Reporte semestral | Should | Necesita datos de un semestre de uso | Criterios propuestos (S67); el cliente los valida |
 | 25 | HU-1.7 · Acciones de Cuentas en celulares angostos | Baja (D6) | Solo pasa por debajo de unos 325 px | — |
 
 El inglés completo (alcance 32, Should) es transversal y no tiene historia propia: se hace después de cerrar los textos de las pantallas nuevas.

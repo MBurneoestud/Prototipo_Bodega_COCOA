@@ -2307,62 +2307,944 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 
 `supabase/migrations/017_reserva_admin.sql` · `supabase/verificaciones/017_reserva_admin.sql` · `src/dominio/solicitud.js` · `src/dominio/catalogo.js` · `src/routes/adminReservas.js` · `test/` · `client/src/App.jsx` · `client/src/rutas.js` · `client/src/pantallas/` (`Fechas`, `Catalogo`, `BarraCarrito`, `Revisar`, `ParaQuien`, `Solicitudes`, `EditarReserva`, `Cuentas`) · `client/src/reserva/` · `client/src/textos/` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
 
-## HU-4.6 · Ver el perfil del estudiante
-Lista: Backlog
+## Spec 30 · Ver el perfil del estudiante y mantener su semestre al día
+Lista: Por hacer
 
-E4 · Gestión de reservas. Criterios CA-4.6.1 a CA-4.6.3 en `docs/backlog/E4-gestion-de-reservas.md`. Avance 3: Should (vuelve del recorte del 2 dic). Tiene pantallas: pasa por `/wireframes`.
+- **Historia:** HU-4.6 · Ver el perfil del estudiante (CA-4.6.1 a CA-4.6.3, criterios parciales). **Reglas:** RN-40, RN-42. **Supuestos:** S6, S23, S54. **Decisiones:** DD-05, DD-11, DD-18, DD-25, DD-27. Avance 3: Should.
+- **Objetivo:** que el admin abra desde Cuentas el perfil de un estudiante, vea sus datos, su semestre con la fecha de su última actualización y todas sus reservas, y corrija el semestre ahí mismo. El estudiante no tiene acceso a nada de esto.
+- **Depende de:**
+  - la Spec 04: `perfiles.semestre`, `semestre_actualizado_en` y `leerSemestre`;
+  - la Spec 06: la lista de Cuentas, `buscarEstudiante` y `estadoCuenta`;
+  - la Spec 28: la carrera y el nivel (`perfiles_academicos`, `textoCarrera`). Si todavía no está en `main`, esta spec espera;
+  - la Spec 10: `etiquetasDeItems` y `mapasDeNombres` para nombrar los ítems.
+- **Pantallas:** wireframes aprobados en `docs/specs/30-perfil-estudiante/wireframes/`. Su README tiene los estados y las decisiones, y son la referencia de estructura, orden y textos.
+- **Sin migración:** las columnas ya existen (migración 003) y la API escribe en `perfiles` con `service_role` (Spec 15).
 
-## HU-3.8 · Buscar en el catálogo
-Lista: Backlog
+### Reglas
 
-E3 · Reserva del estudiante. Criterios CA-3.8.1 a CA-3.8.4 en `docs/backlog/E3-reserva-del-estudiante.md`. Idea del equipo, no del cliente (S59, D9): la recomendaron en la demo de otro equipo. El cliente la valida. Tiene pantallas: pasa por `/wireframes`.
+**API (`src/routes/cuentas.js`, bajo `/api/admin/cuentas`, con `requerirSesion` y `requerirAdmin`)**
 
-## HU-4.10 · Buscar en el panel
-Lista: Backlog
+- **DEBE** exponer `GET /api/admin/cuentas/:id`, que responde 200 con `{ id, correo, nombre, semestre, semestreActualizadoEn, carrera, nivel, estado, bloqueadoHasta, reservas }`:
+  - `semestreActualizadoEn` es `semestre_actualizado_en` o, si es nulo, `creado_en`;
+  - `carrera` y `nivel` salen de `perfiles_academicos` (`null` si no tiene fila);
+  - `estado` y `bloqueadoHasta` como en `GET /api/admin/cuentas` (`aCuenta`);
+  - `reservas` son todas las del estudiante, en cualquier estado, ordenadas por `inicio` descendente: `[{ id, estado, inicio, fin, items }]`, con `items` como arreglo de etiquetas (`etiquetasDeItems`);
+  - abre también las cuentas bloqueadas y las dadas de baja (sus reservas se conservan, CA-1.4.4);
+  - un id que no es UUID, que no existe o que no es de un estudiante → 404 «No encontramos esa cuenta.».
+- **DEBE** exponer `PATCH /api/admin/cuentas/:id/semestre` con `{ semestre }`:
+  - valida con `leerSemestre` de la Spec 04: vacío → 400 «Escribe el semestre.»; algo que no es un entero de 1 en adelante → 400 «Escribe el semestre como un número entero, por ejemplo 5.», en `detalles.semestre`. No cambia nada;
+  - si es válido, guarda `semestre` y `semestre_actualizado_en = reloj()` con `actualizarEstudiante`, aunque el número sea el mismo (S23: así el admin confirma que sigue al día), y responde 200 con `{ semestre, semestreActualizadoEn }`;
+  - una cuenta dada de baja → 409 «Esta cuenta está dada de baja.», como las demás acciones de la Spec 06.
+- **NO DEBE** dar acceso a ninguna de las dos rutas a un estudiante: 403, también para su propio id (CA-4.6.3, RN-40).
+- **NO DEBE** permitir cambiar desde el perfil el nombre, el correo, la carrera ni el nivel.
 
-E4 · Gestión de reservas. Criterios CA-4.10.1 a CA-4.10.4 en `docs/backlog/E4-gestion-de-reservas.md`. Idea del equipo, no del cliente (S60, D10): buscar en Solicitudes, en el catálogo del admin y en Cuentas. El cliente la valida. La búsqueda en el catálogo depende de HU-2.2. Tiene pantallas: pasa por `/wireframes`.
+**Cliente**
 
-## HU-3.7 · Leer las políticas de la bodega
-Lista: Backlog
+- **DEBE** agregar la ruta `/admin/cuentas/:id` en `client/src/rutas.js` (pantalla `perfil`) sin romper `/admin/cuentas/:id/bloquear` ni `/admin/cuentas/:id/baja`.
+- **DEBE** convertir el nombre de cada cuenta de Cuentas en un enlace al perfil, en la tarjeta y en la fila de la tabla.
+- **DEBE** crear `client/src/pantallas/Perfil.jsx` como en los wireframes:
+  - «← Cuentas», el nombre como título, el correo, la carrera (`textoCarrera`, o «Sin carrera» en gris) y la etiqueta de la cuenta, la misma de Cuentas;
+  - el recuadro «Semestre» con «3.º semestre», «Actualizado el lun 10 ago» y el secundario «Editar semestre», que abre en el mismo recuadro el campo «Semestre» (`type="text"`, `inputmode="numeric"`, con el valor actual), la ayuda «Solo el número, por ejemplo 5.», la línea «Ahora: 3.º semestre · actualizado el lun 10 ago», el primario «Guardar semestre» («Guardando…», DD-05) y el enlace «Cancelar»;
+  - con error, el mensaje del servidor en el campo (DESIGN.md, «Campo»); sin conexión, «No se pudo guardar el semestre. Revisa tu conexión y vuelve a intentarlo.»;
+  - al guardar, cierra el campo y muestra arriba del recuadro «Guardaste el semestre de Ana Torres: 4.º semestre.», con la fecha nueva;
+  - una cuenta dada de baja no ofrece «Editar semestre»;
+  - «Reservas (n)»: en el celular, una tarjeta por reserva con la etiqueta de estado (textos de RN-16), el rango (`jue 3 dic · 10:00 – 13:00`) y los ítems resumidos («Sony FS5 #2 y 1 ítem más»); desde 1024 px, la tabla Estado, Fechas, Ítems a la derecha y los datos en una columna de 400 px, centrado en 1200 px (DD-11, DD-18). Sin reservas: «Ana Torres todavía no tiene reservas.»;
+  - mientras carga, «Cargando el perfil…» (DD-05); con un 404, «No encontramos esa cuenta.» y «Volver a Cuentas».
+- **DEBE** poner los textos en `es.js` y `en.js` («← Accounts», «Semester», «Updated Mon Aug 10», «Edit semester», «Save semester», «Saving…», «Now: Semester 3 · updated Mon Aug 10», «You saved Ana Torres's semester: Semester 4.», «Bookings (4)», «Ana Torres has no bookings yet.»), agregar la pantalla «Perfil del estudiante» a DESIGN.md («Pantallas del producto · Admin» y la lista de 1024 px) citando DD-27, y la captura en `scripts/captura.js`.
 
-E3 · Reserva del estudiante. Criterios CA-3.7.1 y CA-3.7.2 en `docs/backlog/E3-reserva-del-estudiante.md`. Avance 3: Should (vuelve del recorte del 2 dic). Falta el texto de las políticas del cliente.
+### Criterios de aceptación
 
-## HU-2.7 · Importar el catálogo desde el Excel
-Lista: Backlog
+- **CA-30.1 (CA-4.6.1):** DADO Ana con cuatro reservas (pendiente, aprobada, devuelta y rechazada) y carrera Cine nivel 2, CUANDO el admin pide `GET /api/admin/cuentas/:id`, ENTONCES responde 200 con sus datos, `semestreActualizadoEn`, `carrera: "cine", nivel: 2` y las cuatro reservas de la más tardía a la más temprana, cada una con sus etiquetas de ítems.
+- **CA-30.2 (CA-4.6.1, casos borde):** DADO una cuenta sin fila académica, sin reservas, bloqueada o dada de baja, CUANDO el admin pide su perfil, ENTONCES responde 200 con `carrera: null`, `reservas: []` o su `estado`. Con `semestre_actualizado_en` nulo, devuelve `creado_en`. Un id inválido, inexistente o de un admin → 404.
+- **CA-30.3 (CA-4.6.2):** DADO Ana en 3.º semestre actualizado el lun 10 ago, CUANDO el admin envía `{ semestre: 4 }` (o `"4"`) el jue 10 dic, ENTONCES responde 200 con `semestre: 4` y la fecha del reloj, y `perfiles` queda así. Con `{ semestre: 3 }`, solo cambia la fecha.
+- **CA-30.4 (CA-4.6.2, error):** DADO el perfil, CUANDO el admin envía `""`, `0`, `5.5` o `"cuarto"`, ENTONCES responde 400 con el mensaje exacto en `detalles.semestre` y no se escribe nada. Una cuenta dada de baja → 409.
+- **CA-30.5 (CA-4.6.3):** DADO un estudiante con sesión, CUANDO pide `GET` o `PATCH` sobre su propio id o el de otro, ENTONCES responde 403 y no se lee ni se escribe nada. Sin sesión, 401.
+- **CA-30.6 (pantallas):** DADO los wireframes de `docs/specs/30-perfil-estudiante/wireframes/`, CUANDO se capturan sus estados a 390 px (y el perfil y la edición también a 1280 px), ENTONCES la estructura, el orden y los textos coinciden. El campo se maneja con teclado, el foco vuelve a «Editar semestre» al guardar o cancelar, y en inglés ningún texto queda en español.
+- **CA-30.7 (de punta a punta):** DADO la app con Supabase, CUANDO el admin abre desde Cuentas el perfil de una cuenta de prueba y cambia su semestre, ENTONCES el perfil y Cuentas muestran el número nuevo, y el perfil, la fecha de hoy. Después se deja el semestre como estaba.
 
-E2 · Catálogo e inventario. Criterios parciales CA-2.7.1 a CA-2.7.6 en `docs/backlog/E2-catalogo-e-inventario.md`. Avance 3: Should (S31, S46). Falta el formato del Excel y las respuestas del cliente a la revisión de catálogos. Tiene pantallas: pasa por `/wireframes`.
+### Verificación
 
-## HU-4.7 · Registrar incidencias
-Lista: Backlog
+| Criterio | Cómo se comprueba |
+| --- | --- |
+| CA-30.1 a CA-30.5 | Tests en `test/cuentas.test.js`, con un doble de Supabase (`perfiles`, `perfiles_academicos`, `reservas`, `reserva_items` y el catálogo) y un reloj fijo |
+| CA-30.6 | Capturas con `npm run captura` y `--simular`, en `docs/specs/30-perfil-estudiante/capturas/`, una por wireframe |
+| CA-30.7 | Recorrido manual con la cuenta de admin del equipo, con capturas |
+| Todos | `npm test` en verde |
 
-E4 · Gestión de reservas. Por refinar: faltan criterios. Avance 3: Should (vuelve del recorte del 2 dic).
+### Fuera de alcance
 
-## HU-4.8 · Ver el score del estudiante
-Lista: Backlog
+Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 
-E4 · Gestión de reservas. Por refinar; el cliente valida la fórmula (S4, S22). Avance 3: Should (S31).
+- «Materiales retirados» y «nivel de uso» del alcance 19: la historia tiene criterios parciales.
+- Las incidencias (HU-4.7) y el score (HU-4.8), que irán en este perfil.
+- Entrar al perfil desde el nombre del estudiante en Solicitudes, y abrir una reserva desde el perfil.
+- Editar la carrera y el nivel de una cuenta que ya existe (S56).
+- Paginar las reservas: un estudiante tiene pocas en un semestre.
 
-## HU-5.3 · Enviar la reserva aprobada a seguridad
-Lista: Backlog
+### Archivos
 
-E5 · Notificaciones. Por refinar: faltan criterios. La Spec 11 envía a seguridad un correo de texto al aprobar; quedan el PDF y el Excel (RN-36, S39). Avance 3: Should (vuelve del recorte del 2 dic).
+`src/routes/cuentas.js` · `test/cuentas.test.js` · `client/src/rutas.js` · `client/src/App.jsx` · `client/src/pantallas/Cuentas.jsx` · `client/src/pantallas/Perfil.jsx` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
 
-## HU-5.4 · Recordatorio y aviso de retraso
-Lista: Backlog
+## Spec 31 · Buscar en el catálogo del estudiante
+Lista: Por hacer
 
-E5 · Notificaciones. Por refinar. Avance 3: Should (S31).
+- **Historia:** HU-3.8 · Buscar en el catálogo (CA-3.8.1 a CA-3.8.4). **Reglas:** RN-28, RN-42. **Supuestos:** S17, S50, S51, S59. **Decisiones:** DD-05, DD-08, DD-11, DD-12, DD-28. Idea del equipo, no del cliente (D9): el cliente la valida.
+- **Objetivo:** que el estudiante encuentre un producto, un kit o un espacio por su nombre, en todas las pestañas a la vez, sin salir de sus fechas ni perder su carrito.
+- **Depende de:**
+  - la Spec 08: `GET /api/catalogo` y sus pestañas;
+  - la Spec 17: la cabecera fija del catálogo;
+  - las Specs 22 y 23: las tarjetas de kit y de espacio.
+- **Pantallas:** wireframes aprobados en `docs/specs/31-buscar-catalogo/wireframes/`. Su README tiene los estados y las decisiones, y son la referencia de estructura, orden y textos.
+- **Sin migración ni rutas nuevas:** la búsqueda filtra en el cliente el catálogo que ya cargó `GET /api/catalogo` para esas fechas. Así respeta los mismos estados y exclusiones que las pestañas (CA-3.8.2, RN-28, S51).
 
-## HU-5.5 · Resumen diario al admin
-Lista: Backlog
+### Reglas
 
-E5 · Notificaciones. Por refinar. Avance 3: Should (S31).
+**Dominio del cliente (`client/src/catalogo/busqueda.js`, funciones puras)**
 
-## HU-5.6 · Reporte semestral
-Lista: Backlog
+- **DEBE** exportar `normalizarBusqueda(texto)`: sin espacios en los extremos, en minúsculas y sin tildes ni diéresis (`normalize("NFD")` y quitar las marcas). «  Cámara » → «camara», «FICCIÓN» → «ficcion». Un texto vacío o de solo espacios → «».
+- **DEBE** exportar `buscarEnCatalogo(pestanas, texto, idioma)`, que devuelve `[{ pestana, item }]`:
+  - con `normalizarBusqueda(texto)` vacío, `[]`;
+  - incluye cada ítem cuyo nombre normalizado contiene el texto normalizado. El nombre es el del idioma (`nombreEnIdioma(item.nombre, item.nombreEn)`; sin `nombreEn`, el español, S50);
+  - recorre las pestañas en el orden de DD-08 (`camaras`, `audio`, `luces`, `otros`, `kits`, `espacios`) y, dentro de cada una, respeta su orden;
+  - no cambia los ítems: cada uno llega con sus unidades y sus estados tal como vino de la API.
+- **NO DEBE** buscar en la descripción, la marca, la serie ni el contenido de los kits.
 
-E5 · Notificaciones. Por refinar. Avance 3: Should (S31).
+**Cliente (`client/src/pantallas/Catalogo.jsx`)**
 
-## HU-1.7 · Acciones de Cuentas en celulares angostos
-Lista: Backlog
+- **DEBE** agregar el campo de búsqueda entre «Tus fechas» y las pestañas, dentro de `catalogo__cabecera` (DD-12):
+  - `<input type="search">` con la etiqueta visible «Buscar en el catálogo» y el texto de ejemplo «Nombre del equipo, kit o espacio»;
+  - con texto, el borde de 2 px y, a la derecha, un botón «×» de 44 px con `aria-label` «Borrar la búsqueda»;
+  - filtra en cada pulsación, sin botón y sin pedir nada al servidor.
+- **DEBE**, mientras la búsqueda no está vacía:
+  - recordar la pestaña que estaba activa al empezar;
+  - dejar todas las pestañas con `aria-selected="false"` y en gris (texto secundario). Tocar una borra la búsqueda y abre esa pestaña;
+  - mostrar arriba el contador «2 resultados para «tascam»» («1 resultado para «tascam»»), en una región `aria-live="polite"`;
+  - mostrar los resultados con la `Tarjeta` de su pestaña, con la pestaña en gris arriba del nombre («Audio»), con la clave `${pestana}-${item.id}`;
+  - agregar al carrito igual que desde la pestaña (`alAgregar`).
+- **DEBE**, sin resultados, mostrar «No hay equipos con «dron» en tus fechas.», debajo «Revisa cómo lo escribiste o mira todo el catálogo.» y el secundario «Ver todo el catálogo».
+- **DEBE**, al vaciar la búsqueda (con «×», con el teclado o con «Ver todo el catálogo»), volver a la pestaña recordada sin tocar el carrito, y dejar el foco en el campo.
+- **NO DEBE** guardar la búsqueda: al salir del catálogo o al cambiar las fechas, el campo vuelve vacío.
+- **DEBE** funcionar igual en la computadora: el campo a todo el ancho del catálogo y los resultados en la grilla (DD-11).
+- **DEBE** poner los textos en `es.js` y `en.js` («Search the catalog», «Equipment, kit or space name», «Clear search», «2 results for "tascam"», «1 result for "tascam"», «No equipment called "dron" in your dates.», «Check the spelling or see the whole catalog.», «See the whole catalog»), agregar el buscador a DESIGN.md («Pantallas del producto · Estudiante») citando DD-28, quitar de «Pendientes» la parte de la búsqueda del estudiante (S59), y la captura en `scripts/captura.js`.
 
-E1 · Cuentas y acceso. Criterios CA-1.7.1 y CA-1.7.2 en `docs/backlog/E1-cuentas-y-acceso.md`. Pedido del cliente en la demo del 2 dic (D6, DD-13): «Dar de baja» debajo de «Bloquear» cuando no caben en una línea. Prioridad baja: solo pasa por debajo de unos 325 px.
+### Criterios de aceptación
+
+- **CA-31.1 (CA-3.8.1):** DADO un catálogo con la Grabadora portátil Tascam DR-05 y la Tascam DR-40 en Audio, la Sony PXW-Z90V en Cámaras y el KIT Sony PXW-Z90V #1 en Kits, CUANDO se llama `buscarEnCatalogo` con «tascam», «TASCAM» o « Tascam », ENTONCES devuelve las dos Tascam con `pestana: "audio"`, y con «sony», la cámara antes que el kit.
+- **CA-31.2 (CA-3.8.1, tildes e idioma):** DADO un producto «Cámara Canon» y un kit «KIT FICCIÓN Nro. 1», CUANDO se busca «camara» y «ficcion», ENTONCES se encuentran. Un espacio con `nombreEn: "TV studio"` se encuentra con «studio» en inglés y no en español. Un texto vacío o de solo espacios devuelve `[]`.
+- **CA-31.3 (CA-3.8.2):** DADO un producto con una unidad «en uso» y otra «mant.» en el catálogo de la API, CUANDO aparece en los resultados, ENTONCES el ítem es el mismo objeto que en su pestaña, con los mismos estados. Una unidad que la API no trae, como una dañada, no aparece.
+- **CA-31.4 (CA-3.8.3):** DADO la búsqueda «dron», CUANDO no hay coincidencias, ENTONCES la pantalla muestra el mensaje y «Ver todo el catálogo», que vuelve a la pestaña anterior.
+- **CA-31.5 (CA-3.8.4):** DADO la pestaña Audio activa y 2 ítems en el carrito, CUANDO el estudiante busca «sony», agrega la Sony PXW-Z90V #1 desde los resultados y borra el texto, ENTONCES vuelve a Audio y el carrito tiene 3 ítems, guardados como siempre.
+- **CA-31.6 (pantallas):** DADO los wireframes de `docs/specs/31-buscar-catalogo/wireframes/`, CUANDO se capturan sus estados a 390 px, ENTONCES la estructura, el orden y los textos coinciden. A 1280 px, los resultados van en la grilla, como describe el README. La cabecera con el buscador queda fija al bajar, el campo y el «×» se manejan con teclado, y en inglés ningún texto queda en español.
+
+### Verificación
+
+| Criterio | Cómo se comprueba |
+| --- | --- |
+| CA-31.1 a CA-31.3 | Tests en `test/cliente/busqueda.test.js` |
+| CA-31.4 a CA-31.6 | Capturas con `npm run captura` y `--simular`, en `docs/specs/31-buscar-catalogo/capturas/`, una por wireframe, y recorrido manual con una cuenta de estudiante del equipo |
+| Todos | `npm test` en verde |
+
+### Fuera de alcance
+
+Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
+
+- Buscar por descripción, marca, número de serie o contenido de un kit.
+- La búsqueda del panel (HU-4.10) y la de «Agregar un ítem» al editar una reserva.
+- Que el cliente valide la búsqueda (S59).
+
+### Archivos
+
+`client/src/catalogo/busqueda.js` · `test/cliente/busqueda.test.js` · `client/src/pantallas/Catalogo.jsx` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
+
+## Spec 32 · Buscar en Solicitudes, en el catálogo del panel y en Cuentas
+Lista: Por hacer
+
+- **Historia:** HU-4.10 · Buscar en el panel (CA-4.10.1 a CA-4.10.4). **Reglas:** RN-27, RN-42. **Supuestos:** S60. **Decisiones:** DD-05, DD-11, DD-18, DD-20, DD-22, DD-26, DD-28, DD-29. Idea del equipo, no del cliente (D10): el cliente la valida.
+- **Objetivo:** que el admin encuentre una reserva, un producto, una unidad o un estudiante escribiendo parte de su nombre (o «#3», para las unidades), sin recorrer las listas, y actúe sobre el resultado como siempre.
+- **Depende de:**
+  - la Spec 31: `normalizarBusqueda` en `client/src/catalogo/busqueda.js`;
+  - las Specs 10, 13, 19 y 29: la bandeja y sus secciones;
+  - las Specs 21 a 23: el catálogo del panel, `enUsoPor` y las estaciones;
+  - las Specs 04 y 06: la lista de Cuentas.
+- **Pantallas:** wireframes aprobados en `docs/specs/32-buscar-panel/wireframes/`. Su README tiene los estados y las decisiones, y son la referencia de estructura, orden y textos.
+- **Sin migración.** Solicitudes y Cuentas filtran en el cliente lo que ya cargan. El catálogo necesita una ruta, porque el panel carga una pestaña a la vez y la lista no trae las unidades.
+
+### Reglas
+
+**Dominio (`src/dominio/busqueda.js`, funciones puras)**
+
+- **DEBE** exportar `normalizarBusqueda(texto)`, con el mismo resultado que la del cliente de la Spec 31 (sin espacios en los extremos, minúsculas, sin tildes ni diéresis).
+- **DEBE** exportar `numeroDeUnidad(texto)`: «#3», «# 3» o «#03» → `3`; cualquier otro texto («3», «#», «#3a», «tascam #3») → `null`.
+- **DEBE** exportar `coincide(nombre, texto)`: el nombre normalizado contiene el texto normalizado.
+
+**API (`src/routes/adminCatalogo.js`, con `requerirSesion` y `requerirAdmin`)**
+
+- **DEBE** exponer `GET /api/admin/busqueda?texto=…`:
+  - texto vacío o de solo espacios, o de más de 100 caracteres → 400 «Escribe qué buscar.»;
+  - con `numeroDeUnidad(texto)` no nulo, responde `{ tipo: "unidad", numero, unidades: [{ id, nombre, grupo, estado, retiradaPor }] }`:
+    - son las unidades con ese `unit_number`, de cualquier estado menos `baja`;
+    - el nombre es «Tascam DR-40 #3», o «Laboratorio MS-204 · estación 3» si es una estación (DD-20);
+    - `estado` es el de la pantalla de producto: `en_uso` con `retiradaPor` («Ana») cuando `enUsoPor` lo dice, y si no, `disponible`, `mantenimiento`, `dañado` o `extraviado`;
+    - el orden es el de las pestañas (DD-08) y, dentro de cada una, por nombre;
+  - con cualquier otro texto, responde `{ tipo: "nombre", productos, kits, espacios }`, con lo que `coincide`, en la misma forma que dan `GET /api/admin/productos`, `/kits` y `/espacios`, y con `grupo` en cada producto. Para eso, el armado de cada lista sale a una función que usan las dos rutas, sin copiar código;
+  - lee de la base solo lo que necesita: `products`, `kits` y `spaces` por nombre, y las unidades y fotos solo de lo que coincide.
+- **NO DEBE** buscar en las descripciones, en las series ni en las unidades dadas de baja.
+
+**Cliente**
+
+- **DEBE** agregar a `client/src/catalogo/busqueda.js` (Spec 31) dos funciones puras:
+  - `filtrarReservas(reservas, texto)`: las reservas cuyo nombre de estudiante, nota (la de un profesor, DD-26) o etiqueta de algún ítem `coincide`, también las unidades asignadas dentro de un kit (DD-22) si la bandeja ya las trae;
+  - `filtrarCuentas(cuentas, texto)`: las cuentas cuyo nombre o correo coincide.
+- **DEBE** poner en las tres pantallas un campo como el de la Spec 31 (`type="search"`, etiqueta visible, borde de 2 px con texto, «×» de 44 px con `aria-label` «Borrar la búsqueda», 480 px en la computadora), con el contador «3 resultados para «bruno»» («1 resultado …») en una región `aria-live="polite"` y la lista vacía de los wireframes. Al vaciarlo, la pantalla vuelve como estaba y el foco queda en el campo.
+- **DEBE**, en Solicitudes (`Solicitudes.jsx`):
+  - el campo «Buscar en Solicitudes» debajo del título;
+  - mientras hay texto, ocultar los contadores y las secciones sin resultados, y mostrar las demás con su título y en su orden;
+  - mantener la búsqueda después de una acción, con la bandeja recargada.
+- **DEBE**, en el catálogo (`CatalogoAdmin.jsx`):
+  - el campo «Buscar en el catálogo» debajo de «Nuevo producto»;
+  - pedir `GET /api/admin/busqueda` 300 ms después de la última pulsación, con «Buscando…» (DD-05), y descartar las respuestas que llegan tarde;
+  - mientras hay texto, ninguna pestaña activa (en gris); tocar una borra la búsqueda y abre esa pestaña;
+  - por nombre, las tarjetas o filas de siempre, cada una con su pantalla («Ver producto», «Ver kit», «Ver espacio»);
+  - por número, «Unidades #3 (15)» con tarjetas (desde 1024 px, una tabla con Unidad, Pestaña, Estado y «Editar») que abren `/admin/unidades/:id`;
+  - con un error de conexión, el mensaje de siempre.
+- **DEBE**, en Cuentas (`Cuentas.jsx`), el campo «Buscar en Cuentas» debajo de «Estudiantes (n)», que sigue contando todas.
+- **NO DEBE** guardar la búsqueda al cambiar de sección del panel.
+- **DEBE** poner los textos en `es.js` y `en.js` (los del README de los wireframes), agregar los buscadores a DESIGN.md («Pantallas del producto · Admin») citando DD-29, quitar de «Pendientes» la búsqueda del panel (S60), y las capturas en `scripts/captura.js`.
+
+### Criterios de aceptación
+
+- **CA-32.1 (dominio):** DADO `normalizarBusqueda`, `numeroDeUnidad` y `coincide`, CUANDO se prueban con los casos de las reglas, ENTONCES dan los resultados exactos, y `normalizarBusqueda` da lo mismo que la del cliente para «  Cámara », «FICCIÓN» y «Ramírez».
+- **CA-32.2 (CA-4.10.1):** DADO una bandeja con reservas de Ana y de Bruno en pendientes, por retirar y retiradas, y la Sony PXW-Z90V #4 suelta en la de Ana y dentro del KIT Sony PXW-Z90V #1 en la de Diego, CUANDO se llama `filtrarReservas` con «bruno» y con «sony pxw-z90v #4», ENTONCES devuelve solo las de Bruno, en sus secciones, y solo las de Ana y Diego.
+- **CA-32.3 (CA-4.10.2, por nombre):** DADO el catálogo demo en un doble de Supabase, CUANDO el admin pide `GET /api/admin/busqueda?texto=tascam`, ENTONCES responde `tipo: "nombre"` con la Grabadora portátil Tascam DR-05 y la Tascam DR-40, con su `grupo` y su resumen, y sin kits ni espacios. Con «sony», trae también los kits Sony.
+- **CA-32.4 (CA-4.10.2, por número):** DADO unidades #3 disponible, en uso por Ana, dañada, extraviada y dada de baja, y la estación 3 de un espacio, CUANDO el admin busca «#3», ENTONCES responde `tipo: "unidad"` con todas menos la de baja, cada una con su estado, «Ana» en `retiradaPor` y la estación como «Laboratorio MS-204 · estación 3».
+- **CA-32.5 (seguridad y errores):** DADO un estudiante con sesión, CUANDO pide `GET /api/admin/busqueda`, ENTONCES responde 403. Sin texto o con más de 100 caracteres, el admin recibe 400.
+- **CA-32.6 (CA-4.10.3):** DADO José Ramírez y Daniela Ortiz (`daniela.ortiz.ramirez@…`), CUANDO se llama `filtrarCuentas` con «ramirez», «RAMÍREZ» o «ortiz.ram», ENTONCES devuelve las cuentas que coinciden por nombre o por correo.
+- **CA-32.7 (CA-4.10.4 y pantallas):** DADO los wireframes de `docs/specs/32-buscar-panel/wireframes/`, CUANDO se capturan sus estados a 390 px (y los tres buscadores también a 1280 px), ENTONCES la estructura, el orden y los textos coinciden; sin resultados, el secundario vuelve a la lista completa. El campo y el «×» se manejan con teclado, y en inglés ningún texto queda en español.
+
+### Verificación
+
+| Criterio | Cómo se comprueba |
+| --- | --- |
+| CA-32.1 | Tests en `test/dominio/busqueda.test.js` |
+| CA-32.2 y CA-32.6 | Tests en `test/cliente/busqueda.test.js` |
+| CA-32.3 a CA-32.5 | Tests en `test/admin-catalogo.test.js`, con un doble de Supabase |
+| CA-32.7 | Capturas con `npm run captura` y `--simular`, en `docs/specs/32-buscar-panel/capturas/`, una por wireframe, y recorrido manual con la cuenta de admin del equipo |
+| Todos | `npm test` en verde |
+
+### Fuera de alcance
+
+Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
+
+- Buscar por número de serie, por fechas o en el historial de reservas antiguas.
+- Una sola búsqueda para todo el panel.
+- `normalizarBusqueda` queda en el servidor y en el cliente, porque uno es CommonJS y el otro ESM. CA-32.1 comprueba que den lo mismo.
+- Que el cliente valide la búsqueda (S60).
+
+### Archivos
+
+`src/dominio/busqueda.js` · `src/routes/adminCatalogo.js` · `test/dominio/busqueda.test.js` · `test/admin-catalogo.test.js` · `test/cliente/busqueda.test.js` · `client/src/catalogo/busqueda.js` · `client/src/sesion/api.js` · `client/src/pantallas/Solicitudes.jsx` · `client/src/pantallas/Cuentas.jsx` · `client/src/pantallas/admin/CatalogoAdmin.jsx` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
+
+## Spec 33 · Leer las políticas de la bodega antes de enviar
+Lista: Por hacer
+
+- **Historia:** HU-3.7 · Leer las políticas de la bodega (CA-3.7.1 y CA-3.7.2). **Reglas:** RN-07, RN-08, RN-10, RN-11, RN-22, RN-23, RN-42. **Supuestos:** S36. **Decisiones:** DD-05, DD-11, DD-15, DD-21, DD-30. Avance 3: Should.
+- **Objetivo:** que el estudiante lea, desde «Revisar y enviar», las políticas básicas de la bodega y vuelva a su reserva tal como la dejó.
+- **Depende de:**
+  - la Spec 09: «Revisar y enviar» y el carrito en `client/src/reserva/almacen.js`;
+  - la Spec 24: `GET /api/horario` y `textoHorario`. Si todavía no está en `main`, esta spec espera.
+- **Pantallas:** wireframes aprobados en `docs/specs/33-politicas/wireframes/`. Su README tiene los estados y las decisiones, y son la referencia de estructura, orden y textos.
+- **Sin migración ni rutas nuevas.**
+- **Textos provisionales:** el cliente todavía no entregó el texto de sus políticas. Se escriben con las reglas del PRD y se cambian solo en `es.js` y `en.js` cuando llegue.
+
+### Reglas
+
+**Cliente**
+
+- **DEBE** agregar la ruta `/politicas` en `client/src/rutas.js`, solo para estudiantes con sesión, como «Revisar y enviar». Un admin que la abre va a su panel, como en las demás rutas del estudiante.
+- **DEBE** crear `client/src/pantallas/Politicas.jsx` como en el wireframe:
+  - la barra superior del estudiante, «← Volver a tu reserva», el título «Políticas de la bodega» y la línea gris «Lo que aceptas al enviar una solicitud.»;
+  - cinco apartados con su título (`h2`) y su texto, en este orden:
+    - «Horario de retiro y devolución»: «Retiras y devuelves en este horario: {horario}. La bodega cierra a las 17:20: el último turno es a las 17:00.», con `{horario}` armado con `textoHorario` del horario general («lun a vie · 08:30 – 17:00»);
+    - «Fines de semana y feriados»: «No se retira ni se devuelve en sábado, domingo ni feriados. Próximos feriados: vie 25 dic y vie 1 ene. Algunos espacios abren con horario especial: lo ves al elegir tus fechas.», con hasta tres feriados de hoy en adelante, en formato corto. Sin feriados próximos, sin esa frase;
+    - «Cancelar tu reserva»: «Puedes cancelarla en «Mis reservas» hasta 1 hora antes de que empiece. Después, ya no se puede desde el sistema.» (RN-22);
+    - «Si no retiras»: «La bodega te espera 30 minutos desde el inicio de tu reserva. Después, la bodega la libera y la marca como «No retirada».» (RN-23);
+    - «Retrasos en la devolución»: «Cada día de retraso equivale a 2 semanas sin poder reservar: tu cuenta queda bloqueada ese tiempo.» (RN-07);
+  - al final, el secundario «Volver a tu reserva».
+- **DEBE** pedir `GET /api/horario` al abrir la página, con «Cargando el horario…» (DD-05) solo en el primer apartado. Si falla, ese apartado dice «Retiras y devuelves en el horario de la bodega. La bodega cierra a las 17:20: el último turno es a las 17:00.», la frase de los feriados no aparece y el resto de la página se ve igual.
+- **DEBE** hacer que «← Volver a tu reserva» y «Volver a tu reserva» vuelvan a la pantalla anterior (`history.back()`) o, si se entró directo a `/politicas`, vayan a `/catalogo`.
+- **DEBE** agregar a «Revisar y enviar» (`Revisar.jsx`) el enlace «Ver políticas de la bodega» justo arriba de «Enviar solicitud», como enlace interno a `/politicas`, sin recargar la página.
+- **DEBE** guardar la nota de «Revisar y enviar» en el almacén de la reserva (`almacen.js`, junto al carrito) mientras se escribe, y leerla al volver. Se borra junto con el carrito al enviar, al vencer (Spec 26) o al salir.
+- **NO DEBE** cambiar el carrito ni las fechas al ir y volver.
+- **DEBE** funcionar igual en la computadora: una columna de 480 px centrada (DD-11).
+- **DEBE** poner los textos en `es.js` y `en.js` («See the equipment room policies», «Equipment room policies», «What you agree to when you send a request.», «← Back to your booking», «Pick-up and return hours», «Weekends and holidays», «Cancelling your booking», «If you don't pick up», «Late returns», «Back to your booking», y los párrafos), agregar la pantalla a DESIGN.md («Pantallas del producto · Estudiante») citando DD-30, y la captura en `scripts/captura.js`.
+
+### Criterios de aceptación
+
+- **CA-33.1 (CA-3.7.1):** DADO el estudiante en «Revisar y enviar» con 3 ítems, `jue 3 dic · 09:00 – 13:00` y la nota «Para un corto de la clase de Ficción.», CUANDO toca «Ver políticas de la bodega» y después «Volver a tu reserva», ENTONCES vuelve a «Revisar y enviar» con los mismos ítems, las mismas fechas y la misma nota.
+- **CA-33.2 (nota guardada):** DADO el almacén de la reserva, CUANDO se guarda una nota y se lee de nuevo, ENTONCES vuelve igual, y al vaciar el carrito o enviar la solicitud, la nota también se borra. Una nota guardada antes de esta spec (sin la clave) se lee como vacía.
+- **CA-33.3 (CA-3.7.2):** DADO `GET /api/horario` con el horario general de lun a vie, de 08:30 a 17:00, y los feriados 25 dic 2026 y 1 ene 2027, CUANDO el estudiante abre `/politicas` el jue 10 dic, ENTONCES ve los cinco apartados con los textos exactos, el horario armado con `textoHorario` y «Próximos feriados: vie 25 dic y vie 1 ene.».
+- **CA-33.4 (sin horario):** DADO que `GET /api/horario` falla, CUANDO se abre la página, ENTONCES se ven los cinco apartados con el texto de respaldo del horario y sin la frase de los feriados.
+- **CA-33.5 (entrada directa):** DADO un estudiante que abre `/politicas` desde un enlace, CUANDO toca «Volver a tu reserva», ENTONCES va al catálogo. Un admin que abre `/politicas` va a su panel, y sin sesión, a «Entrar».
+- **CA-33.6 (pantallas):** DADO los wireframes de `docs/specs/33-politicas/wireframes/`, CUANDO se capturan sus estados a 390 px (y la página también a 1280 px), ENTONCES la estructura, el orden y los textos coinciden. En inglés ningún texto queda en español.
+
+### Verificación
+
+| Criterio | Cómo se comprueba |
+| --- | --- |
+| CA-33.2 | Tests en `test/cliente/carrito.test.js` |
+| CA-33.3 y CA-33.4 | Tests de una función pura `textosPoliticas({ horario, feriados, hoy })` en `test/cliente/politicas.test.js` |
+| CA-33.5 | Tests de `resolverRuta` en `test/cliente/navegacion.test.js` |
+| CA-33.1 y CA-33.6 | Capturas con `npm run captura` y `--simular`, en `docs/specs/33-politicas/capturas/`, una por wireframe, y recorrido manual con una cuenta de estudiante del equipo |
+| Todos | `npm test` en verde |
+
+### Fuera de alcance
+
+Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
+
+- El texto definitivo de las políticas, que entrega el cliente.
+- Una casilla de «acepto las políticas» antes de enviar: los criterios no la piden.
+- Un enlace a las políticas en la barra superior o en el aviso de privacidad.
+
+### Archivos
+
+`client/src/rutas.js` · `client/src/App.jsx` · `client/src/pantallas/Politicas.jsx` · `client/src/pantallas/Revisar.jsx` · `client/src/reserva/almacen.js` · `client/src/reserva/politicas.js` · `test/cliente/carrito.test.js` · `test/cliente/politicas.test.js` · `test/cliente/navegacion.test.js` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
+
+## Spec 34 · Importar el catálogo desde el Excel
+Lista: Por hacer
+
+- **Historia:** HU-2.7 · Importar el catálogo desde el Excel (CA-2.7.1 a CA-2.7.6, criterios parciales). **Reglas:** RN-27, RN-30, RN-32, RN-34, RN-42. **Supuestos:** S3, S46, S48, S49, S54. **Decisiones:** DD-05, DD-09, DD-11, DD-17, DD-18, DD-19, DD-31. Cumple el criterio de éxito 10.
+- **Objetivo:** que el admin suba el Excel del catálogo, vea qué va a cambiar y lo aplique de una vez, sin SQL, sin perder ids, reservas ni historial.
+- **Depende de:** las Specs 21 y 22 (catálogo, unidades y kits del panel, `enUsoPor` y la regla de baja) y la Spec 15 (permisos de la API).
+- **Pantallas:** wireframes aprobados en `docs/specs/34-importar-catalogo/wireframes/`. Su README tiene los estados y las decisiones, y son la referencia de estructura, orden y textos.
+- **Necesita migración:** se implementa desde `claude` en una terminal (`apply_migration` declina en VS Code).
+- **Formato provisional del Excel.** El cliente no lo confirmó. Mientras tanto, es un .xlsx con una hoja por tabla del catálogo demo, con encabezados en la fila 1, y las referencias van por `slug` o `legacy_id`, nunca por id:
+  - «Categorías»: `slug`, `name`;
+  - «Productos»: `slug`, `name`, `description`, `category_slug`, `vendor`, `model_number`;
+  - «Unidades»: `legacy_id`, `product_slug`, `serial_number`, `notes`;
+  - «Ítems por cantidad»: `legacy_id`, `product_slug`, `name`, `quantity`;
+  - «Kits»: `legacy_id`, `slug`, `name`, `description`;
+  - «Contenido de kits»: `kit_legacy_id`, `product_slug`, `quantity`.
+
+  Un archivo de ejemplo, `docs/specs/34-importar-catalogo/catalogo-ejemplo.xlsx`, se genera desde los CSV del demo con `scripts/catalogo-ejemplo.js` y `write-excel-file` (dependencia de desarrollo).
+
+### Reglas
+
+**Base de datos (`supabase/migrations/018_importar_catalogo.sql`; si el número ya está tomado, se usa el siguiente al mayor de la carpeta)**
+
+- **DEBE** crear `importar_catalogo(p_datos jsonb, p_aplicar boolean) returns jsonb`, `security definer` con `set search_path = ''`, que solo ejecuta `service_role`. `p_datos` trae las seis hojas ya validadas. En una sola transacción:
+  - bloquea las tablas del catálogo para escritura (`lock table … in share row exclusive mode`), para que nada cambie a medias;
+  - cuenta qué es nuevo y qué se actualiza: categorías y productos por `slug`, y unidades, ítems por cantidad y kits por `legacy_id` (CA-2.7.2);
+  - calcula las bajas: unidades con `legacy_id` que no están en el archivo, que no están de `baja` y que no son de un producto de estaciones (`products.space_id` nulo, DD-20). Las unidades creadas en la app (`legacy_id` nulo) no se tocan;
+  - si alguna está en una reserva `pendiente` o `aprobada`, responde `{ ok: false, motivo: 'baja_con_reserva', unidades: [{ id, reserva_id }] }` sin cambiar nada;
+  - con `p_aplicar = false`, responde `{ ok: true, resumen, bajas }` sin cambiar nada (la revisión);
+  - con `p_aplicar = true`, hace los `insert … on conflict … do update` de cada tabla en orden (categorías, productos, unidades, ítems, kits), reemplaza el contenido de cada kit del archivo, pasa las bajas a `status = 'baja'` y responde `{ ok: true, resumen, bajas }`.
+- **DEBE** conservar en cada actualización el `id`, el `unit_number`, el `status` (salvo la baja), la categoría `grupo`, el `nivel`, los nombres y descripciones en inglés y las fotos: el Excel solo cambia sus columnas. Una unidad nueva toma el siguiente `unit_number` de su producto.
+- **NO DEBE** borrar filas: nunca un `delete` sobre `products`, `assets`, `stock_items` ni `kits` (CA-2.7.4, S49). Sí reemplaza `kit_items` de los kits que trae el archivo.
+- **DEBE** agregar `supabase/verificaciones/018_importar_catalogo.sql` con los casos de CA-34.6, dentro de una transacción con `rollback`.
+
+**Dominio (`src/dominio/importacion.js`, funciones puras)**
+
+- **DEBE** exportar `validarCatalogo(hojas)`, que recibe las filas de cada hoja y devuelve `{ datos, errores }`. `errores` es `[{ hoja, filas, mensaje }]`, con todos los errores a la vez, en orden de hoja y fila:
+  - falta una hoja o una columna: «Falta la hoja «Kits».» o «Falta la columna «slug» en la hoja «Productos».»;
+  - sin nombre, sin `slug` o sin `legacy_id`: «Falta el nombre.», «Falta el slug.», «Falta el legacy_id.»;
+  - un `slug` o `legacy_id` repetido en la misma hoja, con todas sus filas: «El legacy_id 1203 está repetido.»;
+  - una referencia que no está en el archivo: «La categoría «grip» no existe.», «El producto «sony-fs5» no existe.», «El kit 1203 no existe.»;
+  - una cantidad que no es un entero de 1 en adelante: «La cantidad debe ser un número entero, por ejemplo 2.».
+- **DEBE** exportar `resumirImportacion(resultado)` para el mensaje final: «Importaste el catálogo: 12 productos nuevos, 30 actualizados y 3 unidades dadas de baja. Las reservas no cambiaron.».
+
+**API (`src/routes/adminImportacion.js`, bajo `/api/admin/importacion`, con `requerirSesion` y `requerirAdmin`)**
+
+- **DEBE** leer el archivo con `express.raw({ type: <tipo de .xlsx>, limit: "5mb" })` solo en estas rutas, y las hojas con una dependencia para .xlsx (`read-excel-file`, sin módulos nativos). Otro tipo o más de 5 MB → 400 o 413 con «Sube un Excel (.xlsx) de hasta 5 MB.».
+- **DEBE** exponer `POST /revision`: valida con `validarCatalogo`. Con errores, responde 422 con `{ error: "No se puede importar: 3 filas tienen errores.", errores }`, hasta 50 y `masErrores` con el resto. Sin errores, llama a `importar_catalogo(datos, false)` y responde 200 con `{ resumen, bajas: [{ id, nombre }] }`, o 409 con la baja con reserva.
+- **DEBE** exponer `POST /`: con el mismo archivo, valida otra vez y llama a `importar_catalogo(datos, true)`. Responde 200 con `{ resumen, mensaje }`, o los mismos 422 y 409. Así, si el catálogo cambió entre la revisión y la confirmación, nada se aplica a medias.
+- **DEBE** armar el 409 con el texto de la baja manual (Spec 21): «No se puede importar. La Tascam DR-40 #9 no está en el archivo, pero está en la reserva de Ana del jue 17 dic. Cámbiala en esa reserva o agrégala al Excel, y vuelve a subirlo.», con el `reservaId` para el enlace.
+- **NO DEBE** dar acceso a un estudiante: 403 y nada cambia (CA-2.7.6).
+
+**Cliente**
+
+- **DEBE** agregar el secundario «Importar desde Excel» al Catálogo del panel y la pantalla `client/src/pantallas/admin/ImportarCatalogo.jsx` (`/admin/catalogo/importar`), como en los wireframes:
+  - el campo de archivo (`accept=".xlsx"`) y «Revisar el archivo» («Revisando el archivo…»);
+  - la revisión con el resumen, «Pasan a baja (n)» y la nota gris, «Importar el catálogo» («Importando…», sin poder tocar nada), «Cambiar archivo» y «Cancelar»;
+  - los errores por fila o la baja con reserva, con «Ver la reserva de Ana» hacia `/admin/solicitudes/:id/editar`;
+  - al terminar, vuelve al Catálogo con el mensaje de éxito.
+- **DEBE** poner los textos en `es.js` y `en.js` (los del README), agregar la pantalla a DESIGN.md citando DD-31, y las capturas en `scripts/captura.js`.
+
+### Criterios de aceptación
+
+- **CA-34.1 (validación, CA-2.7.5):** DADO hojas con una fila sin nombre, un `legacy_id` repetido en dos filas, un producto que no existe y una cantidad «dos», CUANDO se llama `validarCatalogo`, ENTONCES devuelve los cuatro errores con su hoja, sus filas y el mensaje exacto. Con el archivo de ejemplo, no devuelve errores.
+- **CA-34.2 (revisión):** DADO el admin y el archivo de ejemplo, CUANDO llama a `POST /api/admin/importacion/revision`, ENTONCES responde 200 con el resumen que da la función, la función se llamó con `p_aplicar = false` y nada se escribió.
+- **CA-34.3 (errores por API):** DADO un archivo con errores, uno que no es .xlsx o uno de más de 5 MB, CUANDO se revisa o se importa, ENTONCES responde 422, 400 o 413 con los mensajes exactos y no se llama a la función.
+- **CA-34.4 (importar, CA-2.7.1):** DADO un archivo válido, CUANDO el admin llama a `POST /api/admin/importacion`, ENTONCES la función se llama con `p_aplicar = true` y responde 200 con `mensaje` igual a `resumirImportacion`. Con la baja con reserva, responde 409 con el texto y el `reservaId`.
+- **CA-34.5 (CA-2.7.6):** DADO un estudiante con sesión, CUANDO llama a cualquiera de las dos rutas, ENTONCES responde 403 y no se llama a la función.
+- **CA-34.6 (BD, CA-2.7.2 a CA-2.7.5):** DADO Supabase con el catálogo demo, dentro de una transacción con `rollback`:
+  - importar el archivo de ejemplo con un nombre cambiado y una unidad nueva deja los mismos ids, cambia el nombre y agrega la unidad con el siguiente número;
+  - una reserva de «Oculus quest #2» sigue con el mismo `asset_id`, fechas y estado (CA-2.7.3);
+  - una unidad que falta pasa a `baja` y no se borra; una estación y una unidad sin `legacy_id` no cambian (CA-2.7.4);
+  - si la unidad que falta está en una reserva aprobada, responde `baja_con_reserva` y nada cambia;
+  - con `p_aplicar = false`, nada cambia;
+  - con el rol `authenticated`, la función no se puede ejecutar.
+- **CA-34.7 (pantallas):** DADO los wireframes de `docs/specs/34-importar-catalogo/wireframes/`, CUANDO se capturan sus estados a 390 px (y la pantalla base y la revisión también a 1280 px), ENTONCES la estructura, el orden y los textos coinciden. En inglés ningún texto queda en español.
+- **CA-34.8 (de punta a punta):** DADO la app con Supabase, CUANDO el admin revisa e importa el archivo de ejemplo sin cambios, ENTONCES el resumen dice 0 nuevos y 0 bajas, y el catálogo queda igual.
+
+### Verificación
+
+| Criterio | Cómo se comprueba |
+| --- | --- |
+| CA-34.1 | Tests en `test/dominio/importacion.test.js` |
+| CA-34.2 a CA-34.5 | Tests en `test/admin-importacion.test.js`, con un doble de Supabase (`rpc`) y archivos .xlsx pequeños en `test/datos/` |
+| CA-34.6 | La migración se aplica con la CLI de Supabase; después, `supabase/verificaciones/018_importar_catalogo.sql` con `execute_sql`, y la salida copiada en la spec |
+| CA-34.7 | Capturas con `npm run captura` y `--simular`, en `docs/specs/34-importar-catalogo/capturas/` |
+| CA-34.8 | Recorrido manual con la cuenta de admin del equipo, con capturas |
+| Todos | `npm test` en verde |
+
+### Fuera de alcance
+
+Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
+
+- El formato definitivo del Excel y las respuestas a la revisión de catálogos: cuando lleguen, se ajustan las hojas, las columnas y `validarCatalogo`.
+- Las fotos y los espacios, que no vienen en el Excel.
+- Deshacer una importación.
+- Dos dependencias nuevas: `read-excel-file` para leer .xlsx y `write-excel-file` (de desarrollo) para el archivo de ejemplo.
+
+### Archivos
+
+`supabase/migrations/018_importar_catalogo.sql` · `supabase/verificaciones/018_importar_catalogo.sql` · `src/dominio/importacion.js` · `src/routes/adminImportacion.js` · `src/app.js` · `package.json` · `scripts/catalogo-ejemplo.js` · `docs/specs/34-importar-catalogo/catalogo-ejemplo.xlsx` · `test/dominio/importacion.test.js` · `test/admin-importacion.test.js` · `test/datos/` · `client/src/rutas.js` · `client/src/App.jsx` · `client/src/sesion/api.js` · `client/src/pantallas/admin/CatalogoAdmin.jsx` · `client/src/pantallas/admin/ImportarCatalogo.jsx` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
+
+## Spec 35 · Registrar y ver las incidencias del estudiante
+Lista: Por hacer
+
+- **Historia:** HU-4.7 · Registrar incidencias (CA-4.7.1 a CA-4.7.7). **Reglas:** RN-06, RN-07, RN-23, RN-40, RN-42. **Supuestos:** S4, S36, S54, S62 (el cliente lo valida). **Decisiones:** DD-05, DD-11, DD-27, DD-32.
+- **Objetivo:** que el admin vea en el perfil de cada estudiante su historial de incidencias, registre a mano daños, extravíos, multas y otras, y que los bloqueos, los no retiros y las entregas tardías se registren solos. Nada se edita ni se borra: una incidencia se anula con una «Otra».
+- **Depende de:**
+  - la Spec 30: el perfil (`GET /api/admin/cuentas/:id`, `Perfil.jsx`). Si todavía no está en `main`, esta spec espera;
+  - la Spec 06: el bloqueo (`POST /api/admin/cuentas/:id/bloqueo`, `validarBloqueo`);
+  - la Spec 13: «Devuelta» y «No retirada» con `cambiar_estado_reserva`, que guarda cada cambio en `reserva_eventos`.
+- **Pantallas:** wireframes aprobados en `docs/specs/35-incidencias/wireframes/`. Su README tiene los estados y las decisiones, y son la referencia de estructura, orden y textos.
+- **Necesita migración:** se implementa desde `claude` en una terminal (`apply_migration` declina en VS Code).
+
+### Reglas
+
+**Base de datos (`supabase/migrations/019_incidencias.sql`; si el número ya está tomado, se usa el siguiente al mayor de la carpeta)**
+
+- **DEBE** crear `incidencias`:
+  - `id bigint generated by default as identity primary key`, `perfil_id uuid not null references public.perfiles(id)`;
+  - `tipo text not null check (tipo in ('dano', 'extravio', 'multa', 'otra', 'bloqueo', 'no_retiro', 'entrega_tardia'))`: códigos, para mostrarlos en los dos idiomas;
+  - `fecha date not null`, `reserva_id bigint references public.reservas(id)`, `nota text check (char_length(nota) <= 500)`;
+  - `dias_retraso smallint`, `bloqueado_hasta date`;
+  - `registrada_por uuid references public.perfiles(id)`, `registrada_en timestamptz not null default now()`;
+  - `anula_id bigint references public.incidencias(id)`, solo en una `otra` (`check (anula_id is null or tipo = 'otra')`), con un índice único parcial para que cada incidencia se anule una sola vez (CA-4.7.6);
+  - checks: los tipos manuales exigen una nota que no esté vacía; `entrega_tardia` exige `dias_retraso >= 1`; `bloqueo` exige `bloqueado_hasta`; los demás tipos los dejan nulos;
+  - un índice por `(perfil_id, fecha desc, registrada_en desc)`.
+- **DEBE** activar RLS en la misma migración: lectura solo del admin (`public.es_admin()`, S54), nada para `authenticated` ni `anon` (RN-40). A `service_role`, solo `grant select, insert`: sin `update` ni `delete`, para que nadie edite ni borre (CA-4.7.6).
+- **DEBE** crear un trigger `after insert` en `reserva_eventos` (`security definer`, `set search_path = ''`) que, cuando `estado_nuevo` es distinto de `estado_anterior`:
+  - con `no retirada`, inserta un `no_retiro` con la reserva, `registrada_por = hecho_por` y la fecha de `hecho_en` en hora de Ecuador (S36);
+  - con `devuelta` y `hecho_en` posterior al `fin` de la reserva, inserta una `entrega_tardia` con `dias_retraso = ceil(horas de retraso / 24)`: hasta 24 h tarde es 1 día (CA-4.7.4).
+
+  Así la incidencia queda en la misma transacción que el cambio de estado, sin redefinir `cambiar_estado_reserva`.
+- **DEBE** crear `bloquear_cuenta(p_perfil_id uuid, p_hasta date, p_por uuid) returns jsonb`, `security definer` con `set search_path = ''`, que solo ejecuta `service_role`. En una transacción, si el perfil no está dado de baja, cambia `bloqueado_hasta` e inserta un `bloqueo` con esa fecha y `registrada_por = p_por`. Si no, responde `{ ok: false, motivo: 'de_baja' }`.
+- **DEBE** agregar `supabase/verificaciones/019_incidencias.sql` con los casos de CA-35.6, dentro de una transacción con `rollback`.
+
+**Dominio (`src/dominio/incidencias.js`, funciones puras)**
+
+- **DEBE** exportar `TIPOS_MANUALES = ["dano", "extravio", "multa", "otra"]` y `validarIncidencia({ tipo, fecha, reservaId, nota }, hoy)`, que devuelve `{ datos, detalles }` con todos los problemas a la vez:
+  - sin tipo, «Elige el tipo.»; un tipo que no es manual, «Elige un tipo de la lista.»;
+  - una fecha que no es `AAAA-MM-DD`, «Elige una fecha.»; una posterior a `hoy` (Ecuador), «La fecha no puede ser posterior a hoy.»;
+  - una nota vacía o de solo espacios, «Escribe qué pasó.»; de más de 500 caracteres, «La nota puede tener hasta 500 caracteres.»;
+  - un `reservaId` que no es un entero, «Elige una de sus reservas.»;
+  - un `anulaId` con un tipo que no es «Otra», «Solo una incidencia «Otra» anula a otra.».
+- **DEBE** exportar `diasDeRetraso(fin, devueltaEn)`, con la misma regla que el trigger (1 a 24 h → 1; 25 a 48 h → 2), para los tests y para comprobar la verificación.
+
+**API (`src/routes/cuentas.js`, bajo `/api/admin/cuentas`, con `requerirSesion` y `requerirAdmin`)**
+
+- **DEBE** agregar a `GET /:id` (Spec 30) `incidencias: [{ id, tipo, fecha, reserva: { id, inicio, fin } | null, nota, diasRetraso, bloqueadoHasta, registradaPor, registradaEn, anula: { id, tipo, fecha } | null, anuladaPor: { id, fecha } | null }]`, de la fecha más reciente a la más antigua y, el mismo día, por `registrada_en`. `registradaPor` es el nombre del admin.
+- **DEBE** exponer `POST /:id/incidencias` con `{ tipo, fecha, reservaId, anulaId, nota }`:
+  - valida con `validarIncidencia`. Con problemas, 400 con `detalles`;
+  - con `reservaId`, comprueba que esa reserva es de ese estudiante; si no, 400 con «Elige una de sus reservas.» en `detalles.reservaId`;
+  - con `anulaId`, comprueba que esa incidencia es de ese estudiante y no está anulada; si no, 400 con «Elige una incidencia de este estudiante que no esté anulada.» en `detalles.anulaId` (el índice único cubre la carrera entre dos admins: `23505` da el mismo 400);
+  - inserta con `registrada_por` = el admin de la sesión y responde 201 con la incidencia en el formato de `GET`;
+  - una cuenta dada de baja también acepta incidencias: el historial se conserva.
+- **DEBE** cambiar `POST /:id/bloqueo` para usar `bloquear_cuenta` con el admin de la sesión, con las mismas respuestas de hoy (409 si la cuenta está de baja).
+- **NO DEBE** exponer rutas para editar ni borrar incidencias, ni darlas a un estudiante (403, CA-4.7.7).
+
+**Cliente**
+
+- **DEBE** agregar a `Perfil.jsx` la sección «Incidencias (n)» entre «Semestre» y «Reservas», con el secundario «Registrar incidencia», como en los wireframes:
+  - una incidencia anulada sigue en su lugar, con la etiqueta «Anulada» y la línea «La anuló la incidencia del jue 10 dic», y la «Otra» que la anula dice «Anula el daño del mié 9 dic»;
+  - cada incidencia en su tarjeta: tipo («Daño», «Extravío», «Multa», «Otra», «Bloqueo · hasta el vie 1 ene», «Entrega tardía · 2 días», «No retiro»), fecha, reserva («Reserva del jue 3 dic · 10:00 – 13:00»), nota, y la línea gris de quién y cómo («Registrada por Luis Daniel» o «Se registró al marcar «Devuelta» · Santiago»);
+  - sin incidencias, «Ana Torres no tiene incidencias.»;
+  - desde 1024 px, en la columna derecha, arriba de las reservas.
+- **DEBE** crear `client/src/pantallas/admin/RegistrarIncidencia.jsx` (`/admin/cuentas/:id/incidencia`): «Tipo» (cuatro radios de 48 px), «Fecha» (`type="date"`, hoy, sin pasar de hoy), «Reserva (opcional)» (sus reservas, empezando en «Sin reserva»), solo con «Otra» «Anula (opcional)» (sus incidencias no anuladas, empezando en «No anula ninguna»), «Nota», «Registrar incidencia» («Registrando…») y «Cancelar». Con errores, el aviso de arriba nombra lo que falta («Falta el tipo y la nota. No se registró nada.»). Al registrar, vuelve al perfil con «Registraste un daño en el historial de Ana Torres.» y la nueva con borde de 2 px.
+- **DEBE** poner los textos en `es.js` y `en.js` (los del README), agregar la sección y la pantalla a DESIGN.md citando DD-32, y las capturas en `scripts/captura.js`.
+
+### Criterios de aceptación
+
+- **CA-35.1 (dominio, CA-4.7.3):** DADO `validarIncidencia` con `hoy = 2026-12-10`, CUANDO recibe un tipo vacío o «bloqueo», una fecha `2026-12-11`, una nota de solo espacios o de 501 caracteres, ENTONCES da los mensajes exactos, todos a la vez. `diasDeRetraso` da 1 para 1 h y para 24 h, y 2 para 24 h 1 min.
+- **CA-35.2 (CA-4.7.1, CA-4.7.2):** DADO el admin y Ana, CUANDO envía `{ tipo: "dano", fecha: "2026-12-09", reservaId: <la de Ana>, nota: "Devolvió el trípode Manfrotto con el plato roto." }`, ENTONCES responde 201 con la incidencia y su autor, y `GET /:id` la trae primera. Con la reserva de otro estudiante, responde 400 y no inserta nada.
+- **CA-35.3 (CA-4.7.4, bloqueo):** DADO Ana activa, CUANDO el admin la bloquea hasta el `2027-01-01`, ENTONCES se llamó a `bloquear_cuenta` con su id y el del admin, y las respuestas de la Spec 06 no cambian.
+- **CA-35.4 (CA-4.7.5):** DADO cinco incidencias de Ana en fechas distintas y dos en el mismo día, CUANDO el admin pide su perfil, ENTONCES vienen en el orden de las reglas, con el nombre de quien las registró. Sin incidencias, `incidencias: []`.
+- **CA-35.5 (CA-4.7.6 y CA-4.7.7):** DADO un estudiante con sesión, CUANDO pide su perfil de admin o envía `POST /:id/incidencias`, ENTONCES responde 403 y no inserta nada. No hay `PATCH` ni `DELETE` de incidencias: responden 404.
+- **CA-35.6 (BD):** DADO Supabase, dentro de una transacción con `rollback`:
+  - marcar «No retirada» una reserva con `cambiar_estado_reserva` agrega un `no_retiro` con su autor;
+  - marcar «Devuelta» 1 h después del fin agrega una `entrega_tardia` de 1 día; 30 h después, de 2; antes del fin, ninguna;
+  - `bloquear_cuenta` cambia `bloqueado_hasta` y agrega un `bloqueo`; con una cuenta de baja, responde `de_baja` y no cambia nada;
+  - un `dano` sin nota, una `entrega_tardia` sin días, un `dano` con `anula_id` o una segunda anulación de la misma incidencia fallan por las restricciones;
+  - con el rol `service_role`, `update` y `delete` sobre `incidencias` fallan por permisos;
+  - con el rol `authenticated` y el correo de un estudiante en `request.jwt.claims`, leer devuelve cero filas e insertar falla; con el de un admin, la lectura devuelve las filas.
+- **CA-35.7 (pantallas):** DADO los wireframes de `docs/specs/35-incidencias/wireframes/`, CUANDO se capturan sus estados a 390 px (y el perfil y el formulario también a 1280 px), ENTONCES la estructura, el orden y los textos coinciden. Los radios y la lista se manejan con teclado, y en inglés ningún texto queda en español.
+- **CA-35.8 (de punta a punta):** DADO la app con Supabase y una cuenta de prueba, CUANDO el admin registra un daño y marca «Devuelta» tarde una reserva de prueba, ENTONCES el perfil muestra las dos incidencias. Las filas de prueba quedan anotadas en la spec, porque no se pueden borrar desde la app.
+- **CA-35.9 (anular, CA-4.7.6):** DADO un daño de Ana, CUANDO el admin registra una «Otra» con `anulaId` de ese daño, ENTONCES responde 201 y `GET /:id` trae el daño con `anuladaPor` y la «Otra» con `anula`. Anularlo otra vez, anular una incidencia de otro estudiante o enviar `anulaId` con «Daño» responde 400 y no inserta nada.
+
+### Verificación
+
+| Criterio | Cómo se comprueba |
+| --- | --- |
+| CA-35.1 | Tests en `test/dominio/incidencias.test.js` |
+| CA-35.2 a CA-35.5 y CA-35.9 | Tests en `test/cuentas.test.js`, con un doble de Supabase (`incidencias`, `reservas`, `rpc`) y un reloj fijo |
+| CA-35.6 | La migración se aplica con la CLI de Supabase; después, `supabase/verificaciones/019_incidencias.sql` con `execute_sql`, y la salida copiada en la spec |
+| CA-35.7 | Capturas con `npm run captura` y `--simular`, en `docs/specs/35-incidencias/capturas/` |
+| CA-35.8 | Recorrido manual con la cuenta de admin del equipo, con capturas |
+| Todos | `npm test` en verde |
+
+### Fuera de alcance
+
+Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
+
+- El score (HU-4.8), que cuenta estas incidencias (S4).
+- Las incidencias de los bloqueos y no retiros anteriores a esta spec: no se reconstruyen.
+- Corregir una incidencia de otra forma que anulándola con una «Otra» (S62).
+- Mostrar las incidencias en la bandeja de Solicitudes.
+
+### Archivos
+
+`supabase/migrations/019_incidencias.sql` · `supabase/verificaciones/019_incidencias.sql` · `src/dominio/incidencias.js` · `src/routes/cuentas.js` · `test/dominio/incidencias.test.js` · `test/cuentas.test.js` · `client/src/rutas.js` · `client/src/App.jsx` · `client/src/sesion/api.js` · `client/src/pantallas/Perfil.jsx` · `client/src/pantallas/admin/RegistrarIncidencia.jsx` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
+
+## Spec 36 · Ver el score del estudiante en el perfil y en Solicitudes
+Lista: Por hacer
+
+- **Historia:** HU-4.8 · Ver el score del estudiante (CA-4.8.1 a CA-4.8.7). **Reglas:** RN-40, RN-42. **Supuestos:** S4, S22, S62, S63 (el cliente valida la fórmula). **Decisiones:** DD-11, DD-26, DD-27, DD-32, DD-33.
+- **Objetivo:** que el admin vea de un vistazo un score de 0 a 100 de cada estudiante, con de dónde sale, en su perfil y junto a cada solicitud, sin revisar todo su historial.
+- **Depende de:**
+  - la Spec 35: la tabla `incidencias`, con sus tipos y su anulación. Si todavía no está en `main`, esta spec espera;
+  - la Spec 30: el perfil;
+  - las Specs 10, 13, 19 y 29: la bandeja y las reservas de profesor.
+- **Pantallas:** wireframes aprobados en `docs/specs/36-score/wireframes/`. Su README tiene los estados y las decisiones, y son la referencia de estructura, orden y textos.
+- **Sin migración:** el score se calcula en el servidor a partir de las incidencias, cada vez que se pide. No se guarda.
+
+### Reglas
+
+**Dominio (`src/dominio/score.js`, funciones puras)**
+
+- **DEBE** exportar `RESTA = { entrega_tardia: 10, no_retiro: 10, dano: 25, extravio: 25, multa: 25, bloqueo: 25 }` y `calcularScore(incidencias)`, que recibe `[{ id, tipo, fecha, anulaId, anuladaPor }]` y devuelve `{ score, restan, noRestan }`:
+  - parte de 100 y resta `RESTA[tipo]` por cada incidencia que cuenta. Una entrega tardía resta 10 aunque sean varios días (S63);
+  - no cuentan las anuladas (`anuladaPor` no nulo), las `otra`, ni los `bloqueo` con una `entrega_tardia` que cuenta, en la misma fecha o hasta 7 días antes (S22, S63);
+  - el score nunca baja de 0 ni pasa de 100; sin incidencias, 100;
+  - `restan` es `[{ tipo, cantidad, puntos }]`, en el orden de `RESTA`, solo con los tipos que restan;
+  - `noRestan` es `[{ motivo: "bloqueo_por_retraso" | "anulada" | "otra", tipo, cantidad }]`, para el texto gris.
+- **DEBE** contar toda la historia del estudiante, sin filtrar por semestre (S63).
+
+**API**
+
+- **DEBE** agregar `score: { score, restan, noRestan }` a `GET /api/admin/cuentas/:id` (Specs 30 y 35), calculado con las mismas incidencias que devuelve.
+- **DEBE** agregar a cada reserva de estudiante de la bandeja (`GET /api/admin/reservas`) `estudiante.id` y `estudiante.score` (solo el número). La bandeja lee las incidencias de todos los estudiantes de la página en **una sola consulta** (`in('perfil_id', ids)`), no una por reserva. Las reservas de profesor (DD-26) no llevan `score`.
+- **NO DEBE** devolver el score en ninguna ruta que use un estudiante (`/api/sesion`, `/api/reservas`, `/api/mis-reservas`…), ni en los correos (CA-4.8.7).
+
+**Cliente**
+
+- **DEBE** cambiar el recuadro «Semestre» de `Perfil.jsx` a «Semestre y score», como en los wireframes:
+  - debajo de «Editar semestre», una línea divisoria y «Score 80 / 100»;
+  - después, lo que resta: «1 entrega tardía (−10) · 1 no retiro (−10)», con plural y puntos por grupo («2 daños (−50)»);
+  - en gris, lo que no resta: «No restan: 1 bloqueo por la entrega tardía · 1 daño anulado · 1 «Otra»». Sin incidencias, «Sin incidencias.».
+- **DEBE** armar esos textos con una función pura del cliente, `textosScore(score, idioma)`, para probarlos sin pantalla.
+- **DEBE** cambiar en `Solicitudes.jsx`, en las tarjetas y en la columna «Para», la línea del semestre a «3.º semestre · score 80», en todas las secciones, y hacer del nombre del estudiante un enlace a `/admin/cuentas/:id`. Las reservas de profesor siguen como en la Spec 29.
+- **NO DEBE** usar colores, iconos ni rangos para el score.
+- **DEBE** poner los textos en `es.js` y `en.js` («Semester and score», «Score 80 / 100», «1 late return (−10)», «1 no pick-up (−10)», «2 damages (−50)», «1 loss», «1 fine», «1 block», «Not counted: 1 block from the late return · 1 voided damage · 1 "Other"», «No incidents.», «Semester 3 · score 80»), agregar el score a DESIGN.md citando DD-33, y las capturas en `scripts/captura.js`.
+
+### Criterios de aceptación
+
+- **CA-36.1 (CA-4.8.1):** DADO una entrega tardía, un no retiro y un daño, CUANDO se llama `calcularScore`, ENTONCES da 55, con `restan` en el orden de `RESTA`.
+- **CA-36.2 (CA-4.8.2):** DADO una entrega tardía del `2026-12-04` y un bloqueo del `2026-12-04` o del `2026-12-11`, CUANDO se calcula, ENTONCES el bloqueo no resta y va en `noRestan` como `bloqueo_por_retraso`. Con el bloqueo del `2026-12-12`, sin entrega tardía antes o con la entrega tardía anulada, resta 25.
+- **CA-36.3 (CA-4.8.3):** DADO un daño anulado y la «Otra» que lo anula, CUANDO se calcula, ENTONCES ninguno resta, y los dos van en `noRestan`. Las incidencias de Ana de los wireframes dan 80.
+- **CA-36.4 (CA-4.8.4):** DADO incidencias que restan 135, una entrega tardía de 5 días o ninguna incidencia, CUANDO se calcula, ENTONCES da 0, resta 10 por esa entrega, o da 100. Las fechas de hace más de un semestre cuentan igual.
+- **CA-36.5 (CA-4.8.5):** DADO Ana, CUANDO el admin pide `GET /api/admin/cuentas/:id`, ENTONCES `score` es el de `calcularScore` con sus incidencias. `textosScore` da los textos exactos de los wireframes, en los dos idiomas.
+- **CA-36.6 (CA-4.8.6):** DADO la bandeja con reservas de Ana, de Bruno y de un profesor, CUANDO el admin la pide, ENTONCES las de Ana y Bruno traen `estudiante.id` y `score` (80 y 0), la del profesor no, y se hizo una sola lectura de `incidencias`.
+- **CA-36.7 (CA-4.8.7):** DADO un estudiante con sesión, CUANDO pide su perfil de admin, la bandeja o cualquier ruta suya, ENTONCES las del admin responden 403 y ninguna de las suyas trae `score`.
+- **CA-36.8 (pantallas):** DADO los wireframes de `docs/specs/36-score/wireframes/`, CUANDO se capturan sus estados a 390 px (y el perfil y Solicitudes también a 1280 px), ENTONCES la estructura, el orden y los textos coinciden. El enlace del nombre se usa con teclado, y en inglés ningún texto queda en español.
+
+### Verificación
+
+| Criterio | Cómo se comprueba |
+| --- | --- |
+| CA-36.1 a CA-36.4 | Tests en `test/dominio/score.test.js` |
+| CA-36.5 (textos) | Tests de `textosScore` en `test/cliente/score.test.js` |
+| CA-36.5 a CA-36.7 | Tests en `test/cuentas.test.js` y `test/admin-reservas.test.js`, con un doble de Supabase que cuenta las lecturas de `incidencias` |
+| CA-36.8 | Capturas con `npm run captura` y `--simular`, en `docs/specs/36-score/capturas/`, una por wireframe, y recorrido manual con la cuenta de admin del equipo |
+| Todos | `npm test` en verde |
+
+### Fuera de alcance
+
+Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
+
+- Que el cliente valide la fórmula (S4, S22, S63): si cambia, solo cambian `RESTA` y `calcularScore`.
+- El score en Cuentas y un historial del score en el tiempo.
+- Rangos o colores para el score.
+
+### Archivos
+
+`src/dominio/score.js` · `src/dominio/bandeja.js` · `src/routes/cuentas.js` · `src/routes/adminReservas.js` · `test/dominio/score.test.js` · `test/cliente/score.test.js` · `test/cuentas.test.js` · `test/admin-reservas.test.js` · `client/src/reserva/score.js` · `client/src/pantallas/Perfil.jsx` · `client/src/pantallas/Solicitudes.jsx` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
+
+## Spec 37 · Enviar el PDF y el Excel de la reserva a seguridad
+Lista: Por hacer
+
+- **Historia:** HU-5.3 · Enviar la reserva aprobada a seguridad (CA-5.3.1 a CA-5.3.7). **Reglas:** RN-36, RN-42. **Supuestos:** S7, S39, S64 (el cliente valida la propuesta). **Decisiones:** DD-06, DD-24, DD-26, DD-34.
+- **Objetivo:** que seguridad reciba cada reserva aprobada en PDF y en Excel, y sepa cuándo cambia o se cancela, para dejar de imprimir papel.
+- **Depende de:**
+  - la Spec 11: los correos de la aprobación;
+  - la Spec 20: modificar los ítems de una reserva;
+  - la Spec 12: la cancelación del estudiante;
+  - la Spec 27: el registro de los correos que no salieron (DD-24);
+  - la Spec 29: las reservas para un profesor (DD-26).
+  Si la 27 o la 29 todavía no están en `main`, esta spec espera.
+- **Pantallas:** wireframes aprobados del PDF y del Excel en `docs/specs/37-pdf-seguridad/wireframes/`. Su README tiene los estados y las decisiones, y son la referencia de estructura, orden y textos.
+- **Sin migración:** quién aprobó y quién modificó ya están en `reserva_eventos` (`hecho_por`), y `leerDetalle` los trae con su nombre.
+- **Dependencias nuevas:** `pdfkit` (el PDF) y `exceljs` (el `.xlsx`). Un CSV no cumple RN-36, y armar un PDF o un `.xlsx` a mano no es razonable.
+
+### Reglas
+
+**Dominio (`src/dominio/documento.js`, funciones puras)**
+
+- **DEBE** exportar `datosDocumento(reserva, { generadoEn, reemplazaA })`, que devuelve lo que lleva el PDF, ya en texto y en el orden de los wireframes:
+  - el número y el título «Reserva aprobada n.º 128»;
+  - quién: «Estudiante» con nombre y correo, o «Profesor» con «Prof. López · Cine II» y «Reserva hecha por el admin» (DD-26);
+  - el retiro y la devolución en fecha larga y 24 h, en hora de Ecuador;
+  - los ítems como `[{ item, numeroOCantidad }]`: `#2` para una unidad, `3` para una cantidad;
+  - `aprobo` y, si la reserva se modificó después de aprobarse, `modifico`. La aprobación de una reserva del admin dice «Santiago · al crearla, …»;
+  - `reemplaza` («Reemplaza al PDF del mar 1 dic · 14:20.») solo si llega `reemplazaA`;
+  - el pie: «Generado el …».
+- **DEBE** exportar `filasExcel(reserva)`: una fila por ítem, con las columnas Reserva, Estudiante, Correo, Retiro, Devolución, Ítem, Número o cantidad y Aprobó. Retiro y Devolución van como `Date`.
+- **DEBE** usar los formatos de fecha de `src/correos/plantillas.js` (`fechaLarga`, `fechaCortaConHora`), sin copiarlos.
+
+**API**
+
+- **DEBE** crear `src/correos/adjuntos.js` con `crearPdf(datos)` y `crearExcel(filas)`, que devuelven un `Buffer`:
+  - el PDF es una página A4 con la fuente Helvetica de `pdfkit`, sin imágenes ni colores;
+  - el Excel tiene una hoja «Reserva 128», la fila de títulos en negrita y el formato `dd/mm/aaaa hh:mm` en las fechas, en hora de Ecuador.
+- **DEBE** aceptar en `correo.enviar` un campo opcional `adjuntos: [{ nombre, contenido }]`, que pasa a `attachments` de nodemailer.
+- **DEBE** agregar los dos adjuntos, `reserva-<número>.pdf` y `reserva-<número>.xlsx`, a los correos de la aprobación que van a los admins y a seguridad (Spec 11). Se arman dentro de `avisar`, después de responder; el correo del estudiante no cambia.
+- **DEBE** enviar al modificar los ítems de una reserva **aprobada** (`PUT /api/admin/reservas/:id/items`):
+  - al estudiante, un correo con la reserva actualizada;
+  - a seguridad y a los admins, «Reserva modificada · …» con el PDF y el Excel nuevos. El PDF lleva `reemplaza` con la fecha de la aprobación o de la última modificación.
+  Modificar una reserva pendiente no envía correos.
+- **DEBE** enviar, cuando el estudiante cancela una reserva **aprobada** (`POST /api/reservas/:id/cancelar`), un correo de texto «Reserva cancelada · …» a seguridad y a los admins, con el estudiante, las fechas y los ítems, sin adjuntos. Cancelar una pendiente no avisa a seguridad.
+- **DEBE** tratar un error al armar el PDF o el Excel como un correo que no salió (DD-24): la aprobación, la modificación o la cancelación ya respondió `ok`.
+- **NO DEBE** escribir en la consola ni en el registro de correos datos del estudiante ni el contenido de los adjuntos.
+- **NO DEBE** traducir el PDF ni el Excel: van solo en español (S64). Los correos al estudiante siguen en el idioma de siempre.
+
+### Criterios de aceptación
+
+- **CA-37.1 (CA-5.3.1):** DADO una reserva de Ana con la Sony FS5 #2 y 2 ítems más, CUANDO el admin la aprueba, ENTONCES los correos a seguridad y a los admins llevan `reserva-128.pdf` y `reserva-128.xlsx`, y el del estudiante no lleva adjuntos.
+- **CA-37.2 (CA-5.3.2):** DADO esa reserva y una de un profesor, CUANDO se llama `datosDocumento`, ENTONCES devuelve los textos y el orden de `pdf-aprobada.svg` y de `pdf-profesor.svg`. `crearPdf` devuelve un `Buffer` que empieza por `%PDF` y tiene una sola página.
+- **CA-37.3 (CA-5.3.3):** DADO esa reserva, CUANDO se llama `filasExcel` y se lee de vuelta con `exceljs` lo que da `crearExcel`, ENTONCES hay una hoja «Reserva 128» con los títulos y 3 filas, y Retiro y Devolución son fechas.
+- **CA-37.4 (CA-5.3.4):** DADO una reserva aprobada, CUANDO el admin cambia sus ítems, ENTONCES el estudiante recibe la reserva actualizada, y seguridad y los admins «Reserva modificada» con los dos adjuntos, con la línea «Reemplaza al PDF del …» en el PDF. Con la reserva pendiente, no sale ningún correo.
+- **CA-37.5 (CA-5.3.5):** DADO una reserva aprobada, CUANDO el estudiante la cancela, ENTONCES seguridad y los admins reciben «Reserva cancelada» sin adjuntos. Con una pendiente, no sale ninguno.
+- **CA-37.6 (CA-5.3.6):** DADO `crearPdf` que lanza un error, o el transporte caído, CUANDO el admin aprueba, ENTONCES la respuesta es `ok`, la reserva queda aprobada y el correo queda registrado como no enviado (DD-24), sin datos personales en la consola.
+- **CA-37.7 (CA-5.3.7):** DADO una reserva del `jue 3 dic · 09:00 – 13:00`, CUANDO se arman el PDF, el Excel y los correos, ENTONCES el PDF y los correos dicen «jueves 3 de diciembre · 09:00», y el Excel `03/12/2026 09:00`, aunque el servidor no esté en hora de Ecuador.
+
+### Verificación
+
+| Criterio | Cómo se comprueba |
+| --- | --- |
+| CA-37.2, CA-37.3, CA-37.7 | Tests en `test/dominio/documento.test.js` y `test/correos/adjuntos.test.js` (con `TZ=UTC`) |
+| CA-37.1, CA-37.4 a CA-37.6 | Tests en `test/admin-reservas.test.js` y `test/mis-reservas.test.js`, con el doble del transporte que guarda los `attachments` |
+| CA-37.2, CA-37.3 (aspecto) | `node scripts/muestras-seguridad.js` escribe un PDF y un Excel de ejemplo en `docs/specs/37-pdf-seguridad/muestras/`, que se comparan con los wireframes; y un envío real a la cuenta de seguridad de prueba |
+| Todos | `npm test` en verde |
+
+### Fuera de alcance
+
+Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
+
+- Que el admin configure la dirección de seguridad (S7): sigue en `CORREO_SEGURIDAD`.
+- El aviso a seguridad cuando el admin cancela, porque el admin todavía no puede cancelar reservas. Cuando pueda, usa el mismo correo.
+- La integración con el sistema de seguridad (11 nov): por ahora, solo correo.
+- Que el cliente valide el contenido del PDF y del Excel (S64).
+
+### Archivos
+
+`package.json` (`pdfkit`, `exceljs`) · `src/dominio/documento.js` · `src/correos/adjuntos.js` · `src/correos/plantillas.js` · `src/correos/avisar.js` · `src/correo.js` · `src/routes/adminReservas.js` · `src/routes/reservas.js` · `scripts/muestras-seguridad.js` · `test/dominio/documento.test.js` · `test/correos/adjuntos.test.js` · `test/correos/plantillas.test.js` · `test/admin-reservas.test.js` · `test/mis-reservas.test.js` · `docs/deuda-tecnica.md`
+
+## Spec 38 · Recordatorio antes de la reserva y aviso de retraso
+Lista: Por hacer
+
+- **Historia:** HU-5.4 · Recordatorio y aviso de retraso (CA-5.4.1 a CA-5.4.7). **Reglas:** RN-37, RN-38. **Supuestos:** S30, S36, S40, S65 (el cliente valida la propuesta). **Decisiones:** DD-24.
+- **Objetivo:** que el estudiante retire a tiempo y devuelva a tiempo, con un correo 10 min antes del inicio y otro 30 min después del vencimiento, aunque nadie esté usando la app.
+- **Depende de:**
+  - la Spec 11: los correos de la API;
+  - la Spec 13: el retiro y la devolución;
+  - la Spec 27: la cola `correos_pendientes` y `reintentarPendientes`. Si todavía no está en `main`, esta spec espera.
+- **Pantallas:** ninguna. Los textos de los correos van en los criterios de HU-5.4.
+- **Necesita migración:** `supabase/migrations/020_avisos_programados.sql`. Si el número ya está tomado, se usa el siguiente al mayor de la carpeta.
+
+### Reglas
+
+**Base de datos (`020_avisos_programados.sql`)**
+
+- **DEBE** activar `pg_cron` y `pg_net` (`create extension if not exists`), y agregar a `reservas` `recordatorio_en timestamptz` y `aviso_retraso_en timestamptz`, nulos hasta que se envía cada uno.
+- **DEBE** crear `tomar_avisos(p_ahora timestamptz)`, `security definer`, con `set search_path = ''`. En una sola sentencia por tipo (`for update skip locked`), marca y devuelve `{ reserva_id, tipo }`:
+  - `recordatorio`: aprobadas con `recordatorio_en` nulo, con `inicio` entre `p_ahora` y `p_ahora + 10 min`, y sin un evento `aprobada` en `reserva_eventos` posterior a `inicio − 10 min`;
+  - `retraso`: retiradas con `aviso_retraso_en` nulo y `fin <= p_ahora − 30 min`.
+  Solo la puede ejecutar `service_role`; `revoke` de `public`, `anon` y `authenticated`.
+- **DEBE** ampliar el `check` de `correos_pendientes.tipo` (Spec 27) con `'recordatorio'` y `'retraso'`, y agregar `vence_en timestamptz`: un correo con `vence_en` pasado no se reintenta.
+- **DEBE** programar con `cron.schedule('avisos-programados', '*/5 * * * *', …)` un `net.http_post` a la URL guardada en Vault como `url_tareas` (`https://<api>/api/tareas/avisos`), con la cabecera `x-clave-tarea` guardada como `clave_tareas` y `timeout_milliseconds := 60000`, para que la API alcance a despertar. Si la tarea ya existe, `cron.unschedule` antes, para poder volver a ejecutar la migración.
+- **NO DEBE** escribir la URL ni la clave en la migración: se cargan una vez en Vault desde el panel de Supabase, como dice la sección «Despliegue» de `README.md`.
+- **DEBE** agregar `supabase/verificaciones/020_avisos_programados.sql`, dentro de una transacción con `rollback`, con los casos de CA-38.1 a CA-38.4 y la doble llamada de CA-38.2.
+
+**API**
+
+- **DEBE** crear `POST /api/tareas/avisos` en `src/routes/tareas.js`:
+  - compara la cabecera `x-clave-tarea` con `CLAVE_TAREAS` con `crypto.timingSafeEqual`. Sin cabecera, con una clave distinta o sin `CLAVE_TAREAS` en el entorno, responde 401 sin hacer nada;
+  - llama a `tomar_avisos(ahora)` y responde 200 `{ recordatorios, retrasos }` con los conteos, sin esperar los correos;
+  - lee esas reservas con `leerReserva` y envía con `avisar`. El tipo es `recordatorio` o `retraso` y el destino, `estudiante`. Un recordatorio que falla va a la cola con `vence_en` igual al inicio de la reserva;
+  - llama también a `reintentarPendientes`, para que la cola de la Spec 27 avance aunque no haya tráfico.
+- **DEBE** agregar a `src/correos/plantillas.js` `recordatorioEstudiante` y `retrasoEstudiante`, con los asuntos y textos exactos de CA-5.4.1 y CA-5.4.4: «Tu reserva de la Sony FS5 #2 y 2 ítems más…», con `loReservado`, y hora de Ecuador en 24 h (`hora`). Si la reserva empieza otro día que el de envío, «hoy» se cambia por la fecha larga.
+- **DEBE** hacer que `reintentarPendientes` borre sin enviar los correos con `vence_en <= ahora`.
+- **DEBE** agregar `CLAVE_TAREAS` a `.env.example`, sin valor, y a la sección «Despliegue» de `README.md` (se crea si no existe; hoy los pasos están en `docs/specs/14-desplegar-render.md`) los pasos: crear la clave, ponerla en Render y en Vault con la URL de la API.
+- **NO DEBE** escribir en la consola la clave, los destinatarios ni los textos.
+
+### Criterios de aceptación
+
+- **CA-38.1 (CA-5.4.1):** DADO una reserva aprobada del `jue 3 dic · 09:00`, CUANDO la tarea corre a las 08:52 (hora de Ecuador), ENTONCES `tomar_avisos` la devuelve como `recordatorio` y Ana recibe el correo con el asunto y el texto de CA-5.4.1. A las 08:45 no la devuelve.
+- **CA-38.2 (CA-5.4.2):** DADO ese recordatorio enviado, CUANDO la tarea corre a las 08:57, o dos llamadas llegan a la vez, ENTONCES no la devuelve de nuevo y sale un solo correo.
+- **CA-38.3 (CA-5.4.3):** DADO reservas pendientes, rechazadas, canceladas, retiradas, o una aprobada a las 08:55 para las 09:00, CUANDO la tarea corre a las 08:52 y a las 08:57, ENTONCES no devuelve ninguna.
+- **CA-38.4 (CA-5.4.4):** DADO una reserva retirada que vence a las 13:00, CUANDO la tarea corre a las 13:25, ENTONCES no la devuelve. A las 13:32 la devuelve como `retraso` y sale el correo de CA-5.4.4; a las 13:37, ya no. Si se marcó como devuelta a las 13:20, no sale.
+- **CA-38.5 (CA-5.4.5):** DADO `POST /api/tareas/avisos` sin cabecera, con otra clave o sin `CLAVE_TAREAS`, CUANDO se llama, ENTONCES responde 401 y no llama a `tomar_avisos`. Con la clave correcta, responde 200 con los conteos. En Supabase, `cron.job` tiene la tarea cada 5 min.
+- **CA-38.6 (CA-5.4.6):** DADO el transporte caído, CUANDO sale un aviso de retraso, ENTONCES queda en `correos_pendientes` con tipo `retraso`. Un recordatorio queda con `vence_en` = inicio, y `reintentarPendientes` lo borra sin enviarlo si ya pasó.
+- **CA-38.7 (CA-5.4.7):** DADO el servidor con `TZ=UTC`, CUANDO se arman los correos de una reserva de las 09:00 de Ecuador, ENTONCES dicen 09:00, no 14:00.
+
+### Verificación
+
+| Criterio | Cómo se comprueba |
+| --- | --- |
+| CA-38.1 a CA-38.4 (base de datos) | `supabase/verificaciones/020_avisos_programados.sql` con el MCP de Supabase, en una transacción con `rollback` |
+| CA-38.1, CA-38.4, CA-38.7 (textos) | Tests en `test/correos/plantillas.test.js` |
+| CA-38.5, CA-38.6 | Tests en `test/tareas.test.js` y `test/correos.test.js`, con dobles de Supabase y del transporte |
+| CA-38.5 (en vivo) | Después del despliegue, `cron.job_run_details` y los registros de Render muestran una llamada cada 5 min con 200 |
+| Todos | `npm test` en verde |
+
+### Fuera de alcance
+
+Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
+
+- El aviso de retraso al admin, y repetirlo (S65). El admin ya ve las atrasadas en la bandeja.
+- Que estos correos lleguen a los estudiantes mientras el SMTP no tenga dominio (DT-29, D8).
+- Que el estudiante elija si recibe los avisos, y avisos por otro canal que no sea el correo.
+- Que el cliente valide la propuesta (S65).
+
+### Archivos
+
+`supabase/migrations/020_avisos_programados.sql` · `supabase/verificaciones/020_avisos_programados.sql` · `src/routes/tareas.js` · `src/app.js` · `src/correos/plantillas.js` · `src/correos/reintentar.js` · `.env.example` · `README.md` · `test/tareas.test.js` · `test/correos.test.js` · `test/correos/plantillas.test.js` · `docs/deuda-tecnica.md`
+
+## Spec 39 · Resumen diario al admin
+Lista: Por hacer
+
+- **Historia:** HU-5.5 · Resumen diario al admin (CA-5.5.1 a CA-5.5.6). **Reglas:** RN-27, RN-39. **Supuestos:** S30, S36, S40, S66 (el cliente valida la propuesta). **Decisiones:** DD-24.
+- **Objetivo:** que el admin sepa cada mañana qué tiene que aprobar, entregar y recibir, qué está atrasado y qué sigue en mantenimiento, sin entrar al sistema diez veces al día.
+- **Depende de:**
+  - la Spec 38: `POST /api/tareas/avisos`, la tarea de `pg_cron` y `vence_en` en la cola;
+  - la Spec 24: los días del horario general y los feriados en la base de datos;
+  - la Spec 27: la cola de reintentos.
+  Si alguna todavía no está en `main`, esta spec espera.
+- **Pantallas:** ninguna. Los textos del correo van en los criterios de HU-5.5.
+- **Necesita migración:** `supabase/migrations/021_resumen_diario.sql`. Si el número ya está tomado, se usa el siguiente al mayor de la carpeta.
+
+### Reglas
+
+**Base de datos (`021_resumen_diario.sql`)**
+
+- **DEBE** agregar a `configuracion_bodega` `ultimo_resumen date`, nulo al principio.
+- **DEBE** crear `tomar_resumen(p_hoy date) returns boolean`, `security definer`, con `set search_path = ''`. En una sola sentencia, pone `ultimo_resumen = p_hoy` si era distinto o nulo, y devuelve si lo cambió. Así dos llamadas a la vez dan un solo `true`. Solo la puede ejecutar `service_role`.
+- **DEBE** ampliar el `check` de `correos_pendientes.tipo` con `'resumen'`, y su `destino` sigue siendo `'admins'`.
+- **DEBE** agregar `supabase/verificaciones/021_resumen_diario.sql` con dos llamadas el mismo día y una al día siguiente, dentro de una transacción con `rollback`.
+
+**Dominio (funciones puras)**
+
+- **DEBE** crear `tocaResumen(ahora, { dias, feriados })` en `src/dominio/horario.js`. Es verdadero si, en hora de Ecuador (S36), el día está en `dias` del horario general, no es feriado y la hora está entre las 07:30 y las 17:20. Los horarios especiales no cuentan.
+- **DEBE** crear `resumenDiario({ hoy, pendientes, retiros, devoluciones, atrasadas, mantenimiento, urlCliente })` en `src/correos/plantillas.js`, que devuelve `{ asunto, texto }`:
+  - el asunto es «Resumen de la bodega · jue 3 dic»;
+  - van, en el orden y con las líneas de CA-5.5.2, solo las secciones con algo;
+  - «En mantenimiento (n)» termina con «Siguen en mantenimiento hasta que los marques como disponibles.»;
+  - sin nada, «Hoy no hay reservas ni unidades en mantenimiento.»;
+  - al final, el enlace a Solicitudes (`urlCliente`), como en el correo de la nueva solicitud.
+  Usa `loReservado`, `rango` y `hora`, sin copiarlos.
+
+**API**
+
+- **DEBE** agregar a `POST /api/tareas/avisos` (Spec 38), después de los recordatorios: si `tocaResumen(ahora, …)` y `tomar_resumen(hoy)` da `true`, lee y envía el resumen con `avisar`, con tipo `resumen`, a `correosAdmin`. Si falla, va a la cola con `vence_en` a las 17:20 de ese día. La respuesta suma `resumen: true | false`.
+- **DEBE** leer para el resumen, con la clave secreta:
+  - las `pendiente`, todas, por `inicio`;
+  - las `aprobada` que empiezan hoy, por hora de retiro;
+  - las `retirada` o `aprobada` que terminan hoy, por hora de devolución;
+  - las atrasadas, con `estaAtrasada` de `src/dominio/bandeja.js`;
+  - las unidades (`assets`) y los espacios (`spaces`) con `status = 'mantenimiento'`, con `etiquetaUnidad` y el nombre del espacio.
+  Todo con las lecturas de la bandeja (`completar`), sin una consulta por reserva.
+- **NO DEBE** enviar el resumen al estudiante ni a seguridad, ni escribir en la consola nombres o correos.
+
+### Criterios de aceptación
+
+- **CA-39.1 (CA-5.5.1):** DADO el `jue 3 dic`, CUANDO la tarea corre a las 07:25, a las 07:32 y a las 07:37, o dos llamadas llegan a la vez a las 07:32, ENTONCES sale un solo resumen, en la llamada de las 07:32, a los dos admins.
+- **CA-39.2 (CA-5.5.2):** DADO 2 pendientes, 3 retiros y 2 devoluciones de hoy, 1 atrasada y 2 unidades en mantenimiento, CUANDO se llama `resumenDiario`, ENTONCES el texto tiene las cinco secciones en orden, con su número y las líneas exactas de CA-5.5.2, y termina con el enlace. Sin pendientes, no hay sección «Por aprobar».
+- **CA-39.3 (CA-5.5.3):** DADO la Sony PXW-Z90V #3 y un espacio en mantenimiento, CUANDO corre el resumen dos días seguidos, ENTONCES salen los dos días. Cuando la unidad vuelve a `disponible`, deja de salir.
+- **CA-39.4 (CA-5.5.4):** DADO un día sin nada, CUANDO corre, ENTONCES sale el resumen con «Hoy no hay reservas ni unidades en mantenimiento.».
+- **CA-39.5 (CA-5.5.5):** DADO un sábado, un domingo o un feriado, CUANDO corre a las 07:32, ENTONCES `tocaResumen` es falso y no se llama a `tomar_resumen`. El lunes siguiente, el resumen trae las pendientes y las atrasadas del fin de semana.
+- **CA-39.6 (CA-5.5.6):** DADO el transporte caído, CUANDO sale el resumen, ENTONCES queda en `correos_pendientes` con tipo `resumen` y `vence_en` a las 17:20, y `reintentarPendientes` lo borra sin enviarlo después de esa hora.
+- **CA-39.7 (S36):** DADO el servidor con `TZ=UTC`, CUANDO son las 12:32 UTC del jueves, ENTONCES `tocaResumen` lo toma como las 07:32 del jueves en Ecuador. A las 02:00 UTC del viernes sigue siendo jueves en Ecuador.
+
+### Verificación
+
+| Criterio | Cómo se comprueba |
+| --- | --- |
+| CA-39.1 (doble llamada) | `supabase/verificaciones/021_resumen_diario.sql` con el MCP de Supabase, en una transacción con `rollback` |
+| CA-39.5, CA-39.7 | Tests de `tocaResumen` en `test/dominio/horario.test.js` |
+| CA-39.2 a CA-39.4 | Tests de `resumenDiario` en `test/correos/plantillas.test.js` |
+| CA-39.1, CA-39.3, CA-39.6 | Tests en `test/tareas.test.js`, con dobles de Supabase y del transporte |
+| Todos | `npm test` en verde |
+
+### Fuera de alcance
+
+Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
+
+- Desde cuándo está en mantenimiento una unidad: ese dato no se guarda (S66).
+- Que el admin elija la hora o el contenido del resumen.
+- Que el resumen llegue a quien no es el dueño de Resend mientras no haya dominio (DT-29).
+- Que el cliente valide la propuesta (S66).
+
+### Archivos
+
+`supabase/migrations/021_resumen_diario.sql` · `supabase/verificaciones/021_resumen_diario.sql` · `src/dominio/horario.js` · `src/correos/plantillas.js` · `src/routes/tareas.js` · `test/dominio/horario.test.js` · `test/correos/plantillas.test.js` · `test/tareas.test.js` · `docs/deuda-tecnica.md`
+
+## Spec 40 · Ver y descargar el reporte de uso
+Lista: Por hacer
+
+- **Historia:** HU-5.6 · Reporte semestral (CA-5.6.1 a CA-5.6.8). **Reglas:** RN-40, RN-41, RN-42. **Supuestos:** S41, S51, S67 (el cliente valida la propuesta). **Decisiones:** DD-05, DD-10, DD-11, DD-18, DD-35.
+- **Objetivo:** que el admin sepa qué equipos se usan más (y cuáles no) en el semestre que elija, en pantalla y en Excel.
+- **Depende de:**
+  - las Specs 21, 22 y 23: productos, kits, espacios y estaciones en el panel;
+  - la Spec 13: el retiro y la devolución.
+  Si la Spec 37 ya está en `main`, `exceljs` ya está instalado; si no, esta spec lo agrega.
+- **Pantallas:** wireframes aprobados en `docs/specs/40-reporte-uso/wireframes/`. Su README tiene los estados y las decisiones, y son la referencia de estructura, orden y textos.
+- **Sin migración:** todo sale de `reservas`, `reserva_items` y el catálogo.
+
+### Reglas
+
+**Dominio (`src/dominio/reporte.js`, funciones puras)**
+
+- **DEBE** exportar `validarFechasReporte({ desde, hasta })` → `{ datos }` o `{ detalles }`, con fechas `AAAA-MM-DD`: vacía, «Elige una fecha.»; `desde` posterior a `hasta`, en `desde`, «La fecha «Desde» tiene que ser anterior a «Hasta».».
+- **DEBE** exportar `armarReporte({ reservas, items, catalogo, desde, hasta })`, que devuelve `[{ puesto, nombre, tipo, categoria, reservas }]`:
+  - cuentan las reservas `retirada` y `devuelta` cuyo `inicio`, en hora de Ecuador (S36), cae entre `desde` y `hasta`, incluidos;
+  - un ítem `unidad` suma a su producto, y uno `cantidad` también. Una unidad de un producto de estaciones (`products.space_id`) suma a su espacio. `kit` y `espacio` suman a sí mismos;
+  - cada reserva suma 1 a cada producto, kit o espacio que lleva, aunque lleve varias unidades del mismo;
+  - están todos los productos, kits y espacios que no están de `baja`, también los que tienen 0. Los productos de estaciones no van solos;
+  - el orden es por `reservas`, de mayor a menor, y por nombre (`localeCompare` en español) si empatan. El `puesto` es la posición, sin repetir números;
+  - `tipo` es `producto`, `kit` o `espacio`; `categoria` es el nombre de la categoría del producto, o `null`.
+
+**API (`src/routes/adminReporte.js`, con `requerirSesion` y `requerirAdmin`)**
+
+- **DEBE** crear `GET /api/admin/reporte?desde=&hasta=`:
+  - valida con `validarFechasReporte`; con errores, 400 «El reporte no se armó. Revisa las fechas.», con `detalles`;
+  - lee las reservas `retirada` y `devuelta` del rango con un margen de un día a cada lado, sus ítems, los productos, `assets` (solo `id`, `product_id`) y los kits y espacios, con la clave secreta. Son lecturas con `in`, no una por reserva;
+  - responde `{ desde, hasta, items }` con todo `armarReporte`. El cliente muestra los 10 primeros con reservas.
+- **DEBE** crear `GET /api/admin/reporte/excel?desde=&hasta=&idioma=es|en`, con la misma validación y lectura. Responde un `.xlsx` hecho con `exceljs`:
+  - `Content-Disposition: attachment; filename="reporte-de-uso-2026-06-10-a-2026-12-10.xlsx"`;
+  - una hoja con las columnas Puesto, Ítem, Tipo, Categoría y Reservas, o en inglés Rank, Item, Type, Category y Reservations;
+  - los tipos Producto, Kit y Espacio, o Product, Kit y Space; la fila de títulos en negrita; y todos los ítems.
+- **NO DEBE** responder a un estudiante (403), ni exponer `assets` a nadie que no sea el admin (S51).
+
+**Cliente**
+
+- **DEBE** agregar el enlace «Reporte de uso» a la derecha del título de `CatalogoAdmin.jsx` y la pantalla `ReporteUso.jsx` en `/admin/catalogo/reporte`, resuelta antes que `/admin/catalogo/:id`. Como en los wireframes:
+  - «← Catálogo», el título y el subtítulo;
+  - «Desde» y «Hasta», con los últimos 6 meses en hora de Ecuador (`hoyEnEcuador`);
+  - «Ver reporte»: arma al abrir y al tocarlo; mientras arma, «Armando el reporte…», y los campos deshabilitados;
+  - la lista numerada «Los 10 más rentados» (o «Los 4 más rentados» si hay menos con reservas), con «Del 10 jun al 10 dic 2026»;
+  - «Descargar Excel», con «Descargando…» mientras baja, para el último reporte armado;
+  - sin reservas, «No hay reservas retiradas entre esas fechas.», y los errores debajo de cada campo;
+  - desde 1024 px, las fechas a la izquierda en 400 px y la tabla a la derecha (DD-11).
+- **DEBE** bajar el Excel con `fetch` y el token (no con un enlace), y guardarlo con el nombre de `Content-Disposition`. El error de conexión sigue el patrón de siempre.
+- **DEBE** poner los textos en `es.js` y `en.js` (los del README de los wireframes; «14 reservas» y «1 reserva»), pedir el Excel en el idioma de la pantalla, agregar la pantalla a DESIGN.md citando DD-35, y las capturas en `scripts/captura.js`.
+
+### Criterios de aceptación
+
+- **CA-40.1 (CA-5.6.2):** DADO reservas retiradas, devueltas, aprobadas, canceladas y no retiradas, una de dos unidades de la Sony PXW-Z90V, un kit, una estación y una reserva retirada a las 23:30 del 10 dic en Ecuador (04:30 UTC del 11), CUANDO se llama `armarReporte` hasta el 10 dic, ENTONCES solo cuentan las retiradas y devueltas, la de dos unidades suma 1, la estación suma a su espacio y la de las 23:30 cuenta.
+- **CA-40.2 (CA-5.6.3):** DADO dos ítems con 5 reservas, CUANDO se ordena, ENTONCES van por nombre con puestos 8 y 9, y los de 0 van al final.
+- **CA-40.3 (CA-5.6.6):** DADO `desde` vacío o posterior a `hasta`, CUANDO se valida o se llama la API, ENTONCES da los mensajes de las reglas y un 400 con `detalles`.
+- **CA-40.4 (CA-5.6.4, CA-5.6.8):** DADO el reporte, CUANDO se pide el Excel en `es` y en `en`, ENTONCES el nombre del archivo es el de las reglas, y al leerlo con `exceljs` tiene las columnas en cada idioma y todos los ítems, incluidos los de 0.
+- **CA-40.5 (CA-5.6.7):** DADO un estudiante con sesión, o una petición sin sesión, CUANDO pide el reporte o el Excel, ENTONCES recibe 403 o 401.
+- **CA-40.6 (CA-5.6.1, CA-5.6.5, pantallas):** DADO los wireframes de `docs/specs/40-reporte-uso/wireframes/`, CUANDO se capturan sus estados a 390 px (y el reporte también a 1280 px), ENTONCES la estructura, el orden y los textos coinciden. Las fechas por defecto son las de los últimos 6 meses, y en inglés ningún texto queda en español.
+
+### Verificación
+
+| Criterio | Cómo se comprueba |
+| --- | --- |
+| CA-40.1 a CA-40.3 | Tests en `test/dominio/reporte.test.js` (con `TZ=UTC`) |
+| CA-40.3 a CA-40.5 | Tests en `test/admin-reporte.test.js`, con un doble de Supabase |
+| CA-40.6 | Capturas con `npm run captura` y `--simular`, en `docs/specs/40-reporte-uso/capturas/`, una por wireframe, y la descarga real del Excel con la cuenta de admin del equipo |
+| Todos | `npm test` en verde |
+
+### Fuera de alcance
+
+Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
+
+- El reporte por unidad (qué número se usa más), por estudiante o con días de uso.
+- Guardar el inicio del semestre: el admin elige las fechas (S67).
+- Que el cliente valide la propuesta (S67).
+
+### Archivos
+
+`package.json` (`exceljs`, si no está) · `src/dominio/reporte.js` · `src/routes/adminReporte.js` · `src/app.js` · `test/dominio/reporte.test.js` · `test/admin-reporte.test.js` · `client/src/pantallas/admin/ReporteUso.jsx` · `client/src/pantallas/admin/CatalogoAdmin.jsx` · `client/src/App.jsx` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
+
+## Spec 41 · Acciones de Cuentas en celulares angostos
+Lista: Por hacer
+
+- **Historia:** HU-1.7 · Acciones de Cuentas en celulares angostos (CA-1.7.1 y CA-1.7.2). **Alcance:** 5, 31. **Decisiones:** DD-13 (desde la versión 1.39 del PRD), DD-26.
+- **Objetivo:** que en un celular de 320 px el admin vea todas las acciones de cada cuenta sin desplazarse de lado (pedido del cliente en la demo del 2 dic, D6).
+- **Depende de:** la Spec 29, que agrega «Generar reserva» a la tarjeta y pone «Dar de baja» en la línea siguiente. Si todavía no está en `main`, esta spec espera.
+- **Pantallas:** wireframes aprobados en `docs/specs/41-cuentas-angostas/wireframes/`. Su README tiene los estados y las decisiones.
+- **Sin migración**, y sin cambios en la API.
+
+### Reglas
+
+**Cliente (`client/src/App.css`)**
+
+- **DEBE** cambiar `.acciones-cuenta` en el celular para que los botones pasen a la línea siguiente cuando no caben: `flex-wrap: wrap`, y cada botón con `flex: 1 1 <ancho mínimo>`. Así, a 390 px van lado a lado en la mitad cada uno, y a 320 px «Generar reserva» va debajo de «Bloquear», los dos en todo el ancho.
+- **DEBE** dejar «Dar de baja» como enlace en su propia línea, alineado a la izquierda, como en la Spec 29.
+- **DEBE** dejar «Quitar bloqueo» con su ancho de siempre, y la tabla de escritorio (`.tabla-cuentas .acciones-cuenta`) sin cambios.
+- **NO DEBE** usar un `@media` con un ancho fijo para apilar: los botones se apilan porque no caben, así también funciona con textos más largos (en inglés, «Generate reservation»).
+- **NO DEBE** cambiar el orden ni los textos de las acciones, ni usar valores fuera de `tokens.css` (DD-02).
+
+**Herramienta de capturas (`scripts/captura.js`)**
+
+- **DEBE** agregar la opción `--sin-desplazamiento`: después de cargar, compara `document.documentElement.scrollWidth` con `--ancho`. Si es mayor, escribe los dos números y termina con código 1, sin guardar la captura.
+
+### Criterios de aceptación
+
+- **CA-41.1 (CA-1.7.1):** DADO Cuentas a 320 px, con una cuenta activa y una bloqueada (con `--simular`), CUANDO se captura con `--sin-desplazamiento`, ENTONCES no hay desplazamiento horizontal, y «Generar reserva» va debajo de «Bloquear», los dos en todo el ancho, con «Dar de baja» debajo, como en `cuentas-320-movil.svg`.
+- **CA-41.2 (CA-1.7.2):** DADO Cuentas a 390 px, CUANDO se captura, ENTONCES las tarjetas coinciden con `cuentas-390-movil.svg` y con los wireframes de las Specs 29 y 30.
+- **CA-41.3 (inglés):** DADO Cuentas en inglés a 320 px, CUANDO se captura con `--sin-desplazamiento`, ENTONCES tampoco hay desplazamiento horizontal.
+- **CA-41.4 (escritorio):** DADO Cuentas a 1280 px, CUANDO se captura, ENTONCES la tabla no cambia.
+- **CA-41.5 (herramienta):** DADO una página más ancha que `--ancho`, CUANDO se captura con `--sin-desplazamiento`, ENTONCES `captura.js` termina con código 1 y no guarda el archivo.
+
+### Verificación
+
+| Criterio | Cómo se comprueba |
+| --- | --- |
+| CA-41.1 a CA-41.4 | Capturas con `npm run captura`, `--simular` y `--sin-desplazamiento`, en `docs/specs/41-cuentas-angostas/capturas/`: 320 px (español e inglés), 390 px y 1280 px |
+| CA-41.5 | Test de la opción en `test/captura.test.js`, con la función que compara los anchos separada del navegador |
+| Todos | `npm test` en verde |
+
+### Fuera de alcance
+
+Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
+
+- Revisar a 320 px las demás pantallas del panel: esta spec solo cubre Cuentas.
+
+### Archivos
+
+`client/src/App.css` · `scripts/captura.js` · `test/captura.test.js` · `docs/deuda-tecnica.md`

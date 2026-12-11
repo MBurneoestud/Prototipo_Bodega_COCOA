@@ -189,14 +189,78 @@ Como admin, quiero ver el semestre, los materiales retirados y el nivel de uso d
 ### HU-4.7 · Registrar incidencias
 Como admin, quiero registrar y ver las incidencias de un estudiante (bloqueos, daños, multas y entregas tardías), para tener su historial a mano.
 
-- **Estado:** por refinar. **Avance 3:** Should (vuelve del recorte del 2 dic).
-- **Alcance:** 20. **Reglas:** RN-40. Daños y multas solo se registran; su gestión queda fuera (§5).
+- **Estado:** refinada, con una propuesta del equipo (S62) que el cliente valida. **Avance 3:** Should (vuelve del recorte del 2 dic).
+- **Alcance:** 20. **Reglas:** RN-06, RN-07, RN-23, RN-40. **Supuestos:** S4, S62. Daños y multas solo se registran; su gestión queda fuera (§5).
+- **Amplía:** HU-4.6 (el perfil del estudiante, Spec 30). **De ella depende:** HU-4.8 (el score cuenta estas incidencias, S4).
+
+**Criterios de aceptación:**
+
+- **CA-4.7.1 · Registrar una incidencia**
+  DADO el perfil de Ana,
+  CUANDO el admin registra una incidencia de tipo «Daño», con la fecha `mié 9 dic`, la reserva del `jue 3 dic · 10:00 – 13:00` y la nota «Devolvió el trípode Manfrotto con el plato roto.»,
+  ENTONCES queda en su historial con el tipo, la fecha, la reserva, la nota, quién la registró y cuándo.
+- **CA-4.7.2 · Tipos que se registran a mano (S4, S62)**
+  DADO el formulario de incidencia,
+  CUANDO el admin elige el tipo,
+  ENTONCES puede elegir «Daño», «Extravío», «Multa» u «Otra»; la reserva es opcional y solo ofrece reservas de ese estudiante.
+- **CA-4.7.3 · Datos obligatorios**
+  DADO el formulario de incidencia,
+  CUANDO el admin lo envía sin tipo, sin nota, con una nota de más de 500 caracteres o con una fecha futura,
+  ENTONCES no se guarda y cada campo dice qué falta o qué corregir.
+- **CA-4.7.4 · Las que se registran solas (S62)**
+  DADO una acción que ya existe en el panel,
+  CUANDO el admin bloquea una cuenta (Spec 06), marca una reserva como «No retirada» (RN-23) o la marca «Devuelta» después de su hora de fin,
+  ENTONCES se agrega sola una incidencia «Bloqueo» (con la fecha de fin del bloqueo), «No retiro» o «Entrega tardía» (con los días de retraso, contados en hora de Ecuador: hasta 24 h tarde es 1 día), con la reserva que la originó y sin nota obligatoria.
+- **CA-4.7.5 · Ver el historial**
+  DADO Ana con incidencias,
+  CUANDO el admin abre su perfil,
+  ENTONCES ve «Incidencias (n)», la más reciente primero, cada una con su tipo, su fecha, la reserva si tiene y la nota; sin incidencias, «Ana Torres no tiene incidencias.».
+- **CA-4.7.6 · No se editan ni se borran: se anulan (S62)**
+  DADO una incidencia registrada,
+  CUANDO el admin quiere corregirla,
+  ENTONCES no puede editarla ni borrarla: registra una «Otra» que la anula, con el motivo en la nota. La anulada sigue en el historial, marcada «Anulada», y cada incidencia se anula una sola vez.
+- **CA-4.7.7 · Privado (RN-40)**
+  DADO un estudiante con sesión,
+  CUANDO pide incidencias, suyas o de otro, o intenta registrar una por la API o desde la base de datos,
+  ENTONCES se le niega, y en ninguna pantalla suya aparecen.
 
 ### HU-4.8 · Ver el score del estudiante
 Como admin, quiero ver un score rápido de cada estudiante, para no revisar todo su historial.
 
-- **Estado:** por refinar; el cliente valida la fórmula. **Avance 3:** Should (S31).
-- **Alcance:** 21. **Reglas:** RN-40. **Supuestos:** S4, S22.
+- **Estado:** refinada, con una propuesta del equipo (S63) que el cliente valida junto con la fórmula. **Avance 3:** Should (S31).
+- **Alcance:** 21. **Reglas:** RN-40. **Supuestos:** S4, S22, S62, S63.
+- **Depende de:** HU-4.7 (las incidencias que cuenta) y HU-4.6 (el perfil donde se ve).
+
+**Criterios de aceptación:**
+
+- **CA-4.8.1 · Cálculo (S4)**
+  DADO Ana con una entrega tardía, un no retiro y un daño,
+  CUANDO el admin ve su score,
+  ENTONCES es 55: parte de 100, resta 10 por cada entrega tardía o no retiro y 25 por cada daño, extravío, multa o bloqueo.
+- **CA-4.8.2 · Sin doble castigo (S22, S63)**
+  DADO una entrega tardía registrada el `vie 4 dic` y un bloqueo registrado ese mismo día o hasta 7 días después,
+  CUANDO se calcula el score,
+  ENTONCES el bloqueo no resta; un bloqueo sin una entrega tardía en los 7 días anteriores resta 25.
+- **CA-4.8.3 · Lo que no cuenta (S62, S63)**
+  DADO una incidencia anulada y una «Otra»,
+  CUANDO se calcula el score,
+  ENTONCES ninguna de las dos resta: al anular un daño, el score sube 25.
+- **CA-4.8.4 · Límites y alcance (S63)**
+  DADO un estudiante,
+  CUANDO se calcula su score,
+  ENTONCES cuenta toda su historia, no solo el semestre; una entrega tardía resta 10 aunque sean varios días; sin incidencias es 100, y nunca baja de 0.
+- **CA-4.8.5 · En el perfil**
+  DADO el perfil de Ana,
+  CUANDO el admin lo abre,
+  ENTONCES ve «Score 55 / 100» junto a su semestre (S22) y, debajo, de dónde sale: «1 entrega tardía (−10) · 1 no retiro (−10) · 1 daño (−25)».
+- **CA-4.8.6 · En Solicitudes**
+  DADO una solicitud de Ana en la bandeja,
+  CUANDO el admin la revisa,
+  ENTONCES ve el score junto al nombre y el semestre («3.º semestre · score 55»), con un enlace a su perfil.
+- **CA-4.8.7 · Privado (RN-40)**
+  DADO un estudiante con sesión,
+  CUANDO pide su score o el de otro por la API,
+  ENTONCES se le niega, y en ninguna pantalla suya aparece.
 
 ### HU-4.9 · Ver las reservas aprobadas que el estudiante canceló
 Como admin, quiero ver las reservas aprobadas que un estudiante canceló, para no preparar equipo que ya no se va a retirar.

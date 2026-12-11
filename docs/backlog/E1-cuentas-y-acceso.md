@@ -193,15 +193,16 @@ Como admin, quiero registrar la carrera de cada estudiante y, si es de Cine, su 
 Como admin, quiero ver todas las acciones de cada cuenta en mi celular sin desplazarme de lado, para bloquear o dar de baja rápido.
 
 - **Estado:** refinada. **Prioridad:** baja. La pidió el cliente en la demo del 2 dic (D6), pero solo pasa por debajo de unos 325 px de ancho.
-- **Alcance:** 5, 31. **Decisiones:** DD-13.
+- **Alcance:** 5, 31. **Decisiones:** DD-13, DD-26.
+- **Depende de:** HU-4.5 (la Spec 29 agrega «Generar reserva» a la tarjeta y ya pone «Dar de baja» en la línea siguiente).
 
 **Criterios de aceptación:**
 
 - **CA-1.7.1 · Acciones que no caben**
   DADO Cuentas en un celular de 320 px de ancho,
   CUANDO el admin ve la tarjeta de un estudiante activo,
-  ENTONCES «Dar de baja» va debajo de «Bloquear», y no hay desplazamiento horizontal (`scrollWidth` igual al ancho de la ventana).
+  ENTONCES «Generar reserva» va debajo de «Bloquear», los dos en todo el ancho, «Dar de baja» sigue debajo, y no hay desplazamiento horizontal (`scrollWidth` igual al ancho de la ventana). La tarjeta de un estudiante bloqueado tampoco se desplaza.
 - **CA-1.7.2 · Sin cambios donde sí caben**
   DADO Cuentas a 390 px de ancho,
   CUANDO el admin ve las tarjetas,
-  ENTONCES coinciden con las capturas de la Spec 06.
+  ENTONCES coinciden con los wireframes de las Specs 29 y 30: «Bloquear» y «Generar reserva» lado a lado, y «Dar de baja» debajo.
