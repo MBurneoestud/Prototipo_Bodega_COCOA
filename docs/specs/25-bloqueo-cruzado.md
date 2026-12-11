@@ -157,6 +157,11 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 | 25.9_8_antes | `0` | `0` (aprobada con kit sin piezas, como antes de la 014) |
 | 25.9_8_kits_sin_piezas | `0` | `0` (el bloque final de la migración se las asigna) |
 | 25.9_9_baja_pieza | `en_reserva\|disponible` | igual (una pieza de un kit aprobado no se da de baja, S49) |
+| 25.9_10_dos_kits | `ok=true\|1:70,1:91,2:73,2:92` | igual (con el KIT #2 primero al editar, cada kit conserva sus unidades) |
+| 25.9_11_fija | `ok=true\|1:73,2:70` | igual (la Sony #1, fija del KIT #2, no va al KIT #1) |
+| 25.9_11_fija_suelta | `falta_product_id=24` | igual (la fija pedida también suelta es una falta) |
+
+Esta tabla es la salida de la última corrida, del 11 dic: 18 claves, todas iguales a lo esperado. Se corrió después de aplicar con `apply_migration`, desde la terminal de Claude Code, la 014 con las correcciones de la tercera revisión adversarial. Esas correcciones son las piezas previas de cada kit, las unidades fijas y los casos 10 y 11. Las definiciones de `asignar_piezas_kit` y `conflictos_reserva` en la base tienen esos dos cambios. `npm test` da 836 pruebas sin fallos, con tests de ruta nuevos en `test/reservas.test.js` y `test/catalogo.test.js` (CA-25.1, 25.3, 25.5 y 25.6).
 
 En la segunda revisión adversarial salió un problema más: una unidad asignada a un kit se podía dar de baja, y en el panel salía «disponible» aunque estuviera retirada. Se corrigió en dos lugares:
 - la 014 redefine `dar_de_baja_unidad` para que también busque en `reserva_kit_piezas`;
