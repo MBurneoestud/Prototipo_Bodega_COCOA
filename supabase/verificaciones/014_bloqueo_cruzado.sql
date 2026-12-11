@@ -27,6 +27,9 @@
 --   25.9_8_antes             = 0
 --   25.9_8_kits_sin_piezas   = 0
 --   25.9_9_baja_pieza        = en_reserva|disponible
+--   25.9_10_dos_kits         = ok=true|1:70,1:91,2:73,2:92
+--   25.9_11_fija             = ok=true|1:73,2:70
+--   25.9_11_fija_suelta      = falta_product_id=24
 begin;
 
 insert into auth.users (id, email, aud, role) values
@@ -198,6 +201,57 @@ begin
     from public.reserva_items i join public.reservas r on r.id = i.reserva_id
    where r.estado in ('aprobada', 'retirada') and i.tipo = 'kit'
      and not exists (select 1 from public.reserva_kit_piezas k where k.reserva_item_id = i.id);
+end
+$$;
+
+-- Caso 10: una aprobada con el KIT Sony #1 y el #2 (13 ene) recibe 70,91 y
+-- 73,92. Al editarla con el #2 primero (su ítem queda con el id menor), cada
+-- kit conserva sus unidades: el #2 no se lleva la #1 de la Sony.
+-- Caso 11: con la Sony #1 (70) como unidad fija del componente del KIT #2, una
+-- aprobada con el #1 y el #2 (14 ene) le da al #1 otra Sony; y una pendiente
+-- con el KIT #2 y la misma #1 suelta (15 ene) marca la falta.
+do $$
+declare
+  v_est uuid := '00000000-0000-4000-8000-0000000002f5';
+  v_r   bigint;
+  v_res jsonb;
+begin
+  insert into public.reservas (estudiante_id, inicio, fin)
+  values (v_est, '2027-01-13 09:00-05', '2027-01-13 13:00-05') returning id into v_r;
+  insert into public.reserva_items (reserva_id, tipo, kit_id, cantidad)
+  values (v_r, 'kit', 1, 1), (v_r, 'kit', 2, 1);
+  perform public.cambiar_estado_reserva(v_r, 'aprobada', v_est);
+  v_res := public.modificar_reserva(v_r,
+    '[{"tipo":"kit","id":2,"cantidad":1},{"tipo":"kit","id":1,"cantidad":1},{"tipo":"kit","id":3,"cantidad":1}]'::jsonb,
+    v_est);
+  insert into resultado
+  select '25.9_10_dos_kits', concat_ws('|', 'ok=' || (v_res ->> 'ok'),
+           (select string_agg(i.kit_id || ':' || k.asset_id, ',' order by i.kit_id, k.asset_id)
+              from public.reserva_kit_piezas k join public.reserva_items i on i.id = k.reserva_item_id
+             where i.reserva_id = v_r and i.kit_id in (1, 2)));
+
+  update public.kit_items set asset_id = 70 where kit_id = 2 and product_id = 24;
+
+  insert into public.reservas (estudiante_id, inicio, fin)
+  values (v_est, '2027-01-14 09:00-05', '2027-01-14 13:00-05') returning id into v_r;
+  insert into public.reserva_items (reserva_id, tipo, kit_id, cantidad)
+  values (v_r, 'kit', 1, 1), (v_r, 'kit', 2, 1);
+  v_res := public.cambiar_estado_reserva(v_r, 'aprobada', v_est);
+  insert into resultado
+  select '25.9_11_fija', concat_ws('|', 'ok=' || (v_res ->> 'ok'),
+           (select string_agg(i.kit_id || ':' || k.asset_id, ',' order by i.kit_id, k.asset_id)
+              from public.reserva_kit_piezas k
+              join public.reserva_items i on i.id = k.reserva_item_id
+              join public.assets a on a.id = k.asset_id
+             where i.reserva_id = v_r and a.product_id = 24));
+
+  insert into public.reservas (estudiante_id, inicio, fin)
+  values (v_est, '2027-01-15 09:00-05', '2027-01-15 13:00-05') returning id into v_r;
+  insert into public.reserva_items (reserva_id, tipo, kit_id, asset_id, cantidad)
+  values (v_r, 'kit', 2, null, 1), (v_r, 'unidad', null, 70, 1);
+  insert into resultado
+  select '25.9_11_fija_suelta', 'falta_product_id=' || string_agg(c.falta_product_id::text, ',')
+    from public.conflictos_reserva(v_r) c where c.falta_product_id is not null;
 end
 $$;
 

@@ -190,6 +190,12 @@ as $$
                   not exists (select 1 from public.assets a
                                where a.id = c.fija and a.status = 'disponible')
                or exists (select 1 from ocupadas o where o.asset_id = c.fija)
+               -- la misma reserva la pide suelta o en un kit anterior
+               or exists (select 1 from items i2
+                           where i2.tipo = 'unidad' and i2.asset_id = c.fija)
+               or exists (select 1 from comp c2
+                           where c2.fija = c.fija
+                             and (c2.item_id, c2.ki_id) < (c.item_id, c.ki_id))
              when c.por_cantidad then
                   (select coalesce(sum(s.quantity), 0) from public.stock_items s
                     where s.product_id = c.product_id)
@@ -200,7 +206,9 @@ as $$
                   (select count(*) from public.assets a
                     where a.product_id = c.product_id
                       and a.status = 'disponible'
-                      and not exists (select 1 from ocupadas o where o.asset_id = a.id))
+                      and not exists (select 1 from ocupadas o where o.asset_id = a.id)
+                      -- las fijas de los kits de la reserva ya están tomadas
+                      and not exists (select 1 from comp c2 where c2.fija = a.id))
                 < (select p.n from pedido p where p.product_id = c.product_id)
            end
   )
@@ -253,11 +261,13 @@ $$;
 -- Borra y vuelve a crear las piezas de cada ítem `kit` de la reserva (DD-22):
 --   1. la unidad fija del componente (kit_items.asset_id), si tiene;
 --   2. si no, las unidades `disponible` del producto que no están ocupadas en
---      el rango, por número: primero las que la reserva ya tenía, después las
---      que no están en otra solicitud pendiente del rango;
+--      el rango, por número: primero las que ese mismo kit ya tenía, al final
+--      las que tenía otro kit de la reserva (así dos kits del mismo producto
+--      no se intercambian las unidades), y antes las que no están en otra
+--      solicitud pendiente del rango;
 --   3. por cantidad, una fila con el producto y la cantidad.
 -- Dos kits de la reserva no reciben la misma unidad, ni una que la reserva ya
--- pide suelta. La llaman cambiar_estado_reserva y modificar_reserva, con el
+-- pide suelta o que es la fija de alguno de sus kits. La llaman cambiar_estado_reserva y modificar_reserva, con el
 -- candado de las aprobaciones tomado.
 create or replace function public.asignar_piezas_kit(p_reserva_id bigint)
 returns void
@@ -268,7 +278,7 @@ as $$
 declare
   v_inicio     timestamptz;
   v_fin        timestamptz;
-  v_previas    bigint[];
+  v_previas    jsonb;
   v_ocupadas   bigint[];
   v_pendientes bigint[];
   v_usadas     bigint[];
@@ -283,7 +293,9 @@ begin
     return;
   end if;
 
-  select coalesce(array_agg(k.asset_id), '{}') into v_previas
+  -- Cada pieza previa con su ítem: [{"i": reserva_item_id, "a": asset_id}].
+  select coalesce(jsonb_agg(jsonb_build_object('i', k.reserva_item_id, 'a', k.asset_id)),
+                  '[]'::jsonb) into v_previas
     from public.reserva_kit_piezas k
     join public.reserva_items i on i.id = k.reserva_item_id
    where i.reserva_id = p_reserva_id and k.asset_id is not null;
@@ -305,9 +317,17 @@ begin
      and r.inicio < v_fin + interval '30 minutes'
      and r.fin + interval '30 minutes' > v_inicio;
 
-  select coalesce(array_agg(i.asset_id), '{}') into v_usadas
-    from public.reserva_items i
-   where i.reserva_id = p_reserva_id and i.tipo = 'unidad';
+  -- Las sueltas de la reserva y las fijas de todos sus kits.
+  select coalesce(array_agg(u.asset_id), '{}') into v_usadas
+    from (select i.asset_id
+            from public.reserva_items i
+           where i.reserva_id = p_reserva_id and i.tipo = 'unidad'
+          union all
+          select ki.asset_id
+            from public.reserva_items i
+            join public.kit_items ki on ki.kit_id = i.kit_id
+           where i.reserva_id = p_reserva_id and i.tipo = 'kit'
+             and ki.asset_id is not null) u;
 
   for v_item in
     select i.id, i.kit_id
@@ -325,7 +345,6 @@ begin
         insert into public.reserva_kit_piezas (reserva_item_id, asset_id)
         values (v_item.id, v_comp.asset_id)
         on conflict do nothing;
-        v_usadas := v_usadas || v_comp.asset_id;
       elsif exists (select 1 from public.stock_items s
                      where s.product_id = v_comp.product_id) then
         insert into public.reserva_kit_piezas (reserva_item_id, product_id, cantidad)
@@ -338,7 +357,8 @@ begin
              and a.status = 'disponible'
              and a.id <> all (v_ocupadas)
              and a.id <> all (v_usadas)
-           order by (a.id = any (v_previas)) desc,
+           order by v_previas @> jsonb_build_array(jsonb_build_object('i', v_item.id, 'a', a.id)) desc,
+                    v_previas @> jsonb_build_array(jsonb_build_object('a', a.id)) asc,
                     (a.id = any (v_pendientes)) asc,
                     a.unit_number nulls last,
                     a.id

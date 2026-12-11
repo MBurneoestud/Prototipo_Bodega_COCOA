@@ -368,6 +368,59 @@ describe("POST /api/reservas · disponibilidad (CA-09.2, CA-09.6)", () => {
   });
 });
 
+describe("POST /api/reservas · kit sin piezas (Spec 25, CA-25.1)", () => {
+  // El kit 4 lleva una Oculus; la #1 es pieza de otro kit aprobado y la #2 está
+  // suelta en otra aprobada (la #3, en mantenimiento).
+  const ocupada = (asset_id, kit_id = null) => ({
+    tipo: "unidad",
+    asset_id,
+    product_id: null,
+    kit_id,
+    space_id: null,
+    cantidad: 1,
+    reserva_id: 90,
+    reserva_inicio: "2026-12-03T15:00:00+00:00",
+    reserva_fin: "2026-12-03T18:00:00+00:00",
+    estudiante_nombre: "Ana",
+  });
+  const conPiezas = (doble) => {
+    doble.tablas.v_kits[0].items = [
+      { product_id: 18, product: "Oculus quest", quantity: 1 },
+    ];
+    return doble;
+  };
+
+  test("sin una Oculus libre: 409 con el componente que falta", async () => {
+    const doble = conPiezas(
+      crearSupabaseFalso({ ocupacion: [ocupada(181, 7), ocupada(182)] }),
+    );
+    const base = await levantar(doble);
+    const r = await enviar(
+      base,
+      solicitud({ items: [{ tipo: "kit", id: 4 }] }),
+    );
+    assert.equal(r.status, 409);
+    assert.equal(
+      r.cuerpo.error,
+      "Al KIT Sony PXW-Z90V #1 le falta un Oculus quest libre en tus fechas. Elige otro kit o cambia las fechas.",
+    );
+    assert.deepEqual(Object.keys(r.cuerpo.detalles), ["kit-4"]);
+    assert.equal(llamadasA(doble, "crear_reserva").length, 0);
+  });
+
+  test("con una Oculus libre: 201", async () => {
+    const doble = conPiezas(
+      crearSupabaseFalso({ ocupacion: [ocupada(181, 7)] }),
+    );
+    const base = await levantar(doble);
+    const r = await enviar(
+      base,
+      solicitud({ items: [{ tipo: "kit", id: 4 }] }),
+    );
+    assert.equal(r.status, 201);
+  });
+});
+
 describe("POST /api/reservas · envío doble (CA-09.3)", () => {
   test("dos POST con la misma clave: 201 y luego 200 con el mismo id", async () => {
     const doble = crearSupabaseFalso();
@@ -524,6 +577,58 @@ describe("POST /api/reservas · estaciones (Spec 23, CA-23.5)", () => {
         cantidad: 1,
       },
     ]);
+  });
+
+  // Spec 25 (CA-25.5, CA-25.6): la ruta cruza la estación con su espacio.
+  const ocupaDe = (fila) => ({
+    asset_id: null,
+    product_id: null,
+    kit_id: null,
+    space_id: null,
+    cantidad: 1,
+    reserva_id: 90,
+    reserva_inicio: "2026-12-03T15:00:00+00:00",
+    reserva_fin: "2026-12-03T18:00:00+00:00",
+    estudiante_nombre: "Ana",
+    ...fila,
+  });
+
+  test("la estación con el laboratorio aprobado completo: 409 (CA-25.5)", async () => {
+    const doble = conLaboratorio(
+      crearSupabaseFalso({
+        ocupacion: [ocupaDe({ tipo: "espacio", space_id: 4 })],
+      }),
+    );
+    const base = await levantar(doble);
+    const r = await enviar(
+      base,
+      solicitud({ items: [{ tipo: "unidad", id: 902 }] }),
+    );
+    assert.equal(r.status, 409);
+    assert.equal(
+      r.cuerpo.error,
+      "Laboratorio MS-204 · estación 2 ya no está libre de 10:00 a 13:00: el laboratorio está reservado completo. Elige otra estación o cambia las fechas.",
+    );
+    assert.equal(llamadasA(doble, "crear_reserva").length, 0);
+  });
+
+  test("el laboratorio completo con una estación aprobada: 409 (CA-25.6)", async () => {
+    const doble = conLaboratorio(
+      crearSupabaseFalso({
+        ocupacion: [ocupaDe({ tipo: "unidad", asset_id: 902 })],
+      }),
+    );
+    const base = await levantar(doble);
+    const r = await enviar(
+      base,
+      solicitud({ items: [{ tipo: "espacio", id: 4 }] }),
+    );
+    assert.equal(r.status, 409);
+    assert.equal(
+      r.cuerpo.error,
+      "Laboratorio MS-204 completo ya no está libre de 10:00 a 13:00: una de sus estaciones está reservada. Elige una estación libre o cambia las fechas.",
+    );
+    assert.equal(llamadasA(doble, "crear_reserva").length, 0);
   });
 
   test("una estación de un espacio solo para profesores: 400", async () => {

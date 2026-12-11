@@ -204,11 +204,11 @@ La versión en inglés no se puede capturar: el idioma de la app sigue fijo en e
 - **El 409 de «Editar la reserva» con un kit sin piezas:** cuando lo decide `modificar_reserva`, dice «en esas fechas», con el texto de la bandeja. La solicitud del estudiante dice «en tus fechas».
 - **Hallazgos de la revisión adversarial (severidad media y baja), sin corregir:**
   - **«Faltan piezas» sin motivo para el admin.** Ni `AgregarItem.jsx` (`TarjetaEntera`) ni `notaDe` en `client/src/reserva/edicion.js` reconocen ese estado: el kit sale deshabilitado sin píldora ni motivo. Hay que usar `catalogo.faltanPiezas` y `catalogo.boton.faltanPiezas` y sumar un test del cliente.
-  - **Dos kits del mismo producto en una reserva.** Al editarla, `asignar_piezas_kit` junta las piezas previas en un solo arreglo, y los kits pueden intercambiarse las unidades. Hay que guardar las previas con su `kit_id` y preferir las del mismo kit.
-  - **Unidades fijas (`kit_items.asset_id`).** No entran en `v_usadas` antes del bucle ni en `pedido`. Una fija pedida suelta, o repetida en otro kit, no se detecta como falta. El catálogo demo no tiene unidades fijas.
   - **`modificarItems` llama a `revisarItems` con `ocupacion: []`.** Un kit nuevo cuyo componente está todo en mantenimiento le devuelve al admin el texto del estudiante («en tus fechas… cambia las fechas»). Hay que dejar que decida `modificar_reserva` o usar el texto del admin, y agregar un test.
   - **`leerNombres` usa `v_unidades_estudiante` para saber si un espacio tiene estaciones.** Un espacio cuyas estaciones están todas dañadas o extraviadas sale sin «(completo)». Debería leer `assets` sin las de baja (DT-65).
-  - **Faltan tests de API.** No hay tests de los tres 409 nuevos de `POST /api/reservas` ni de `GET /api/catalogo` con piezas o estaciones ocupadas: hoy solo se prueban en el dominio.
   - **(Baja) Estación aprobada que pasa a mantenimiento.** El catálogo muestra el espacio completo «disponible», pero `revisarItems` y `conflictos_reserva` responden con un choque.
   - **(Baja) Espacio con estaciones recién agregado en «Editar la reserva».** Sale sin «(completo)» hasta guardar (`itemEntero`).
+  - **CA-25.12, recorrido incompleto.** En la app real no se probó el Laboratorio MS-204 completo con una estación, ni la solicitud con la unidad asignada sin «Aprobar». Se usó una sola cuenta de estudiante.
+  - **`«(completo)»` como sufijo de texto.** El cliente lo traduce comparando el sufijo de la cadena de la API. Sería más firme que la API mande un campo estructurado (DT-65).
+  - **(Baja) `client/src/App.css`.** Tiene cambios de formato ajenos a la spec (una línea en blanco y el salto final).
   - **CA-25.11, sin comprobar en inglés.** No hay captura ni revisión de la versión en inglés, solo el test de paridad de claves. `etiquetaItem` traduce «(completo)» comparando el sufijo de la cadena de la API (DT-65).
