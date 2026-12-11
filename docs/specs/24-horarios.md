@@ -160,4 +160,10 @@ La reserva queda en la base como «Cancelada» (id 46): la app no borra reservas
 - Feriados que se repiten cada año (DT-61).
 - El aviso «solo esp.» del catálogo deduce el día con una heurística de fin de semana (DT-62).
 - A 320 px, los días del selector miden 37 px de ancho (44 px de alto): están por debajo de los 44 px de DESIGN.md en ancho. Siete en una fila no caben de otra forma.
-- La pantalla en inglés se revisará cuando exista el selector de idioma.
+- La pantalla en inglés se revisará cuando exista el selector de idioma.- Revisión adversarial (intento 1), hallazgos medios y bajos sin corregir:
+  - El aviso «solo esp.» del catálogo deduce el día por fin de semana. `soloEspacios` también se activa en un día laborable fuera de las horas del general (un tramo de 00:00 – 06:00, S21), y entonces el aviso dice algo falso. La API debería mandar el día y el motivo (amplía DT-62).
+  - Un día que el general no incluye y que no es fin de semana (si el admin desmarca el lunes) da «La bodega no atiende los fines de semana.». Hace falta un mensaje propio para los demás días cerrados, registrado en la spec y en DESIGN.md.
+  - Un sábado, un producto con horario especial que no abre ese día sale como `fueraDeHorario` en su pestaña. Por eso `soloEspacios` queda falso y el catálogo muestra todas las pestañas sin el aviso. `soloEspacios` debería contar solo lo que se puede agregar, con su test.
+  - El aviso de «Tus fechas» («de 09:00 a 13:00») toma la primera y la última franja: con tramos de 09:00 – 11:00 y de 15:00 – 17:00 dice «de 09:00 a 17:00». Debería listar los intervalos reales.
+  - `POST /api/admin/feriados` acepta fechas pasadas, que después no aparecen en el panel y no se pueden quitar. Debería rechazarlas como el fin de semestre.
+  - En el formulario por tramos, «Quitar tramo» no limpia los errores de un 400, que pueden quedar bajo otro tramo.

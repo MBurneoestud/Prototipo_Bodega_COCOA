@@ -477,6 +477,7 @@ describe("CA-24.5 · horario especial con errores", () => {
       "El vie ya está en el tramo 1.",
     );
     assert.equal(r.cuerpo.detalles["tramo2.desde"], MSG.hora);
+    assert.equal(r.cuerpo.detalles["tramo2.hasta"], MSG.orden);
     assert.deepEqual(sb.tablas.horarios_especiales, []);
     assert.equal(sb.llamadas.rpc.length, 0);
   });

@@ -80,7 +80,15 @@ describe("validarHorarioEspecial", () => {
     assert.deepEqual(r.detalles, {
       "tramo2.dias": "El vie ya está en el tramo 1.",
       "tramo2.desde": HORA,
+      "tramo2.hasta": "Pon un fin después del inicio.",
     });
+  });
+
+  test("una hora sin formato no se compara: solo su mensaje de formato", () => {
+    assert.deepEqual(
+      validarTramo({ dias: [1], desde: "9h", hasta: "09:00" }).detalles,
+      { desde: HORA },
+    );
   });
 
   test("CA-24.5: con hasta antes de desde válido, también nombra tramo2.hasta", () => {

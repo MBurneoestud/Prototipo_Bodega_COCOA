@@ -132,6 +132,7 @@ function fechaLarga(aaaammdd) {
 // ---------------------------------------------------------------- tramos (Spec 24)
 
 const HORA = /^([01][0-9]|2[0-3]):(00|30)$/;
+const FORMATO_HORA = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
 const MAX_TRAMOS = 7;
 const DIAS_CORTOS = {
   es: ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"],
@@ -164,7 +165,10 @@ function validarTramo(tramo) {
   const hastaOk = typeof hasta === "string" && HORA.test(hasta);
   if (!desdeOk) detalles.desde = MENSAJES_TRAMO.hora;
   if (!hastaOk) detalles.hasta = MENSAJES_TRAMO.hora;
-  else if (desdeOk && hasta <= desde) detalles.hasta = MENSAJES_TRAMO.orden;
+  // CA-24.5: «09:15 – 09:00» marca también el fin, aunque el inicio no sea una franja.
+  else if (FORMATO_HORA.test(desde ?? "") && hasta <= desde) {
+    detalles.hasta = MENSAJES_TRAMO.orden;
+  }
 
   if (Object.keys(detalles).length > 0) return { detalles };
   return {
