@@ -647,4 +647,83 @@ export default {
   "estacion.guardada": "You saved the changes to station {n}.",
   "estacion.baja": "You retired station {n} of {espacio}.",
   "estacion.bajaTitulo": "Retire station {n}",
+
+  // Schedule, holidays and special schedules (Spec 24; DD-21)
+  "barraPanel.horario": "Schedule",
+  "horario.y": " and ",
+  "horario.diasRango": "{a}–{b}",
+  "horario.titulo": "Schedule",
+  "horario.subtitulo":
+    "When items are picked up and returned at the warehouse.",
+  "horario.cargando": "Loading the schedule…",
+  "horario.general": "General schedule",
+  "horario.dias": "Days",
+  "horario.inicio": "Start",
+  "horario.fin": "End",
+  "horario.ayudaGeneral":
+    "30-minute slots, 24-hour clock. The end is the last slot to pick up or return.",
+  "horario.guardarGeneral": "Save general schedule",
+  "horario.guardando": "Saving…",
+  "horario.generalGuardado": "You saved the general schedule.",
+  "horario.errorGeneral":
+    "The general schedule wasn't saved. Check the marked times.",
+  "horario.semestre": "End of semester",
+  "horario.semestreAyuda": "No reservation can end after this date.",
+  "horario.fecha": "Date",
+  "horario.guardarSemestre": "Save end of semester",
+  "horario.semestreGuardado":
+    "You saved the end of semester: {fecha}. No reservation can end after it.",
+  "horario.feriados": "Holidays ({n})",
+  "horario.feriadosAyuda": "Nothing is picked up or returned that day.",
+  "horario.sinFeriados": "No upcoming holidays.",
+  "horario.columnaFecha": "Date",
+  "horario.columnaNombre": "Name",
+  "horario.columnaAcciones": "Actions",
+  "horario.quitar": "Remove",
+  "horario.quitarFeriado": "Remove the holiday on {fecha}",
+  "horario.agregarFeriado": "Add holiday",
+  "horario.nombre": "Name",
+  "horario.agregando": "Adding…",
+  "horario.feriadoAgregado":
+    "You added the holiday on {fecha}. That day can't be chosen to pick up or return.",
+  "horario.feriadoQuitado": "You removed the holiday on {fecha}.",
+  "horarioEsp.titulo": "Special schedule",
+  "horarioEsp.usaGeneral": "Uses the general schedule: {horario}.",
+  "horarioEsp.agregar": "Add special schedule",
+  "horarioEsp.ayuda.espacios":
+    "Replaces the general schedule for this space only. It's closed on the other days.",
+  "horarioEsp.ayuda.productos":
+    "Replaces the general schedule for this product only. It's closed on the other days.",
+  "horarioEsp.loVe": "Students see it when they choose their dates.",
+  "horarioEsp.editar": "Edit special schedule",
+  "horarioEsp.volverGeneral": "Go back to the general schedule",
+  "horarioEsp.vuelto": "{nombre} uses the general schedule again.",
+  "formHorario.titulo": "Schedule for {nombre}",
+  "formHorario.volver": "← {nombre}",
+  "formHorario.ayuda.espacios":
+    "Replaces the general schedule for this space only. It's closed on the days you don't check.",
+  "formHorario.ayuda.productos":
+    "Replaces the general schedule for this product only. It's closed on the days you don't check.",
+  "formHorario.tramo": "Time block {n}",
+  "formHorario.quitarTramo": "Remove block",
+  "formHorario.ayudaTramos":
+    "Each day goes in a single block. Times go from 00:00 to 23:30, every 30 min.",
+  "formHorario.agregarTramo": "Add block",
+  "formHorario.guardar": "Save special schedule",
+  "formHorario.guardando": "Saving…",
+  "formHorario.cancelar": "Cancel",
+  "formHorario.error": "The schedule wasn't saved. Check block {n}.",
+  "formHorario.errorGeneral": "The schedule wasn't saved.",
+  "formHorario.guardado": "You saved the special schedule for {nombre}.",
+  "fechas.soloEsp": "spaces only",
+  "fechas.soloEspAyuda":
+    "“spaces only”: only some spaces open that day; no equipment is picked up.",
+  "fechas.soloEspAviso":
+    "On {dia} only spaces are available, from {desde} to {hasta}.",
+  "catalogo.soloEspacios":
+    "On {dia} only spaces are available. To take equipment, choose a day from Monday to Friday.",
+  "catalogo.horario": "Hours: {horario}",
+  "catalogo.fueraDeHorario": "outside hours",
+  "catalogo.fueraAyuda": "Your dates fall outside these hours.",
+  "catalogo.boton.fuera": "Outside its hours",
 };

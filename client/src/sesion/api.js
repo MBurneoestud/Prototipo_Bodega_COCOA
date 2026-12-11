@@ -205,6 +205,35 @@ export const guardarEspacio = (token, id, datos) =>
     method: "PATCH",
     cuerpo: datos,
   });
+// Horario del panel (Spec 24).
+export const pedirHorarioAdmin = (token) => pedir("/api/admin/horario", token);
+export const guardarHorarioGeneral = (token, horario) =>
+  pedir("/api/admin/horario/general", token, {
+    method: "PUT",
+    cuerpo: horario,
+  });
+export const guardarFinSemestre = (token, finSemestre) =>
+  pedir("/api/admin/horario/semestre", token, {
+    method: "PUT",
+    cuerpo: { finSemestre },
+  });
+export const agregarFeriado = (token, feriado) =>
+  pedir("/api/admin/feriados", token, { method: "POST", cuerpo: feriado });
+export const quitarFeriado = (token, fecha) =>
+  pedir(`/api/admin/feriados/${idRuta(fecha)}`, token, { method: "DELETE" });
+// `tipo`: "productos" o "espacios".
+export const pedirHorarioEspecial = (token, tipo, id) =>
+  pedir(`/api/admin/${tipo}/${idRuta(id)}/horario`, token);
+export const guardarHorarioEspecial = (token, tipo, id, tramos) =>
+  pedir(`/api/admin/${tipo}/${idRuta(id)}/horario`, token, {
+    method: "PUT",
+    cuerpo: { tramos },
+  });
+export const quitarHorarioEspecial = (token, tipo, id) =>
+  pedir(`/api/admin/${tipo}/${idRuta(id)}/horario`, token, {
+    method: "DELETE",
+  });
+
 export const agregarEstacion = (token, id, serie) =>
   pedir(`/api/admin/espacios/${idRuta(id)}/estaciones`, token, {
     method: "POST",

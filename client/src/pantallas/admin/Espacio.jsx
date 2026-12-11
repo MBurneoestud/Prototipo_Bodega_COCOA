@@ -12,6 +12,7 @@ import {
   MensajeExito,
 } from "../Comunes.jsx";
 import { rutaCatalogo } from "./CatalogoAdmin.jsx";
+import { SeccionHorarioEspecial } from "./HorarioEspecial.jsx";
 
 // Datos de un espacio del panel (GET /api/admin/espacios/:id).
 // Devuelve [espacio, setEspacio, error]: espacio undefined mientras carga;
@@ -120,51 +121,64 @@ export function Espacio({ id, aviso = null, alLeerAviso }) {
         {espacio && (
           <div className="producto-admin">
             <DatosEspacio espacio={espacio} />
-            <section
-              className="producto-admin__unidades"
-              aria-labelledby="titulo-estaciones"
-            >
-              <h2 className="titulo-seccion" id="titulo-estaciones">
-                {textoCon("espacio.tituloEstaciones", {
-                  n: espacio.estaciones.length,
-                })}
-              </h2>
-              <p className="campo__ayuda">{texto("espacio.estacionesAyuda")}</p>
-              {espacio.estaciones.length === 0 ? (
-                <p className="lista-vacia">{texto("espacio.vacio")}</p>
-              ) : (
-                <ListaEstaciones
-                  estaciones={espacio.estaciones}
-                  nueva={nueva}
-                />
-              )}
-              <form className="agregar-unidad" onSubmit={agregar} noValidate>
-                <h2 className="titulo-seccion">{texto("espacio.agregar")}</h2>
-                <div className="agregar-unidad__fila">
-                  <Campo
-                    id="serie-nueva"
-                    etiqueta={texto("producto.serieCampo")}
-                    error={errorSerie}
-                    type="text"
-                    autoComplete="off"
-                    value={serie}
-                    onChange={(e) => setSerie(e.target.value)}
-                    disabled={agregando}
+            <div className="producto-admin__columna">
+              <SeccionHorarioEspecial
+                tipo="espacios"
+                item={espacio}
+                alCambiar={(tramos, aviso) => {
+                  setEspacio((e) => ({ ...e, tramos }));
+                  setExito(aviso.exito ?? null);
+                  setError(aviso.error ?? null);
+                }}
+              />
+              <section
+                className="producto-admin__unidades"
+                aria-labelledby="titulo-estaciones"
+              >
+                <h2 className="titulo-seccion" id="titulo-estaciones">
+                  {textoCon("espacio.tituloEstaciones", {
+                    n: espacio.estaciones.length,
+                  })}
+                </h2>
+                <p className="campo__ayuda">
+                  {texto("espacio.estacionesAyuda")}
+                </p>
+                {espacio.estaciones.length === 0 ? (
+                  <p className="lista-vacia">{texto("espacio.vacio")}</p>
+                ) : (
+                  <ListaEstaciones
+                    estaciones={espacio.estaciones}
+                    nueva={nueva}
                   />
-                  <button
-                    className="boton boton--secundario agregar-unidad__boton"
-                    type="submit"
-                    disabled={agregando}
-                  >
-                    {agregando
-                      ? texto("espacio.agregando")
-                      : textoCon("espacio.agregarBoton", {
-                          n: espacio.siguienteNumero,
-                        })}
-                  </button>
-                </div>
-              </form>
-            </section>
+                )}
+                <form className="agregar-unidad" onSubmit={agregar} noValidate>
+                  <h2 className="titulo-seccion">{texto("espacio.agregar")}</h2>
+                  <div className="agregar-unidad__fila">
+                    <Campo
+                      id="serie-nueva"
+                      etiqueta={texto("producto.serieCampo")}
+                      error={errorSerie}
+                      type="text"
+                      autoComplete="off"
+                      value={serie}
+                      onChange={(e) => setSerie(e.target.value)}
+                      disabled={agregando}
+                    />
+                    <button
+                      className="boton boton--secundario agregar-unidad__boton"
+                      type="submit"
+                      disabled={agregando}
+                    >
+                      {agregando
+                        ? texto("espacio.agregando")
+                        : textoCon("espacio.agregarBoton", {
+                            n: espacio.siguienteNumero,
+                          })}
+                    </button>
+                  </div>
+                </form>
+              </section>
+            </div>
           </div>
         )}
       </main>

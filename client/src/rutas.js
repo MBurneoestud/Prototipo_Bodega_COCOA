@@ -18,7 +18,8 @@ const EDITAR_RESERVA = /^\/admin\/solicitudes\/([1-9]\d*)\/(editar|agregar)$/;
 
 // Catálogo del panel (Spec 21): /admin/catalogo/nuevo, /admin/catalogo/<id>,
 // /admin/catalogo/<id>/editar, /admin/unidades/<id> y /admin/unidades/<id>/baja.
-const PRODUCTO = /^\/admin\/catalogo\/([1-9]\d*)(\/editar)?$/;
+// Con /horario, el formulario de horario especial (Spec 24).
+const PRODUCTO = /^\/admin\/catalogo\/([1-9]\d*)(\/editar|\/horario)?$/;
 const UNIDAD = /^\/admin\/unidades\/([1-9]\d*)(\/baja)?$/;
 
 // Kits del panel (Spec 22): /admin/kits/nuevo, /admin/kits/<id> y
@@ -27,7 +28,11 @@ const KIT = /^\/admin\/kits\/([1-9]\d*)(\/editar)?$/;
 
 // Espacios del panel (Spec 23): /admin/espacios/nuevo, /admin/espacios/<id> y
 // /admin/espacios/<id>/editar. La lista es la pestaña Espacios de /admin/catalogo.
-const ESPACIO = /^\/admin\/espacios\/([1-9]\d*)(\/editar)?$/;
+const ESPACIO = /^\/admin\/espacios\/([1-9]\d*)(\/editar|\/horario)?$/;
+
+// Pantalla de cada ruta de producto o espacio según su sufijo.
+const pantallaDe = (sufijo, ver, editar, horario) =>
+  sufijo === "/editar" ? editar : sufijo === "/horario" ? horario : ver;
 
 export function resolverRuta(ruta, sesion) {
   // El enlace de la invitación (Spec 04) abre esta pantalla con o sin sesión:
@@ -45,12 +50,18 @@ export function resolverRuta(ruta, sesion) {
   if (sesion.rol === "admin") {
     if (ruta === SOLICITUDES) return { pantalla: "solicitudes" };
     if (ruta === "/admin/cuentas") return { pantalla: "cuentas" };
+    if (ruta === "/admin/horario") return { pantalla: "horario" };
     if (ruta === "/admin/catalogo") return { pantalla: "catalogoAdmin" };
     if (ruta === "/admin/catalogo/nuevo") return { pantalla: "nuevoProducto" };
     const producto = PRODUCTO.exec(ruta);
     if (producto) {
       return {
-        pantalla: producto[2] ? "editarProducto" : "producto",
+        pantalla: pantallaDe(
+          producto[2],
+          "producto",
+          "editarProducto",
+          "horarioProducto",
+        ),
         id: producto[1],
       };
     }
@@ -61,7 +72,12 @@ export function resolverRuta(ruta, sesion) {
     const espacio = ESPACIO.exec(ruta);
     if (espacio) {
       return {
-        pantalla: espacio[2] ? "editarEspacio" : "espacio",
+        pantalla: pantallaDe(
+          espacio[2],
+          "espacio",
+          "editarEspacio",
+          "horarioEspacio",
+        ),
         id: espacio[1],
       };
     }

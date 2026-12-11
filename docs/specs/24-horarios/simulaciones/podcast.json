@@ -1,0 +1,35 @@
+[
+  {
+    "url": "**/api/admin/espacios/2",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "id": 2,
+      "nombre": "Estudio Podcast",
+      "nombreEn": null,
+      "descripcion": null,
+      "descripcionEn": null,
+      "foto": null,
+      "soloProfesoresAdmin": false,
+      "estaciones": [],
+      "bajas": [],
+      "siguienteNumero": 1,
+      "tramos": [
+        { "dias": [1, 2, 3, 4, 5], "desde": "08:30", "hasta": "17:00" },
+        { "dias": [6], "desde": "09:00", "hasta": "13:00" }
+      ]
+    }
+  },
+  {
+    "url": "**/api/admin/espacios/2/horario",
+    "metodo": "PUT",
+    "status": 400,
+    "cuerpo": {
+      "error": "El horario no se guardó. Revisa el tramo 2.",
+      "detalles": {
+        "tramo2.desde": "Usa una hora en punto o y media: 08:30.",
+        "tramo2.hasta": "Pon un fin después del inicio."
+      }
+    }
+  }
+]

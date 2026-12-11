@@ -6,6 +6,8 @@
 // `ocupacion` ya trae solo reservas aprobadas o retiradas que chocan con el
 // rango, con los 30 min de separación (Spec 07): una pendiente nunca llega.
 
+const { HORARIO_GENERAL, abreEn } = require("./horario");
+
 const PESTANAS = ["camaras", "audio", "luces", "otros", "kits", "espacios"];
 const GRUPOS = new Set(["camaras", "audio", "luces", "otros"]);
 const UNIDAD_VISIBLE = new Set(["disponible", "mantenimiento"]); // RN-28
@@ -75,12 +77,57 @@ function contenidoDe(items) {
   return [...lineas.values()];
 }
 
+// Tramos de horario especial por producto y por espacio (Spec 24).
+function tramosPorItem(especiales) {
+  const productos = new Map();
+  const espacios = new Map();
+  for (const t of especiales ?? []) {
+    const [mapa, id] =
+      t.product_id != null ? [productos, t.product_id] : [espacios, t.space_id];
+    const lista = mapa.get(id) ?? [];
+    lista.push({ dias: t.dias, desde: t.desde, hasta: t.hasta });
+    mapa.set(id, lista);
+  }
+  return { productos, espacios };
+}
+
 /**
- * @param {{ productos: object[], unidades: object[], kits: object[], espacios: object[], ocupacion: object[] }} datos
- * @returns {{ camaras: object[], audio: object[], luces: object[], otros: object[], kits: object[], espacios: object[] }}
+ * Horario de un ítem en el rango (Spec 24; DD-21). Sin `rango`, no filtra.
+ * @returns {null | { horario?: object[], fueraDeHorario?: true }} null: el ítem no aparece.
  */
-function armarCatalogo({ productos, unidades, kits, espacios, ocupacion }) {
+function horarioDeItem(tramos, { horario, feriados, rango }) {
+  if (!rango) return {};
+  const abre = (t) =>
+    abreEn(t, rango.inicio, feriados) && abreEn(t, rango.fin, feriados);
+  if (tramos?.length) {
+    return abre(tramos)
+      ? { horario: tramos }
+      : { horario: tramos, fueraDeHorario: true };
+  }
+  return abre([horario]) ? {} : null;
+}
+
+/**
+ * @param {{ productos: object[], unidades: object[], kits: object[], espacios: object[], ocupacion: object[],
+ *           horario?: object, especiales?: object[], feriados?: string[], rango?: { inicio: string, fin: string } }} datos
+ *   `especiales`: filas de horarios_especiales (product_id o space_id, dias, desde, hasta).
+ * @returns {{ camaras: object[], audio: object[], luces: object[], otros: object[], kits: object[], espacios: object[] }}
+ *   Si el horario general no abre el rango, solo van las pestañas con algo.
+ */
+function armarCatalogo({
+  productos,
+  unidades,
+  kits,
+  espacios,
+  ocupacion,
+  horario = HORARIO_GENERAL,
+  especiales,
+  feriados = [],
+  rango,
+}) {
   const pestanas = Object.fromEntries(PESTANAS.map((p) => [p, []]));
+  const tramos = tramosPorItem(especiales);
+  const contexto = { horario, feriados, rango };
   const ocupado = resumirOcupacion(ocupacion);
   // Una unidad con space_id es una estación (RN-33): va en su espacio, y el
   // producto de las estaciones queda sin unidades (CA-2.1.4).
@@ -101,11 +148,14 @@ function armarCatalogo({ productos, unidades, kits, espacios, ocupacion }) {
 
   for (const p of productos ?? []) {
     const grupo = GRUPOS.has(p.grupo) ? p.grupo : "otros";
+    const deHorario = horarioDeItem(tramos.productos.get(p.id), contexto);
+    if (!deHorario) continue;
     const comun = {
       id: p.id,
       nombre: p.name,
       descripcion: p.description ?? null,
       fotos: fotosDe(p),
+      ...deHorario,
     };
     if (p.tipo === "cantidad") {
       const total = Number(p.cantidad_total ?? 0);
@@ -126,7 +176,9 @@ function armarCatalogo({ productos, unidades, kits, espacios, ocupacion }) {
     }
   }
 
-  for (const k of kits ?? []) {
+  // Los kits usan el horario general (fuera de alcance de la Spec 24).
+  const kitsAbren = horarioDeItem(null, contexto) !== null;
+  for (const k of kitsAbren ? (kits ?? []) : []) {
     pestanas.kits.push({
       id: k.id,
       nombre: k.name,
@@ -140,6 +192,8 @@ function armarCatalogo({ productos, unidades, kits, espacios, ocupacion }) {
 
   for (const e of espacios ?? []) {
     if (e.solo_profesores_admin || !ESPACIO_VISIBLE.has(e.status)) continue;
+    const deHorario = horarioDeItem(tramos.espacios.get(e.id), contexto);
+    if (!deHorario) continue;
     pestanas.espacios.push({
       id: e.id,
       nombre: e.name,
@@ -153,11 +207,22 @@ function armarCatalogo({ productos, unidades, kits, espacios, ocupacion }) {
           : ocupado.espacios.has(e.id)
             ? "en uso"
             : "disponible",
+      ...deHorario,
     });
   }
 
   for (const lista of Object.values(pestanas)) lista.sort(porNombre);
+  // Un día que el general cierra (p. ej. un sábado de solo espacios): solo
+  // van las pestañas con algo (DD-21).
+  if (!kitsAbren) {
+    for (const p of PESTANAS) if (pestanas[p].length === 0) delete pestanas[p];
+  }
   return pestanas;
 }
 
-module.exports = { armarCatalogo, contenidoDe, PESTANAS };
+// La respuesta de GET /api/catalogo lleva soloEspacios cuando lo único que
+// aparece son espacios porque el general no abre (DD-21).
+const soloEspacios = (pestanas) =>
+  Object.keys(pestanas).length === 1 && "espacios" in pestanas;
+
+module.exports = { armarCatalogo, contenidoDe, soloEspacios, PESTANAS };

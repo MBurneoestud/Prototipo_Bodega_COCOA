@@ -85,14 +85,22 @@ export function Fechas() {
   const dias = useMemo(
     () =>
       calendario
-        ? proximosDias(new Date(), calendario.feriados, calendario.horario)
+        ? proximosDias(
+            new Date(),
+            calendario.feriados,
+            calendario.horario,
+            14,
+            calendario.especiales,
+          )
         : [],
     [calendario],
   );
-  const horas = useMemo(
-    () => (calendario ? franjas(calendario.horario) : []),
-    [calendario],
-  );
+  // Las franjas dependen del día: el general más los tramos especiales (Spec 24).
+  const horasDe = (fecha) =>
+    franjas(calendario.horario, calendario.especiales, fecha);
+  const haySoloEspacios = dias.some((d) => d.soloEspacios);
+  const soloEspacios = (fecha) =>
+    dias.find((d) => d.fecha === fecha)?.soloEspacios ?? false;
 
   const listo = completo(seleccion.inicio) && completo(seleccion.fin);
   const rango = listo
@@ -217,14 +225,34 @@ export function Fechas() {
                             onClick={() => elegir(id, { fecha: d.fecha })}
                           >
                             <span>{d.etiqueta}</span>
-                            {d.cerrado && (
+                            {(d.cerrado || d.soloEspacios) && (
                               <span className="franja__nota">
-                                {texto("fechas.cerrado")}
+                                {texto(
+                                  d.cerrado
+                                    ? "fechas.cerrado"
+                                    : "fechas.soloEsp",
+                                )}
                               </span>
                             )}
                           </button>
                         ))}
                       </div>
+
+                      {valor?.fecha && soloEspacios(valor.fecha) ? (
+                        <p className="aviso-gris">
+                          {textoCon("fechas.soloEspAviso", {
+                            dia: etiquetaDia(valor.fecha),
+                            desde: horasDe(valor.fecha)[0],
+                            hasta: horasDe(valor.fecha).at(-1),
+                          })}
+                        </p>
+                      ) : (
+                        haySoloEspacios && (
+                          <p className="campo__ayuda">
+                            {texto("fechas.soloEspAyuda")}
+                          </p>
+                        )
+                      )}
 
                       {valor?.fecha && (
                         <>
@@ -236,7 +264,7 @@ export function Fechas() {
                             role="group"
                             aria-labelledby={`${id}-etiqueta ${id}-horas`}
                           >
-                            {horas.map((h) => {
+                            {horasDe(valor.fecha).map((h) => {
                               const elegida = valor.hora === h;
                               return (
                                 <button

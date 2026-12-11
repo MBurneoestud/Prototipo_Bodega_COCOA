@@ -18,8 +18,11 @@ Del recorte del primer avance ([PRD §7](prd/PRD.md#recorte-del-primer-avance-2-
 
 | Id | Atajo de hoy | Riesgo | Se paga con |
 | --- | --- | --- | --- |
-| DT-03 | El horario es el general de la Spec 02, sin pantalla ni horarios especiales. Los feriados (25 dic 2026 y 1 ene 2027) se cargan por migración. | Un feriado nuevo o un sábado con espacios abiertos pide una migración. | HU-2.6 |
-| DT-04 | `fin_semestre` es `2026-12-18`, provisional (migración 005). | Si la fecha real es otra, se aceptan o se rechazan reservas por error. Se cambia con una migración. | HU-2.6 o confirmación del admin |
+| DT-57 | Los horarios reales de los sábados (S57) y de la sala de edición (S21) no están cargados: el Podcast y los demás usan el general hasta que el admin los cargue (Spec 24). | El estudiante no puede reservar un sábado aunque la bodega abra. | El admin los carga en «Horario especial» cuando el cliente los dé |
+| DT-58 | Un kit o una unidad no tienen horario propio: los kits usan el general y las unidades, el de su producto (Spec 24). | Un kit que solo sale en un horario se reserva fuera de él. | Una spec que lo pida |
+| DT-59 | Guardar un horario, un feriado o un fin de semestre nuevos no avisa de las reservas que ya existen y quedan fuera (Spec 24). | Una reserva aprobada cae en un feriado nuevo sin que nadie lo note. | Listar las afectadas al guardar |
+| DT-60 | Al editar una reserva (Spec 20), el admin no valida el horario (Spec 24). | El admin puede dejar un ítem fuera de su horario especial. | Validar con `validarRango` y los especiales en la edición |
+| DT-61 | Los feriados que se repiten cada año se cargan uno por uno (Spec 24). | Olvidar cargar el feriado del año siguiente. | Feriados con repetición anual |
 | DT-05 | Un kit se reserva como un ítem entero y solo choca con otra reserva del mismo kit; no bloquea las unidades sueltas de sus componentes, ni al revés. Un espacio solo choca con otra reserva del mismo espacio. Vale porque en el catálogo demo ningún kit tiene unidades asignadas (`kit_items.asset_id` vacío, S1). | En cuanto un kit tenga unidades reales, se puede prestar dos veces la misma cámara. | HU-3.2 (después de HU-2.3 y HU-2.4) |
 | DT-06 | El carrito no vence a la hora sin actividad ni avisa al cambiar las fechas. Al enviar, la API vuelve a revisar la disponibilidad y nombra el ítem que ya no está libre. | El estudiante se entera del choque al final, no al cambiar las fechas. | HU-3.3 |
 | DT-08 | Un correo que falla queda en el registro del servidor y no se reintenta. | Un estudiante puede no enterarse de su aprobación, el problema que tenía EZRentOut. | HU-5.1 (reintento, S30) |
@@ -66,6 +69,7 @@ Del recorte del primer avance ([PRD §7](prd/PRD.md#recorte-del-primer-avance-2-
 | DT-27 | `npm install` en `client/` avisa que el `postinstall` de esbuild quedó sin aprobar (Spec 01). Vite compila igual. | Puede romper la compilación en otro entorno. | Revisar `npm approve-scripts` |
 | DT-28 | `scripts/captura.js` no puede bajar la página antes de capturar (Spec 17). | Lo que pasa al hacer scroll se prueba a mano. | Una opción `--bajar <px>` |
 | DT-49 | Un archivo que se sube al bucket `catalogo` y después no se registra (se corta la red entre la subida y el registro) queda huérfano. Al quitar una foto del demo no se borra su archivo, porque los kits comparten fotos (Spec 21). | Archivos que nadie usa en Storage. | Una limpieza periódica de `catalogo/productos/` contra `product_images` |
+| DT-62 | El catálogo del estudiante decide si el rango cae en un día «solo esp.» con una heurística (fin de semana) para el aviso, en vez de leerlo del horario (`diaSoloEspacios` en `Catalogo.jsx`, Spec 24). | Si el general abriera un sábado o cerrara un martes, el aviso nombraría mal el día. | Que la API mande el día en `soloEspacios` |
 
 ## 4. Configuración, datos y operación
 
@@ -102,6 +106,8 @@ Del recorte del primer avance ([PRD §7](prd/PRD.md#recorte-del-primer-avance-2-
 
 | Id | Deuda | Pagada con |
 | --- | --- | --- |
+| DT-03 | El horario era el general de la Spec 02, sin pantalla ni horarios especiales, y los feriados se cargaban por migración. | Spec 24, migración 013 |
+| DT-04 | `fin_semestre` era `2026-12-18`, provisional, y solo se cambiaba con una migración. | Spec 24 («Fin de semestre» en el panel) |
 | DT-01 | Los espacios no se mantenían desde la app: eran los del catálogo demo y la migración 001. Lo que falta está en DT-53 a DT-56. | Spec 23, migración 012 |
 | DT-02 | La marca «solo profesores y admin» de un espacio no se cambiaba desde la app, y las estaciones de laboratorio no existían. | Spec 23, migración 012 |
 | DT-48 | La pestaña activa del catálogo del panel se guardaba en memoria, no en la URL: al recargar volvía a Cámaras (Spec 21). | Spec 22 (`?pestana=`) |

@@ -1,0 +1,47 @@
+[
+  {
+    "url": "**/api/admin/productos/27",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "id": 27,
+      "nombre": "Tascam DR-40",
+      "nombreEn": null,
+      "descripcion": null,
+      "descripcionEn": null,
+      "categoriaId": 5,
+      "categoria": "Audio",
+      "grupo": "audio",
+      "nivel": null,
+      "tipo": "unidad",
+      "cantidad": 0,
+      "fotos": [],
+      "unidades": [
+        {
+          "id": 271,
+          "numero": 1,
+          "serie": null,
+          "estado": "disponible",
+          "enUsoPor": null
+        },
+        {
+          "id": 272,
+          "numero": 2,
+          "serie": null,
+          "estado": "disponible",
+          "enUsoPor": null
+        },
+        {
+          "id": 273,
+          "numero": 3,
+          "serie": null,
+          "estado": "disponible",
+          "enUsoPor": null
+        }
+      ],
+      "bajas": [],
+      "siguienteNumero": 4,
+      "tramos": []
+    }
+  }
+]

@@ -1,0 +1,40 @@
+[
+  {
+    "url": "**/api/admin/horario",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "horario": {
+        "dias": [1, 2, 3, 4, 5],
+        "desde": "08:30",
+        "hasta": "17:00"
+      },
+      "finSemestre": "2026-12-18",
+      "feriados": [{ "fecha": "2027-01-01", "nombre": "Año Nuevo" }]
+    }
+  },
+  {
+    "url": "**/api/admin/feriados",
+    "metodo": "POST",
+    "status": 201,
+    "cuerpo": { "feriado": { "fecha": "2026-12-25", "nombre": "Navidad" } }
+  },
+  {
+    "url": "**/api/admin/horario/semestre",
+    "metodo": "PUT",
+    "status": 200,
+    "cuerpo": { "finSemestre": "2027-01-08" }
+  },
+  {
+    "url": "**/api/admin/horario/general",
+    "metodo": "PUT",
+    "status": 400,
+    "cuerpo": {
+      "error": "El horario general no se guardó.",
+      "detalles": {
+        "desde": "Usa una hora en punto o y media: 08:30.",
+        "hasta": "Pon un fin después del inicio."
+      }
+    }
+  }
+]

@@ -231,11 +231,10 @@ function rutasReservas() {
     if (req.usuario.rol !== "estudiante")
       throw new ErrorApi(403, MENSAJES.admin);
 
-    const { feriados, finSemestre } = await leerCalendario(supabase);
+    const calendario = await leerCalendario(supabase);
     const { detalles, datos } = validarSolicitud(req.body, {
       ahora: reloj(),
-      feriados,
-      finSemestre,
+      ...calendario,
     });
     if (!datos) throw new ErrorApi(400, MENSAJES.revisa, detalles);
 
@@ -250,6 +249,10 @@ function rutasReservas() {
       items: datos.items,
       ...catalogo,
       ocupacion: datosDe(ocupacion, "la ocupación"),
+      horario: calendario.horario,
+      especiales: calendario.especiales,
+      feriados: calendario.feriados,
+      rango: { inicio: datos.inicio, fin: datos.fin },
     });
 
     const invalidos = Object.values(revision.invalidos);

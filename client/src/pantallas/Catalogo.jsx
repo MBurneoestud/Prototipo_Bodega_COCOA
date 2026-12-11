@@ -5,7 +5,12 @@ import { pedirCatalogo } from "../sesion/api.js";
 import { tokenActual } from "../sesion/token.js";
 import { guardarCarrito, leerCarrito, leerRango } from "../reserva/almacen.js";
 import { tomarCatalogo } from "../reserva/memoria.js";
-import { formatoRango } from "../reserva/fechas.js";
+import {
+  etiquetaDia,
+  formatoRango,
+  partesIso,
+  textoHorario,
+} from "../reserva/fechas.js";
 import { agregarItem, estaEnCarrito } from "../reserva/carrito.js";
 import { BarraSuperior, MensajeCarga, MensajeError } from "./Comunes.jsx";
 import { BarraCarrito } from "./BarraCarrito.jsx";
@@ -60,8 +65,9 @@ function Fotos({ nombre, fotos }) {
   );
 }
 
-function Encabezado({ nombre, descripcion, estado }) {
-  const motivo = MOTIVO[estado];
+// `horario`: tramos del horario especial del ítem (Spec 24), o nada si usa el general.
+function Encabezado({ nombre, descripcion, estado, horario, fuera = false }) {
+  const motivo = fuera ? "catalogo.fueraDeHorario" : MOTIVO[estado];
   return (
     <>
       <div className="tarjeta__encabezado">
@@ -69,7 +75,30 @@ function Encabezado({ nombre, descripcion, estado }) {
         {motivo && <span className="pildora-motivo">{texto(motivo)}</span>}
       </div>
       {descripcion && <p className="tarjeta__descripcion">{descripcion}</p>}
+      {horario && (
+        <p className="tarjeta__horario">
+          {textoCon("catalogo.horario", { horario: textoHorario(horario) })}
+        </p>
+      )}
     </>
+  );
+}
+
+// Un ítem con horario especial cuyas fechas no caen en él: se ve, pero no se
+// elige (DD-21). La API rechaza igual una solicitud con él (CA-2.6.4).
+function TarjetaFuera({ nombre, fotos, item }) {
+  return (
+    <article className="tarjeta">
+      <Fotos nombre={nombre} fotos={fotos} />
+      <Encabezado
+        nombre={nombre}
+        descripcion={item.descripcion}
+        horario={item.horario}
+        fuera
+      />
+      <p className="campo__ayuda">{texto("catalogo.fueraAyuda")}</p>
+      <BotonAgregar etiqueta={texto("catalogo.boton.fuera")} deshabilitado />
+    </article>
   );
 }
 
@@ -106,7 +135,11 @@ function TarjetaUnidad({ producto, carrito, alAgregar }) {
   return (
     <article className="tarjeta">
       <Fotos nombre={producto.nombre} fotos={producto.fotos} />
-      <Encabezado nombre={producto.nombre} descripcion={producto.descripcion} />
+      <Encabezado
+        nombre={producto.nombre}
+        descripcion={producto.descripcion}
+        horario={producto.horario}
+      />
       <p className="selector__rotulo" id={idRotulo}>
         {texto("catalogo.unidad")}
       </p>
@@ -166,7 +199,11 @@ function TarjetaCantidad({ producto, carrito, alAgregar }) {
   return (
     <article className="tarjeta">
       <Fotos nombre={producto.nombre} fotos={producto.fotos} />
-      <Encabezado nombre={producto.nombre} descripcion={producto.descripcion} />
+      <Encabezado
+        nombre={producto.nombre}
+        descripcion={producto.descripcion}
+        horario={producto.horario}
+      />
       <p className="selector__rotulo" id={idRotulo}>
         {texto("catalogo.cantidad")}
       </p>
@@ -270,6 +307,7 @@ function TarjetaEspacio({ espacio, carrito, alAgregar }) {
         nombre={nombre}
         descripcion={espacio.descripcion}
         estado={conEstaciones ? undefined : espacio.estado}
+        horario={espacio.horario}
       />
       {conEstaciones ? (
         <>
@@ -315,6 +353,18 @@ function TarjetaEspacio({ espacio, carrito, alAgregar }) {
 }
 
 function Tarjeta({ pestana, item, ...resto }) {
+  if (item.fueraDeHorario) {
+    const espacio = pestana === "espacios";
+    return (
+      <TarjetaFuera
+        item={item}
+        nombre={
+          espacio ? nombreEnIdioma(item.nombre, item.nombreEn) : item.nombre
+        }
+        fotos={item.fotos ?? (item.foto ? [item.foto] : [])}
+      />
+    );
+  }
   if (pestana === "kits") return <TarjetaKit kit={item} {...resto} />;
   if (pestana === "espacios")
     return <TarjetaEspacio espacio={item} {...resto} />;
@@ -324,6 +374,16 @@ function Tarjeta({ pestana, item, ...resto }) {
 }
 
 const cambiarFechas = () => navegar("/fechas");
+
+// El día del rango que solo abre espacios: el que cae en fin de semana, o el
+// del retiro. shortcut: supone el general de lunes a viernes, como el texto del
+// aviso; si el admin abre otros días, la API tendría que mandar el día.
+function diaSoloEspacios(rango) {
+  const fechas = [partesIso(rango.inicio).fecha, partesIso(rango.fin).fecha];
+  const finDeSemana = (f) =>
+    [0, 6].includes(new Date(`${f}T12:00:00Z`).getUTCDay());
+  return fechas.find(finDeSemana) ?? fechas[0];
+}
 
 export function Catalogo() {
   const [rango] = useState(leerRango);
@@ -404,7 +464,12 @@ export function Catalogo() {
 
   if (!rango) return <BarraSuperior misReservas salir />;
 
-  const lista = catalogo?.pestanas?.[activa] ?? [];
+  // Un día de solo espacios (Spec 24, DD-21): solo las pestañas que llegan.
+  const visibles = catalogo?.soloEspacios
+    ? PESTANAS.filter((p) => p in catalogo.pestanas)
+    : PESTANAS;
+  const pestana = visibles.includes(activa) ? activa : visibles[0];
+  const lista = catalogo?.pestanas?.[pestana] ?? [];
 
   return (
     <>
@@ -438,13 +503,13 @@ export function Catalogo() {
             role="tablist"
             aria-label={texto("catalogo.pestanas")}
           >
-            {PESTANAS.map((p) => (
+            {visibles.map((p) => (
               <button
                 key={p}
                 type="button"
                 role="tab"
                 id={`pestana-${p}`}
-                aria-selected={activa === p}
+                aria-selected={pestana === p}
                 aria-controls="panel-catalogo"
                 className="pestana"
                 onClick={() => cambiarPestana(p)}
@@ -459,7 +524,7 @@ export function Catalogo() {
           ref={panelRef}
           id="panel-catalogo"
           role="tabpanel"
-          aria-labelledby={`pestana-${activa}`}
+          aria-labelledby={`pestana-${pestana}`}
           className="panel-catalogo"
         >
           {error && (
@@ -477,6 +542,13 @@ export function Catalogo() {
           {!catalogo && !error && (
             <MensajeCarga>{texto("catalogo.cargando")}</MensajeCarga>
           )}
+          {catalogo?.soloEspacios && (
+            <p className="aviso-gris">
+              {textoCon("catalogo.soloEspacios", {
+                dia: etiquetaDia(diaSoloEspacios(rango)),
+              })}
+            </p>
+          )}
           {catalogo && lista.length === 0 && (
             <div className="lista-vacia-accion">
               <p className="lista-vacia">{texto("catalogo.vacia")}</p>
@@ -491,8 +563,8 @@ export function Catalogo() {
           )}
           {lista.map((item) => (
             <Tarjeta
-              key={`${activa}-${item.id}`}
-              pestana={activa}
+              key={`${pestana}-${item.id}`}
+              pestana={pestana}
               item={item}
               carrito={carrito}
               alAgregar={alAgregar}
