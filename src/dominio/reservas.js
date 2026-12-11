@@ -42,12 +42,16 @@ function seChocan(a, b) {
 
 // «Oculus quest #2», «3 × Avenger Steel Baby Stand», «Estudio Podcast».
 // Una estación (unidad con `espacio`, Spec 23): «Laboratorio MS-204 · estación 2».
+// Un espacio con estaciones (Spec 25): «Laboratorio MS-204 (completo)».
 function etiquetaItem(item) {
   if (item.tipo === "unidad" && item.espacio) {
     return `${item.espacio} · estación ${item.numero}`;
   }
   if (item.tipo === "unidad") return `${item.nombre} #${item.numero}`;
   if (item.tipo === "cantidad") return `${item.cantidad} × ${item.nombre}`;
+  if (item.tipo === "espacio" && item.conEstaciones) {
+    return `${item.nombre} (completo)`;
+  }
   return item.nombre;
 }
 

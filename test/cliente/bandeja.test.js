@@ -257,3 +257,48 @@ describe("aplicarCambio", () => {
     assert.deepEqual(BANDEJA, copia);
   });
 });
+
+describe("Spec 25: choques cruzados y piezas (CA-25.2, CA-25.3, CA-25.5, CA-25.6)", () => {
+  test("textoChoque con un kit, el espacio completo, una estación y una pieza que falta", () => {
+    assert.equal(
+      bandeja.textoChoque({
+        etiqueta: "Sony PXW-Z90V #3",
+        estudiante: "Ana",
+        con: { tipo: "kit", nombre: "KIT Sony PXW-Z90V #1" },
+      }),
+      "Sony PXW-Z90V #3 choca con el KIT Sony PXW-Z90V #1 de la reserva de Ana",
+    );
+    assert.equal(
+      bandeja.textoChoque({
+        etiqueta: "Laboratorio MS-204 · estación 2",
+        estudiante: "Carla",
+        con: { tipo: "espacio", nombre: "Laboratorio MS-204" },
+      }),
+      "Laboratorio MS-204 · estación 2 choca con el Laboratorio MS-204 completo de la reserva de Carla",
+    );
+    assert.equal(
+      bandeja.textoChoque({
+        etiqueta: "Laboratorio MS-204 (completo)",
+        estudiante: "Diego",
+        con: { tipo: "estacion", numero: 2, espacio: "Laboratorio MS-204" },
+      }),
+      "Laboratorio MS-204 completo choca con la estación 2 de la reserva de Diego",
+    );
+    assert.equal(
+      bandeja.textoChoque({
+        etiqueta: "KIT Sony PXW-Z90V #2",
+        estudiante: null,
+        falta: "Trípode Manfrotto MVH500A",
+      }),
+      "Al KIT Sony PXW-Z90V #2 le falta un Trípode Manfrotto MVH500A libre en esas fechas",
+    );
+  });
+
+  test("etiquetaItem traduce «(completo)» y deja las demás", () => {
+    assert.equal(
+      bandeja.etiquetaItem("Laboratorio MS-204 (completo)"),
+      "Laboratorio MS-204 (completo)",
+    );
+    assert.equal(bandeja.etiquetaItem("Estudio Podcast"), "Estudio Podcast");
+  });
+});

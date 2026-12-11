@@ -408,7 +408,8 @@ describe("GET /api/catalogo · disponibilidad", () => {
     assert.deepEqual(
       r.cuerpo.pestanas.kits.map((k) => [k.nombre, k.estado]),
       [
-        ["KIT Sony PXW-Z90V #1", "disponible"],
+        // Spec 25: su única Sony está en mantenimiento.
+        ["KIT Sony PXW-Z90V #1", "faltan piezas"],
         ["KIT Sony PXW-Z90V #2", "en uso"],
       ],
     );

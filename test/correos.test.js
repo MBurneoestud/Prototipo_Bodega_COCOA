@@ -74,6 +74,9 @@ function tablasBase() {
     ],
     // La bandeja lee los eventos para `modificada` (Spec 20).
     reserva_eventos: [],
+    // Spec 25: piezas de los kits y estaciones de otras reservas.
+    reserva_kit_piezas: [],
+    assets: [],
   };
 }
 

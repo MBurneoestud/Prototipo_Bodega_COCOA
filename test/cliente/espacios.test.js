@@ -151,3 +151,29 @@ describe("textos del panel", () => {
     assert.equal(e.nombreVolverUnidad(suelta), "Tascam DR-40");
   });
 });
+
+describe("Spec 25 (CA-3.2.6): espacio y estaciones ocupados", () => {
+  const ocupado = (estados) => ({
+    ...lab,
+    estado: "en uso",
+    estaciones: lab.estaciones.map((s, i) => ({ ...s, estado: estados[i] })),
+  });
+
+  test("con una estación libre, «Completo» en uso no bloquea la tarjeta", () => {
+    const l = ocupado(["disponible", "en uso", "mantenimiento"]);
+    assert.equal(e.todoOcupado(l), false);
+    assert.deepEqual(e.botonEspacio(l, 901, []), {
+      etiqueta: "Agregar estación 1 a la reserva",
+      deshabilitado: false,
+    });
+  });
+
+  test("con todo ocupado, el botón dice «En uso en tus fechas»", () => {
+    const l = ocupado(["en uso", "en uso", "mantenimiento"]);
+    assert.equal(e.todoOcupado(l), true);
+    assert.deepEqual(e.botonEspacio(l, null, []), {
+      etiqueta: "En uso en tus fechas",
+      deshabilitado: true,
+    });
+  });
+});

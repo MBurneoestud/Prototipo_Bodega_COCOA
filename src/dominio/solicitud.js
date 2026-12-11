@@ -13,6 +13,19 @@ const {
   HORARIO_GENERAL,
 } = require("./horario");
 const { etiquetaItem } = require("./reservas");
+const {
+  contenidoConLibres,
+  piezaQueFalta,
+  resumirOcupacion,
+} = require("./catalogo");
+
+// «Laboratorio MS-204» → «el laboratorio»; «Sala de sonido» → «la sala».
+// shortcut: el género sale de la última letra de la primera palabra; si hay
+// espacios con nombres que no siguen esa regla, guardar el artículo en `spaces`.
+function nombreCorto(espacio) {
+  const palabra = espacio.split(/\s+/)[0].toLowerCase();
+  return `${palabra.endsWith("a") ? "la" : "el"} ${palabra}`;
+}
 
 const MENSAJES = {
   sinItems: "Agrega al menos un ítem a tu reserva.",
@@ -210,6 +223,9 @@ function revisarItems({
   const kitPorId = new Map((kits ?? []).map((k) => [k.id, k]));
   const espacioPorId = new Map((espacios ?? []).map((e) => [e.id, e]));
   const filas = ocupacion ?? [];
+  const ocupado = resumirOcupacion(filas);
+  // Espacio de una unidad de la ocupación, si es una estación (S2).
+  const espacioDe = (f) => unidadPorId.get(f.asset_id)?.space_id ?? null;
 
   const invalidos = {};
   const conflictos = {};
@@ -240,6 +256,10 @@ function revisarItems({
         const ocupada = filas.filter(
           (f) => f.tipo === "unidad" && f.asset_id === item.id,
         );
+        // S2: una estación con su espacio reservado completo.
+        const espacioOcupado = e
+          ? filas.filter((f) => f.tipo === "espacio" && f.space_id === e.id)
+          : [];
         // Una estación sigue el horario de su espacio.
         const fuera = fueraDeHorario(
           e ? tramosDe("space_id", e.id) : tramosDe("product_id", p.id),
@@ -255,6 +275,11 @@ function revisarItems({
           conflictos[clave] =
             `${sujeto} ya no está libre ${cuando(r.reserva_inicio, r.reserva_fin)}. ` +
             "Elige otra unidad o cambia las fechas.";
+        } else if (espacioOcupado.length > 0) {
+          const r = primera(espacioOcupado);
+          conflictos[clave] =
+            `${sujeto} ya no está libre ${cuando(r.reserva_inicio, r.reserva_fin)}: ` +
+            `${nombreCorto(e.name)} está reservado completo. Elige otra estación o cambia las fechas.`;
         }
       }
     } else if (item.tipo === "cantidad") {
@@ -287,16 +312,24 @@ function revisarItems({
         invalidos[clave] = MENSAJES.noExiste;
       } else {
         etiqueta = k.name;
-        const ocupado = filas.filter(
+        const mismoKit = filas.filter(
           (f) => f.tipo === "kit" && f.kit_id === item.id,
+        );
+        // S1: a cada componente le tienen que alcanzar las unidades libres.
+        const falta = piezaQueFalta(
+          contenidoConLibres(k.items, { productos, unidades, ocupado }),
         );
         const fuera = fueraDeHorario([], k.name);
         if (fuera) {
           invalidos[clave] = fuera;
-        } else if (ocupado.length > 0) {
-          const r = primera(ocupado);
+        } else if (mismoKit.length > 0) {
+          const r = primera(mismoKit);
           conflictos[clave] =
             `${k.name} ya no está libre ${cuando(r.reserva_inicio, r.reserva_fin)}. ` +
+            "Elige otro kit o cambia las fechas.";
+        } else if (falta) {
+          conflictos[clave] =
+            `Al ${k.name} le falta un ${falta.producto} libre en tus fechas. ` +
             "Elige otro kit o cambia las fechas.";
         }
       }
@@ -307,9 +340,19 @@ function revisarItems({
       } else if (e.solo_profesores_admin) {
         invalidos[clave] = MENSAJES.soloProfesores; // CA-2.4.3
       } else {
-        etiqueta = e.name;
-        const ocupado = filas.filter(
+        // v_unidades_estudiante no trae las de baja (CA-25.8).
+        const conEstaciones = (unidades ?? []).some((u) => u.space_id === e.id);
+        etiqueta = etiquetaItem({
+          tipo: "espacio",
+          nombre: e.name,
+          conEstaciones,
+        });
+        const mismoEspacio = filas.filter(
           (f) => f.tipo === "espacio" && f.space_id === item.id,
+        );
+        // S2: alguna de sus estaciones reservada.
+        const estacionOcupada = filas.filter(
+          (f) => f.tipo === "unidad" && espacioDe(f) === e.id,
         );
         const fuera = fueraDeHorario(tramosDe("space_id", e.id), e.name);
         if (fuera) {
@@ -317,11 +360,16 @@ function revisarItems({
         } else if (e.status === "mantenimiento") {
           conflictos[clave] =
             `${e.name} está en mantenimiento. Elige otro espacio.`;
-        } else if (ocupado.length > 0) {
-          const r = primera(ocupado);
+        } else if (mismoEspacio.length > 0) {
+          const r = primera(mismoEspacio);
           conflictos[clave] =
             `${e.name} ya no está libre ${cuando(r.reserva_inicio, r.reserva_fin)}. ` +
             "Elige otro espacio o cambia las fechas.";
+        } else if (estacionOcupada.length > 0) {
+          const r = primera(estacionOcupada);
+          conflictos[clave] =
+            `${e.name} completo ya no está libre ${cuando(r.reserva_inicio, r.reserva_fin)}: ` +
+            "una de sus estaciones está reservada. Elige una estación libre o cambia las fechas.";
         }
       }
     }

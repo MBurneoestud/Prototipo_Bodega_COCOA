@@ -1,0 +1,107 @@
+[
+  {
+    "url": "**/api/admin/reservas?estado=pendiente",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 0,
+        "hoy": 2,
+        "retiradas": 0,
+        "atrasadas": 0
+      },
+      "reservas": []
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=aprobada",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 0,
+        "hoy": 2,
+        "retiradas": 0,
+        "atrasadas": 0
+      },
+      "reservas": [
+        {
+          "id": 7,
+          "estado": "aprobada",
+          "inicio": "2026-12-03T14:00:00.000Z",
+          "fin": "2026-12-03T18:00:00.000Z",
+          "nota": null,
+          "vencida": false,
+          "atrasada": false,
+          "estudiante": {
+            "nombre": "Ana Pérez",
+            "correo": "ana.perez@estud.usfq.edu.ec",
+            "semestre": 5
+          },
+          "items": [
+            {
+              "tipo": "kit",
+              "etiqueta": "KIT Sony PXW-Z90V #1",
+              "cantidad": 1,
+              "piezas": [
+                "Sony PXW-Z90V #3",
+                "Trípode Manfrotto MVH500A #2"
+              ]
+            }
+          ],
+          "modificada": null
+        },
+        {
+          "id": 8,
+          "estado": "aprobada",
+          "inicio": "2026-12-03T13:30:00.000Z",
+          "fin": "2026-12-03T17:00:00.000Z",
+          "nota": null,
+          "vencida": false,
+          "atrasada": false,
+          "estudiante": {
+            "nombre": "Carla Mena",
+            "correo": "carla.mena@estud.usfq.edu.ec",
+            "semestre": 7
+          },
+          "items": [
+            {
+              "tipo": "espacio",
+              "etiqueta": "Laboratorio MS-204 (completo)",
+              "cantidad": 1
+            }
+          ],
+          "modificada": null
+        }
+      ]
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=retirada",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 0,
+        "hoy": 2,
+        "retiradas": 0,
+        "atrasadas": 0
+      },
+      "reservas": []
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=cancelada",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 0,
+        "hoy": 2,
+        "retiradas": 0,
+        "atrasadas": 0
+      },
+      "reservas": []
+    }
+  }
+]

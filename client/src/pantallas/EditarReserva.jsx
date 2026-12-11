@@ -8,7 +8,7 @@ import {
 } from "../sesion/api.js";
 import { tokenActual } from "../sesion/token.js";
 import { formatoRango } from "../reserva/fechas.js";
-import { textoSemestre } from "../reserva/bandeja.js";
+import { etiquetaItem, textoSemestre } from "../reserva/bandeja.js";
 import {
   olvidarEdicion,
   recordarEdicion,
@@ -274,7 +274,10 @@ function Edicion({
               <ul className="items-editar">
                 {reserva.items.map((item, i) => (
                   <li className="item-editar" key={i}>
-                    <p className="item-editar__nombre">{item.etiqueta}</p>
+                    <p className="item-editar__nombre">
+                      {etiquetaItem(item.etiqueta)}
+                    </p>
+                    <Piezas piezas={item.piezas} />
                   </li>
                 ))}
               </ul>
@@ -294,10 +297,24 @@ function Edicion({
   );
 }
 
+// Las unidades asignadas a un kit, en gris y con sangría (Spec 25, DD-22).
+function Piezas({ piezas }) {
+  if (!piezas?.length) return null;
+  return (
+    <ul className="piezas-kit">
+      {piezas.map((p) => (
+        <li key={p}>{p}</li>
+      ))}
+    </ul>
+  );
+}
+
 function ItemEditable({ item, indice, catalogo, borrador, estado, cambiar }) {
   const unico = !sePuedeQuitar(borrador);
   const nombre =
-    item.tipo === "espacio" ? item.etiqueta : (item.grupo ?? item.etiqueta);
+    item.tipo === "espacio"
+      ? etiquetaItem(item.etiqueta)
+      : (item.grupo ?? item.etiqueta);
   return (
     <li className="item-editar">
       <div className="item-editar__encabezado">
@@ -316,6 +333,7 @@ function ItemEditable({ item, indice, catalogo, borrador, estado, cambiar }) {
           {texto("editar.quitar")}
         </button>
       </div>
+      <Piezas piezas={item.piezas} />
       {(item.tipo === "unidad" || item.tipo === "kit") && (
         <SelectorUnidad
           item={item}

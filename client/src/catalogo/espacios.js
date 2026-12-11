@@ -24,9 +24,15 @@ export const opcionesEspacio = (espacio) => [
   })),
 ];
 
+// Spec 25 (CA-3.2.6): «Completo» ocupado y ninguna estación libre.
+export const todoOcupado = (espacio) =>
+  espacio.estado === "en uso" &&
+  espacio.estaciones.every((s) => s.estado !== "disponible");
+
 // El botón nombra lo elegido o, deshabilitado, dice por qué no se agrega.
 export function botonEspacio(espacio, elegido, carrito) {
   const no = (clave) => ({ etiqueta: texto(clave), deshabilitado: true });
+  if (todoOcupado(espacio)) return no("catalogo.boton.enUso");
   if (elegido === null) return no("catalogo.boton.eligeEspacio");
   if (elegido === "completo") {
     if (MOTIVO_BOTON[espacio.estado]) return no(MOTIVO_BOTON[espacio.estado]);

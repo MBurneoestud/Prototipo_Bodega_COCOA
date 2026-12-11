@@ -239,6 +239,25 @@ describe("armarCatalogo", () => {
   test("kit: contenido sumado por producto y «en uso» si el mismo kit está ocupado (CA-08.6)", () => {
     const datos = base();
     datos.ocupacion = [{ tipo: "kit", kit_id: 1, cantidad: 1 }];
+    // Spec 25: cada línea trae sus libres (6 baterías y 3 Onyx).
+    datos.productos.push(
+      producto({
+        id: 13,
+        name: "ikan NP-F750",
+        tipo: "cantidad",
+        cantidad_total: 6,
+      }),
+      producto({ id: 19, name: "Onyx Half x 1" }),
+    );
+    for (const n of [1, 2, 3]) {
+      datos.unidades.push({
+        id: 190 + n,
+        product_id: 19,
+        unit_number: n,
+        etiqueta: `#${n}`,
+        status: "disponible",
+      });
+    }
     const [onyx, sony] = armarCatalogo(datos).kits;
     assert.deepEqual(onyx, {
       id: 3,
@@ -246,8 +265,8 @@ describe("armarCatalogo", () => {
       descripcion: null,
       foto: null,
       contenido: [
-        { producto: "ikan NP-F750", cantidad: 6 },
-        { producto: "Onyx Half x 1", cantidad: 3 },
+        { producto: "ikan NP-F750", cantidad: 6, libres: 6 },
+        { producto: "Onyx Half x 1", cantidad: 3, libres: 3 },
       ],
       estado: "disponible",
     });

@@ -58,7 +58,9 @@ export function cambiarUnidad(borrador, indice, opcion) {
       item.tipo === "kit"
         ? (opcion.nombre ?? item.etiqueta)
         : `${item.grupo} #${numero}`;
-    return { id: opcion.id, numero, etiqueta };
+    // Spec 25: las piezas son del kit que estaba; otro kit recibe las suyas al guardar.
+    const piezas = opcion.id === item.id ? item.piezas : undefined;
+    return { id: opcion.id, numero, etiqueta, piezas };
   });
 }
 

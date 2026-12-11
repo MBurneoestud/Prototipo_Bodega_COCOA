@@ -502,7 +502,11 @@ describe("POST /api/reservas · estaciones (Spec 23, CA-23.5)", () => {
     );
     assert.equal(estacion.status, 201);
     assert.deepEqual(estacion.cuerpo.reserva.items, [
-      { tipo: "unidad", etiqueta: "Laboratorio MS-204 · estación 2", cantidad: 1 },
+      {
+        tipo: "unidad",
+        etiqueta: "Laboratorio MS-204 · estación 2",
+        cantidad: 1,
+      },
     ]);
     const completo = await enviar(
       base,
@@ -513,7 +517,12 @@ describe("POST /api/reservas · estaciones (Spec 23, CA-23.5)", () => {
     );
     assert.equal(completo.status, 201);
     assert.deepEqual(completo.cuerpo.reserva.items, [
-      { tipo: "espacio", etiqueta: "Laboratorio MS-204", cantidad: 1 },
+      // Spec 25 (CA-25.8): un espacio con estaciones se nombra «(completo)».
+      {
+        tipo: "espacio",
+        etiqueta: "Laboratorio MS-204 (completo)",
+        cantidad: 1,
+      },
     ]);
   });
 
@@ -521,7 +530,10 @@ describe("POST /api/reservas · estaciones (Spec 23, CA-23.5)", () => {
     const doble = conLaboratorio(crearSupabaseFalso());
     doble.tablas.spaces.find((e) => e.id === 4).solo_profesores_admin = true;
     const base = await levantar(doble);
-    const r = await enviar(base, solicitud({ items: [{ tipo: "unidad", id: 902 }] }));
+    const r = await enviar(
+      base,
+      solicitud({ items: [{ tipo: "unidad", id: 902 }] }),
+    );
     assert.equal(r.status, 400);
     assert.equal(r.cuerpo.detalles["unidad-902"], MSG.soloProfesores);
     assert.equal(llamadasA(doble, "crear_reserva").length, 0);

@@ -21,16 +21,49 @@ export function textoAprobar(reserva) {
     : texto("solicitudes.aprobarSinNombre");
 }
 
-// «Oculus quest #2 choca con la reserva de Ana» (S35).
+// La API nombra el espacio con estaciones «Laboratorio MS-204 (completo)»
+// (Spec 25): el sufijo va en el idioma de la pantalla.
+const COMPLETO = " (completo)";
+export const etiquetaItem = (etiqueta) =>
+  typeof etiqueta === "string" && etiqueta.endsWith(COMPLETO)
+    ? `${etiqueta.slice(0, -COMPLETO.length)} ${texto("solicitudes.completo")}`
+    : etiqueta;
+
+// «Oculus quest #2 choca con la reserva de Ana» (S35). Spec 25: con qué kit,
+// espacio o estación choca (`con`), o qué pieza le falta a un kit (`falta`).
 export function textoChoque(conflicto) {
-  return conflicto.estudiante
-    ? textoCon("solicitudes.choque", {
-        etiqueta: conflicto.etiqueta,
-        nombre: conflicto.estudiante,
-      })
-    : textoCon("solicitudes.choqueSinReserva", {
-        etiqueta: conflicto.etiqueta,
-      });
+  const etiqueta = etiquetaItem(conflicto.etiqueta);
+  const nombre = conflicto.estudiante;
+  const con = conflicto.con;
+  if (conflicto.falta !== undefined) {
+    return textoCon("solicitudes.faltaPieza", {
+      etiqueta,
+      producto: conflicto.falta,
+    });
+  }
+  if (!nombre) return textoCon("solicitudes.choqueSinReserva", { etiqueta });
+  if (con?.tipo === "kit") {
+    return textoCon("solicitudes.choqueKit", {
+      etiqueta,
+      kit: con.nombre,
+      nombre,
+    });
+  }
+  if (con?.tipo === "espacio") {
+    return textoCon("solicitudes.choqueEspacio", {
+      etiqueta,
+      espacio: con.nombre,
+      nombre,
+    });
+  }
+  if (con?.tipo === "estacion") {
+    return textoCon("solicitudes.choqueEstacion", {
+      espacio: con.espacio,
+      numero: con.numero,
+      nombre,
+    });
+  }
+  return textoCon("solicitudes.choque", { etiqueta, nombre });
 }
 
 export function textoSemestre(reserva) {

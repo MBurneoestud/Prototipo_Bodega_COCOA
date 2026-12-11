@@ -19,6 +19,7 @@ import {
   botonEspacio,
   itemDeEspacio,
   opcionesEspacio,
+  todoOcupado,
 } from "../catalogo/espacios.js";
 
 // Catálogo disponible en tus fechas (Spec 08; HU-2.1, HU-3.2) con el carrito
@@ -30,11 +31,26 @@ import {
 // DD-08: este orden.
 const PESTANAS = ["camaras", "audio", "luces", "otros", "kits", "espacios"];
 
-const MOTIVO = { "en uso": "catalogo.enUso", mantenimiento: "catalogo.mant" };
+const MOTIVO = {
+  "en uso": "catalogo.enUso",
+  mantenimiento: "catalogo.mant",
+  "faltan piezas": "catalogo.faltanPiezas", // Spec 25 (CA-3.2.5)
+};
 const MOTIVO_BOTON = {
   "en uso": "catalogo.boton.enUso",
   mantenimiento: "catalogo.boton.mant",
+  "faltan piezas": "catalogo.boton.faltanPiezas",
 };
+
+// «! ninguno libre en tus fechas» o «! solo 1 libre en tus fechas» debajo de
+// una línea del kit a la que no le alcanzan los libres (Spec 25), o null.
+function notaLinea({ cantidad, libres }) {
+  if (libres == null || libres >= cantidad) return null;
+  if (libres === 0) return texto("catalogo.ningunoLibre");
+  return textoCon(libres === 1 ? "catalogo.soloLibre" : "catalogo.soloLibres", {
+    n: libres,
+  });
+}
 
 function Fotos({ nombre, fotos }) {
   if (fotos.length === 0) {
@@ -277,9 +293,15 @@ function TarjetaKit({ kit, carrito, alAgregar }) {
       />
       <p className="selector__rotulo">{texto("catalogo.incluye")}</p>
       <ul className="tarjeta__contenido">
-        {kit.contenido.map((linea) => (
-          <li key={linea.producto}>{textoCon("catalogo.lineaKit", linea)}</li>
-        ))}
+        {kit.contenido.map((linea) => {
+          const nota = notaLinea(linea);
+          return (
+            <li key={linea.producto}>
+              {textoCon("catalogo.lineaKit", linea)}
+              {nota && <span className="tarjeta__falta">! {nota}</span>}
+            </li>
+          );
+        })}
       </ul>
       <BotonAgregar
         {...botonEntero("kit", kit, carrito)}
@@ -306,7 +328,9 @@ function TarjetaEspacio({ espacio, carrito, alAgregar }) {
       <Encabezado
         nombre={nombre}
         descripcion={espacio.descripcion}
-        estado={conEstaciones ? undefined : espacio.estado}
+        estado={
+          !conEstaciones || todoOcupado(espacio) ? espacio.estado : undefined
+        }
         horario={espacio.horario}
       />
       {conEstaciones ? (

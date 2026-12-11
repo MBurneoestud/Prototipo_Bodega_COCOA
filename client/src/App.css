@@ -1302,6 +1302,21 @@
   overflow-wrap: anywhere;
 }
 
+/* Spec 25 (DD-22): las unidades asignadas a un kit, debajo de su nombre. */
+.piezas-kit {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 var(--espacio-4);
+  font-size: var(--texto-minimo);
+  color: var(--color-texto-secundario);
+}
+
+/* Spec 25: «! ninguno libre en tus fechas» debajo de una línea del kit. */
+.tarjeta__falta {
+  display: block;
+  color: var(--color-texto-secundario);
+}
+
 .tarjeta-solicitud .rango-solicitud {
   margin-top: var(--espacio-2);
   font-size: var(--texto-minimo);
@@ -2348,7 +2363,6 @@ fieldset.campo > legend {
   outline: var(--foco);
   outline-offset: 2px;
 }
-
 
 /* «Completo» en el selector «Qué reservas» de un espacio: es más largo que «Est. N». */
 .talla--completo {

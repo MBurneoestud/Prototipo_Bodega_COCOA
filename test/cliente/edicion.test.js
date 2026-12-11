@@ -128,6 +128,7 @@ describe("borrador", () => {
       productoId: null,
       grupo: "KIT Sony PXW-Z90V",
       numero: 1,
+      piezas: ["Sony PXW-Z90V #3"],
     };
     const b = e.cambiarUnidad(
       e.crearBorrador({ ...RESERVA, items: [kit] }),
@@ -138,6 +139,18 @@ describe("borrador", () => {
       [b.items[0].id, b.items[0].etiqueta],
       [6, "KIT Sony PXW-Z90V #2"],
     );
+    // Spec 25: las piezas del #1 no se muestran en el #2; al volver, sí.
+    assert.equal(b.items[0].piezas, undefined);
+    const vuelta = e.cambiarUnidad(
+      e.crearBorrador({ ...RESERVA, items: [kit] }),
+      0,
+      {
+        id: 4,
+        etiqueta: "#1",
+        nombre: "KIT Sony PXW-Z90V #1",
+      },
+    );
+    assert.deepEqual(vuelta.items[0].piezas, ["Sony PXW-Z90V #3"]);
   });
 
   test("la cantidad va de 1 al máximo y la etiqueta la nombra", () => {

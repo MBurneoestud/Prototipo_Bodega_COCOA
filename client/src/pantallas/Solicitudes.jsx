@@ -13,6 +13,7 @@ import {
   textoAprobar,
   textoChoque,
   textoSemestre,
+  etiquetaItem,
 } from "../reserva/bandeja.js";
 import {
   BarraPanel,
@@ -297,13 +298,29 @@ function Vencida() {
   );
 }
 
+// Un ítem y, debajo de un kit aprobado, sus piezas en gris (Spec 25, DD-22).
+function ItemSolicitud({ item }) {
+  return (
+    <li>
+      {etiquetaItem(item.etiqueta)}
+      {item.piezas?.length > 0 && (
+        <ul className="piezas-kit">
+          {item.piezas.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+}
+
 // Una línea por ítem con su etiqueta y, debajo, la nota si la hay.
 function ItemsYNota({ reserva }) {
   return (
     <>
       <ul className="items-solicitud">
         {reserva.items.map((item, i) => (
-          <li key={i}>{item.etiqueta}</li>
+          <ItemSolicitud key={i} item={item} />
         ))}
       </ul>
       {reserva.nota && (
@@ -474,7 +491,7 @@ function TarjetaSolicitud({ tipo, reserva, ...acciones }) {
       {tipo === "pendiente" && reserva.vencida && <Vencida />}
       <ul className="items-solicitud">
         {reserva.items.map((item, i) => (
-          <li key={i}>{item.etiqueta}</li>
+          <ItemSolicitud key={i} item={item} />
         ))}
       </ul>
       <p className="rango-solicitud">
