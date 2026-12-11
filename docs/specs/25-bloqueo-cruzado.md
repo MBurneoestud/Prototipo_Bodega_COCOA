@@ -211,3 +211,4 @@ La versión en inglés no se puede capturar: el idioma de la app sigue fijo en e
   - **Faltan tests de API.** No hay tests de los tres 409 nuevos de `POST /api/reservas` ni de `GET /api/catalogo` con piezas o estaciones ocupadas: hoy solo se prueban en el dominio.
   - **(Baja) Estación aprobada que pasa a mantenimiento.** El catálogo muestra el espacio completo «disponible», pero `revisarItems` y `conflictos_reserva` responden con un choque.
   - **(Baja) Espacio con estaciones recién agregado en «Editar la reserva».** Sale sin «(completo)» hasta guardar (`itemEntero`).
+  - **CA-25.11, sin comprobar en inglés.** No hay captura ni revisión de la versión en inglés, solo el test de paridad de claves. `etiquetaItem` traduce «(completo)» comparando el sufijo de la cadena de la API (DT-65).
