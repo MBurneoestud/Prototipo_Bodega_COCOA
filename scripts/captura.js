@@ -12,7 +12,9 @@
 //
 // --rol admin|estudiante entra por /entrar antes de abrir --url, con las cuentas
 // de prueba del .env (CAPTURA_ADMIN_CORREO y CAPTURA_ADMIN_CLAVE,
-// CAPTURA_ESTUDIANTE_CORREO y CAPTURA_ESTUDIANTE_CLAVE). Entra en cada corrida:
+// CAPTURA_ESTUDIANTE_CORREO y CAPTURA_ESTUDIANTE_CLAVE). --rol estudiante2 usa una
+// segunda cuenta de estudiante (CAPTURA_ESTUDIANTE2_*), para los recorridos con
+// dos estudiantes (Spec 25, CA-25.12). Entra en cada corrida:
 // una sesión guardada se vence porque Supabase usa cada token de renovación una
 // sola vez. Comprueba que el rol coincide (el admin cae en /admin).
 //
@@ -94,8 +96,11 @@ for (let i = 0; i < args.length; i += 2) {
   else throw new Error(`Opción desconocida: ${clave}`);
 }
 if (!opciones.salida) throw new Error("Falta --salida <archivo.png>");
-if (opciones.rol && !["admin", "estudiante"].includes(opciones.rol)) {
-  throw new Error("--rol debe ser admin o estudiante");
+if (
+  opciones.rol &&
+  !["admin", "estudiante", "estudiante2"].includes(opciones.rol)
+) {
+  throw new Error("--rol debe ser admin, estudiante o estudiante2");
 }
 
 async function entrarComo(pagina, rol) {
@@ -106,9 +111,12 @@ async function entrarComo(pagina, rol) {
     throw new Error(`Faltan ${prefijo}CORREO y ${prefijo}CLAVE en el .env`);
   }
   await pagina.goto(new URL("/entrar", opciones.url).href);
-  await pagina.getByLabel("Correo institucional", { exact: true }).fill(correo);
-  await pagina.getByLabel("Clave", { exact: true }).fill(clave);
-  await pagina.getByRole("button", { name: "Entrar", exact: true }).click();
+  // En español o en inglés (--local "cocoa.idioma=en", Spec 25).
+  await pagina
+    .getByLabel(/^(Correo institucional|University email)$/)
+    .fill(correo);
+  await pagina.getByLabel(/^(Clave|Password)$/).fill(clave);
+  await pagina.getByRole("button", { name: /^(Entrar|Sign in)$/ }).click();
   try {
     await pagina.waitForURL((u) => u.pathname !== "/entrar", {
       timeout: 15000,

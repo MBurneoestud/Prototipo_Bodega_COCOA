@@ -85,6 +85,12 @@ export default {
   "catalogo.boton.yaEsta": "Already in your booking",
   "catalogo.boton.enUso": "In use on your dates",
   "catalogo.boton.mant": "Under maintenance",
+  // Spec 25 (CA-3.2.5): a kit missing a piece on your dates.
+  "catalogo.faltanPiezas": "missing pieces",
+  "catalogo.boton.faltanPiezas": "A piece is missing on your dates",
+  "catalogo.ningunoLibre": "none free on your dates",
+  "catalogo.soloLibre": "only {n} free on your dates",
+  "catalogo.soloLibres": "only {n} free on your dates",
   "catalogo.boton.sinLibres": "None left",
 
   "carrito.resumen": "{n} items · same dates",
@@ -299,6 +305,17 @@ export default {
   "solicitudes.vencida": "The pickup time has passed",
   "solicitudes.choque": "{etiqueta} overlaps with {nombre}’s reservation",
   "solicitudes.choqueSinReserva": "The equipment room doesn’t have {etiqueta}",
+  // Spec 25: clashes between kit, unit, space and station (S1, S2).
+  "solicitudes.choqueKit":
+    "{etiqueta} overlaps with {kit} in {nombre}’s reservation",
+  "solicitudes.choqueEspacio":
+    "{etiqueta} overlaps with {espacio} (whole space) in {nombre}’s reservation",
+  "solicitudes.choqueEstacion":
+    "{espacio} (whole space) overlaps with station {numero} in {nombre}’s reservation",
+  "solicitudes.faltaPieza":
+    "{etiqueta} is missing a free {producto} on those dates",
+  "solicitudes.completo": "(whole space)",
+  "solicitudes.estacion": "{espacio} · station {numero}",
   "solicitudes.aprobar": "Approve {nombre}’s",
   "solicitudes.aprobarSinNombre": "Approve",
   "solicitudes.aprobando": "Approving…",

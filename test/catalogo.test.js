@@ -408,7 +408,8 @@ describe("GET /api/catalogo · disponibilidad", () => {
     assert.deepEqual(
       r.cuerpo.pestanas.kits.map((k) => [k.nombre, k.estado]),
       [
-        ["KIT Sony PXW-Z90V #1", "disponible"],
+        // Spec 25: su única Sony está en mantenimiento.
+        ["KIT Sony PXW-Z90V #1", "faltan piezas"],
         ["KIT Sony PXW-Z90V #2", "en uso"],
       ],
     );
@@ -472,6 +473,48 @@ describe("GET /api/catalogo · disponibilidad", () => {
     const r = await pedir(base, rutaCatalogo(INICIO, FIN));
     assert.equal(r.status, 500);
     assert.equal(r.cuerpo.error, MSG.inesperado);
+  });
+});
+
+describe("GET /api/catalogo · piezas de los kits (Spec 25, CA-25.1, CA-25.3)", () => {
+  // Una segunda Sony disponible (la #1 está en mantenimiento).
+  function conSony2() {
+    const tablas = tablasBase();
+    tablas.v_unidades_estudiante.push({
+      id: 202,
+      product_id: 24,
+      unit_number: 2,
+      etiqueta: "#2",
+      status: "disponible",
+    });
+    return tablas;
+  }
+  const kit1 = (r) => r.cuerpo.pestanas.kits.find((k) => k.id === 1);
+
+  test("con la Sony #2 libre, el kit trae libres: 1 y «disponible»", async () => {
+    const base = await levantar(crearSupabaseFalso({ tablas: conSony2() }));
+    const r = await pedir(base, rutaCatalogo(INICIO, FIN));
+    assert.deepEqual(kit1(r).contenido, [
+      { producto: "Sony PXW-Z90V", cantidad: 1, libres: 1 },
+    ]);
+    assert.equal(kit1(r).estado, "disponible");
+  });
+
+  test("la Sony #2 como pieza del kit #2 aprobado: «en uso» y el kit #1 «faltan piezas»", async () => {
+    const base = await levantar(
+      crearSupabaseFalso({
+        tablas: conSony2(),
+        ocupacion: [
+          { tipo: "kit", kit_id: 2, cantidad: 1 },
+          { tipo: "unidad", asset_id: 202, kit_id: 2, cantidad: 1 },
+        ],
+      }),
+    );
+    const r = await pedir(base, rutaCatalogo(INICIO, FIN));
+    const sony = r.cuerpo.pestanas.camaras.find((p) => p.id === 24);
+    assert.equal(sony.unidades.find((u) => u.id === 202).estado, "en uso");
+    assert.equal(kit1(r).contenido[0].libres, 0);
+    assert.equal(kit1(r).estado, "faltan piezas");
   });
 });
 
@@ -539,6 +582,34 @@ describe("GET /api/catalogo · espacios y estaciones (Spec 23)", () => {
     assert.match(columnas("v_unidades_estudiante"), /space_id/);
     assert.match(columnas("spaces"), /image_path/);
     assert.ok(!doble.llamadas.tablas.some((t) => t.nombre === "assets"));
+  });
+
+  test("una estación aprobada pone el laboratorio «en uso» (Spec 25, CA-25.6)", async () => {
+    const base = await levantar(
+      crearSupabaseFalso({
+        tablas: conEstaciones(),
+        ocupacion: [{ tipo: "unidad", asset_id: 902, cantidad: 1 }],
+      }),
+    );
+    const r = await pedir(base, rutaCatalogo(INICIO, FIN));
+    const lab = r.cuerpo.pestanas.espacios.find((e) => e.id === 4);
+    assert.equal(lab.estado, "en uso");
+  });
+
+  test("el laboratorio aprobado completo pone sus estaciones «en uso» (Spec 25, CA-25.5)", async () => {
+    const base = await levantar(
+      crearSupabaseFalso({
+        tablas: conEstaciones(),
+        ocupacion: [{ tipo: "espacio", space_id: 4, cantidad: 1 }],
+      }),
+    );
+    const r = await pedir(base, rutaCatalogo(INICIO, FIN));
+    const lab = r.cuerpo.pestanas.espacios.find((e) => e.id === 4);
+    assert.equal(lab.estado, "en uso");
+    assert.deepEqual(
+      lab.estaciones.map((e) => e.estado),
+      ["en uso", "en uso", "mantenimiento"],
+    );
   });
 
   test("un espacio solo para profesores no sale en espacios (CA-23.3)", async () => {

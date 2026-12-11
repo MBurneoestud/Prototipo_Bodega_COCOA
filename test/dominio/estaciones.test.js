@@ -202,7 +202,7 @@ describe("etiquetas de una estación", () => {
       "Laboratorio MS-204 · estación 1",
       "Laboratorio MS-204 · estación 2",
       "Laboratorio MS-204 · estación 3",
-      "Laboratorio MS-204",
+      "Laboratorio MS-204 (completo)", // Spec 25 (CA-25.8)
     ]);
     assert.deepEqual(r.invalidos, {});
     assert.equal(
@@ -213,8 +213,11 @@ describe("etiquetas de una estación", () => {
       r.conflictos["unidad-903"],
       "Laboratorio MS-204 · estación 3 está en mantenimiento. Elige otra unidad.",
     );
-    // S2 fuera de alcance: el espacio completo no choca con su estación.
-    assert.equal(r.conflictos["espacio-4"], undefined);
+    // Spec 25 (S2): el espacio completo choca con su estación ocupada.
+    assert.match(
+      r.conflictos["espacio-4"],
+      /una de sus estaciones está reservada/,
+    );
   });
 
   test("una estación de un espacio solo para profesores no se puede pedir", () => {

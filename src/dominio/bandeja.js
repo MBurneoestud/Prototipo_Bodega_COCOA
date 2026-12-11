@@ -76,13 +76,47 @@ function etiquetasDeItems(items, { productos, unidades, kits, espacios }) {
         : RESPALDO.cantidad;
     }
     if (item.tipo === "kit") return kit.get(item.kit_id)?.name ?? RESPALDO.kit;
-    return espacio.get(item.space_id)?.name ?? RESPALDO.espacio;
+    return etiquetaEspacio(espacio.get(item.space_id));
   });
 }
 
+// «Laboratorio MS-204 (completo)» si la fila trae conEstaciones (Spec 25).
+const etiquetaEspacio = (e) =>
+  e
+    ? etiquetaItem({
+        tipo: "espacio",
+        nombre: e.name,
+        conEstaciones: e.conEstaciones,
+      })
+    : RESPALDO.espacio;
+
+// Spec 25 (S1, S2): con qué choca el ítem, además de «la reserva de Ana».
+// `nombres`: { kits, espacios, productos } (filas con id y name) y
+// `estaciones` ({ reserva_id, space_id, numero }: la estación que la otra
+// reserva tiene en ese espacio). Devuelve { con?, falta? }.
+function cruceDe(fila, tipo, nombres = {}) {
+  const nombre = (filas, id) =>
+    (filas ?? []).find((f) => f.id === id)?.name ?? null;
+  if (fila.falta_product_id != null) {
+    return { falta: nombre(nombres.productos, fila.falta_product_id) };
+  }
+  if (fila.kit_id != null) {
+    return { con: { tipo: "kit", nombre: nombre(nombres.kits, fila.kit_id) } };
+  }
+  if (fila.space_id == null) return {};
+  const espacio = nombre(nombres.espacios, fila.space_id);
+  if (tipo === "unidad") return { con: { tipo: "espacio", nombre: espacio } };
+  const estacion = (nombres.estaciones ?? []).find(
+    (s) => s.reserva_id === fila.reserva_id && s.space_id === fila.space_id,
+  );
+  return {
+    con: { tipo: "estacion", numero: estacion?.numero ?? null, espacio },
+  };
+}
+
 // Filas de conflictos_reserva / cambiar_estado_reserva ({ item_id, reserva_id,
-// estudiante_nombre }) unidas al ítem que choca.
-function unirConflictos(filas, items, etiquetas) {
+// estudiante_nombre, kit_id, space_id, falta_product_id }) unidas al ítem que choca.
+function unirConflictos(filas, items, etiquetas, nombres) {
   const indice = new Map(items.map((item, i) => [item.id, i]));
   return (filas ?? [])
     .filter((f) => indice.has(f.item_id))
@@ -94,6 +128,7 @@ function unirConflictos(filas, items, etiquetas) {
         etiqueta: etiquetas[i],
         reservaId: f.reserva_id ?? null,
         estudiante: primerNombre(f.estudiante_nombre),
+        ...cruceDe(f, items[i].tipo, nombres),
       };
     });
 }
@@ -165,6 +200,7 @@ function armarReserva({
   items,
   etiquetas,
   conflictos,
+  nombres,
   ahora,
 }) {
   const inicio = new Date(fila.inicio);
@@ -188,23 +224,43 @@ function armarReserva({
     })),
   };
   if (conflictos !== undefined) {
-    reserva.conflictos = unirConflictos(conflictos, items, etiquetas).map(
-      (c) => ({
-        etiqueta: c.etiqueta,
-        reservaId: c.reservaId,
-        estudiante: c.estudiante,
-      }),
-    );
+    reserva.conflictos = unirConflictos(
+      conflictos,
+      items,
+      etiquetas,
+      nombres,
+    ).map(({ etiqueta, reservaId, estudiante, con, falta }) => ({
+      etiqueta,
+      reservaId,
+      estudiante,
+      ...(con && { con }),
+      ...(falta !== undefined && { falta }),
+    }));
   }
   return reserva;
 }
 
+// Spec 25: «el KIT Sony PXW-Z90V #1 de », «el Laboratorio MS-204 completo de »,
+// o nada si choca con la misma cosa.
+function conQue(con) {
+  if (con?.tipo === "kit") return `el ${con.nombre} de `;
+  if (con?.tipo === "espacio") return `el ${con.nombre} completo de `;
+  if (con?.tipo === "estacion") return `la estación ${con.numero} de `;
+  return "";
+}
+
 // «Oculus quest #2 choca con la reserva de Ana.» Sin reserva con quien chocar
 // (lo pedido por cantidad supera el total), «no hay 30 × … en la bodega».
-function textoChoque({ etiqueta, estudiante }, articulo = "") {
-  return estudiante
-    ? `${articulo}${etiqueta} choca con la reserva de ${estudiante}.`
-    : `no hay ${etiqueta} en la bodega.`;
+// Spec 25: un espacio que choca con una estación se nombra «… completo», y a
+// un kit sin piezas «le falta un Trípode … libre en esas fechas».
+function textoChoque(c, articulo = "", rango = "") {
+  if (c.falta !== undefined) {
+    return `al ${c.etiqueta} le falta un ${c.falta} libre en esas fechas.`;
+  }
+  if (!c.estudiante) return `no hay ${c.etiqueta} en la bodega.`;
+  const sujeto =
+    c.con?.tipo === "estacion" ? `${c.con.espacio} completo` : c.etiqueta;
+  return `${articulo}${sujeto} choca con ${conQue(c.con)}la reserva de ${c.estudiante}${rango}.`;
 }
 
 const mayuscula = (s) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -276,7 +332,7 @@ function etiquetaRecurso(item, mapas) {
       : RESPALDO.cantidad;
   }
   if (item.tipo === "kit") return mapas.kit.get(item.id)?.name ?? RESPALDO.kit;
-  return mapas.espacio.get(item.id)?.name ?? RESPALDO.espacio;
+  return etiquetaEspacio(mapas.espacio.get(item.id));
 }
 
 // Frases de una modificación: primero lo que cambió (la cantidad de un
@@ -362,7 +418,7 @@ function rangoEcuador(inicio, fin) {
 // Filas `conflicto` de modificar_reserva ({ tipo, id, reserva_id,
 // estudiante_nombre, reserva_inicio, reserva_fin }) unidas al ítem pedido
 // ({ tipo, id, cantidad }) y a su etiqueta. Las filas sin ítem se descartan.
-function unirConflictosModificacion(filas, items, etiquetas) {
+function unirConflictosModificacion(filas, items, etiquetas, nombres) {
   const indice = new Map(
     items.map((item, i) => [`${item.tipo}-${item.id}`, i]),
   );
@@ -376,6 +432,7 @@ function unirConflictosModificacion(filas, items, etiquetas) {
         f.reserva_id == null ? null : primerNombre(f.estudiante_nombre),
       inicio: f.reserva_inicio ?? null,
       fin: f.reserva_fin ?? null,
+      ...cruceDe(f, f.tipo, nombres),
     }));
 }
 
@@ -388,15 +445,14 @@ const PIDE_OTRO = {
 
 // «la Grabadora … #2 choca con la reserva de Diego (jue 3 dic · 11:00 – 15:00).»
 function choqueModificacion(c, articulo = "") {
-  if (!c.estudiante) return `no hay ${c.etiqueta} en la bodega.`;
   const rango = c.inicio && c.fin ? ` (${rangoEcuador(c.inicio, c.fin)})` : "";
-  return `${articulo}${c.etiqueta} choca con la reserva de ${c.estudiante}${rango}.`;
+  return textoChoque(c, articulo, rango);
 }
 
 // 409 de PUT /:id/items (CA-4.2.2). Solo una unidad lleva artículo.
 function mensajeModificacion(c) {
   const choque = choqueModificacion(c, articuloDe(c));
-  return c.estudiante
+  return c.estudiante || c.falta !== undefined
     ? `No se guardaron los cambios: ${choque} ${PIDE_OTRO[c.tipo]}`
     : `No se guardaron los cambios: ${choque}`;
 }

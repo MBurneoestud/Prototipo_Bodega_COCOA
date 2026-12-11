@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { texto, textoCon } from "../textos/index.js";
 import { alHacerClic, navegar } from "../navegacion.js";
 import { formatoRango } from "../reserva/fechas.js";
+import { etiquetaItem } from "../reserva/bandeja.js";
 import { tomarEnviada } from "../reserva/memoria.js";
 import { BarraSuperior, MensajeCarga } from "./Comunes.jsx";
 
@@ -79,7 +80,7 @@ export function Enviada() {
           <dd>
             <ul className="resumen-reserva__items">
               {reserva.items.map((item, i) => (
-                <li key={`${item.tipo}-${i}`}>{item.etiqueta}</li>
+                <li key={`${item.tipo}-${i}`}>{etiquetaItem(item.etiqueta)}</li>
               ))}
             </ul>
           </dd>

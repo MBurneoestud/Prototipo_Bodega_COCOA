@@ -84,6 +84,12 @@ export default {
   "catalogo.boton.yaEsta": "Ya está en tu reserva",
   "catalogo.boton.enUso": "En uso en tus fechas",
   "catalogo.boton.mant": "En mantenimiento",
+  // Spec 25 (CA-3.2.5): un kit al que le falta una pieza en tus fechas.
+  "catalogo.faltanPiezas": "faltan piezas",
+  "catalogo.boton.faltanPiezas": "Falta una pieza en tus fechas",
+  "catalogo.ningunoLibre": "ninguno libre en tus fechas",
+  "catalogo.soloLibre": "solo {n} libre en tus fechas",
+  "catalogo.soloLibres": "solo {n} libres en tus fechas",
   "catalogo.boton.sinLibres": "No quedan libres",
 
   "carrito.resumen": "{n} ítems · mismas fechas",
@@ -295,6 +301,17 @@ export default {
   "solicitudes.vencida": "Ya pasó la hora de retiro",
   "solicitudes.choque": "{etiqueta} choca con la reserva de {nombre}",
   "solicitudes.choqueSinReserva": "No hay {etiqueta} en la bodega",
+  // Spec 25: choques entre kit, unidad, espacio y estación (S1, S2).
+  "solicitudes.choqueKit":
+    "{etiqueta} choca con el {kit} de la reserva de {nombre}",
+  "solicitudes.choqueEspacio":
+    "{etiqueta} choca con el {espacio} completo de la reserva de {nombre}",
+  "solicitudes.choqueEstacion":
+    "{espacio} completo choca con la estación {numero} de la reserva de {nombre}",
+  "solicitudes.faltaPieza":
+    "Al {etiqueta} le falta un {producto} libre en esas fechas",
+  "solicitudes.completo": "(completo)",
+  "solicitudes.estacion": "{espacio} · estación {numero}",
   "solicitudes.aprobar": "Aprobar la de {nombre}",
   "solicitudes.aprobarSinNombre": "Aprobar",
   "solicitudes.aprobando": "Aprobando…",

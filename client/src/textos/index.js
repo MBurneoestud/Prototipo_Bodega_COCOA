@@ -2,9 +2,20 @@ import es from "./es.js";
 import en from "./en.js";
 
 // Ningún componente escribe textos de interfaz directamente: los pide aquí.
-// El español es el idioma por defecto (RN-42); el selector de idioma llega con su spec.
+// El español es el idioma por defecto (RN-42). Spec 25 (CA-25.11): «en» en
+// localStorage («cocoa.idioma») muestra el inglés, para capturas y tests.
+// shortcut: sin selector visible, hasta la spec del selector de idioma (DT-12).
 const textos = { es, en };
-const idioma = "es";
+function leerIdioma() {
+  try {
+    return globalThis.localStorage?.getItem("cocoa.idioma") === "en"
+      ? "en"
+      : "es";
+  } catch {
+    return "es"; // almacenamiento bloqueado (SecurityError): la app igual arranca
+  }
+}
+const idioma = leerIdioma();
 
 export function texto(clave) {
   const valor = textos[idioma][clave] ?? textos.es[clave];

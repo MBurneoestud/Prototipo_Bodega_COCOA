@@ -131,7 +131,8 @@ async function leerNombres(supabase, items) {
   ]);
   // Una estación (Spec 23) se etiqueta con el nombre de su espacio.
   const espacioDe = unidades.map((u) => u.space_id).filter((s) => s != null);
-  const [productos, espacios] = await Promise.all([
+  const idsEspacio = sinRepetir([...ids("espacio"), ...espacioDe]);
+  const [productos, espacios, estaciones] = await Promise.all([
     porIds(
       supabase,
       "products",
@@ -139,15 +140,141 @@ async function leerNombres(supabase, items) {
       sinRepetir([...ids("cantidad"), ...unidades.map((u) => u.product_id)]),
       "los productos",
     ),
+    porIds(supabase, "spaces", "id, name", idsEspacio, "los espacios"),
+    // Spec 25 (CA-25.8): un espacio con estaciones se nombra «(completo)».
+    // shortcut: cuenta las estaciones visibles para el estudiante, no todas
+    // las que no están de baja; si se quiere exacto, leer `assets`.
+    ids("espacio").length === 0
+      ? []
+      : supabase
+          .from("v_unidades_estudiante")
+          .select("space_id")
+          .in("space_id", ids("espacio"))
+          .then((r) => datosDe(r, "las estaciones")),
+  ]);
+  const conEstaciones = new Set(estaciones.map((s) => s.space_id));
+  return {
+    productos,
+    unidades,
+    kits,
+    espacios: espacios.map((e) => ({
+      ...e,
+      conEstaciones: conEstaciones.has(e.id),
+    })),
+  };
+}
+
+// Spec 25 (DD-22): etiquetas de las piezas de cada ítem `kit` (item_id →
+// [«Sony PXW-Z90V #3», «3 × Avenger Steel Baby Stand»]), por nombre y número.
+// Lee `assets`: una pieza puede haberse dañado después de aprobar.
+async function leerPiezas(supabase, itemsKit) {
+  if (itemsKit.length === 0) return new Map();
+  const piezas = datosDe(
+    await supabase
+      .from("reserva_kit_piezas")
+      .select("reserva_item_id, asset_id, product_id, cantidad")
+      .in(
+        "reserva_item_id",
+        itemsKit.map((i) => i.id),
+      ),
+    "las piezas de los kits",
+  );
+  const unidades = await porIds(
+    supabase,
+    "assets",
+    "id, product_id, unit_number",
+    sinRepetir(piezas.map((p) => p.asset_id)),
+    "las unidades de los kits",
+  );
+  const unidad = new Map(unidades.map((u) => [u.id, u]));
+  const productos = await porIds(
+    supabase,
+    "products",
+    "id, name",
+    sinRepetir([
+      ...piezas.map((p) => p.product_id),
+      ...unidades.map((u) => u.product_id),
+    ]),
+    "los productos de los kits",
+  );
+  const nombre = new Map(productos.map((p) => [p.id, p.name]));
+  const porItem = new Map(itemsKit.map((i) => [i.id, []]));
+  for (const p of piezas) {
+    const u = unidad.get(p.asset_id);
+    const orden = u
+      ? [nombre.get(u.product_id) ?? RESPALDO.unidad, u.unit_number]
+      : [nombre.get(p.product_id) ?? RESPALDO.cantidad, 0];
+    const etiqueta = u
+      ? `${orden[0]} #${u.unit_number}`
+      : `${p.cantidad} × ${orden[0]}`;
+    porItem.get(p.reserva_item_id)?.push({ orden, etiqueta });
+  }
+  const resultado = new Map();
+  for (const [id, lista] of porItem) {
+    lista.sort(
+      (a, b) =>
+        a.orden[0].localeCompare(b.orden[0], "es") || a.orden[1] - b.orden[1],
+    );
+    resultado.set(
+      id,
+      lista.map((p) => p.etiqueta),
+    );
+  }
+  return resultado;
+}
+
+// Las reservas cuyos kits ya tienen piezas (DD-16, DD-22).
+const CON_PIEZAS = new Set(["aprobada", "retirada", "cancelada"]);
+
+// Spec 25 (S1, S2): nombres para los choques cruzados: el kit, el espacio o la
+// estación con que chocan, y el producto que le falta a un kit.
+async function leerCruces(supabase, filas) {
+  const de = (campo) => sinRepetir(filas.map((f) => f[campo]));
+  const otras = sinRepetir(
+    filas.filter((f) => f.space_id != null).map((f) => f.reserva_id),
+  );
+  const [kits, espacios, productos, estaciones] = await Promise.all([
+    porIds(supabase, "kits", "id, name", de("kit_id"), "los kits"),
+    porIds(supabase, "spaces", "id, name", de("space_id"), "los espacios"),
     porIds(
       supabase,
-      "spaces",
+      "products",
       "id, name",
-      sinRepetir([...ids("espacio"), ...espacioDe]),
-      "los espacios",
+      de("falta_product_id"),
+      "los productos",
     ),
+    leerEstaciones(supabase, otras),
   ]);
-  return { productos, unidades, kits, espacios };
+  return { kits, espacios, productos, estaciones };
+}
+
+// { reserva_id, space_id, numero } de las estaciones de esas reservas.
+async function leerEstaciones(supabase, reservas) {
+  if (reservas.length === 0) return [];
+  const items = datosDe(
+    await supabase
+      .from("reserva_items")
+      .select("reserva_id, asset_id")
+      .in("reserva_id", reservas)
+      .eq("tipo", "unidad"),
+    "las estaciones de las otras reservas",
+  );
+  const unidades = await porIds(
+    supabase,
+    "assets",
+    "id, unit_number, space_id",
+    sinRepetir(items.map((i) => i.asset_id)),
+    "las estaciones",
+  );
+  const unidad = new Map(unidades.map((u) => [u.id, u]));
+  return items
+    .map((i) => ({ reserva_id: i.reserva_id, a: unidad.get(i.asset_id) }))
+    .filter(({ a }) => a?.space_id != null)
+    .map(({ reserva_id, a }) => ({
+      reserva_id,
+      space_id: a.space_id,
+      numero: a.unit_number,
+    }));
 }
 
 // Reservas (filas de `reservas`) completas: estudiante, ítems con su etiqueta,
@@ -195,6 +322,16 @@ async function completar(supabase, filas, { ahora, conChoques }) {
     ),
   ]);
   const perfilPorId = new Map(perfiles.map((e) => [e.id, e]));
+  const conPiezas = new Set(
+    filas.filter((f) => CON_PIEZAS.has(f.estado)).map((f) => f.id),
+  );
+  const [piezas, cruces] = await Promise.all([
+    leerPiezas(
+      supabase,
+      items.filter((it) => it.tipo === "kit" && conPiezas.has(it.reserva_id)),
+    ),
+    leerCruces(supabase, choques.flat().filter(Boolean)),
+  ]);
 
   return filas.map((fila, i) => {
     const suyos = items.filter((it) => it.reserva_id === fila.id);
@@ -216,10 +353,14 @@ async function completar(supabase, filas, { ahora, conChoques }) {
       items: suyos,
       etiquetas,
       conflictos: choques[i],
+      nombres: cruces,
       ahora,
     });
+    suyos.forEach((it, j) => {
+      if (piezas.has(it.id)) reserva.items[j].piezas = piezas.get(it.id);
+    });
     reserva.modificada = ultimaModificacion(suyosEventos);
-    return { reserva, items: suyos, etiquetas, eventos: suyosEventos };
+    return { reserva, items: suyos, etiquetas, eventos: suyosEventos, piezas };
   });
 }
 
@@ -275,7 +416,11 @@ async function leerDetalle(supabase, id, ahora) {
   return {
     ...c.reserva,
     editable: EDITABLES.has(fila.estado),
-    items: itemsParaEditar(c.items, nombres),
+    items: itemsParaEditar(c.items, nombres).map((it, j) =>
+      c.piezas.has(c.items[j].id)
+        ? { ...it, piezas: c.piezas.get(c.items[j].id) }
+        : it,
+    ),
     cambios,
   };
 }
@@ -350,9 +495,17 @@ function cambiarEstado(nuevo) {
         throw new ErrorApi(404, MENSAJES.noExiste);
       }
       if (resultado?.motivo === "conflicto") {
-        const leida = await leerReserva(supabase, id, reloj());
+        const [leida, cruces] = await Promise.all([
+          leerReserva(supabase, id, reloj()),
+          leerCruces(supabase, resultado.conflictos ?? []),
+        ]);
         const conflictos = leida
-          ? unirConflictos(resultado.conflictos, leida.items, leida.etiquetas)
+          ? unirConflictos(
+              resultado.conflictos,
+              leida.items,
+              leida.etiquetas,
+              cruces,
+            )
           : [];
         if (conflictos.length === 0) {
           throw new Error("cambiar_estado_reserva: conflicto sin ítems");
@@ -478,6 +631,7 @@ async function modificarItems(req, res) {
         resultado.conflictos,
         items,
         etiquetas,
+        await leerCruces(supabase, resultado.conflictos ?? []),
       );
       if (conflictos.length === 0) {
         throw new Error("modificar_reserva: conflicto sin ítems");

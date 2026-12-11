@@ -117,6 +117,9 @@ function tablasBase() {
       { id: 70, reserva_id: 7, tipo: "unidad", asset_id: 182, cantidad: 1 },
     ],
     reserva_eventos: [],
+    // Spec 25: piezas de los kits y estaciones de otras reservas.
+    reserva_kit_piezas: [],
+    assets: [],
   };
 }
 
@@ -597,7 +600,13 @@ describe("GET /api/admin/reservas?estado=aprobada y retirada (Spec 13)", () => {
     assert.equal(consultaEstado(supabase).orden, "fin");
     assert.equal(r.cuerpo.reservas[0].estudiante.nombre, "Ana Pérez");
     assert.deepEqual(r.cuerpo.reservas[0].items, [
-      { tipo: "kit", etiqueta: "KIT Sony PXW-Z90V #1", cantidad: 1 },
+      // Spec 25: una retirada trae las piezas de su kit (ninguna en el doble).
+      {
+        tipo: "kit",
+        etiqueta: "KIT Sony PXW-Z90V #1",
+        cantidad: 1,
+        piezas: [],
+      },
     ]);
     // Sin choques: ni el campo ni la consulta.
     assert.equal("conflictos" in r.cuerpo.reservas[0], false);
@@ -1044,22 +1053,108 @@ function tablasEdicion() {
   });
   t.products.push({ id: 31, name: "Tascam DR-40" });
   t.v_catalogo_estudiante = [
-    { id: 18, name: "Oculus quest", description: null, grupo: "otros", tipo: "unidad", cantidad_total: null, image_url: null, image_url_2: null },
-    { id: 5, name: "Avenger Steel Baby Stand", description: null, grupo: "luces", tipo: "cantidad", cantidad_total: 10, image_url: null, image_url_2: null },
-    { id: 30, name: "Sony FS5", description: null, grupo: "camaras", tipo: "unidad", cantidad_total: null, image_url: null, image_url_2: null },
-    { id: 31, name: "Tascam DR-40", description: null, grupo: "audio", tipo: "unidad", cantidad_total: null, image_url: null, image_url_2: null },
+    {
+      id: 18,
+      name: "Oculus quest",
+      description: null,
+      grupo: "otros",
+      tipo: "unidad",
+      cantidad_total: null,
+      image_url: null,
+      image_url_2: null,
+    },
+    {
+      id: 5,
+      name: "Avenger Steel Baby Stand",
+      description: null,
+      grupo: "luces",
+      tipo: "cantidad",
+      cantidad_total: 10,
+      image_url: null,
+      image_url_2: null,
+    },
+    {
+      id: 30,
+      name: "Sony FS5",
+      description: null,
+      grupo: "camaras",
+      tipo: "unidad",
+      cantidad_total: null,
+      image_url: null,
+      image_url_2: null,
+    },
+    {
+      id: 31,
+      name: "Tascam DR-40",
+      description: null,
+      grupo: "audio",
+      tipo: "unidad",
+      cantidad_total: null,
+      image_url: null,
+      image_url_2: null,
+    },
   ];
   t.v_unidades_estudiante = [
-    { id: 182, product_id: 18, unit_number: 2, etiqueta: "#2", status: "disponible" },
-    { id: 183, product_id: 18, unit_number: 3, etiqueta: "#3", status: "disponible" },
-    { id: 184, product_id: 18, unit_number: 4, etiqueta: "#4", status: "mantenimiento" },
-    { id: 302, product_id: 30, unit_number: 2, etiqueta: "#2", status: "disponible" },
-    { id: 314, product_id: 31, unit_number: 4, etiqueta: "#4", status: "disponible" },
+    {
+      id: 182,
+      product_id: 18,
+      unit_number: 2,
+      etiqueta: "#2",
+      status: "disponible",
+    },
+    {
+      id: 183,
+      product_id: 18,
+      unit_number: 3,
+      etiqueta: "#3",
+      status: "disponible",
+    },
+    {
+      id: 184,
+      product_id: 18,
+      unit_number: 4,
+      etiqueta: "#4",
+      status: "mantenimiento",
+    },
+    {
+      id: 302,
+      product_id: 30,
+      unit_number: 2,
+      etiqueta: "#2",
+      status: "disponible",
+    },
+    {
+      id: 314,
+      product_id: 31,
+      unit_number: 4,
+      etiqueta: "#4",
+      status: "disponible",
+    },
   ];
-  t.v_kits = [{ id: 4, name: "KIT Sony PXW-Z90V #1", description: null, image_url: null, items: [] }];
+  t.v_kits = [
+    {
+      id: 4,
+      name: "KIT Sony PXW-Z90V #1",
+      description: null,
+      image_url: null,
+      items: [],
+    },
+  ];
   t.spaces = [
-    { id: 2, name: "Estudio Podcast", description: null, status: "disponible", solo_profesores_admin: false },
-    { id: 3, name: "Sala de profesores", description: null, status: "disponible", solo_profesores_admin: true },
+    {
+      id: 2,
+      name: "Estudio Podcast",
+      description: null,
+      status: "disponible",
+      solo_profesores_admin: false,
+    },
+    {
+      id: 3,
+      name: "Sala de profesores",
+      description: null,
+      status: "disponible",
+      solo_profesores_admin: true,
+    },
   ];
   t.reservas.push(
     {
@@ -1108,16 +1203,19 @@ describe("PUT /api/admin/reservas/:id/items (Spec 20)", () => {
     ];
     const r = await guardar(supabase, 41, items);
     assert.equal(r.status, 200);
-    assert.deepEqual(llamadasModificar(supabase).map((c) => c.args), [
-      {
-        p_reserva_id: 41,
-        p_items: [
-          { tipo: "unidad", id: 183, cantidad: 1 },
-          { tipo: "cantidad", id: 5, cantidad: 3 },
-        ],
-        p_por: "id-admin",
-      },
-    ]);
+    assert.deepEqual(
+      llamadasModificar(supabase).map((c) => c.args),
+      [
+        {
+          p_reserva_id: 41,
+          p_items: [
+            { tipo: "unidad", id: 183, cantidad: 1 },
+            { tipo: "cantidad", id: 5, cantidad: 3 },
+          ],
+          p_por: "id-admin",
+        },
+      ],
+    );
     assert.equal(r.cuerpo.reserva.id, 41);
     assert.equal(r.cuerpo.reserva.estado, "pendiente");
     assert.deepEqual(
@@ -1212,7 +1310,9 @@ describe("PUT /api/admin/reservas/:id/items (Spec 20)", () => {
     assert.equal(repetido.status, 400);
     assert.equal(repetido.cuerpo.error, MSG20.repetido);
 
-    const profesores = await guardar(supabase, 44, [{ tipo: "espacio", id: 3 }]);
+    const profesores = await guardar(supabase, 44, [
+      { tipo: "espacio", id: 3 },
+    ]);
     assert.equal(profesores.status, 400);
     assert.equal(
       profesores.cuerpo.error,
@@ -1222,7 +1322,13 @@ describe("PUT /api/admin/reservas/:id/items (Spec 20)", () => {
     const forma = await guardar(supabase, 44, [{ tipo: "unidad", id: "a" }]);
     assert.equal(forma.status, 400);
 
-    const sinLista = await pedir(supabase, "PUT", "/admin/reservas/44/items", "token-admin", {});
+    const sinLista = await pedir(
+      supabase,
+      "PUT",
+      "/admin/reservas/44/items",
+      "token-admin",
+      {},
+    );
     assert.equal(sinLista.status, 400);
     assert.equal(llamadasModificar(supabase).length, 0);
   });
@@ -1241,7 +1347,13 @@ describe("PUT /api/admin/reservas/:id/items (Spec 20)", () => {
   test("un ítem que ya estaba en la reserva no se vuelve a revisar contra el catálogo", async () => {
     const tablas = tablasEdicion();
     // La #4 pasó a mantenimiento después de que se pidió.
-    tablas.reserva_items.push({ id: 444, reserva_id: 44, tipo: "unidad", asset_id: 184, cantidad: 1 });
+    tablas.reserva_items.push({
+      id: 444,
+      reserva_id: 44,
+      tipo: "unidad",
+      asset_id: 184,
+      cantidad: 1,
+    });
     const supabase = crearSupabaseFalso({ tablas });
     const r = await guardar(supabase, 44, [
       { tipo: "unidad", id: 302 },
@@ -1294,9 +1406,14 @@ describe("PUT /api/admin/reservas/:id/items (Spec 20)", () => {
     const antes = { ...tablas.reservas.find((x) => x.id === 44) };
     const r = await guardar(supabase, 44, [{ tipo: "unidad", id: 302 }]);
     assert.equal(r.status, 200);
-    assert.deepEqual(tablas.reservas.find((x) => x.id === 44), antes);
     assert.deepEqual(
-      supabase.llamadas.rpc.map((c) => c.nombre).filter((n) => n === "cambiar_estado_reserva"),
+      tablas.reservas.find((x) => x.id === 44),
+      antes,
+    );
+    assert.deepEqual(
+      supabase.llamadas.rpc
+        .map((c) => c.nombre)
+        .filter((n) => n === "cambiar_estado_reserva"),
       [],
     );
   });
@@ -1306,8 +1423,24 @@ describe("GET /api/admin/reservas/:id (Spec 20)", () => {
   function conEventos() {
     const t = tablasEdicion();
     t.reserva_eventos = [
-      { id: 1, reserva_id: 7, estado_anterior: null, estado_nuevo: "pendiente", hecho_por: "id-ana", hecho_en: "2026-11-30T14:00:00+00:00", cambios: null },
-      { id: 2, reserva_id: 7, estado_anterior: "pendiente", estado_nuevo: "aprobada", hecho_por: "id-admin", hecho_en: "2026-11-30T16:00:00+00:00", cambios: null },
+      {
+        id: 1,
+        reserva_id: 7,
+        estado_anterior: null,
+        estado_nuevo: "pendiente",
+        hecho_por: "id-ana",
+        hecho_en: "2026-11-30T14:00:00+00:00",
+        cambios: null,
+      },
+      {
+        id: 2,
+        reserva_id: 7,
+        estado_anterior: "pendiente",
+        estado_nuevo: "aprobada",
+        hecho_por: "id-admin",
+        hecho_en: "2026-11-30T16:00:00+00:00",
+        cambios: null,
+      },
       {
         id: 3,
         reserva_id: 7,
@@ -1329,9 +1462,17 @@ describe("GET /api/admin/reservas/:id (Spec 20)", () => {
     const r = await pedir(supabase, "GET", "/admin/reservas/7");
     assert.equal(r.status, 200);
     assert.deepEqual(r.cuerpo.reserva.cambios, [
-      { en: "2026-12-01T14:20:00.000Z", por: "Santiago", texto: "Cambió Oculus quest #3 por la #2." },
+      {
+        en: "2026-12-01T14:20:00.000Z",
+        por: "Santiago",
+        texto: "Cambió Oculus quest #3 por la #2.",
+      },
       { en: "2026-11-30T16:00:00.000Z", por: "Santiago", texto: "La aprobó." },
-      { en: "2026-11-30T14:00:00.000Z", por: "Ana Pérez", texto: "Envió la solicitud." },
+      {
+        en: "2026-11-30T14:00:00.000Z",
+        por: "Ana Pérez",
+        texto: "Envió la solicitud.",
+      },
     ]);
     assert.deepEqual(r.cuerpo.reserva.modificada, {
       por: "Santiago",
@@ -1355,15 +1496,54 @@ describe("GET /api/admin/reservas/:id (Spec 20)", () => {
 
   test("los ítems traen tipo, id, cantidad, etiqueta y con qué agruparlos", async () => {
     const t = tablasEdicion();
-    t.reserva_items.push({ id: 445, reserva_id: 44, tipo: "kit", kit_id: 4, cantidad: 1 });
+    t.reserva_items.push({
+      id: 445,
+      reserva_id: 44,
+      tipo: "kit",
+      kit_id: 4,
+      cantidad: 1,
+    });
     const supabase = crearSupabaseFalso({ tablas: t });
     const r = await pedir(supabase, "GET", "/admin/reservas/44");
     assert.equal(r.status, 200);
     assert.deepEqual(r.cuerpo.reserva.items, [
-      { tipo: "unidad", id: 302, cantidad: 1, etiqueta: "Sony FS5 #2", productoId: 30, grupo: "Sony FS5", numero: 2 },
-      { tipo: "cantidad", id: 5, cantidad: 2, etiqueta: "2 × Avenger Steel Baby Stand", productoId: 5, grupo: "Avenger Steel Baby Stand", numero: null },
-      { tipo: "espacio", id: 2, cantidad: 1, etiqueta: "Estudio Podcast", productoId: null, grupo: null, numero: null },
-      { tipo: "kit", id: 4, cantidad: 1, etiqueta: "KIT Sony PXW-Z90V #1", productoId: null, grupo: "KIT Sony PXW-Z90V", numero: 1 },
+      {
+        tipo: "unidad",
+        id: 302,
+        cantidad: 1,
+        etiqueta: "Sony FS5 #2",
+        productoId: 30,
+        grupo: "Sony FS5",
+        numero: 2,
+      },
+      {
+        tipo: "cantidad",
+        id: 5,
+        cantidad: 2,
+        etiqueta: "2 × Avenger Steel Baby Stand",
+        productoId: 5,
+        grupo: "Avenger Steel Baby Stand",
+        numero: null,
+      },
+      {
+        tipo: "espacio",
+        id: 2,
+        cantidad: 1,
+        etiqueta: "Estudio Podcast",
+        productoId: null,
+        grupo: null,
+        numero: null,
+      },
+      {
+        tipo: "kit",
+        id: 4,
+        cantidad: 1,
+        etiqueta: "KIT Sony PXW-Z90V #1",
+        productoId: null,
+        grupo: "KIT Sony PXW-Z90V",
+        numero: 1,
+        piezas: [], // Spec 25: aprobada, sin piezas en el doble
+      },
     ]);
   });
 
@@ -1390,7 +1570,11 @@ describe("GET /api/admin/reservas/:id (Spec 20)", () => {
 
   test("una reserva que no existe o un id que no es entero responde 404", async () => {
     const supabase = crearSupabaseFalso({ tablas: tablasEdicion() });
-    for (const ruta of ["/admin/reservas/999", "/admin/reservas/abc", "/admin/reservas/1.5"]) {
+    for (const ruta of [
+      "/admin/reservas/999",
+      "/admin/reservas/abc",
+      "/admin/reservas/1.5",
+    ]) {
       const r = await pedir(supabase, "GET", ruta);
       assert.equal(r.status, 404, ruta);
       assert.equal(r.cuerpo.error, MSG.noExiste);
@@ -1419,7 +1603,13 @@ describe("GET /api/admin/reservas/:id/catalogo (Spec 20)", () => {
           reserva_fin: "2026-12-03T17:00:00+00:00",
           estudiante_nombre: "Carla Mena",
         },
-        { tipo: "cantidad", product_id: 5, cantidad: 4, reserva_id: 8, estudiante_nombre: "Carla Mena" },
+        {
+          tipo: "cantidad",
+          product_id: 5,
+          cantidad: 4,
+          reserva_id: 8,
+          estudiante_nombre: "Carla Mena",
+        },
       ],
     });
     const r = await pedir(supabase, "GET", "/admin/reservas/41/catalogo");
@@ -1429,8 +1619,16 @@ describe("GET /api/admin/reservas/:id/catalogo (Spec 20)", () => {
       fin: "2026-12-03T18:00:00.000Z",
     });
     assert.deepEqual(
-      supabase.llamadas.rpc.filter((c) => c.nombre === "ocupacion").map((c) => c.args),
-      [{ p_inicio: "2026-12-03T14:00:00.000Z", p_fin: "2026-12-03T18:00:00.000Z", p_excluir: 41 }],
+      supabase.llamadas.rpc
+        .filter((c) => c.nombre === "ocupacion")
+        .map((c) => c.args),
+      [
+        {
+          p_inicio: "2026-12-03T14:00:00.000Z",
+          p_fin: "2026-12-03T18:00:00.000Z",
+          p_excluir: 41,
+        },
+      ],
     );
     const oculus = r.cuerpo.pestanas.otros.find((p) => p.id === 18);
     assert.deepEqual(oculus.unidades, [
@@ -1439,7 +1637,10 @@ describe("GET /api/admin/reservas/:id/catalogo (Spec 20)", () => {
         etiqueta: "#2",
         estado: "en uso",
         quien: "Ana",
-        rango: { inicio: "2026-12-03T18:00:00.000Z", fin: "2026-12-03T20:00:00.000Z" },
+        rango: {
+          inicio: "2026-12-03T18:00:00.000Z",
+          fin: "2026-12-03T20:00:00.000Z",
+        },
       },
       { id: 183, etiqueta: "#3", estado: "disponible" },
       { id: 184, etiqueta: "#4", estado: "mantenimiento" },
@@ -1468,12 +1669,150 @@ describe("solo el admin modifica (Spec 20, CA-20.6)", () => {
     for (const [metodo, ruta, cuerpo] of [
       ["GET", "/admin/reservas/41", undefined],
       ["GET", "/admin/reservas/41/catalogo", undefined],
-      ["PUT", "/admin/reservas/41/items", { items: [{ tipo: "unidad", id: 183 }] }],
+      [
+        "PUT",
+        "/admin/reservas/41/items",
+        { items: [{ tipo: "unidad", id: 183 }] },
+      ],
     ]) {
       const r = await pedir(supabase, metodo, ruta, "token-ana", cuerpo);
       assert.equal(r.status, 403, ruta);
       assert.equal(r.cuerpo.error, MSG.admin);
     }
     assert.equal(llamadasModificar(supabase).length, 0);
+  });
+});
+
+describe("Spec 25: piezas de los kits y choques cruzados (CA-25.2, CA-25.3, CA-25.5 a CA-25.7)", () => {
+  // Ana tiene aprobada la 7; Bruno y Carla piden cosas que chocan con ella.
+  function tablasCruce() {
+    const t = tablasBase();
+    t.reserva_items.push(
+      { id: 71, reserva_id: 7, tipo: "unidad", asset_id: 900, cantidad: 1 },
+      { id: 72, reserva_id: 7, tipo: "kit", kit_id: 4, cantidad: 1 },
+    );
+    t.assets = [
+      { id: 900, product_id: 99, unit_number: 2, space_id: 2 },
+      { id: 30, product_id: 18, unit_number: 3, space_id: null },
+      { id: 31, product_id: 18, unit_number: 1, space_id: null },
+    ];
+    t.reserva_kit_piezas = [
+      { reserva_item_id: 72, asset_id: 30, product_id: null, cantidad: 1 },
+      { reserva_item_id: 72, asset_id: null, product_id: 5, cantidad: 3 },
+      { reserva_item_id: 72, asset_id: 31, product_id: null, cantidad: 1 },
+    ];
+    return t;
+  }
+
+  test("la bandeja trae con qué kit o estación choca cada ítem, y la pieza que falta", async () => {
+    const supabase = crearSupabaseFalso({
+      tablas: tablasCruce(),
+      conflictos: {
+        41: [{ item_id: 101, reserva_id: 7, estudiante_nombre: "Ana Pérez", kit_id: 4 }],
+        42: [
+          { item_id: 104, reserva_id: 7, estudiante_nombre: "Ana Pérez", space_id: 2 },
+          { item_id: 103, reserva_id: null, estudiante_nombre: null, falta_product_id: 5 },
+        ],
+      },
+    });
+    const r = await bandeja(supabase);
+    assert.equal(r.status, 200);
+    const de = (id) => r.cuerpo.reservas.find((x) => x.id === id).conflictos;
+    assert.deepEqual(de(41), [
+      {
+        etiqueta: "Oculus quest #2",
+        reservaId: 7,
+        estudiante: "Ana",
+        con: { tipo: "kit", nombre: "KIT Sony PXW-Z90V #1" },
+      },
+    ]);
+    assert.deepEqual(de(42), [
+      {
+        etiqueta: "Estudio Podcast",
+        reservaId: 7,
+        estudiante: "Ana",
+        con: { tipo: "estacion", numero: 2, espacio: "Estudio Podcast" },
+      },
+      {
+        etiqueta: "KIT Sony PXW-Z90V #1",
+        reservaId: null,
+        estudiante: null,
+        falta: "Avenger Steel Baby Stand",
+      },
+    ]);
+  });
+
+  test("una aprobada trae las piezas de su kit, por nombre y número", async () => {
+    const supabase = crearSupabaseFalso({ tablas: tablasCruce() });
+    const r = await pedir(supabase, "GET", "/admin/reservas?estado=aprobada");
+    assert.equal(r.status, 200);
+    const kit = r.cuerpo.reservas[0].items.find((i) => i.tipo === "kit");
+    assert.deepEqual(kit.piezas, [
+      "3 × Avenger Steel Baby Stand",
+      "Oculus quest #1",
+      "Oculus quest #3",
+    ]);
+  });
+
+  test("una pendiente no trae piezas ni lee reserva_kit_piezas", async () => {
+    const supabase = crearSupabaseFalso({ tablas: tablasCruce() });
+    const r = await bandeja(supabase);
+    const kit = r.cuerpo.reservas
+      .find((x) => x.id === 42)
+      .items.find((i) => i.tipo === "kit");
+    assert.equal("piezas" in kit, false);
+    assert.equal(
+      supabase.llamadas.tablas.some((t) => t.nombre === "reserva_kit_piezas"),
+      false,
+    );
+  });
+
+  test("aprobar una unidad que es pieza de un kit aprobado responde 409", async () => {
+    const supabase = crearSupabaseFalso({
+      tablas: tablasCruce(),
+      cambio: {
+        ok: false,
+        motivo: "conflicto",
+        conflictos: [
+          { item_id: 101, reserva_id: 7, estudiante_nombre: "Ana Pérez", kit_id: 4 },
+        ],
+      },
+    });
+    const r = await pedir(supabase, "POST", "/admin/reservas/41/aprobar");
+    assert.equal(r.status, 409);
+    assert.equal(
+      r.cuerpo.error,
+      "No se puede aprobar: la Oculus quest #2 choca con el KIT Sony PXW-Z90V #1 de la reserva de Ana.",
+    );
+    assert.deepEqual(r.cuerpo.detalles, {
+      "unidad-182":
+        "Oculus quest #2 choca con el KIT Sony PXW-Z90V #1 de la reserva de Ana.",
+    });
+  });
+
+  test("guardar un kit sin piezas en «Editar la reserva» responde 409", async () => {
+    const supabase = crearSupabaseFalso({
+      tablas: tablasEdicion(),
+      modificar: {
+        ok: false,
+        motivo: "conflicto",
+        conflictos: [
+          {
+            item_id: 999,
+            reserva_id: null,
+            estudiante_nombre: null,
+            falta_product_id: 5,
+            tipo: "kit",
+            id: 4,
+          },
+        ],
+      },
+    });
+    const r = await guardar(supabase, 44, [{ tipo: "kit", id: 4 }]);
+    assert.equal(r.status, 409);
+    assert.equal(
+      r.cuerpo.error,
+      "No se guardaron los cambios: al KIT Sony PXW-Z90V #1 le falta un Avenger Steel Baby Stand libre en esas fechas. Elige otro kit.",
+    );
   });
 });

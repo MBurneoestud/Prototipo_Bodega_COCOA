@@ -165,6 +165,7 @@ function tablasBase() {
       { id: 90, reserva_id: 9, tipo: "unidad", asset_id: 272 },
       { id: 91, reserva_id: 10, tipo: "unidad", asset_id: 272 },
     ],
+    reserva_kit_piezas: [],
   };
 }
 
@@ -720,6 +721,38 @@ describe("CA-21.4 · cambiar el estado", () => {
         pasadas: 1,
       },
     });
+  });
+});
+
+describe("Spec 25 · unidad que es pieza de un kit", () => {
+  // La #1 de la Tascam DR-05 es pieza del kit de la reserva 7, retirada.
+  const conPieza = () => {
+    const sb = crearSupabaseFalso();
+    sb.tablas.reserva_items.push({
+      id: 71,
+      reserva_id: 7,
+      tipo: "kit",
+      kit_id: 1,
+    });
+    sb.tablas.reserva_kit_piezas.push({
+      id: 1,
+      reserva_item_id: 71,
+      asset_id: 261,
+    });
+    return sb;
+  };
+
+  test("GET /productos/:id: la pieza de un kit retirado sale en uso (RN-27)", async () => {
+    const r = await pedir(conPieza(), "GET", "/productos/26");
+    assert.equal(r.status, 200);
+    assert.equal(r.cuerpo.unidades.find((u) => u.id === 261).enUsoPor, "Ana");
+  });
+
+  test("GET /unidades/:id: cuenta la reserva retirada del kit", async () => {
+    const r = await pedir(conPieza(), "GET", "/unidades/261");
+    assert.equal(r.status, 200);
+    assert.equal(r.cuerpo.reservas.total, 1);
+    assert.equal(r.cuerpo.reservas.retirada, 1);
   });
 });
 

@@ -36,8 +36,8 @@ function resumirOcupacion(ocupacion) {
 }
 
 // Unidades visibles agrupadas por `clave` (producto, o espacio para las
-// estaciones, Spec 23), ordenadas por número.
-function agruparUnidades(unidades, ocupadas, clave, etiqueta) {
+// estaciones, Spec 23), ordenadas por número. `ocupada(u)` dice si está en uso.
+function agruparUnidades(unidades, ocupada, clave, etiqueta) {
   const mapa = new Map();
   for (const u of unidades ?? []) {
     if (!UNIDAD_VISIBLE.has(u.status)) continue;
@@ -45,7 +45,7 @@ function agruparUnidades(unidades, ocupadas, clave, etiqueta) {
     const estado =
       u.status === "mantenimiento"
         ? "mantenimiento"
-        : ocupadas.has(u.id)
+        : ocupada(u)
           ? "en uso"
           : "disponible";
     const lista = mapa.get(clave(u)) ?? [];
@@ -76,6 +76,44 @@ function contenidoDe(items) {
   }
   return [...lineas.values()];
 }
+
+// Spec 25 (DD-22): `contenido` del kit con los `libres` de cada producto en el
+// rango: las unidades visibles `disponible` y no ocupadas, o la cantidad libre.
+// Con unidad fija (kit_items.asset_id), cuenta solo esa unidad.
+function contenidoConLibres(items, { productos, unidades, ocupado }) {
+  const producto = new Map((productos ?? []).map((p) => [p.id, p]));
+  const unidad = new Map((unidades ?? []).map((u) => [u.id, u]));
+  const libre = (u) =>
+    u?.status === "disponible" && !ocupado.unidades.has(u.id);
+  const libresDe = (id) => {
+    const p = producto.get(id);
+    if (p?.tipo === "cantidad") {
+      const total = Number(p.cantidad_total ?? 0);
+      return Math.max(0, total - (ocupado.cantidades.get(id) ?? 0));
+    }
+    return (unidades ?? []).filter((u) => u.product_id === id && libre(u))
+      .length;
+  };
+  const lineas = contenidoDe(items);
+  const porProducto = new Map();
+  for (const item of items ?? []) {
+    const clave = item.product_id ?? item.product;
+    const lista = porProducto.get(clave) ?? [];
+    lista.push(item);
+    porProducto.set(clave, lista);
+  }
+  return [...porProducto.entries()].map(([clave, lista], i) => {
+    const fijas = lista.every((it) => it.asset_id != null);
+    const libres = fijas
+      ? lista.filter((it) => libre(unidad.get(it.asset_id))).length
+      : libresDe(clave);
+    return { ...lineas[i], libres };
+  });
+}
+
+// La primera línea del contenido a la que no le alcanzan los libres, o null.
+const piezaQueFalta = (contenido) =>
+  contenido.find((l) => l.libres < l.cantidad) ?? null;
 
 // Tramos de horario especial por producto y por espacio (Spec 24).
 function tramosPorItem(especiales) {
@@ -135,13 +173,14 @@ function armarCatalogo({
   const estaciones = (unidades ?? []).filter((u) => u.space_id != null);
   const unidadesDe = agruparUnidades(
     sueltas,
-    ocupado.unidades,
+    (u) => ocupado.unidades.has(u.id),
     (u) => u.product_id,
     (u) => u.etiqueta,
   );
+  // S2: el espacio completo ocupado ocupa sus estaciones.
   const estacionesDe = agruparUnidades(
     estaciones,
-    ocupado.unidades,
+    (u) => ocupado.unidades.has(u.id) || ocupado.espacios.has(u.space_id),
     (u) => u.space_id,
     (u) => `Est. ${u.unit_number}`,
   );
@@ -179,14 +218,23 @@ function armarCatalogo({
   // Los kits usan el horario general (fuera de alcance de la Spec 24).
   const kitsAbren = horarioDeItem(null, contexto) !== null;
   for (const k of kitsAbren ? (kits ?? []) : []) {
+    const contenido = contenidoConLibres(k.items, {
+      productos,
+      unidades,
+      ocupado,
+    });
     pestanas.kits.push({
       id: k.id,
       nombre: k.name,
       descripcion: k.description ?? null,
       foto: k.image_url ?? null,
-      contenido: contenidoDe(k.items),
-      // Recorte del 2 dic: un kit choca solo con otra reserva del mismo kit.
-      estado: ocupado.kits.has(k.id) ? "en uso" : "disponible",
+      contenido,
+      // «en uso» (el mismo kit en otra reserva) manda sobre «faltan piezas» (S1).
+      estado: ocupado.kits.has(k.id)
+        ? "en uso"
+        : piezaQueFalta(contenido)
+          ? "faltan piezas"
+          : "disponible",
     });
   }
 
@@ -194,17 +242,20 @@ function armarCatalogo({
     if (e.solo_profesores_admin || !ESPACIO_VISIBLE.has(e.status)) continue;
     const deHorario = horarioDeItem(tramos.espacios.get(e.id), contexto);
     if (!deHorario) continue;
+    const lista = estacionesDe.get(e.id) ?? [];
     pestanas.espacios.push({
       id: e.id,
       nombre: e.name,
       nombreEn: e.name_en ?? null,
       descripcion: e.description ?? null,
       foto: e.image_url ?? null,
-      estaciones: estacionesDe.get(e.id) ?? [],
+      estaciones: lista,
+      // S2: una estación ocupada ocupa el espacio completo.
       estado:
         e.status === "mantenimiento"
           ? "mantenimiento"
-          : ocupado.espacios.has(e.id)
+          : ocupado.espacios.has(e.id) ||
+              lista.some((s) => s.estado === "en uso")
             ? "en uso"
             : "disponible",
       ...deHorario,
@@ -225,4 +276,12 @@ function armarCatalogo({
 const soloEspacios = (pestanas) =>
   Object.keys(pestanas).length === 1 && "espacios" in pestanas;
 
-module.exports = { armarCatalogo, contenidoDe, soloEspacios, PESTANAS };
+module.exports = {
+  armarCatalogo,
+  contenidoDe,
+  contenidoConLibres,
+  piezaQueFalta,
+  resumirOcupacion,
+  soloEspacios,
+  PESTANAS,
+};

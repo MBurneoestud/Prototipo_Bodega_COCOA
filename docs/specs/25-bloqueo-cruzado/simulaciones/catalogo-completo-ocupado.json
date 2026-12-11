@@ -1,0 +1,50 @@
+[
+  {
+    "url": "**/api/catalogo?**",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "rango": {
+        "inicio": "2026-12-03T14:00:00.000Z",
+        "fin": "2026-12-03T18:00:00.000Z"
+      },
+      "pestanas": {
+        "camaras": [],
+        "audio": [],
+        "luces": [],
+        "otros": [],
+        "kits": [],
+        "espacios": [
+          {
+            "id": 4,
+            "nombre": "Laboratorio MS-204",
+            "nombreEn": null,
+            "descripcion": null,
+            "foto": null,
+            "estado": "en uso",
+            "estaciones": [
+              {
+                "id": 901,
+                "numero": 1,
+                "etiqueta": "Est. 1",
+                "estado": "en uso"
+              },
+              {
+                "id": 902,
+                "numero": 2,
+                "etiqueta": "Est. 2",
+                "estado": "en uso"
+              },
+              {
+                "id": 903,
+                "numero": 3,
+                "etiqueta": "Est. 3",
+                "estado": "en uso"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+]

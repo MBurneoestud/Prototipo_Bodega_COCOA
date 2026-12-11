@@ -4,6 +4,7 @@ import { navegar } from "../navegacion.js";
 import { cancelarReserva, pedirMisReservas } from "../sesion/api.js";
 import { tokenActual } from "../sesion/token.js";
 import { formatoRango } from "../reserva/fechas.js";
+import { etiquetaItem } from "../reserva/bandeja.js";
 import {
   claseEstado,
   mensajeCancelada,
@@ -172,7 +173,7 @@ function TarjetaReserva({ reserva, ...acciones }) {
       </p>
       <ul className="tarjeta-reserva__items">
         {reserva.items.map((item, i) => (
-          <li key={i}>{item.etiqueta}</li>
+          <li key={i}>{etiquetaItem(item.etiqueta)}</li>
         ))}
       </ul>
       {reserva.nota && (

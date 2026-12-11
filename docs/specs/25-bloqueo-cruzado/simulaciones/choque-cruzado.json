@@ -1,0 +1,204 @@
+[
+  {
+    "url": "**/api/admin/reservas?estado=pendiente",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 3,
+        "hoy": 2,
+        "retiradas": 0,
+        "atrasadas": 0
+      },
+      "reservas": [
+        {
+          "id": 41,
+          "estado": "pendiente",
+          "inicio": "2026-12-03T15:00:00.000Z",
+          "fin": "2026-12-03T17:00:00.000Z",
+          "nota": null,
+          "vencida": false,
+          "atrasada": false,
+          "estudiante": {
+            "nombre": "Bruno Andrade",
+            "correo": "bruno.andrade@estud.usfq.edu.ec",
+            "semestre": 4
+          },
+          "items": [
+            {
+              "tipo": "unidad",
+              "etiqueta": "Sony PXW-Z90V #3",
+              "cantidad": 1
+            }
+          ],
+          "modificada": null,
+          "conflictos": [
+            {
+              "etiqueta": "Sony PXW-Z90V #3",
+              "reservaId": 7,
+              "estudiante": "Ana",
+              "con": {
+                "tipo": "kit",
+                "nombre": "KIT Sony PXW-Z90V #1"
+              }
+            }
+          ]
+        },
+        {
+          "id": 42,
+          "estado": "pendiente",
+          "inicio": "2026-12-03T14:00:00.000Z",
+          "fin": "2026-12-03T16:00:00.000Z",
+          "nota": null,
+          "vencida": false,
+          "atrasada": false,
+          "estudiante": {
+            "nombre": "Diego Salazar",
+            "correo": "diego.salazar@estud.usfq.edu.ec",
+            "semestre": 2
+          },
+          "items": [
+            {
+              "tipo": "unidad",
+              "etiqueta": "Laboratorio MS-204 · estación 2",
+              "cantidad": 1
+            }
+          ],
+          "modificada": null,
+          "conflictos": [
+            {
+              "etiqueta": "Laboratorio MS-204 · estación 2",
+              "reservaId": 8,
+              "estudiante": "Carla",
+              "con": {
+                "tipo": "espacio",
+                "nombre": "Laboratorio MS-204"
+              }
+            }
+          ]
+        },
+        {
+          "id": 43,
+          "estado": "pendiente",
+          "inicio": "2026-12-03T15:00:00.000Z",
+          "fin": "2026-12-03T18:00:00.000Z",
+          "nota": null,
+          "vencida": false,
+          "atrasada": false,
+          "estudiante": {
+            "nombre": "Elena Ríos",
+            "correo": "elena.rios@estud.usfq.edu.ec",
+            "semestre": 3
+          },
+          "items": [
+            {
+              "tipo": "kit",
+              "etiqueta": "KIT Sony PXW-Z90V #2",
+              "cantidad": 1
+            }
+          ],
+          "modificada": null,
+          "conflictos": [
+            {
+              "etiqueta": "KIT Sony PXW-Z90V #2",
+              "reservaId": null,
+              "estudiante": null,
+              "falta": "Trípode Manfrotto MVH500A"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=aprobada",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 3,
+        "hoy": 2,
+        "retiradas": 0,
+        "atrasadas": 0
+      },
+      "reservas": [
+        {
+          "id": 7,
+          "estado": "aprobada",
+          "inicio": "2026-12-03T14:00:00.000Z",
+          "fin": "2026-12-03T18:00:00.000Z",
+          "nota": null,
+          "vencida": false,
+          "atrasada": false,
+          "estudiante": {
+            "nombre": "Ana Pérez",
+            "correo": "ana.perez@estud.usfq.edu.ec",
+            "semestre": 5
+          },
+          "items": [
+            {
+              "tipo": "kit",
+              "etiqueta": "KIT Sony PXW-Z90V #1",
+              "cantidad": 1,
+              "piezas": [
+                "Sony PXW-Z90V #3",
+                "Trípode Manfrotto MVH500A #2"
+              ]
+            }
+          ],
+          "modificada": null
+        },
+        {
+          "id": 8,
+          "estado": "aprobada",
+          "inicio": "2026-12-03T13:30:00.000Z",
+          "fin": "2026-12-03T17:00:00.000Z",
+          "nota": null,
+          "vencida": false,
+          "atrasada": false,
+          "estudiante": {
+            "nombre": "Carla Mena",
+            "correo": "carla.mena@estud.usfq.edu.ec",
+            "semestre": 7
+          },
+          "items": [
+            {
+              "tipo": "espacio",
+              "etiqueta": "Laboratorio MS-204 (completo)",
+              "cantidad": 1
+            }
+          ],
+          "modificada": null
+        }
+      ]
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=retirada",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 3,
+        "hoy": 2,
+        "retiradas": 0,
+        "atrasadas": 0
+      },
+      "reservas": []
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=cancelada",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 3,
+        "hoy": 2,
+        "retiradas": 0,
+        "atrasadas": 0
+      },
+      "reservas": []
+    }
+  }
+]
