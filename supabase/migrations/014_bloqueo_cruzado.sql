@@ -588,4 +588,28 @@ grant execute on function public.asignar_piezas_kit(bigint) to service_role;
 grant execute on function public.cambiar_estado_reserva(bigint, text, uuid) to service_role;
 grant execute on function public.modificar_reserva(bigint, jsonb, uuid) to service_role;
 
+-- ------------------------------------------------------------ piezas que faltan
+-- Las reservas con kit aprobadas o retiradas antes de esta migración, o
+-- después de restaurar el catálogo (S48, que borra las piezas en cascada), no
+-- tienen piezas y no ocuparían sus unidades. Se les asignan aquí, la que
+-- empieza antes primero. Volver a correrlo solo toca las que siguen sin piezas.
+do $$
+declare
+  v_id bigint;
+begin
+  for v_id in
+    select r.id
+      from public.reservas r
+     where r.estado in ('aprobada', 'retirada')
+       and exists (select 1 from public.reserva_items i
+                    where i.reserva_id = r.id and i.tipo = 'kit'
+                      and not exists (select 1 from public.reserva_kit_piezas k
+                                       where k.reserva_item_id = i.id))
+     order by r.inicio, r.id
+  loop
+    perform public.asignar_piezas_kit(v_id);
+  end loop;
+end
+$$;
+
 commit;

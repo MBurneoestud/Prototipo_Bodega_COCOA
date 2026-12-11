@@ -154,6 +154,10 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 | 25.7_modificar | `ok=true\|74\|5` | `ok=true\|74\|5` |
 | 25.9_6_estudiante_lee | `0` | `0` |
 | 25.9_7_permisos | `service_role=true authenticated=false anon=false` | igual |
+| 25.9_8_antes | `0` | `0` (aprobada con kit sin piezas, como antes de la 014) |
+| 25.9_8_kits_sin_piezas | `0` | `0` (el bloque final de la migración se las asigna) |
+
+Después de la revisión adversarial se agregó al final de la migración un bloque que se puede volver a ejecutar. Asigna piezas a las reservas aprobadas o retiradas que tienen un kit sin piezas: las de antes de la 014 y las que quedan así al restaurar el catálogo (S48). Se volvió a aplicar con `apply_migration`. La verificación completa se repitió y dio lo de arriba. En la base real, después de aplicarla, quedan 0 ítems kit sin piezas en esos estados.
 
 `get_advisors` (security) muestra los mismos tres avisos que antes y ninguno nuevo:
 - las vistas `v_catalogo_estudiante` y `v_unidades_estudiante`;
@@ -190,4 +194,13 @@ La versión en inglés no se puede capturar: el idioma de la app sigue fijo en e
 - **Atajos de esta spec, también en la deuda:**
   - «(completo)» y el artículo de «el laboratorio» (DT-65);
   - el 409 de la solicitud revisa cada kit por separado, sin sumar las unidades sueltas del mismo producto (DT-66).
-- **El 409 de «Editar la reserva» con un kit sin piezas dice «en esas fechas»,** con el texto de la bandeja; el de la solicitud del estudiante dice «en tus fechas».
+- **El 409 de «Editar la reserva» con un kit sin piezas:** cuando lo decide `modificar_reserva`, dice «en esas fechas», con el texto de la bandeja. La solicitud del estudiante dice «en tus fechas».
+- **Hallazgos de la revisión adversarial (severidad media y baja), sin corregir:**
+  - **«Faltan piezas» sin motivo para el admin.** Ni `AgregarItem.jsx` (`TarjetaEntera`) ni `notaDe` en `client/src/reserva/edicion.js` reconocen ese estado: el kit sale deshabilitado sin píldora ni motivo. Hay que usar `catalogo.faltanPiezas` y `catalogo.boton.faltanPiezas` y sumar un test del cliente.
+  - **Dos kits del mismo producto en una reserva.** Al editarla, `asignar_piezas_kit` junta las piezas previas en un solo arreglo, y los kits pueden intercambiarse las unidades. Hay que guardar las previas con su `kit_id` y preferir las del mismo kit.
+  - **Unidades fijas (`kit_items.asset_id`).** No entran en `v_usadas` antes del bucle ni en `pedido`. Una fija pedida suelta, o repetida en otro kit, no se detecta como falta. El catálogo demo no tiene unidades fijas.
+  - **`modificarItems` llama a `revisarItems` con `ocupacion: []`.** Un kit nuevo cuyo componente está todo en mantenimiento le devuelve al admin el texto del estudiante («en tus fechas… cambia las fechas»). Hay que dejar que decida `modificar_reserva` o usar el texto del admin, y agregar un test.
+  - **`leerNombres` usa `v_unidades_estudiante` para saber si un espacio tiene estaciones.** Un espacio cuyas estaciones están todas dañadas o extraviadas sale sin «(completo)». Debería leer `assets` sin las de baja (DT-65).
+  - **Faltan tests de API.** No hay tests de los tres 409 nuevos de `POST /api/reservas` ni de `GET /api/catalogo` con piezas o estaciones ocupadas: hoy solo se prueban en el dominio.
+  - **(Baja) Estación aprobada que pasa a mantenimiento.** El catálogo muestra el espacio completo «disponible», pero `revisarItems` y `conflictos_reserva` responden con un choque.
+  - **(Baja) Espacio con estaciones recién agregado en «Editar la reserva».** Sale sin «(completo)» hasta guardar (`itemEntero`).

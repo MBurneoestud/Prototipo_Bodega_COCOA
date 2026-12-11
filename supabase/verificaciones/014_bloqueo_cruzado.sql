@@ -24,6 +24,8 @@
 --   25.7_modificar           = ok=true|74|5
 --   25.9_6_estudiante_lee    = 0
 --   25.9_7_permisos          = service_role=true authenticated=false anon=false
+--   25.9_8_antes             = 0
+--   25.9_8_kits_sin_piezas   = 0
 begin;
 
 insert into auth.users (id, email, aud, role) values
@@ -151,6 +153,44 @@ begin
            (select count(*) from public.reserva_kit_piezas k
               join public.reserva_items i on i.id = k.reserva_item_id
              where i.reserva_id = v_r2 and i.kit_id = 3 and k.product_id is not null));
+end
+$$;
+
+-- Caso 8 (piezas que faltan): una reserva con el KIT Sony PXW-Z90V #2 ya
+-- aprobada sin piezas (como antes de la 014) las recibe con el bloque final de
+-- la migración, que se repite aquí tal cual. Después, ningún ítem kit de una
+-- aprobada o retirada queda sin piezas.
+do $$
+declare
+  v_r bigint;
+begin
+  insert into public.reservas (estudiante_id, inicio, fin, estado)
+  values ('00000000-0000-4000-8000-0000000002f5', '2027-01-12 09:00-05',
+          '2027-01-12 13:00-05', 'aprobada') returning id into v_r;
+  insert into public.reserva_items (reserva_id, tipo, kit_id, cantidad) values (v_r, 'kit', 2, 1);
+  insert into resultado
+  select '25.9_8_antes', count(*)
+    from public.reserva_kit_piezas k join public.reserva_items i on i.id = k.reserva_item_id
+   where i.reserva_id = v_r;
+
+  for v_r in
+    select r.id
+      from public.reservas r
+     where r.estado in ('aprobada', 'retirada')
+       and exists (select 1 from public.reserva_items i
+                    where i.reserva_id = r.id and i.tipo = 'kit'
+                      and not exists (select 1 from public.reserva_kit_piezas k
+                                       where k.reserva_item_id = i.id))
+     order by r.inicio, r.id
+  loop
+    perform public.asignar_piezas_kit(v_r);
+  end loop;
+
+  insert into resultado
+  select '25.9_8_kits_sin_piezas', count(*)
+    from public.reserva_items i join public.reservas r on r.id = i.reserva_id
+   where r.estado in ('aprobada', 'retirada') and i.tipo = 'kit'
+     and not exists (select 1 from public.reserva_kit_piezas k where k.reserva_item_id = i.id);
 end
 $$;
 
