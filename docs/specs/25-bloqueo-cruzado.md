@@ -182,7 +182,11 @@ Después de la revisión adversarial se agregó al final de la migración un blo
 
 Hay una por wireframe: `kit-sin-piezas-movil`, `unidad-en-kit-movil`, `estacion-ocupada-movil`, `completo-ocupado-movil`, `bandeja-kit-movil` y `-escritorio`, `choque-cruzado-movil` y `-escritorio`. La estructura, el orden y los textos coinciden con los wireframes.
 
-La versión en inglés no se puede capturar: el idioma de la app sigue fijo en español. Las claves nuevas existen en `es.js` y en `en.js`, y el test de paridad lo comprueba.
+**En inglés:** el idioma se elige con `cocoa.idioma` = `en` en localStorage, sin selector visible (DT-12). Las mismas ocho capturas, con el prefijo `en-`, se hicieron con `--local "cocoa.idioma=en"`, y `captura.js` entra con las etiquetas en los dos idiomas. Ningún texto de la interfaz queda en español:
+- `etiquetaItem` arma de nuevo en el idioma de la pantalla «(completo)» → «(whole space)» y «· estación 2» → «· station 2»;
+- `test/cliente/ingles.test.js` comprueba los cuatro choques nuevos, las etiquetas y los textos de la tarjeta de kit en inglés, sin palabras en español.
+
+Siguen en español los nombres del catálogo sin `name_en` («Laboratorio MS-204», «Trípode Manfrotto MVH500A», S50) y los mensajes 409 de la API, que no salen en estos wireframes (DT-12).
 
 **CA-25.12 (de punta a punta, Supabase real, 11 dic):**
 - Con la cuenta de estudiante de prueba se enviaron dos solicitudes para el mar 15 dic · 09:00 – 13:00:
@@ -229,6 +233,5 @@ La versión en inglés no se puede capturar: el idioma de la app sigue fijo en e
   - **`leerNombres` usa `v_unidades_estudiante` para saber si un espacio tiene estaciones.** Un espacio cuyas estaciones están todas dañadas o extraviadas sale sin «(completo)». Debería leer `assets` sin las de baja (DT-65).
   - **(Baja) Estación aprobada que pasa a mantenimiento.** El catálogo muestra el espacio completo «disponible», pero `revisarItems` y `conflictos_reserva` responden con un choque.
   - **(Baja) Espacio con estaciones recién agregado en «Editar la reserva».** Sale sin «(completo)» hasta guardar (`itemEntero`).
-  - **`«(completo)»` como sufijo de texto.** El cliente lo traduce comparando el sufijo de la cadena de la API. Sería más firme que la API mande un campo estructurado (DT-65).
+  - **`«(completo)»` como sufijo de texto.** El cliente lo traduce, igual que «· estación N», comparando la cadena de la API. Sería más firme que la API mande un campo estructurado (DT-65).
   - **(Baja) `client/src/App.css`.** Tiene cambios de formato ajenos a la spec (una línea en blanco y el salto final).
-  - **CA-25.11, sin comprobar en inglés.** No hay captura ni revisión de la versión en inglés, solo el test de paridad de claves. `etiquetaItem` traduce «(completo)» comparando el sufijo de la cadena de la API (DT-65).

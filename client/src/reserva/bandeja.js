@@ -21,13 +21,23 @@ export function textoAprobar(reserva) {
     : texto("solicitudes.aprobarSinNombre");
 }
 
-// La API nombra el espacio con estaciones «Laboratorio MS-204 (completo)»
-// (Spec 25): el sufijo va en el idioma de la pantalla.
+// La API nombra el espacio con estaciones «Laboratorio MS-204 (completo)» y la
+// estación «Laboratorio MS-204 · estación 2» (Specs 23 y 25): se arman de
+// nuevo en el idioma de la pantalla (DT-65).
 const COMPLETO = " (completo)";
-export const etiquetaItem = (etiqueta) =>
-  typeof etiqueta === "string" && etiqueta.endsWith(COMPLETO)
-    ? `${etiqueta.slice(0, -COMPLETO.length)} ${texto("solicitudes.completo")}`
+const ESTACION = /^(.+) · estación (\d+)$/;
+export function etiquetaItem(etiqueta) {
+  if (typeof etiqueta !== "string") return etiqueta;
+  if (etiqueta.endsWith(COMPLETO))
+    return `${etiqueta.slice(0, -COMPLETO.length)} ${texto("solicitudes.completo")}`;
+  const estacion = etiqueta.match(ESTACION);
+  return estacion
+    ? textoCon("solicitudes.estacion", {
+        espacio: estacion[1],
+        numero: estacion[2],
+      })
     : etiqueta;
+}
 
 // «Oculus quest #2 choca con la reserva de Ana» (S35). Spec 25: con qué kit,
 // espacio o estación choca (`con`), o qué pieza le falta a un kit (`falta`).

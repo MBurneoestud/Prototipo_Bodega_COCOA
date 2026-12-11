@@ -311,6 +311,7 @@ export default {
   "solicitudes.faltaPieza":
     "Al {etiqueta} le falta un {producto} libre en esas fechas",
   "solicitudes.completo": "(completo)",
+  "solicitudes.estacion": "{espacio} · estación {numero}",
   "solicitudes.aprobar": "Aprobar la de {nombre}",
   "solicitudes.aprobarSinNombre": "Aprobar",
   "solicitudes.aprobando": "Aprobando…",

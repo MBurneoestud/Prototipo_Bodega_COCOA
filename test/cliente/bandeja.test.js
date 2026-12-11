@@ -300,5 +300,9 @@ describe("Spec 25: choques cruzados y piezas (CA-25.2, CA-25.3, CA-25.5, CA-25.6
       "Laboratorio MS-204 (completo)",
     );
     assert.equal(bandeja.etiquetaItem("Estudio Podcast"), "Estudio Podcast");
+    assert.equal(
+      bandeja.etiquetaItem("Laboratorio MS-204 · estación 2"),
+      "Laboratorio MS-204 · estación 2",
+    );
   });
 });

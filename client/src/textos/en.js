@@ -315,6 +315,7 @@ export default {
   "solicitudes.faltaPieza":
     "{etiqueta} is missing a free {producto} on those dates",
   "solicitudes.completo": "(whole space)",
+  "solicitudes.estacion": "{espacio} · station {numero}",
   "solicitudes.aprobar": "Approve {nombre}’s",
   "solicitudes.aprobarSinNombre": "Approve",
   "solicitudes.aprobando": "Approving…",

@@ -111,9 +111,12 @@ async function entrarComo(pagina, rol) {
     throw new Error(`Faltan ${prefijo}CORREO y ${prefijo}CLAVE en el .env`);
   }
   await pagina.goto(new URL("/entrar", opciones.url).href);
-  await pagina.getByLabel("Correo institucional", { exact: true }).fill(correo);
-  await pagina.getByLabel("Clave", { exact: true }).fill(clave);
-  await pagina.getByRole("button", { name: "Entrar", exact: true }).click();
+  // En español o en inglés (--local "cocoa.idioma=en", Spec 25).
+  await pagina
+    .getByLabel(/^(Correo institucional|University email)$/)
+    .fill(correo);
+  await pagina.getByLabel(/^(Clave|Password)$/).fill(clave);
+  await pagina.getByRole("button", { name: /^(Entrar|Sign in)$/ }).click();
   try {
     await pagina.waitForURL((u) => u.pathname !== "/entrar", {
       timeout: 15000,
