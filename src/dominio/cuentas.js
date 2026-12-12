@@ -216,6 +216,8 @@ module.exports = {
   validarAlta,
   validarBloqueo,
   estadoCuenta,
+  // El perfil corrige el semestre con la misma validación (Spec 30).
+  leerSemestre,
   CARRERAS,
   textoCarrera,
   // La bandeja del admin cuenta las reservas de hoy (Spec 13).

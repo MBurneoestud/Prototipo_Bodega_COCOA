@@ -271,6 +271,31 @@ export default {
   "cuentas.noEncontrada": "No encontramos esa cuenta.",
   "cuentas.cargandoCuenta": "Cargando la cuenta…",
 
+  // Spec 30 (DD-27, S23): perfil del estudiante.
+  "perfil.volver": "← Cuentas",
+  "perfil.cargando": "Cargando el perfil…",
+  "perfil.volverCuentas": "Volver a Cuentas",
+  "perfil.semestre": "Semestre",
+  "perfil.actualizado": "Actualizado el {fecha}",
+  "perfil.editar": "Editar semestre",
+  "perfil.ahora": "Ahora: {semestre} · actualizado el {fecha}",
+  "perfil.guardar": "Guardar semestre",
+  "perfil.guardando": "Guardando…",
+  "perfil.cancelar": "Cancelar",
+  "perfil.guardado": "Guardaste el semestre de {nombre}: {semestre}.",
+  "perfil.errorConexion":
+    "No se pudo guardar el semestre. Revisa tu conexión y vuelve a intentarlo.",
+  "perfil.reservas": "Reservas ({n})",
+  "perfil.sinReservas": "{nombre} todavía no tiene reservas.",
+  "perfil.columnaEstado": "Estado",
+  "perfil.columnaFechas": "Fechas",
+  "perfil.columnaItems": "Ítems",
+  "perfil.error.vacio": "Escribe el semestre.",
+  "perfil.error.entero":
+    "Escribe el semestre como un número entero, por ejemplo 5.",
+  "perfil.unoMas": "{primero} y 1 ítem más",
+  "perfil.variosMas": "{primero} y {n} ítems más",
+
   "bloquear.titulo": "Bloquear la cuenta de {nombre}",
   "bloquear.datos": "{correo} · {semestre}",
   "bloquear.miga": "Bloquear",

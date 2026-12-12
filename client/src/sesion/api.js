@@ -72,6 +72,16 @@ export const quitarBloqueo = (token, id) =>
 export const darDeBajaCuenta = (token, id) =>
   pedir(rutaCuenta(id, "baja"), token, { method: "POST" });
 
+// Perfil del estudiante y su semestre (Spec 30): solo el admin.
+export const pedirPerfil = (token, id) =>
+  pedir(`/api/admin/cuentas/${encodeURIComponent(id)}`, token);
+
+export const guardarSemestre = (token, id, semestre) =>
+  pedir(rutaCuenta(id, "semestre"), token, {
+    method: "PATCH",
+    cuerpo: { semestre },
+  });
+
 // Horario, feriados y fin de semestre (Spec 08).
 export const pedirHorario = (token) => pedir("/api/horario", token);
 

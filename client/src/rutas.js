@@ -12,6 +12,8 @@ const SOLICITUDES = "/admin/solicitudes";
 
 // /admin/cuentas/<id>/bloquear y /admin/cuentas/<id>/baja (Spec 06).
 const ACCION_CUENTA = /^\/admin\/cuentas\/([^/]+)\/(bloquear|baja)$/;
+// /admin/cuentas/<id>: perfil del estudiante (Spec 30).
+const PERFIL = /^\/admin\/cuentas\/([^/]+)$/;
 
 // /admin/solicitudes/<id>/editar y /admin/solicitudes/<id>/agregar (Spec 20).
 const EDITAR_RESERVA = /^\/admin\/solicitudes\/([1-9]\d*)\/(editar|agregar)$/;
@@ -106,9 +108,12 @@ export function resolverRuta(ruta, sesion) {
       };
     }
     const accion = ACCION_CUENTA.exec(ruta);
-    if (accion) {
+    const perfil = PERFIL.exec(ruta);
+    if (accion || perfil) {
       try {
-        return { pantalla: accion[2], id: decodeURIComponent(accion[1]) };
+        return accion
+          ? { pantalla: accion[2], id: decodeURIComponent(accion[1]) }
+          : { pantalla: "perfil", id: decodeURIComponent(perfil[1]) };
       } catch {
         return { redirigir: SOLICITUDES }; // un % mal formado en la URL
       }
