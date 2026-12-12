@@ -39,6 +39,14 @@ function escribir(cambios, almacen) {
   }
 }
 
+// Todo lo guardado, y guardar campos sueltos conservando lo demás: la reserva
+// del admin (Spec 29) guarda además para quién es, la nota y la clave.
+export const leerReserva = (almacen = almacenPorDefecto()) => leerTodo(almacen);
+
+export function guardarEnReserva(cambios, almacen = almacenPorDefecto()) {
+  escribir(cambios, almacen);
+}
+
 // { inicio, fin } en ISO 8601, o null.
 export function leerRango(almacen = almacenPorDefecto()) {
   const rango = leerTodo(almacen).rango;

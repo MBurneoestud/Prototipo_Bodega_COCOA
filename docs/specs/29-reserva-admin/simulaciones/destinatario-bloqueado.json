@@ -1,0 +1,11 @@
+[
+  {
+    "url": "**/api/admin/reservas/nueva/destinatario?**",
+    "metodo": "GET",
+    "status": 422,
+    "cuerpo": {
+      "error": "La cuenta de Bruno Andrade está bloqueada hasta el lun 14 dic. No se le puede hacer una reserva.",
+      "codigo": "bloqueada"
+    }
+  }
+]

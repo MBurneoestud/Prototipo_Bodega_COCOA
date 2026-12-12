@@ -1,9 +1,28 @@
 const express = require("express");
 const { ErrorApi } = require("../errores");
 const { requerirSesion, requerirAdmin } = require("../sesion");
-const { datosDe, leerCatalogo } = require("./catalogo");
-const { armarCatalogo } = require("../dominio/catalogo");
-const { validarItems, revisarItems } = require("../dominio/solicitud");
+const {
+  datosDe,
+  leerCatalogo,
+  leerCalendario,
+  aDetalles,
+  parametro,
+  MENSAJE_REVISA,
+} = require("./catalogo");
+const { armarCatalogo, soloEspacios } = require("../dominio/catalogo");
+const { validarRango } = require("../dominio/horario");
+const {
+  validarItems,
+  revisarItems,
+  validarReservaAdmin,
+  revisarDestinatario,
+  MENSAJES_ADMIN,
+} = require("../dominio/solicitud");
+const {
+  normalizarCorreo,
+  rolPorCorreo,
+  hoyEnEcuador,
+} = require("../dominio/cuentas");
 const {
   COLUMNA_ID,
   RESPALDO,
@@ -23,6 +42,8 @@ const {
   unirConflictosModificacion,
   mensajeModificacion,
   detallesModificacion,
+  mensajeCreacion,
+  detallesCreacion,
 } = require("../dominio/bandeja");
 const { avisar } = require("../correos/avisar");
 const {
@@ -57,6 +78,7 @@ const MENSAJES = {
   yaNoPendiente: "Esta solicitud ya no está pendiente.",
   sinItems: "La reserva necesita al menos un ítem.",
   itemsForma: "Revisa los ítems de tu reserva.",
+  revisa: "Revisa la reserva.",
 };
 
 // 409 de una transición que RN-16 no permite, por estado nuevo.
@@ -226,26 +248,46 @@ async function leerPiezas(supabase, itemsKit) {
 // Las reservas cuyos kits ya tienen piezas (DD-16, DD-22).
 const CON_PIEZAS = new Set(["aprobada", "retirada", "cancelada"]);
 
+// Spec 29: ids de las reservas de profesores (sin estudiante) entre las de
+// `filas` (de ocupacion o de los choques), para nombrarlas con su nota.
+async function leerProfesores(supabase, filas) {
+  const ids = sinRepetir(filas.map((f) => f.reserva_id));
+  if (ids.length === 0) return new Set();
+  const sinEstudiante = datosDe(
+    await supabase
+      .from("reservas")
+      .select("id")
+      .in("id", ids)
+      .is("estudiante_id", null),
+    "las reservas de profesores",
+  );
+  return new Set(sinEstudiante.map((r) => r.id));
+}
+
 // Spec 25 (S1, S2): nombres para los choques cruzados: el kit, el espacio o la
-// estación con que chocan, y el producto que le falta a un kit.
+// estación con que chocan, y el producto que le falta a un kit. Spec 29:
+// también qué reservas son de profesores.
 async function leerCruces(supabase, filas) {
   const de = (campo) => sinRepetir(filas.map((f) => f[campo]));
   const otras = sinRepetir(
     filas.filter((f) => f.space_id != null).map((f) => f.reserva_id),
   );
-  const [kits, espacios, productos, estaciones] = await Promise.all([
-    porIds(supabase, "kits", "id, name", de("kit_id"), "los kits"),
-    porIds(supabase, "spaces", "id, name", de("space_id"), "los espacios"),
-    porIds(
-      supabase,
-      "products",
-      "id, name",
-      de("falta_product_id"),
-      "los productos",
-    ),
-    leerEstaciones(supabase, otras),
-  ]);
-  return { kits, espacios, productos, estaciones };
+  const [kits, espacios, productos, estaciones, profesores] = await Promise.all(
+    [
+      porIds(supabase, "kits", "id, name", de("kit_id"), "los kits"),
+      porIds(supabase, "spaces", "id, name", de("space_id"), "los espacios"),
+      porIds(
+        supabase,
+        "products",
+        "id, name",
+        de("falta_product_id"),
+        "los productos",
+      ),
+      leerEstaciones(supabase, otras),
+      leerProfesores(supabase, filas),
+    ],
+  );
+  return { kits, espacios, productos, estaciones, profesores };
 }
 
 // { reserva_id, space_id, numero } de las estaciones de esas reservas.
@@ -668,9 +710,246 @@ async function modificarItems(req, res) {
   res.json({ reserva });
 }
 
+// ------------------------------------------------------------ Spec 29
+// Reserva hecha por el admin para un profesor o un estudiante (HU-4.5; RN-49,
+// S20, S35, DD-05, DD-14, DD-26):
+//   GET  /nueva/destinatario?correo=…   la cuenta, o 422 con el motivo en `codigo`
+//   GET  /nueva/catalogo?inicio=…&fin=… lo libre, con los «Solo profesores y admin»
+//   POST /                              crear_reserva_admin: ya aprobada
+
+const COLUMNAS_DESTINATARIO =
+  "id, nombre, correo, semestre, bloqueado_hasta, dado_de_baja_en";
+
+const aDestinatario = (p) => ({
+  id: p.id,
+  nombre: p.nombre,
+  correo: p.correo,
+  semestre: p.semestre,
+});
+
+// 422 si no se le puede hacer una reserva a esa cuenta (S20).
+function exigirDestinatario(perfil, correo, ahora) {
+  const r = revisarDestinatario(perfil, correo, hoyEnEcuador(ahora));
+  if (!r.ok) throw new ErrorApi(422, r.mensaje, undefined, r.motivo);
+}
+
+// 422 si la cuenta con ese id no existe o no puede recibir una reserva.
+async function exigirCuenta(supabase, id, ahora) {
+  const perfil = datosDe(
+    await supabase
+      .from("perfiles")
+      .select(COLUMNAS_DESTINATARIO)
+      .eq("id", id)
+      .maybeSingle(),
+    "la cuenta",
+  );
+  if (!perfil) {
+    throw new ErrorApi(422, MENSAJES_ADMIN.sinCuenta, undefined, "sin_cuenta");
+  }
+  exigirDestinatario(perfil, perfil.correo, ahora);
+}
+
+async function destinatario(req, res) {
+  const { supabase, reloj } = req.app.locals;
+  const correo = normalizarCorreo(parametro(req.query.correo));
+  const perfil =
+    rolPorCorreo(correo) === "estudiante"
+      ? datosDe(
+          await supabase
+            .from("perfiles")
+            .select(COLUMNAS_DESTINATARIO)
+            .eq("correo", correo)
+            .maybeSingle(),
+          "la cuenta",
+        )
+      : null;
+  exigirDestinatario(perfil, correo, reloj());
+  res.json(aDestinatario(perfil));
+}
+
+// Como GET /api/catalogo (rango validado igual), con los espacios «Solo
+// profesores y admin» y la ocupación anotada como en GET /:id/catalogo.
+async function catalogoNueva(req, res) {
+  const { supabase, reloj } = req.app.locals;
+  const inicio = parametro(req.query.inicio);
+  const fin = parametro(req.query.fin);
+  const calendario = await leerCalendario(supabase, {
+    permitirSoloProfesores: true,
+  });
+  const errores = validarRango(
+    { inicio, fin },
+    { ahora: reloj(), ...calendario },
+  );
+  if (errores.length > 0) {
+    throw new ErrorApi(400, MENSAJE_REVISA, aDetalles(errores));
+  }
+  const rango = {
+    inicio: new Date(inicio).toISOString(),
+    fin: new Date(fin).toISOString(),
+  };
+  const [catalogo, respuesta] = await Promise.all([
+    leerCatalogo(supabase),
+    supabase.rpc("ocupacion", { p_inicio: rango.inicio, p_fin: rango.fin }),
+  ]);
+  const ocupacion = datosDe(respuesta, "la ocupación");
+  const pestanas = anotarOcupacion(
+    armarCatalogo({
+      ...catalogo,
+      ocupacion,
+      horario: calendario.horario,
+      especiales: calendario.especiales,
+      feriados: calendario.feriados,
+      rango,
+      permitirSoloProfesores: true,
+    }),
+    ocupacion,
+    await leerProfesores(supabase, ocupacion),
+  );
+  res.json({
+    rango,
+    pestanas,
+    ...(soloEspacios(pestanas) && { soloEspacios: true }),
+  });
+}
+
+// La reserva que este admin ya creó con esa clave (envío doble, DD-05).
+async function buscarPorClaveAdmin(supabase, adminId, clave, ahora) {
+  const fila = datosDe(
+    await supabase
+      .from("reservas")
+      .select(COLUMNAS_RESERVA)
+      .eq("creada_por", adminId)
+      .eq("clave_envio", clave)
+      .maybeSingle(),
+    "la reserva",
+  );
+  if (!fila) return null;
+  const [c] = await completar(supabase, [fila], { ahora, conChoques: false });
+  return c.reserva;
+}
+
+async function crearReservaAdmin(req, res) {
+  const { supabase, reloj } = req.app.locals;
+  const ahora = reloj();
+  const calendario = await leerCalendario(supabase, {
+    permitirSoloProfesores: true,
+  });
+  const { detalles, datos } = validarReservaAdmin(req.body, {
+    ahora,
+    ...calendario,
+  });
+  if (!datos) throw new ErrorApi(400, MENSAJES.revisa, detalles);
+
+  if (datos.estudianteId) {
+    await exigirCuenta(supabase, datos.estudianteId, ahora);
+  }
+
+  const previa = await buscarPorClaveAdmin(
+    supabase,
+    req.usuario.id,
+    datos.clave,
+    ahora,
+  );
+  if (previa) return res.status(200).json({ reserva: previa });
+
+  const [catalogo, ocupacion] = await Promise.all([
+    leerCatalogo(supabase),
+    supabase.rpc("ocupacion", { p_inicio: datos.inicio, p_fin: datos.fin }),
+  ]);
+  const revision = revisarItems({
+    items: datos.items,
+    ...catalogo,
+    ocupacion: datosDe(ocupacion, "la ocupación"),
+    horario: calendario.horario,
+    especiales: calendario.especiales,
+    feriados: calendario.feriados,
+    rango: { inicio: datos.inicio, fin: datos.fin },
+    permitirSoloProfesores: true,
+  });
+  const invalidos = Object.values(revision.invalidos);
+  if (invalidos.length > 0) {
+    throw new ErrorApi(400, invalidos[0], revision.invalidos);
+  }
+  const conflictos = Object.values(revision.conflictos);
+  if (conflictos.length > 0) {
+    throw new ErrorApi(409, conflictos[0], revision.conflictos);
+  }
+
+  const resultado = datosDe(
+    await supabase.rpc("crear_reserva_admin", {
+      p_admin: req.usuario.id,
+      p_estudiante: datos.estudianteId,
+      p_inicio: datos.inicio,
+      p_fin: datos.fin,
+      p_nota: datos.nota,
+      p_items: datos.items,
+      p_clave: datos.clave,
+    }),
+    "la reserva nueva",
+  );
+
+  if (!resultado?.ok) {
+    if (resultado?.motivo === "conflicto") {
+      const etiquetas = datos.items.map(
+        (it, i) => revision.etiquetas[i] ?? RESPALDO[it.tipo],
+      );
+      const choques = unirConflictosModificacion(
+        resultado.conflictos,
+        datos.items,
+        etiquetas,
+        await leerCruces(supabase, resultado.conflictos ?? []),
+      );
+      if (choques.length === 0) {
+        throw new Error("crear_reserva_admin: conflicto sin ítems");
+      }
+      throw new ErrorApi(
+        409,
+        mensajeCreacion(choques[0]),
+        detallesCreacion(choques),
+      );
+    }
+    // La cuenta cambió entre la revisión y la creación.
+    if (resultado?.motivo === "cuenta") {
+      await exigirCuenta(supabase, datos.estudianteId, ahora);
+      throw new Error("crear_reserva_admin: cuenta sin motivo");
+    }
+    if (resultado?.motivo === "nota") {
+      throw new ErrorApi(400, MENSAJES.revisa, {
+        nota: MENSAJES_ADMIN.notaProfesor,
+      });
+    }
+    throw new Error(
+      `crear_reserva_admin respondió algo inesperado: ${resultado?.motivo}`,
+    );
+  }
+
+  const leida = await leerReserva(supabase, resultado.id, ahora);
+  if (!leida) throw new Error("crear_reserva_admin: la reserva no se lee");
+  const reserva = leida.reserva;
+  if (resultado.repetida) return res.status(200).json({ reserva });
+  res.status(201).json({ reserva });
+
+  // Solo la de un estudiante avisa, y solo a él (Spec 11; CA-29.1, CA-29.7).
+  if (reserva.profesor) return;
+  avisar(req.app.locals, "aprobación", () => [
+    {
+      para: reserva.estudiante.correo,
+      destino: "estudiante",
+      reservaId: reserva.id,
+      estudianteNombre: reserva.estudiante.nombre ?? null,
+      ...aprobadaEstudiante({ reserva }),
+    },
+  ]);
+}
+
 function rutasAdminReservas() {
   const router = express.Router();
   router.use(requerirSesion, requerirAdmin);
+
+  // Antes de /:id (Spec 29).
+  router.get("/nueva/destinatario", destinatario);
+  router.get("/nueva/catalogo", catalogoNueva);
+  router.post("/", crearReservaAdmin);
 
   router.get("/", async (req, res) => {
     const { supabase, reloj } = req.app.locals;
@@ -756,6 +1035,7 @@ function rutasAdminReservas() {
     const pestanas = anotarOcupacion(
       armarCatalogo({ ...catalogo, ocupacion }),
       ocupacion,
+      await leerProfesores(supabase, ocupacion),
     );
     res.json({ rango, pestanas });
   });

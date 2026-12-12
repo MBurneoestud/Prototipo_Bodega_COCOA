@@ -76,9 +76,11 @@ describe("botonEspacio", () => {
         estacion: 2,
       },
     ];
+    // `quitar` (Spec 29): la clave para «Quitar de la reserva» del admin.
     assert.deepEqual(e.botonEspacio(lab, 902, enCarrito), {
       etiqueta: "Ya está en tu reserva",
       deshabilitado: true,
+      quitar: "unidad-902",
     });
     // La estación y el espacio completo van aparte (S2 fuera de alcance).
     assert.equal(

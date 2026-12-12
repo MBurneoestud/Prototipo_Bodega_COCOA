@@ -162,6 +162,9 @@ function armarCatalogo({
   especiales,
   feriados = [],
   rango,
+  // Spec 29 (CA-4.5.3): en el catálogo del admin van los espacios «Solo
+  // profesores y admin», con soloProfesores: true.
+  permitirSoloProfesores = false,
 }) {
   const pestanas = Object.fromEntries(PESTANAS.map((p) => [p, []]));
   const tramos = tramosPorItem(especiales);
@@ -239,7 +242,8 @@ function armarCatalogo({
   }
 
   for (const e of espacios ?? []) {
-    if (e.solo_profesores_admin || !ESPACIO_VISIBLE.has(e.status)) continue;
+    if (e.solo_profesores_admin && !permitirSoloProfesores) continue;
+    if (!ESPACIO_VISIBLE.has(e.status)) continue;
     const deHorario = horarioDeItem(tramos.espacios.get(e.id), contexto);
     if (!deHorario) continue;
     const lista = estacionesDe.get(e.id) ?? [];
@@ -259,6 +263,7 @@ function armarCatalogo({
             ? "en uso"
             : "disponible",
       ...deHorario,
+      ...(e.solo_profesores_admin ? { soloProfesores: true } : {}),
     });
   }
 

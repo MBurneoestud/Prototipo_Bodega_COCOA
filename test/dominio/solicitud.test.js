@@ -383,3 +383,191 @@ describe("revisarItems", () => {
     });
   });
 });
+
+// ---------------------------------------------------------------- Spec 29
+const {
+  validarReservaAdmin,
+  revisarDestinatario,
+  MENSAJES_ADMIN,
+} = require("../../src/dominio/solicitud");
+
+const ANA = "0b6c1d2e-3f40-4a5b-8c6d-7e8f90a1b2c3";
+
+describe("validarReservaAdmin (Spec 29, CA-29.5 y CA-29.8)", () => {
+  test("para un profesor con nota: los datos de validarSolicitud con para", () => {
+    const { detalles, datos } = validarReservaAdmin(
+      cuerpo({ para: "profesor", nota: "  Prof. López · Cine II  " }),
+      CONTEXTO,
+    );
+    assert.deepEqual(detalles, {});
+    assert.equal(datos.para, "profesor");
+    assert.equal(datos.estudianteId, null);
+    assert.equal(datos.nota, "Prof. López · Cine II");
+    assert.equal(datos.inicio, "2026-12-03T14:00:00.000Z");
+  });
+
+  test("para un estudiante: con su id, y la nota opcional", () => {
+    const { detalles, datos } = validarReservaAdmin(
+      cuerpo({ para: "estudiante", estudianteId: ANA.toUpperCase(), nota: "" }),
+      CONTEXTO,
+    );
+    assert.deepEqual(detalles, {});
+    assert.equal(datos.para, "estudiante");
+    assert.equal(datos.estudianteId, ANA);
+    assert.equal(datos.nota, null);
+  });
+
+  test("la de un profesor sin nota o en blanco: «Escribe el profesor y la clase.»", () => {
+    for (const nota of [undefined, null, "", "   "]) {
+      const { detalles, datos } = validarReservaAdmin(
+        cuerpo({ para: "profesor", nota }),
+        CONTEXTO,
+      );
+      assert.equal(datos, null);
+      assert.deepEqual(detalles, { nota: "Escribe el profesor y la clase." });
+    }
+  });
+
+  test("sin para, con otro valor o un estudiante sin id válido: «Elige para quién es la reserva.»", () => {
+    for (const cambios of [
+      {},
+      { para: "admin" },
+      { para: "estudiante" },
+      { para: "estudiante", estudianteId: "ana" },
+    ]) {
+      const { detalles } = validarReservaAdmin(cuerpo(cambios), CONTEXTO);
+      assert.deepEqual(detalles, {
+        para: "Elige para quién es la reserva.",
+      });
+    }
+    assert.equal(MENSAJES_ADMIN.para, "Elige para quién es la reserva.");
+  });
+
+  test("las reglas de horario son las del estudiante (CA-29.2)", () => {
+    const domingo = validarReservaAdmin(
+      cuerpo({
+        para: "profesor",
+        inicio: ec("2026-12-06T09:00"),
+        fin: ec("2026-12-06T12:00"),
+      }),
+      CONTEXTO,
+    );
+    const estudiante = validarSolicitud(
+      cuerpo({ inicio: ec("2026-12-06T09:00"), fin: ec("2026-12-06T12:00") }),
+      CONTEXTO,
+    );
+    assert.deepEqual(domingo.detalles, estudiante.detalles);
+    assert.ok(Object.keys(domingo.detalles).length > 0);
+  });
+});
+
+describe("revisarDestinatario (Spec 29, CA-29.6)", () => {
+  const perfil = (cambios = {}) => ({
+    id: ANA,
+    nombre: "Bruno Andrade",
+    correo: "bruno.andrade@estud.usfq.edu.ec",
+    semestre: 4,
+    bloqueado_hasta: null,
+    dado_de_baja_en: null,
+    ...cambios,
+  });
+  const HOY = "2026-12-03";
+
+  test("una cuenta activa sirve", () => {
+    assert.deepEqual(
+      revisarDestinatario(perfil(), "bruno.andrade@estud.usfq.edu.ec", HOY),
+      { ok: true },
+    );
+    // Un bloqueo que ya pasó no cuenta.
+    assert.deepEqual(
+      revisarDestinatario(
+        perfil({ bloqueado_hasta: "2026-12-02" }),
+        "bruno.andrade@estud.usfq.edu.ec",
+        HOY,
+      ),
+      { ok: true },
+    );
+  });
+
+  test("los cuatro mensajes, cada uno con su motivo", () => {
+    assert.deepEqual(revisarDestinatario(null, "jlopez@usfq.edu.ec", HOY), {
+      ok: false,
+      motivo: "correo",
+      mensaje:
+        "Ese correo no es de un estudiante. Usa uno que termina en @estud.usfq.edu.ec.",
+    });
+    assert.deepEqual(
+      revisarDestinatario(null, "nadie@estud.usfq.edu.ec", HOY),
+      {
+        ok: false,
+        motivo: "sin_cuenta",
+        mensaje: "No hay ninguna cuenta con ese correo.",
+      },
+    );
+    assert.deepEqual(
+      revisarDestinatario(
+        perfil({ bloqueado_hasta: "2026-12-14" }),
+        "bruno.andrade@estud.usfq.edu.ec",
+        HOY,
+      ),
+      {
+        ok: false,
+        motivo: "bloqueada",
+        mensaje:
+          "La cuenta de Bruno Andrade está bloqueada hasta el lun 14 dic. No se le puede hacer una reserva.",
+      },
+    );
+    // El bloqueo incluye su último día.
+    assert.equal(
+      revisarDestinatario(
+        perfil({ bloqueado_hasta: HOY }),
+        "bruno.andrade@estud.usfq.edu.ec",
+        HOY,
+      ).motivo,
+      "bloqueada",
+    );
+    assert.deepEqual(
+      revisarDestinatario(
+        perfil({
+          dado_de_baja_en: "2026-11-30T15:00:00Z",
+          bloqueado_hasta: "2026-12-14",
+        }),
+        "bruno.andrade@estud.usfq.edu.ec",
+        HOY,
+      ),
+      {
+        ok: false,
+        motivo: "baja",
+        mensaje:
+          "La cuenta de Bruno Andrade está dada de baja. No se le puede hacer una reserva.",
+      },
+    );
+  });
+});
+
+describe("revisarItems con permitirSoloProfesores (Spec 29, CA-29.4)", () => {
+  test("el admin incluye el Estudio de TV como cualquier espacio", () => {
+    const r = revisarItems({
+      items: [{ tipo: "espacio", id: 1, cantidad: 1 }],
+      ...CATALOGO(),
+      permitirSoloProfesores: true,
+    });
+    assert.deepEqual(r.invalidos, {});
+    assert.deepEqual(r.conflictos, {});
+    assert.deepEqual(r.etiquetas, ["Estudio de TV"]);
+  });
+
+  test("y sus choques se revisan igual", () => {
+    const datos = CATALOGO();
+    datos.ocupacion = [ocupa({ tipo: "espacio", space_id: 1 })];
+    const r = revisarItems({
+      items: [{ tipo: "espacio", id: 1, cantidad: 1 }],
+      ...datos,
+      permitirSoloProfesores: true,
+    });
+    assert.deepEqual(r.conflictos, {
+      "espacio-1":
+        "Estudio de TV ya no está libre de 10:00 a 13:00. Elige otro espacio o cambia las fechas.",
+    });
+  });
+});

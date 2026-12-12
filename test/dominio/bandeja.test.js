@@ -95,6 +95,8 @@ describe("armarReserva", () => {
       nota: "Para el corto de Cine II",
       vencida: false,
       atrasada: false,
+      profesor: false,
+      nombre: "Bruno Andrade",
       estudiante,
       items: [
         { tipo: "unidad", etiqueta: "Oculus quest #2", cantidad: 1 },
@@ -374,9 +376,21 @@ describe("contarBandeja (Spec 19)", () => {
   test("CA-19.3: una cancelada del día no cuenta en hoy ni en pendientes", () => {
     const ahora = new Date("2026-12-02T15:00:00Z"); // 10:00 en Ecuador
     const filas = [
-      { estado: "aprobada", inicio: "2026-12-02T19:00:00Z", fin: "2026-12-02T21:00:00Z" },
-      { estado: "cancelada", inicio: "2026-12-02T20:00:00Z", fin: "2026-12-02T22:00:00Z" },
-      { estado: "pendiente", inicio: "2026-12-04T15:00:00Z", fin: "2026-12-04T17:00:00Z" },
+      {
+        estado: "aprobada",
+        inicio: "2026-12-02T19:00:00Z",
+        fin: "2026-12-02T21:00:00Z",
+      },
+      {
+        estado: "cancelada",
+        inicio: "2026-12-02T20:00:00Z",
+        fin: "2026-12-02T22:00:00Z",
+      },
+      {
+        estado: "pendiente",
+        inicio: "2026-12-04T15:00:00Z",
+        fin: "2026-12-04T17:00:00Z",
+      },
     ];
     assert.deepEqual(contarBandeja(filas, ahora), {
       pendientes: 1,
@@ -490,10 +504,26 @@ describe("ultimaModificacion (Spec 20, CA-20.7)", () => {
   const cambios = { quitados: [], agregados: [] };
   test("devuelve la modificación más reciente", () => {
     const eventos = [
-      { ...evento(null, "pendiente"), por: "Bruno", hecho_en: "2026-12-02T19:00:00Z" },
-      { ...evento("pendiente", "pendiente", cambios), por: "Santiago", hecho_en: "2026-12-02T20:20:00Z" },
-      { ...evento("pendiente", "pendiente", cambios), por: "Lucía", hecho_en: "2026-12-02T19:30:00Z" },
-      { ...evento("pendiente", "aprobada"), por: "Lucía", hecho_en: "2026-12-02T21:00:00Z" },
+      {
+        ...evento(null, "pendiente"),
+        por: "Bruno",
+        hecho_en: "2026-12-02T19:00:00Z",
+      },
+      {
+        ...evento("pendiente", "pendiente", cambios),
+        por: "Santiago",
+        hecho_en: "2026-12-02T20:20:00Z",
+      },
+      {
+        ...evento("pendiente", "pendiente", cambios),
+        por: "Lucía",
+        hecho_en: "2026-12-02T19:30:00Z",
+      },
+      {
+        ...evento("pendiente", "aprobada"),
+        por: "Lucía",
+        hecho_en: "2026-12-02T21:00:00Z",
+      },
     ];
     assert.deepEqual(ultimaModificacion(eventos), {
       por: "Santiago",
@@ -528,7 +558,10 @@ describe("mensaje del 409 de modificar (Spec 20, CA-20.2)", () => {
     { tipo: "unidad", id: 302, cantidad: 1 },
     { tipo: "cantidad", id: 5, cantidad: 30 },
   ];
-  const etiquetas = ["Grabadora portátil Tascam DR-05 #2", "30 × Avenger Steel Baby Stand"];
+  const etiquetas = [
+    "Grabadora portátil Tascam DR-05 #2",
+    "30 × Avenger Steel Baby Stand",
+  ];
   const filas = [
     {
       tipo: "unidad",
@@ -582,7 +615,10 @@ describe("mensaje del 409 de modificar (Spec 20, CA-20.2)", () => {
   });
 });
 
-const { anotarOcupacion, itemsParaEditar } = require("../../src/dominio/bandeja");
+const {
+  anotarOcupacion,
+  itemsParaEditar,
+} = require("../../src/dominio/bandeja");
 
 describe("anotarOcupacion (Spec 20)", () => {
   test("agrega quien y el rango de la primera reserva a lo que está en uso", () => {
@@ -602,9 +638,27 @@ describe("anotarOcupacion (Spec 20)", () => {
       espacios: [{ id: 2, estado: "mantenimiento" }],
     };
     const ocupacion = [
-      { tipo: "unidad", asset_id: 301, estudiante_nombre: "Carla Mena", reserva_inicio: "2026-12-03T15:00:00Z", reserva_fin: "2026-12-03T17:00:00Z" },
-      { tipo: "unidad", asset_id: 301, estudiante_nombre: "Ana Pérez", reserva_inicio: "2026-12-03T13:30:00Z", reserva_fin: "2026-12-03T14:30:00Z" },
-      { tipo: "kit", kit_id: 4, estudiante_nombre: "Diego", reserva_inicio: "2026-12-03T13:30:00Z", reserva_fin: "2026-12-03T14:30:00Z" },
+      {
+        tipo: "unidad",
+        asset_id: 301,
+        estudiante_nombre: "Carla Mena",
+        reserva_inicio: "2026-12-03T15:00:00Z",
+        reserva_fin: "2026-12-03T17:00:00Z",
+      },
+      {
+        tipo: "unidad",
+        asset_id: 301,
+        estudiante_nombre: "Ana Pérez",
+        reserva_inicio: "2026-12-03T13:30:00Z",
+        reserva_fin: "2026-12-03T14:30:00Z",
+      },
+      {
+        tipo: "kit",
+        kit_id: 4,
+        estudiante_nombre: "Diego",
+        reserva_inicio: "2026-12-03T13:30:00Z",
+        reserva_fin: "2026-12-03T14:30:00Z",
+      },
     ];
     const r = anotarOcupacion(pestanas, ocupacion);
     assert.deepEqual(r.audio[0].unidades[0], {
@@ -612,9 +666,16 @@ describe("anotarOcupacion (Spec 20)", () => {
       etiqueta: "#1",
       estado: "en uso",
       quien: "Ana",
-      rango: { inicio: "2026-12-03T13:30:00.000Z", fin: "2026-12-03T14:30:00.000Z" },
+      rango: {
+        inicio: "2026-12-03T13:30:00.000Z",
+        fin: "2026-12-03T14:30:00.000Z",
+      },
     });
-    assert.deepEqual(r.audio[0].unidades[1], { id: 302, etiqueta: "#2", estado: "disponible" });
+    assert.deepEqual(r.audio[0].unidades[1], {
+      id: 302,
+      etiqueta: "#2",
+      estado: "disponible",
+    });
     assert.equal(r.kits[0].quien, "Diego");
     assert.equal(r.espacios[0].quien, undefined);
     // No modifica la entrada.
@@ -632,11 +693,185 @@ describe("itemsParaEditar (Spec 20)", () => {
       { tipo: "unidad", asset_id: 999, cantidad: 1 },
     ];
     assert.deepEqual(itemsParaEditar(items, NOMBRES), [
-      { tipo: "unidad", id: 302, cantidad: 1, etiqueta: "Grabadora portátil Tascam DR-05 #2", productoId: 30, grupo: "Grabadora portátil Tascam DR-05", numero: 2 },
-      { tipo: "kit", id: 4, cantidad: 1, etiqueta: "KIT Sony PXW-Z90V #1", productoId: null, grupo: "KIT Sony PXW-Z90V", numero: 1 },
-      { tipo: "cantidad", id: 5, cantidad: 2, etiqueta: "2 × Avenger Steel Baby Stand", productoId: 5, grupo: "Avenger Steel Baby Stand", numero: null },
-      { tipo: "espacio", id: 2, cantidad: 1, etiqueta: "Estudio Podcast", productoId: null, grupo: null, numero: null },
-      { tipo: "unidad", id: 999, cantidad: 1, etiqueta: "Unidad", productoId: null, grupo: null, numero: null },
+      {
+        tipo: "unidad",
+        id: 302,
+        cantidad: 1,
+        etiqueta: "Grabadora portátil Tascam DR-05 #2",
+        productoId: 30,
+        grupo: "Grabadora portátil Tascam DR-05",
+        numero: 2,
+      },
+      {
+        tipo: "kit",
+        id: 4,
+        cantidad: 1,
+        etiqueta: "KIT Sony PXW-Z90V #1",
+        productoId: null,
+        grupo: "KIT Sony PXW-Z90V",
+        numero: 1,
+      },
+      {
+        tipo: "cantidad",
+        id: 5,
+        cantidad: 2,
+        etiqueta: "2 × Avenger Steel Baby Stand",
+        productoId: 5,
+        grupo: "Avenger Steel Baby Stand",
+        numero: null,
+      },
+      {
+        tipo: "espacio",
+        id: 2,
+        cantidad: 1,
+        etiqueta: "Estudio Podcast",
+        productoId: null,
+        grupo: null,
+        numero: null,
+      },
+      {
+        tipo: "unidad",
+        id: 999,
+        cantidad: 1,
+        etiqueta: "Unidad",
+        productoId: null,
+        grupo: null,
+        numero: null,
+      },
     ]);
+  });
+});
+
+// ---------------------------------------------------------------- Spec 29
+const {
+  mensajeCreacion,
+  detallesCreacion,
+  unirConflictos: unir,
+} = require("../../src/dominio/bandeja");
+
+describe("reserva de un profesor (Spec 29, DD-26)", () => {
+  const filaProfesor = {
+    id: 500,
+    estudiante_id: null,
+    estado: "aprobada",
+    inicio: "2026-12-03T15:00:00+00:00",
+    fin: "2026-12-03T18:00:00+00:00",
+    nota: "Prof. López · Cine II",
+  };
+
+  test("armarReserva: profesor, sin estudiante y con la nota como nombre", () => {
+    const r = armarReserva({
+      fila: filaProfesor,
+      estudiante: undefined,
+      items: [],
+      etiquetas: [],
+      ahora: new Date("2026-12-01T15:00:00Z"),
+    });
+    assert.equal(r.profesor, true);
+    assert.equal(r.estudiante, null);
+    assert.equal(r.nombre, "Prof. López · Cine II");
+  });
+
+  test("describirEvento: null → aprobada es «Creó la reserva ya aprobada.»", () => {
+    assert.equal(
+      describirEvento({ estado_anterior: null, estado_nuevo: "aprobada" }, {}),
+      "Creó la reserva ya aprobada.",
+    );
+    assert.equal(
+      describirEvento({ estado_anterior: null, estado_nuevo: "pendiente" }, {}),
+      "Envió la solicitud.",
+    );
+  });
+
+  test("un choque con la reserva de un profesor la nombra con la nota completa", () => {
+    const [c] = unir(
+      [
+        {
+          item_id: 1,
+          reserva_id: 500,
+          estudiante_nombre: "Prof. López · Cine II",
+        },
+      ],
+      ITEMS.slice(0, 1),
+      ["Oculus quest #2"],
+      { profesores: new Set([500]) },
+    );
+    assert.equal(c.estudiante, "Prof. López · Cine II");
+    assert.equal(
+      mensajeConflicto(c),
+      "No se puede aprobar: la Oculus quest #2 choca con la reserva de Prof. López · Cine II.",
+    );
+    // Sin la marca, como antes: el primer nombre.
+    const [e] = unir(
+      [{ item_id: 1, reserva_id: 7, estudiante_nombre: "Ana Pérez" }],
+      ITEMS.slice(0, 1),
+      ["Oculus quest #2"],
+      {},
+    );
+    assert.equal(e.estudiante, "Ana");
+  });
+
+  test("anotarOcupacion nombra al profesor con la nota", () => {
+    const pestanas = {
+      espacios: [{ id: 1, nombre: "Estudio de TV", estado: "en uso" }],
+    };
+    const ocupacion = [
+      {
+        tipo: "espacio",
+        space_id: 1,
+        reserva_id: 500,
+        estudiante_nombre: "Prof. López · Cine II",
+        reserva_inicio: "2026-12-03T15:00:00+00:00",
+        reserva_fin: "2026-12-03T18:00:00+00:00",
+      },
+    ];
+    assert.equal(
+      anotarOcupacion(pestanas, ocupacion, new Set([500])).espacios[0].quien,
+      "Prof. López · Cine II",
+    );
+  });
+
+  test("mensajeCreacion: como POST /api/reservas, con lo que se pide elegir", () => {
+    const base = {
+      clave: "unidad-302",
+      tipo: "unidad",
+      etiqueta: "Sony FS5 #2",
+      inicio: "2026-12-03T15:00:00+00:00",
+      fin: "2026-12-03T18:00:00+00:00",
+    };
+    assert.equal(
+      mensajeCreacion(base),
+      "La Sony FS5 #2 ya no está libre de 10:00 a 13:00. Elige otra unidad o cambia las fechas.",
+    );
+    assert.equal(
+      mensajeCreacion({
+        ...base,
+        clave: "espacio-1",
+        tipo: "espacio",
+        etiqueta: "Estudio de TV",
+      }),
+      "Estudio de TV ya no está libre de 10:00 a 13:00. Elige otro espacio o cambia las fechas.",
+    );
+    assert.equal(
+      mensajeCreacion({
+        clave: "kit-4",
+        tipo: "kit",
+        etiqueta: "KIT Sony PXW-Z90V #1",
+        falta: "Trípode Manfrotto",
+      }),
+      "Al KIT Sony PXW-Z90V #1 le falta un Trípode Manfrotto libre en esas fechas. Elige otro kit o cambia las fechas.",
+    );
+    assert.equal(
+      mensajeCreacion({
+        clave: "cantidad-5",
+        tipo: "cantidad",
+        etiqueta: "30 × Avenger Steel Baby Stand",
+      }),
+      "30 × Avenger Steel Baby Stand ya no está libre en esas fechas. Elige una cantidad menor o cambia las fechas.",
+    );
+    assert.deepEqual(detallesCreacion([base, { ...base, inicio: null }]), {
+      "unidad-302":
+        "La Sony FS5 #2 ya no está libre de 10:00 a 13:00. Elige otra unidad o cambia las fechas.",
+    });
   });
 });

@@ -1,0 +1,88 @@
+[
+  {
+    "url": "**/api/admin/reservas?estado=pendiente",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 1,
+        "hoy": 0,
+        "retiradas": 0,
+        "atrasadas": 0
+      },
+      "correosSinEnviar": 0,
+      "reservas": [
+        {
+          "id": 41,
+          "estado": "pendiente",
+          "inicio": "2026-12-03T15:00:00.000Z",
+          "fin": "2026-12-03T17:00:00.000Z",
+          "nota": null,
+          "vencida": false,
+          "atrasada": false,
+          "profesor": false,
+          "nombre": "Bruno Andrade",
+          "estudiante": {
+            "nombre": "Bruno Andrade",
+            "correo": "bruno.andrade@estud.usfq.edu.ec",
+            "semestre": 4
+          },
+          "items": [
+            {
+              "tipo": "unidad",
+              "etiqueta": "Sony PXW-Z90V #3",
+              "cantidad": 1
+            }
+          ],
+          "conflictos": [],
+          "modificada": null
+        }
+      ]
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=aprobada",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 1,
+        "hoy": 0,
+        "retiradas": 0,
+        "atrasadas": 0
+      },
+      "correosSinEnviar": 0,
+      "reservas": []
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=retirada",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 1,
+        "hoy": 0,
+        "retiradas": 0,
+        "atrasadas": 0
+      },
+      "correosSinEnviar": 0,
+      "reservas": []
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=cancelada",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 1,
+        "hoy": 0,
+        "retiradas": 0,
+        "atrasadas": 0
+      },
+      "correosSinEnviar": 0,
+      "reservas": []
+    }
+  }
+]

@@ -25,11 +25,24 @@ import {
   proximosDias,
 } from "../reserva/fechas.js";
 import {
+  RUTA_CATALOGO,
+  RUTA_NUEVA,
+  almacenAdmin,
+  leerReservaAdmin,
+  tieneDestinatario,
+} from "../reserva/reservaAdmin.js";
+import {
   BarraSuperior,
   IconoError,
   MensajeCarga,
   MensajeError,
 } from "./Comunes.jsx";
+import {
+  BarraAdmin,
+  CancelarReservaAdmin,
+  ReservaPara,
+  VolverAlOrigen,
+} from "./ParaQuien.jsx";
 
 // «Tus fechas» (Spec 08, HU-3.1; wireframes fechas-*-movil.svg).
 // Un selector abierto a la vez: primero el día, después la hora. El cliente no
@@ -42,8 +55,8 @@ const CAMPOS = [
 ];
 
 // Rango guardado → { inicio: { fecha, hora }, fin: { fecha, hora } }.
-function seleccionInicial() {
-  const rango = leerRango();
+function seleccionInicial(almacen) {
+  const rango = leerRango(almacen);
   return {
     inicio: rango ? partesIso(rango.inicio) : null,
     fin: rango ? partesIso(rango.fin) : null,
@@ -66,18 +79,26 @@ function ErrorCampo({ id, mensajes }) {
   );
 }
 
-export function Fechas() {
+// Spec 29 (`admin`): las fechas de la reserva que arma el admin, en su propio
+// almacén (sessionStorage), con «Reserva para» arriba y sin vencimiento.
+export function Fechas({ admin = false } = {}) {
+  const [almacen] = useState(() => (admin ? almacenAdmin() : undefined));
+  const [reservaAdmin] = useState(() => (admin ? leerReservaAdmin() : null));
+  const sinDestinatario = admin && !tieneDestinatario(reservaAdmin);
   // Spec 26 (DD-23): si el carrito venció y hay fechas, se va al catálogo con
   // el aviso. Sin fechas, el aviso espera a que se abra el catálogo.
   const [vencio] = useState(() => {
+    if (admin) return false;
     const v = abrirPantallaReserva();
     if (v) marcarVencido();
     return v && leerRango() !== null;
   });
-  const [piezas] = useState(() => resumenCarrito(leerCarrito()).piezas);
+  const [piezas] = useState(() =>
+    admin ? 0 : resumenCarrito(leerCarrito()).piezas,
+  );
   const [calendario, setCalendario] = useState(null);
   const [errorCarga, setErrorCarga] = useState(null);
-  const [seleccion, setSeleccion] = useState(seleccionInicial);
+  const [seleccion, setSeleccion] = useState(() => seleccionInicial(almacen));
   const [abierto, setAbierto] = useState(null);
   const [errores, setErrores] = useState({});
   const [errorGeneral, setErrorGeneral] = useState(null);
@@ -85,7 +106,8 @@ export function Fechas() {
 
   useEffect(() => {
     if (vencio) navegar("/catalogo", { reemplazar: true });
-  }, [vencio]);
+    if (sinDestinatario) navegar(RUTA_NUEVA, { reemplazar: true });
+  }, [vencio, sinDestinatario]);
 
   useEffect(() => {
     let activo = true;
@@ -148,12 +170,12 @@ export function Fechas() {
     setErrores({});
     setErrorGeneral(null);
     try {
-      const r = await pedirCatalogo(await tokenActual(), rango);
+      const r = await pedirCatalogo(await tokenActual(), rango, admin);
       if (r.status === 200) {
-        guardarRango(rango);
+        guardarRango(rango, almacen);
         olvidarVencido();
         recordarCatalogo(rango, r.cuerpo);
-        navegar("/catalogo");
+        navegar(admin ? RUTA_CATALOGO : "/catalogo");
         return;
       }
       if (r.status === 400 && r.cuerpo?.detalles) {
@@ -172,16 +194,34 @@ export function Fechas() {
       ? [errores.inicio].filter(Boolean)
       : [errores.fin, errores.rango].filter(Boolean);
 
+  if (sinDestinatario) return <BarraAdmin reserva={reservaAdmin} />;
+
   return (
     <>
-      <BarraSuperior misReservas salir />
+      {admin ? (
+        <BarraAdmin reserva={reservaAdmin} />
+      ) : (
+        <BarraSuperior misReservas salir />
+      )}
       <main className="contenido contenido--angosto">
-        <h1 className="titulo-pantalla">{texto("fechas.titulo")}</h1>
-        <p className="subtitulo">
-          {texto("fechas.subtitulo1")}
-          <br />
-          {texto("fechas.subtitulo2")}
-        </p>
+        {admin ? (
+          <>
+            <VolverAlOrigen reserva={reservaAdmin} />
+            <h1 className="titulo-pantalla">{texto("nueva.titulo")}</h1>
+            <ReservaPara reserva={reservaAdmin} />
+            <h2 className="titulo-lista">{texto("nueva.fechas")}</h2>
+            <p className="subtitulo">{texto("nueva.fechasAyuda")}</p>
+          </>
+        ) : (
+          <>
+            <h1 className="titulo-pantalla">{texto("fechas.titulo")}</h1>
+            <p className="subtitulo">
+              {texto("fechas.subtitulo1")}
+              <br />
+              {texto("fechas.subtitulo2")}
+            </p>
+          </>
+        )}
         {piezas > 0 && <p className="aviso-gris">{textoConItems(piezas)}</p>}
 
         {errorCarga && <MensajeError>{errorCarga}</MensajeError>}
@@ -321,7 +361,7 @@ export function Fechas() {
               );
             })}
 
-            {rango && Object.keys(errores).length === 0 && (
+            {!admin && rango && Object.keys(errores).length === 0 && (
               <div className="recuadro-rango">
                 <p className="recuadro-rango__rotulo">
                   {texto("fechas.tuReserva")}
@@ -338,9 +378,23 @@ export function Fechas() {
               disabled={!rango || enviando}
               onClick={verEquipos}
             >
-              {enviando ? texto("fechas.enviando") : texto("fechas.boton")}
+              {texto(
+                admin
+                  ? enviando
+                    ? "nueva.buscando"
+                    : "nueva.verLibre"
+                  : enviando
+                    ? "fechas.enviando"
+                    : "fechas.boton",
+              )}
             </button>
             {!rango && <p className="campo__ayuda">{texto("fechas.ayuda")}</p>}
+            {admin && (
+              <CancelarReservaAdmin
+                reserva={reservaAdmin}
+                disabled={enviando}
+              />
+            )}
           </div>
         )}
       </main>

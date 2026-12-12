@@ -9,9 +9,16 @@ function primerNombre(nombre) {
   return primero || null;
 }
 
+// Spec 29 (DD-26): la reserva de un profesor no tiene estudiante; se nombra
+// con su nota completa («Prof. López · Cine II»).
 const nombreDe = (reserva) =>
+  (reserva.profesor ? reserva.nombre : null) ??
   primerNombre(reserva.estudiante?.nombre) ??
   texto("solicitudes.estudianteSinNombre");
+
+// El título de la tarjeta o de la fila: el estudiante o la nota del profesor.
+export const nombreCompleto = (reserva) =>
+  reserva.profesor ? reserva.nombre : reserva.estudiante?.nombre;
 
 // «Aprobar la de Bruno» (DESIGN.md, «Pantallas del producto · Admin»).
 export function textoAprobar(reserva) {
@@ -76,7 +83,9 @@ export function textoChoque(conflicto) {
   return textoCon("solicitudes.choque", { etiqueta, nombre });
 }
 
+// «4.º semestre», o «Reserva de profesor» donde no hay estudiante (Spec 29).
 export function textoSemestre(reserva) {
+  if (reserva.profesor) return texto("solicitudes.reservaProfesor");
   const semestre = reserva.estudiante?.semestre;
   return semestre == null
     ? ""

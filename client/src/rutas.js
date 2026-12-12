@@ -30,6 +30,15 @@ const KIT = /^\/admin\/kits\/([1-9]\d*)(\/editar)?$/;
 // /admin/espacios/<id>/editar. La lista es la pestaña Espacios de /admin/catalogo.
 const ESPACIO = /^\/admin\/espacios\/([1-9]\d*)(\/editar|\/horario)?$/;
 
+// Reserva hecha por el admin (Spec 29): «¿Para quién es?», fechas, catálogo y
+// «Revisar y crear».
+const NUEVA_RESERVA = {
+  "/admin/reservas/nueva": "nuevaReserva",
+  "/admin/reservas/nueva/fechas": "nuevaFechas",
+  "/admin/reservas/nueva/catalogo": "nuevaCatalogo",
+  "/admin/reservas/nueva/revisar": "nuevaRevisar",
+};
+
 // Pantalla de cada ruta de producto o espacio según su sufijo.
 const pantallaDe = (sufijo, ver, editar, horario) =>
   sufijo === "/editar" ? editar : sufijo === "/horario" ? horario : ver;
@@ -52,6 +61,9 @@ export function resolverRuta(ruta, sesion) {
     if (ruta === "/admin/cuentas") return { pantalla: "cuentas" };
     if (ruta === "/admin/horario") return { pantalla: "horario" };
     if (ruta === "/admin/correos") return { pantalla: "correos" };
+    // Reserva hecha por el admin (Spec 29).
+    const nueva = NUEVA_RESERVA[ruta];
+    if (nueva) return { pantalla: nueva };
     if (ruta === "/admin/catalogo") return { pantalla: "catalogoAdmin" };
     if (ruta === "/admin/catalogo/nuevo") return { pantalla: "nuevoProducto" };
     const producto = PRODUCTO.exec(ruta);

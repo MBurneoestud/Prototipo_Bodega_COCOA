@@ -40,6 +40,8 @@
 // página, por ejemplo el rango de la reserva (Spec 08):
 //   --local 'cocoa.reserva={"rango":{"inicio":"…","fin":"…"}}'
 // Solo en la primera carga: al recargar no pisa lo que la página guardó (Spec 09).
+// --temporal "<clave>=<valor>" hace lo mismo en sessionStorage, por ejemplo la
+// reserva que arma el admin (Spec 29): --temporal 'cocoa.reservaAdmin={…}'.
 //
 // --recargar (sin valor) recarga la página, por ejemplo para comprobar que el
 // carrito sigue igual (Spec 09, CA-3.3.5).
@@ -87,9 +89,9 @@ for (let i = 0; i < args.length; i += 2) {
   else if (clave === "--salida") opciones.salida = valor;
   else if (clave === "--simular")
     opciones.simulaciones.push(...JSON.parse(fs.readFileSync(valor, "utf8")));
-  else if (clave === "--local") {
+  else if (clave === "--local" || clave === "--temporal") {
     const [nombre, ...resto] = valor.split("=");
-    opciones.locales.push([nombre, resto.join("=")]);
+    opciones.locales.push([nombre, resto.join("="), clave === "--temporal"]);
   } else if (clave === "--ir") opciones.pasos.push({ tipo: "ir", valor });
   else if (clave === "--clic") opciones.pasos.push({ tipo: "clic", valor });
   else if (clave === "--rellenar")
@@ -167,7 +169,9 @@ async function entrarComo(pagina, rol) {
     await pagina.addInitScript((pares) => {
       if (sessionStorage.getItem("captura.local")) return;
       sessionStorage.setItem("captura.local", "1");
-      for (const [nombre, valor] of pares) localStorage.setItem(nombre, valor);
+      for (const [nombre, valor, temporal] of pares) {
+        (temporal ? sessionStorage : localStorage).setItem(nombre, valor);
+      }
     }, opciones.locales);
   }
   if (opciones.rol) await entrarComo(pagina, opciones.rol);

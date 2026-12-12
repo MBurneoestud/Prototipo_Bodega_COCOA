@@ -25,9 +25,19 @@ import {
   agregarItem,
   estaEnCarrito,
   itemsNoLibres,
+  quitarItem,
   textoNoLibres,
 } from "../reserva/carrito.js";
+import {
+  RUTA_FECHAS,
+  RUTA_NUEVA,
+  RUTA_REVISAR,
+  almacenAdmin,
+  leerReservaAdmin,
+  tieneDestinatario,
+} from "../reserva/reservaAdmin.js";
 import { BarraSuperior, MensajeCarga, MensajeError } from "./Comunes.jsx";
+import { BarraAdmin, ReservaPara } from "./ParaQuien.jsx";
 import { BarraCarrito } from "./BarraCarrito.jsx";
 import { desplazamientoAlCambiarPestana } from "../catalogo/desplazamiento.js";
 import {
@@ -134,7 +144,31 @@ function TarjetaFuera({ nombre, fotos, item }) {
 }
 
 // Botón de la tarjeta: nombra lo que agrega o, deshabilitado, dice por qué.
-function BotonAgregar({ etiqueta, deshabilitado, alAgregar }) {
+// Spec 29: en la reserva del admin (`alQuitar`), lo ya agregado (`quitar`, su
+// clave) muestra «En la reserva» y el enlace «Quitar de la reserva».
+function BotonAgregar({
+  etiqueta,
+  deshabilitado,
+  alAgregar,
+  quitar,
+  alQuitar,
+}) {
+  if (quitar && alQuitar) {
+    return (
+      <div className="tarjeta__en-reserva">
+        <p className="tarjeta__en-reserva-etiqueta">
+          {texto("nueva.enLaReserva")}
+        </p>
+        <button
+          type="button"
+          className="enlace boton-enlace"
+          onClick={() => alQuitar(quitar)}
+        >
+          {texto("nueva.quitarDeLaReserva")}
+        </button>
+      </div>
+    );
+  }
   return (
     <button
       type="button"
@@ -148,7 +182,7 @@ function BotonAgregar({ etiqueta, deshabilitado, alAgregar }) {
 }
 
 // Unidades como tallas (S53): las no elegibles se ven, con su motivo.
-function TarjetaUnidad({ producto, carrito, alAgregar }) {
+function TarjetaUnidad({ producto, carrito, alAgregar, alQuitar }) {
   const [elegida, setElegida] = useState(null);
   const idRotulo = `unidad-${producto.id}`;
   const unidad = producto.unidades.find((u) => u.id === elegida);
@@ -156,7 +190,11 @@ function TarjetaUnidad({ producto, carrito, alAgregar }) {
   const boton = !unidad
     ? { etiqueta: texto("catalogo.boton.elige"), deshabilitado: true }
     : enCarrito
-      ? { etiqueta: texto("catalogo.boton.yaEsta"), deshabilitado: true }
+      ? {
+          etiqueta: texto("catalogo.boton.yaEsta"),
+          deshabilitado: true,
+          quitar: `unidad-${unidad.id}`,
+        }
       : {
           etiqueta: textoCon("catalogo.boton.unidad", {
             etiqueta: unidad.etiqueta,
@@ -194,6 +232,7 @@ function TarjetaUnidad({ producto, carrito, alAgregar }) {
       </div>
       <BotonAgregar
         {...boton}
+        alQuitar={alQuitar}
         alAgregar={() =>
           alAgregar({
             tipo: "unidad",
@@ -209,7 +248,7 @@ function TarjetaUnidad({ producto, carrito, alAgregar }) {
 
 // Selector numérico de 1 a lo libre en tus fechas (DD-09). Lo que ya está en
 // el carrito descuenta de lo que se puede agregar.
-function TarjetaCantidad({ producto, carrito, alAgregar }) {
+function TarjetaCantidad({ producto, carrito, alAgregar, alQuitar }) {
   const [n, setN] = useState(1);
   const idRotulo = `cantidad-${producto.id}`;
   const enCarrito =
@@ -222,7 +261,11 @@ function TarjetaCantidad({ producto, carrito, alAgregar }) {
   const boton = sinLibres
     ? { etiqueta: texto("catalogo.boton.sinLibres"), deshabilitado: true }
     : disponibles < 1
-      ? { etiqueta: texto("catalogo.boton.yaEsta"), deshabilitado: true }
+      ? {
+          etiqueta: texto("catalogo.boton.yaEsta"),
+          deshabilitado: true,
+          quitar: `cantidad-${producto.id}`,
+        }
       : {
           etiqueta: textoCon("catalogo.boton.cantidad", { n: elegido }),
           deshabilitado: false,
@@ -268,6 +311,7 @@ function TarjetaCantidad({ producto, carrito, alAgregar }) {
       </p>
       <BotonAgregar
         {...boton}
+        alQuitar={alQuitar}
         alAgregar={() => {
           alAgregar(
             {
@@ -292,12 +336,16 @@ function botonEntero(tipo, item, carrito) {
     return { etiqueta: texto(MOTIVO_BOTON[item.estado]), deshabilitado: true };
   }
   if (estaEnCarrito(carrito, tipo, item.id)) {
-    return { etiqueta: texto("catalogo.boton.yaEsta"), deshabilitado: true };
+    return {
+      etiqueta: texto("catalogo.boton.yaEsta"),
+      deshabilitado: true,
+      quitar: `${tipo}-${item.id}`,
+    };
   }
   return { etiqueta: texto("catalogo.boton.entero"), deshabilitado: false };
 }
 
-function TarjetaKit({ kit, carrito, alAgregar }) {
+function TarjetaKit({ kit, carrito, alAgregar, alQuitar }) {
   return (
     <article className="tarjeta">
       <Fotos nombre={kit.nombre} fotos={kit.foto ? [kit.foto] : []} />
@@ -320,6 +368,7 @@ function TarjetaKit({ kit, carrito, alAgregar }) {
       </ul>
       <BotonAgregar
         {...botonEntero("kit", kit, carrito)}
+        alQuitar={alQuitar}
         alAgregar={() =>
           alAgregar({ tipo: "kit", id: kit.id, nombre: kit.nombre })
         }
@@ -331,7 +380,7 @@ function TarjetaKit({ kit, carrito, alAgregar }) {
 // Un espacio con estaciones (Spec 23, CA-2.4.4) lleva el selector «Qué
 // reservas»: «Completo» y «Est. 1», «Est. 2»…, como tallas. Sin estaciones,
 // se agrega entero, como en la Spec 08.
-function TarjetaEspacio({ espacio, carrito, alAgregar }) {
+function TarjetaEspacio({ espacio, carrito, alAgregar, alQuitar }) {
   const [elegido, setElegido] = useState(null);
   const conEstaciones = espacio.estaciones?.length > 0;
   const idRotulo = `espacio-${espacio.id}`;
@@ -348,6 +397,17 @@ function TarjetaEspacio({ espacio, carrito, alAgregar }) {
         }
         horario={espacio.horario}
       />
+      {/* Spec 29 (RN-32): solo llega en el catálogo de la reserva del admin. */}
+      {espacio.soloProfesores && (
+        <>
+          <p className="tarjeta__solo-profesores">
+            <span className="pildora-motivo">
+              {texto("nueva.soloProfesores")}
+            </span>
+          </p>
+          <p className="campo__ayuda">{texto("nueva.soloProfesoresAyuda")}</p>
+        </>
+      )}
       {conEstaciones ? (
         <>
           <p className="selector__rotulo" id={idRotulo}>
@@ -372,12 +432,14 @@ function TarjetaEspacio({ espacio, carrito, alAgregar }) {
           </div>
           <BotonAgregar
             {...botonEspacio(espacio, elegido, carrito)}
+            alQuitar={alQuitar}
             alAgregar={() => alAgregar(itemDeEspacio(espacio, elegido))}
           />
         </>
       ) : (
         <BotonAgregar
           {...botonEntero("espacio", espacio, carrito)}
+          alQuitar={alQuitar}
           alAgregar={() =>
             alAgregar({
               tipo: "espacio",
@@ -412,8 +474,6 @@ function Tarjeta({ pestana, item, ...resto }) {
   return <TarjetaUnidad producto={item} {...resto} />;
 }
 
-const cambiarFechas = () => navegar("/fechas");
-
 // El día del rango que solo abre espacios: el que cae en fin de semana, o el
 // del retiro. shortcut: supone el general de lunes a viernes, como el texto del
 // aviso; si el admin abre otros días, la API tendría que mandar el día.
@@ -424,24 +484,37 @@ function diaSoloEspacios(rango) {
   return fechas.find(finDeSemana) ?? fechas[0];
 }
 
-export function Catalogo() {
-  const [rango] = useState(leerRango);
+// Spec 29 (`admin`): el catálogo de la reserva que arma el admin, con los
+// espacios «Solo profesores y admin», en su propio almacén y sin vencimiento.
+export function Catalogo({ admin = false } = {}) {
+  const [almacen] = useState(() => (admin ? almacenAdmin() : undefined));
+  const [reservaAdmin] = useState(() => (admin ? leerReservaAdmin() : null));
+  const rutaFechas = admin ? RUTA_FECHAS : "/fechas";
+  const cambiarFechas = () => navegar(rutaFechas);
+  const [rango] = useState(() => leerRango(almacen));
   // Antes de leer el carrito: si venció, se lee ya vacío (Spec 26, DD-23).
   const [vencido, setVencido] = useState(() => {
+    if (admin) return false;
     if (abrirPantallaReserva()) marcarVencido();
     return carritoVencido();
   });
   const [catalogo, setCatalogo] = useState(() => tomarCatalogo(rango));
   const [error, setError] = useState(null);
   const [activa, setActiva] = useState(PESTANAS[0]);
-  const [carrito, setCarrito] = useState(leerCarrito);
+  const [carrito, setCarrito] = useState(() => leerCarrito(almacen));
   const mainRef = useRef(null);
   const cabeceraRef = useRef(null);
   const panelRef = useRef(null);
+  const destino =
+    admin && !tieneDestinatario(reservaAdmin)
+      ? RUTA_NUEVA
+      : !rango
+        ? rutaFechas
+        : null;
 
   useEffect(() => {
-    if (!rango) navegar("/fechas", { reemplazar: true });
-  }, [rango]);
+    if (destino) navegar(destino, { reemplazar: true });
+  }, [destino]);
 
   // Alto de la cabecera fija, para que el foco no quede tapado (Spec 17).
   useEffect(() => {
@@ -462,11 +535,11 @@ export function Catalogo() {
   }, [rango]);
 
   useEffect(() => {
-    if (!rango || catalogo) return undefined;
+    if (destino || catalogo) return undefined;
     let vigente = true;
     (async () => {
       try {
-        const r = await pedirCatalogo(await tokenActual(), rango);
+        const r = await pedirCatalogo(await tokenActual(), rango, admin);
         if (!vigente) return;
         if (r.status === 200) setCatalogo(r.cuerpo);
         else if (r.status === 400) {
@@ -483,7 +556,7 @@ export function Catalogo() {
     return () => {
       vigente = false;
     };
-  }, [rango, catalogo]);
+  }, [rango, catalogo, destino, admin]);
 
   // El aviso de vencimiento dura hasta la siguiente acción.
   function olvidarAviso() {
@@ -496,7 +569,14 @@ export function Catalogo() {
     olvidarAviso();
     const nuevo = agregarItem(carrito, item, opciones);
     setCarrito(nuevo);
-    guardarCarrito(nuevo);
+    guardarCarrito(nuevo, almacen);
+  }
+
+  // Solo en la reserva del admin: «Quitar de la reserva» desde la tarjeta.
+  function alQuitar(clave) {
+    const nuevo = quitarItem(carrito, clave);
+    setCarrito(nuevo);
+    guardarCarrito(nuevo, almacen);
   }
 
   // Con la página bajada, la nueva categoría se ve desde su primera tarjeta,
@@ -515,7 +595,12 @@ export function Catalogo() {
     if (destino !== null) window.scrollTo({ top: destino });
   }
 
-  if (!rango) return <BarraSuperior misReservas salir />;
+  const barra = admin ? (
+    <BarraAdmin reserva={reservaAdmin} />
+  ) : (
+    <BarraSuperior misReservas salir />
+  );
+  if (destino) return barra;
 
   // Un día de solo espacios (Spec 24, DD-21): solo las pestañas que llegan.
   const visibles = catalogo?.soloEspacios
@@ -530,7 +615,7 @@ export function Catalogo() {
 
   return (
     <>
-      <BarraSuperior misReservas salir />
+      {barra}
       <main
         ref={mainRef}
         className={
@@ -539,14 +624,19 @@ export function Catalogo() {
             : "contenido contenido--angosto contenido--ancho"
         }
       >
-        <h1 className="oculto">{texto("catalogo.titulo")}</h1>
+        {admin ? (
+          <h1 className="titulo-pantalla">{texto("nueva.catalogoTitulo")}</h1>
+        ) : (
+          <h1 className="oculto">{texto("catalogo.titulo")}</h1>
+        )}
         <div className="catalogo__cabecera" ref={cabeceraRef}>
+          {admin && <ReservaPara reserva={reservaAdmin} />}
           <section className="bloque-fechas" aria-labelledby="tus-fechas">
             <div className="bloque-fechas__fila">
               <h2 className="bloque-fechas__rotulo" id="tus-fechas">
-                {texto("catalogo.tusFechas")}
+                {texto(admin ? "nueva.fechas" : "catalogo.tusFechas")}
               </h2>
-              <a className="enlace" href="/fechas" onClick={alHacerClic}>
+              <a className="enlace" href={rutaFechas} onClick={alHacerClic}>
                 {texto("catalogo.cambiar")}
               </a>
             </div>
@@ -562,7 +652,7 @@ export function Catalogo() {
               <br />
               <a
                 className="enlace mensaje-error__accion"
-                href="/revisar"
+                href={admin ? RUTA_REVISAR : "/revisar"}
                 onClick={alHacerClic}
               >
                 {texto("catalogo.revisarReserva")}
@@ -640,11 +730,12 @@ export function Catalogo() {
               item={item}
               carrito={carrito}
               alAgregar={alAgregar}
+              alQuitar={admin ? alQuitar : undefined}
             />
           ))}
         </div>
       </main>
-      <BarraCarrito items={carrito} noLibres={noLibres} />
+      <BarraCarrito items={carrito} noLibres={noLibres} admin={admin} />
     </>
   );
 }

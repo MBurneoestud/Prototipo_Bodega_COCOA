@@ -15,7 +15,9 @@ function primerNombre(nombre) {
   return primero || null;
 }
 
+// Spec 29: la de un profesor, con su nota completa.
 const nombreDe = (reserva) =>
+  (reserva?.profesor ? reserva.nombre : null) ??
   primerNombre(reserva?.estudiante?.nombre) ??
   texto("solicitudes.estudianteSinNombre");
 

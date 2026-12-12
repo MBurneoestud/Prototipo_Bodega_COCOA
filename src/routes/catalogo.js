@@ -31,8 +31,12 @@ function datosDe({ data, error }, que) {
 // Horario general, feriados ("AAAA-MM-DD"), fin de semestre y tramos
 // especiales de la base de datos (Specs 07 y 24). `especiales` trae solo los
 // tramos de lo que ve el estudiante: productos de v_catalogo_estudiante y
-// espacios que no son solo_profesores_admin ni están de baja (S51).
-async function leerCalendario(supabase) {
+// espacios que no son solo_profesores_admin ni están de baja (S51). Con
+// `permitirSoloProfesores` (la reserva del admin, Spec 29), también los de esos espacios.
+async function leerCalendario(
+  supabase,
+  { permitirSoloProfesores = false } = {},
+) {
   const [feriados, config, tramos, productos, espacios] = await Promise.all([
     supabase.from("feriados").select("fecha").order("fecha"),
     supabase
@@ -53,7 +57,11 @@ async function leerCalendario(supabase) {
   );
   const espaciosVisibles = new Set(
     datosDe(espacios, "los espacios")
-      .filter((e) => !e.solo_profesores_admin && e.status !== "baja")
+      .filter(
+        (e) =>
+          (permitirSoloProfesores || !e.solo_profesores_admin) &&
+          e.status !== "baja",
+      )
       .map((e) => e.id),
   );
   return {
@@ -175,5 +183,8 @@ module.exports = {
   leerCalendario,
   leerCatalogo,
   datosDe,
+  aDetalles,
+  parametro,
+  MENSAJE_REVISA,
   COLUMNAS,
 };
