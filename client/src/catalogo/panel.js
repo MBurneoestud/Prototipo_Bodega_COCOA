@@ -62,3 +62,32 @@ export function cuerpoProducto(datos, { crear }) {
   if (crear) cuerpo.unidades = numero(datos.unidades);
   return cuerpo;
 }
+
+// Spec 32 (RN-42): el resumen que arma la API en español (resumenUnidades en
+// src/dominio/productos.js) en el idioma de la pantalla. Lo que no reconoce
+// queda igual.
+const PARTES_RESUMEN = [
+  [/^(\d+) unidad(es)?$/, "unidad"],
+  [/^(\d+) en mantenimiento$/, "mantenimiento"],
+  [/^(\d+) dañadas?$/, "danada"],
+  [/^(\d+) extraviadas?$/, "extraviada"],
+];
+export function textoResumenProducto(resumen) {
+  if (typeof resumen !== "string") return resumen;
+  if (resumen === "Sin unidades") return texto("resumen.sinUnidades");
+  const cantidad = /^Por cantidad · (\d+)$/.exec(resumen);
+  if (cantidad) return textoCon("resumen.cantidad", { n: cantidad[1] });
+  const partes = resumen.split(" · ").map((parte) => {
+    for (const [patron, clave] of PARTES_RESUMEN) {
+      const m = patron.exec(parte);
+      if (m) {
+        const n = Number(m[1]);
+        return textoCon(`resumen.${clave}.${n === 1 ? "uno" : "varios"}`, {
+          n,
+        });
+      }
+    }
+    return null;
+  });
+  return partes.includes(null) ? resumen : partes.join(" · ");
+}

@@ -85,7 +85,7 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 
 ## Verificación (resultados)
 
-- **`npm test`:** 1025 tests, 1025 en verde, 0 fallan (después de la revisión adversarial).
+- **`npm test`:** 1028 tests, 1028 en verde, 0 fallan (después de corregir los hallazgos de la revisión adversarial).
 - **CA-32.1:** `test/dominio/busqueda.test.js`, 5 en verde. `normalizarBusqueda` de la API y la del cliente dan lo mismo para «  Cámara », «FICCIÓN» y «Ramírez». `numeroDeUnidad` da 3 con «#3», «# 3» y «#03», y `null` con «3», «#», «#3a», «tascam #3», «#-3» y vacío.
 - **CA-32.2 y CA-32.6:** `test/cliente/busqueda.test.js`.
   - «bruno» deja solo las de Bruno en pendientes, por retirar y retiradas.
@@ -111,9 +111,16 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
     - Los estados de las unidades dicen «Dañado», «Extraviado» y «Mantenimiento», como en la pantalla de producto, y no «Dañada», «Extraviada» y «En mantenimiento» como en el wireframe (DT-97).
     - En inglés, las estaciones se nombran «Laboratorio MS-204 · station 3» con `etiquetaItem`, como en la bandeja; el nombre del espacio queda como está en el catálogo (S50).
     - En la computadora, una búsqueda por nombre que da productos y kits muestra una tabla por tipo, cada una con sus columnas.
-- **No comprobado a mano:**
-  - el recorrido con la cuenta de admin del equipo contra la API real;
-  - el manejo con teclado y el anuncio del lector de pantalla (`aria-live`), que se revisaron en el código, no con un lector.
+- **Recorrido real (CA-32.7):** con la API y el cliente locales, la cuenta de admin del equipo y sin `--simular`.
+  - El catálogo con «#3» da «Unidades #3 (15)», en el orden de las pestañas y con sus estados (`real-catalogo-unidad-movil`).
+  - El catálogo con «tascam» da las dos Tascam; en inglés, el resumen dice «3 units» (`en-real-catalogo-nombre-movil`).
+  - Solicitudes con «sony» da 5 resultados en «Por retirar» y «Canceladas», también las unidades dentro de un kit.
+  - Cuentas con «zapata» muestra la lista vacía.
+  - Con el teclado: Tab lleva al «×» y Enter vacía la búsqueda; la pantalla vuelve como estaba (la pestaña Cámaras o la lista completa) y el foco queda en el campo (`real-catalogo-teclado-movil`).
+  - Las capturas de Solicitudes y de Cuentas no se guardan, porque muestran datos de estudiantes.
+  - Una consulta de solo lectura confirma que la base no tiene ninguna reserva retirada. Por eso el caso de «#N» con una unidad retirada por un profesor se comprueba solo con el test que rechaza null.
+- **No comprobado:** el anuncio del lector de pantalla (`aria-live`), que se revisó en el código, no con un lector.
+- **Observado, fuera de alcance:** en inglés, el nombre de la categoría («Grabadoras y Mezcladoras») queda en español, porque las categorías del catálogo no tienen nombre en inglés (S50). Pasa igual en la lista de siempre.
 
 ## Pendientes
 
@@ -123,15 +130,12 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 - En inglés, Solicitudes no encuentra «station» ni «(complete)», porque busca en las etiquetas en español (DT-96).
 - Los estados de la unidad en masculino en la pantalla y en femenino en DESIGN.md (DT-97).
 - Sigue sin búsqueda el catálogo de la reserva del admin y «Agregar un ítem» (DT-91).
-- De la revisión adversarial (intento 1), sin corregir en esta spec:
-  - [media] `filtrarReservas` buscaba también en la nota de una reserva de estudiante. **Corregido en el intento 2**, con un test.
-  - [media] `enUsoPor` pasaba `estudiante_id` null a `.in("id", …)` sobre `perfiles`. **Corregido en el intento 2**: no pregunta por un estudiante null, y hay un test de «#3» con un doble que rechaza null (DT-84).
-  - [media] En Solicitudes, mientras hay texto en el buscador, se oculta también el aviso de correos sin enviar (DD-24). Debe verse con y sin búsqueda.
-  - [baja] En inglés, el resumen de los productos («3 unidades · 1 extraviada») sigue en español, como en la lista de antes. Traducirlo en el cliente, como `textoResumenKit`.
-  - [baja] HU-4.10 en `docs/backlog/E4-gestion-de-reservas.md` todavía remite a «Pendientes» de DESIGN.md. Citar DD-29 y los wireframes de la Spec 32.
-- De la revisión adversarial (intento 2), sin corregir en esta spec:
-  - [media] El aviso de correos sin enviar (DD-24) se oculta mientras se busca en Solicitudes. Debe verse con y sin búsqueda.
-  - [media] En inglés, el resumen de los productos de los resultados por nombre sigue en español («3 unidades · 1 extraviada»), como en la lista de siempre. Es una excepción a CA-32.7 hasta traducirlo en el cliente, como `textoResumenKit`.
-  - [media] Falta el recorrido manual de CA-32.7 con la cuenta de admin contra la API real, con el teclado en el campo y el «×» y con «#N» de una unidad retirada por un profesor. Hacerlo antes de cerrar la tarjeta.
-  - [baja] `CampoBusqueda` no limita el largo: pegar más de 100 caracteres en el catálogo da «Escribe qué buscar.». Poner `maxLength={100}`.
-  - [baja] HU-4.10 en `docs/backlog/E4-gestion-de-reservas.md` todavía remite a «Pendientes» de DESIGN.md. Citar DD-29 y los wireframes de la Spec 32.
+- Hallazgos de la revisión adversarial (intentos 1 y 2), todos corregidos:
+  - el nombre de las estaciones en inglés («· station 3»), con `etiquetaItem`;
+  - la nota de una reserva de estudiante ya no cuenta en la búsqueda de Solicitudes, con un test;
+  - `enUsoPor` ya no pregunta por un estudiante null, con un test de «#3» y un doble que lo rechaza (DT-84);
+  - el aviso de correos sin enviar (DD-24) se ve también mientras se busca;
+  - el resumen de los productos se traduce en el cliente con `textoResumenProducto`, con sus tests en español y en inglés;
+  - el campo acepta como máximo 100 caracteres, como la API;
+  - HU-4.10 cita DD-29 y los wireframes de la Spec 32;
+  - el recorrido real con la cuenta de admin y con el teclado (ver «Verificación»).

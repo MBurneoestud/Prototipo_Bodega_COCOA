@@ -12,6 +12,7 @@ import {
   claseEstadoUnidad,
   textoEstadoUnidad,
   textoNivel,
+  textoResumenProducto,
 } from "../../catalogo/panel.js";
 import {
   textoContenido,
@@ -400,7 +401,9 @@ function ListaProductos({ productos }) {
                 <span className="tarjeta-producto__linea">
                   {p.categoria ?? texto("catalogoAdmin.sinCategoria")}
                 </span>
-                <span className="tarjeta-producto__linea">{p.resumen}</span>
+                <span className="tarjeta-producto__linea">
+                  {textoResumenProducto(p.resumen)}
+                </span>
                 {p.nivel && (
                   <span className="etiqueta-nivel">{textoNivel(p.nivel)}</span>
                 )}
@@ -441,7 +444,7 @@ function ListaProductos({ productos }) {
                   texto("catalogoAdmin.sinNivelCorto")
                 )}
               </td>
-              <td>{p.resumen}</td>
+              <td>{textoResumenProducto(p.resumen)}</td>
               <td className="tabla-productos__acciones">
                 <a
                   className="enlace"

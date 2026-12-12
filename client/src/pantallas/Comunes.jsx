@@ -248,6 +248,8 @@ export function CampoBusqueda({
           }
           placeholder={ejemplo}
           autoComplete="off"
+          // La API acepta hasta 100 caracteres (Spec 32).
+          maxLength={100}
           value={valor}
           onChange={(e) => alCambiar(e.target.value)}
         />

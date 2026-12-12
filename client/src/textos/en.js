@@ -934,4 +934,15 @@ export default {
   "busquedaPanel.ayudaCuentas": "Check the spelling or see all accounts.",
   "busquedaPanel.verCuentas": "See all accounts",
   "busquedaPanel.seccionPendientes": "Pending",
+  // Spec 32 (RN-42): a product's summary, in the screen's language.
+  "resumen.sinUnidades": "No units",
+  "resumen.cantidad": "By quantity · {n}",
+  "resumen.unidad.uno": "1 unit",
+  "resumen.unidad.varios": "{n} units",
+  "resumen.mantenimiento.uno": "1 under maintenance",
+  "resumen.mantenimiento.varios": "{n} under maintenance",
+  "resumen.danada.uno": "1 damaged",
+  "resumen.danada.varios": "{n} damaged",
+  "resumen.extraviada.uno": "1 lost",
+  "resumen.extraviada.varios": "{n} lost",
 };

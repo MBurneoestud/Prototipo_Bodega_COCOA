@@ -182,6 +182,20 @@ export function Solicitudes({ aviso = null, alLeerAviso } = {}) {
         />
         {exito && <MensajeExito>{exito}</MensajeExito>}
         {error && <MensajeError>{error}</MensajeError>}
+        {/* DD-24: también mientras se busca (Spec 32). */}
+        {datos?.correosSinEnviar > 0 && (
+          <MensajeError>
+            {textoAvisoCorreos(datos.correosSinEnviar)}
+            <br />
+            <a
+              className="enlace mensaje-error__accion"
+              href="/admin/correos"
+              onClick={alHacerClic}
+            >
+              {texto("correos.verTodos")}
+            </a>
+          </MensajeError>
+        )}
         {datos === undefined ? (
           <MensajeCarga>{texto("solicitudes.cargando")}</MensajeCarga>
         ) : datos === null ? (
@@ -194,19 +208,6 @@ export function Solicitudes({ aviso = null, alLeerAviso } = {}) {
           />
         ) : (
           <>
-            {datos.correosSinEnviar > 0 && (
-              <MensajeError>
-                {textoAvisoCorreos(datos.correosSinEnviar)}
-                <br />
-                <a
-                  className="enlace mensaje-error__accion"
-                  href="/admin/correos"
-                  onClick={alHacerClic}
-                >
-                  {texto("correos.verTodos")}
-                </a>
-              </MensajeError>
-            )}
             <Contadores contadores={datos.contadores} />
             {datos.pendientes.length === 0 ? (
               <div className="bandeja-vacia">

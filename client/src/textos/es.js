@@ -932,4 +932,15 @@ export default {
     "Revisa cómo lo escribiste o mira todas las cuentas.",
   "busquedaPanel.verCuentas": "Ver todas las cuentas",
   "busquedaPanel.seccionPendientes": "Pendientes",
+  // Spec 32 (RN-42): el resumen de un producto, en el idioma de la pantalla.
+  "resumen.sinUnidades": "Sin unidades",
+  "resumen.cantidad": "Por cantidad · {n}",
+  "resumen.unidad.uno": "1 unidad",
+  "resumen.unidad.varios": "{n} unidades",
+  "resumen.mantenimiento.uno": "1 en mantenimiento",
+  "resumen.mantenimiento.varios": "{n} en mantenimiento",
+  "resumen.danada.uno": "1 dañada",
+  "resumen.danada.varios": "{n} dañadas",
+  "resumen.extraviada.uno": "1 extraviada",
+  "resumen.extraviada.varios": "{n} extraviadas",
 };
