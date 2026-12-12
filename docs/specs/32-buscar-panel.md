@@ -85,7 +85,7 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 
 ## Verificación (resultados)
 
-- **`npm test`:** 1023 tests, 1023 en verde, 0 fallan.
+- **`npm test`:** 1025 tests, 1025 en verde, 0 fallan (después de la revisión adversarial).
 - **CA-32.1:** `test/dominio/busqueda.test.js`, 5 en verde. `normalizarBusqueda` de la API y la del cliente dan lo mismo para «  Cámara », «FICCIÓN» y «Ramírez». `numeroDeUnidad` da 3 con «#3», «# 3» y «#03», y `null` con «3», «#», «#3a», «tascam #3», «#-3» y vacío.
 - **CA-32.2 y CA-32.6:** `test/cliente/busqueda.test.js`.
   - «bruno» deja solo las de Bruno en pendientes, por retirar y retiradas.
@@ -124,8 +124,14 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 - Los estados de la unidad en masculino en la pantalla y en femenino en DESIGN.md (DT-97).
 - Sigue sin búsqueda el catálogo de la reserva del admin y «Agregar un ítem» (DT-91).
 - De la revisión adversarial (intento 1), sin corregir en esta spec:
-  - [media] `filtrarReservas` busca también en la nota de una reserva de estudiante: «bruno» encontraría una reserva de Ana con la nota «grabo con Bruno». Corregirlo con `r.profesor && coincide(r.nota, …)` y un test.
-  - [media] `enUsoPor` pasa `estudiante_id` null (reserva de profesor retirada) a `.in("id", …)` sobre `perfiles`. Si PostgREST lo rechaza, toda la búsqueda «#N» daría 500. Filtrar los null antes del `.in` y probarlo con un doble que rechace null.
+  - [media] `filtrarReservas` buscaba también en la nota de una reserva de estudiante. **Corregido en el intento 2**, con un test.
+  - [media] `enUsoPor` pasaba `estudiante_id` null a `.in("id", …)` sobre `perfiles`. **Corregido en el intento 2**: no pregunta por un estudiante null, y hay un test de «#3» con un doble que rechaza null (DT-84).
   - [media] En Solicitudes, mientras hay texto en el buscador, se oculta también el aviso de correos sin enviar (DD-24). Debe verse con y sin búsqueda.
   - [baja] En inglés, el resumen de los productos («3 unidades · 1 extraviada») sigue en español, como en la lista de antes. Traducirlo en el cliente, como `textoResumenKit`.
+  - [baja] HU-4.10 en `docs/backlog/E4-gestion-de-reservas.md` todavía remite a «Pendientes» de DESIGN.md. Citar DD-29 y los wireframes de la Spec 32.
+- De la revisión adversarial (intento 2), sin corregir en esta spec:
+  - [media] El aviso de correos sin enviar (DD-24) se oculta mientras se busca en Solicitudes. Debe verse con y sin búsqueda.
+  - [media] En inglés, el resumen de los productos de los resultados por nombre sigue en español («3 unidades · 1 extraviada»), como en la lista de siempre. Es una excepción a CA-32.7 hasta traducirlo en el cliente, como `textoResumenKit`.
+  - [media] Falta el recorrido manual de CA-32.7 con la cuenta de admin contra la API real, con el teclado en el campo y el «×» y con «#N» de una unidad retirada por un profesor. Hacerlo antes de cerrar la tarjeta.
+  - [baja] `CampoBusqueda` no limita el largo: pegar más de 100 caracteres en el catálogo da «Escribe qué buscar.». Poner `maxLength={100}`.
   - [baja] HU-4.10 en `docs/backlog/E4-gestion-de-reservas.md` todavía remite a «Pendientes» de DESIGN.md. Citar DD-29 y los wireframes de la Spec 32.

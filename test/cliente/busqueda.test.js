@@ -216,6 +216,16 @@ describe("Spec 32 · filtrarReservas (CA-32.2)", () => {
     );
   });
 
+  test("la nota de una reserva de estudiante no cuenta: «bruno» no trae la de Ana", () => {
+    const deAna = {
+      id: 7,
+      nombre: "Ana Torres",
+      nota: "Grabo con Bruno",
+      profesor: false,
+      items: [{ etiqueta: "Canon C70 #1" }],
+    };
+    assert.deepEqual(busqueda.filtrarReservas([deAna], "bruno"), []);
+  });
   test("vacío → la lista completa, la misma", () => {
     const b = bandeja();
     assert.equal(busqueda.filtrarReservas(b.pendientes, "  "), b.pendientes);

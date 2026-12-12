@@ -206,8 +206,15 @@ function crearSupabaseFalso({
     let operacion = "select";
     let datos = null;
     let columnas = null;
+    let invalido = false;
 
     const ejecutar = () => {
+      if (invalido) {
+        return {
+          data: null,
+          error: { code: "22P02", message: "invalid input syntax: null" },
+        };
+      }
       if (columnas) llamadas.columnas.push({ nombre, columnas });
       const cumple = (f) => filtros.every((fn) => fn(f));
       if (operacion === "insert") {
@@ -296,6 +303,8 @@ function crearSupabaseFalso({
         return c;
       },
       in(col, valores) {
+        // Como PostgREST en una columna uuid o entera: `in.(null)` es un error (22P02).
+        if (valores.includes(null)) invalido = true;
         filtros.push((f) => valores.includes(f[col]));
         return c;
       },
@@ -1194,6 +1203,33 @@ describe("CA-32.4 · buscar por número", () => {
     );
   });
 
+  test("una #3 retirada en una reserva de profesor (sin estudiante) no rompe la búsqueda", async () => {
+    const tablas = tablasBusqueda();
+    tablas.reservas.push({
+      id: 20,
+      estudiante_id: null,
+      nota: "Prof. López · Cine II",
+      estado: "retirada",
+      inicio: "2026-11-30T14:00:00Z",
+      fin: "2026-12-02T22:00:00Z",
+    });
+    tablas.reserva_items.push({
+      id: 200,
+      reserva_id: 20,
+      tipo: "unidad",
+      asset_id: 403,
+    });
+    tablas.assets.find((a) => a.id === 403).status = "disponible";
+    const r = await pedir(
+      crearSupabaseFalso({ tablas }),
+      "GET",
+      "/busqueda?texto=%233",
+    );
+    assert.equal(r.status, 200);
+    const canon = r.cuerpo.unidades.find((u) => u.id === 403);
+    // DT-84: en uso, pero sin nombre de estudiante.
+    assert.deepEqual([canon.estado, canon.retiradaPor], ["en_uso", null]);
+  });
   test("«# 03» es lo mismo que «#3»; «#99», ninguna", async () => {
     assert.equal((await buscar("# 03")).cuerpo.unidades.length, 5);
     assert.deepEqual((await buscar("#99")).cuerpo, {

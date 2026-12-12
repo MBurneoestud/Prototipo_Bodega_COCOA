@@ -41,16 +41,16 @@ export function buscarEnCatalogo(pestanas, texto, idioma) {
 const coincide = (nombre, buscado) =>
   nombre != null && normalizarBusqueda(nombre).includes(buscado);
 
-// Reservas de la bandeja cuyo nombre (el del estudiante o la nota de un
-// profesor, DD-26), nota o ítem coincide, también las unidades asignadas
-// dentro de un kit (DD-22). Vacío → la misma lista.
+// Reservas de la bandeja cuyo nombre (el del estudiante o, en la de un
+// profesor, su nota, DD-26) o ítem coincide, también las unidades asignadas
+// dentro de un kit (DD-22). La nota de un estudiante no cuenta. Vacío → la
+// misma lista.
 export function filtrarReservas(reservas, texto) {
   const buscado = normalizarBusqueda(texto);
   if (!buscado) return reservas;
   return reservas.filter(
     (r) =>
       coincide(r.nombre, buscado) ||
-      coincide(r.nota, buscado) ||
       (r.items ?? []).some(
         (i) =>
           coincide(i.etiqueta, buscado) ||

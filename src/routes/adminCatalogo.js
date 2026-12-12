@@ -168,13 +168,20 @@ async function enUsoPor(supabase, ids) {
     "leer las reservas retiradas",
   );
   if (retiradas.length === 0) return mapa;
-  const perfiles = datos(
-    await supabase
-      .from("perfiles")
-      .select("id, nombre")
-      .in("id", [...new Set(retiradas.map((r) => r.estudiante_id))]),
-    "leer los estudiantes",
-  );
+  // Una reserva de profesor (Spec 29) no tiene estudiante: `in.(null)` sobre
+  // un uuid es un error de PostgREST, así que no se pregunta por ella (DT-84).
+  const idsEstudiantes = [
+    ...new Set(retiradas.map((r) => r.estudiante_id).filter(Boolean)),
+  ];
+  const perfiles = idsEstudiantes.length
+    ? datos(
+        await supabase
+          .from("perfiles")
+          .select("id, nombre")
+          .in("id", idsEstudiantes),
+        "leer los estudiantes",
+      )
+    : [];
   const nombre = new Map(perfiles.map((p) => [p.id, primerNombre(p.nombre)]));
   const estudiante = new Map(retiradas.map((r) => [r.id, r.estudiante_id]));
   for (const i of items) {
