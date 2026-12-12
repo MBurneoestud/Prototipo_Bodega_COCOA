@@ -335,4 +335,39 @@ describe("almacen: el carrito sigue al recargar (CA-3.3.5)", () => {
     assert.deepEqual(almacen.leerCarrito(m), [KIT]);
     assert.deepEqual(almacen.leerCarrito(undefined), []);
   });
+
+  // Spec 33, CA-33.2: la nota de «Revisar y enviar» vive junto al carrito.
+  test("guarda y vuelve a leer la nota sin tocar el carrito ni el rango", () => {
+    const m = memoria();
+    almacen.guardarRango({ inicio: "a", fin: "b" }, m);
+    almacen.guardarCarrito([KIT, PODCAST], m);
+    almacen.guardarNota("Para un corto de la clase de Ficción.", m);
+    assert.equal(almacen.leerNota(m), "Para un corto de la clase de Ficción.");
+    assert.deepEqual(almacen.leerCarrito(m), [KIT, PODCAST]);
+    assert.deepEqual(almacen.leerRango(m), { inicio: "a", fin: "b" });
+  });
+
+  test("vaciar el carrito (enviar o vencer) también borra la nota", () => {
+    const m = memoria();
+    almacen.guardarCarrito([KIT], m);
+    almacen.guardarNota("algo", m);
+    almacen.vaciarCarrito(m);
+    assert.equal(almacen.leerNota(m), "");
+  });
+
+  test("una reserva guardada antes de la Spec 33, sin nota, la lee vacía", () => {
+    const m = memoria();
+    m.setItem("cocoa.reserva", JSON.stringify({ items: [KIT] }));
+    assert.equal(almacen.leerNota(m), "");
+    m.setItem("cocoa.reserva", JSON.stringify({ nota: 3 }));
+    assert.equal(almacen.leerNota(m), "");
+    assert.equal(almacen.leerNota(undefined), "");
+  });
+
+  test("salir borra la nota con todo lo demás", () => {
+    const m = memoria();
+    almacen.guardarNota("algo", m);
+    almacen.borrarReserva(m);
+    assert.equal(almacen.leerNota(m), "");
+  });
 });

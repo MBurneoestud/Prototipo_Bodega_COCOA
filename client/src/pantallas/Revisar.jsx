@@ -10,7 +10,9 @@ import { tokenActual } from "../sesion/token.js";
 import {
   abrirPantallaReserva,
   guardarCarrito,
+  guardarNota,
   leerCarrito,
+  leerNota,
   leerRango,
   vaciarCarrito,
 } from "../reserva/almacen.js";
@@ -86,8 +88,10 @@ export function Revisar({ admin = false, alCrear } = {}) {
   const [clave] = useState(() =>
     admin ? reservaAdmin.clave : crypto.randomUUID(),
   );
+  // La del estudiante se guarda mientras se escribe, para que vuelva igual
+  // desde las políticas (Spec 33).
   const [nota, setNota] = useState(() =>
-    admin ? (reservaAdmin.nota ?? "") : "",
+    admin ? (reservaAdmin.nota ?? "") : leerNota(),
   );
   const [errorNota, setErrorNota] = useState(null);
   const [enviando, setEnviando] = useState(false);
@@ -150,6 +154,7 @@ export function Revisar({ admin = false, alCrear } = {}) {
     setNota(valor);
     setErrorNota(null);
     if (admin) guardarNotaAdmin(valor);
+    else guardarNota(valor);
   }
 
   // 400 o 409: los mensajes de cada ítem debajo de él, la nota debajo de la
@@ -361,6 +366,15 @@ export function Revisar({ admin = false, alCrear } = {}) {
         </div>
 
         {admin && <p className="campo__ayuda">{texto("nueva.creaAprobada")}</p>}
+        {!admin && (
+          <a
+            className="enlace enlace-politicas"
+            href="/politicas"
+            onClick={alHacerClic}
+          >
+            {texto("politicas.ver")}
+          </a>
+        )}
         <button
           type="button"
           className="boton boton--primario"

@@ -28,6 +28,7 @@ import { Revisar } from "./pantallas/Revisar.jsx";
 import { ParaQuien } from "./pantallas/ParaQuien.jsx";
 import { Enviada } from "./pantallas/Enviada.jsx";
 import { MisReservas } from "./pantallas/MisReservas.jsx";
+import { Politicas } from "./pantallas/Politicas.jsx";
 import { Cuentas } from "./pantallas/Cuentas.jsx";
 import { Perfil } from "./pantallas/Perfil.jsx";
 import { Correos } from "./pantallas/admin/Correos.jsx";
@@ -262,6 +263,8 @@ export default function App() {
         return <Enviada />;
       case "misReservas":
         return <MisReservas />;
+      case "politicas":
+        return <Politicas />;
       case "solicitudes":
         return (
           <Solicitudes

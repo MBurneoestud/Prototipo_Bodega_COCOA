@@ -945,4 +945,33 @@ export default {
   "resumen.danada.varios": "{n} damaged",
   "resumen.extraviada.uno": "1 lost",
   "resumen.extraviada.varios": "{n} lost",
+
+  // Equipment room policies (Spec 33; DD-30). Provisional until the client
+  // sends their own text.
+  "politicas.ver": "See the equipment room policies",
+  "politicas.titulo": "Equipment room policies",
+  "politicas.entrada": "What you agree to when you send a request.",
+  "politicas.volverArriba": "← Back to your booking",
+  "politicas.volver": "Back to your booking",
+  "politicas.cargando": "Loading the opening hours…",
+  "politicas.horario": "Pick-up and return hours",
+  "politicas.horarioTexto":
+    "You pick up and return within these hours: {horario}. The equipment room closes at 17:20: the last slot is at 17:00.",
+  "politicas.horarioRespaldo":
+    "You pick up and return within the equipment room's opening hours. It closes at 17:20: the last slot is at 17:00.",
+  "politicas.finde": "Weekends and holidays",
+  "politicas.findeTexto":
+    "Nothing is picked up or returned on Saturdays, Sundays or holidays.",
+  "politicas.proximosFeriados": "Upcoming holidays: {feriados}.",
+  "politicas.espacios":
+    "Some spaces open on special hours: you see them when you pick your dates.",
+  "politicas.cancelar": "Cancelling your booking",
+  "politicas.cancelarTexto":
+    'You can cancel it in "My bookings" up to 1 hour before it starts. After that, the system no longer lets you.',
+  "politicas.noRetiro": "If you don't pick up",
+  "politicas.noRetiroTexto":
+    'The equipment room waits 30 minutes from the start of your booking. After that, it releases the booking and marks it as "Not picked up".',
+  "politicas.retrasos": "Late returns",
+  "politicas.retrasosTexto":
+    "Each day late means 2 weeks without being able to book: your account stays blocked for that time.",
 };

@@ -1,0 +1,10 @@
+[
+  {
+    "url": "**/api/horario",
+    "metodo": "GET",
+    "status": 500,
+    "cuerpo": {
+      "error": "x"
+    }
+  }
+]

@@ -1,5 +1,5 @@
 // Lo que el estudiante va armando para su reserva, guardado en el teléfono
-// (localStorage, clave «cocoa.reserva»): `{ rango, items, actualizadoEn }`.
+// (localStorage, clave «cocoa.reserva»): `{ rango, items, nota, actualizadoEn }`.
 // La Spec 08 guarda el rango y la Spec 09 el carrito, en el mismo objeto: cada
 // función cambia lo suyo y conserva lo demás. `actualizadoEn` es la última
 // actividad: tras 1 h sin ella vence el carrito, no las fechas (Spec 26, DD-23).
@@ -74,8 +74,20 @@ export function guardarCarrito(items, almacen = almacenPorDefecto()) {
   escribir({ items }, almacen);
 }
 
+// Vaciar (al enviar o al vencer) se lleva también la nota (Spec 33).
 export function vaciarCarrito(almacen = almacenPorDefecto()) {
-  escribir({ items: [] }, almacen);
+  escribir({ items: [], nota: "" }, almacen);
+}
+
+// La nota de «Revisar y enviar», para que vuelva igual desde las políticas
+// (Spec 33). Una reserva guardada antes de la spec no la tiene: "".
+export function leerNota(almacen = almacenPorDefecto()) {
+  const nota = leerTodo(almacen).nota;
+  return typeof nota === "string" ? nota : "";
+}
+
+export function guardarNota(nota, almacen = almacenPorDefecto()) {
+  escribir({ nota }, almacen);
 }
 
 // Actividad sin cambios (abrir una pantalla de la reserva): reinicia el plazo.

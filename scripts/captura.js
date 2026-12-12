@@ -62,6 +62,9 @@
 // hay, uno cuyo nombre lo contenga: «jue 3 dic» elige el día y no el campo
 // «Retiro jue 3 dic · 13:00» (Spec 08). Con « @n» al final elige la n-ésima
 // coincidencia: --clic "Cancelar reserva @2" toca el segundo botón (Spec 12).
+// El ida y vuelta a las políticas (Spec 33), desde /revisar con el carrito en
+// --local: --rellenar "Nota para la bodega (opcional)=…"
+// --clic "Ver políticas de la bodega" --clic "Volver a tu reserva".
 //
 // --reloj <ISO 8601> fija la hora del navegador (page.clock), por ejemplo
 // --reloj 2026-12-01T10:00:00-05:00, para que «hoy» y los límites de

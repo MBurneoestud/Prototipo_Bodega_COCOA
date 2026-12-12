@@ -1117,6 +1117,23 @@
   margin-bottom: var(--espacio-5);
 }
 
+/* «Ver políticas de la bodega», justo arriba de «Enviar solicitud» (Spec 33). */
+.enlace-politicas {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: var(--espacio-4);
+}
+
+/* Página «Políticas de la bodega» (Spec 33, DD-30). */
+.politicas__apartado p {
+  margin: 0;
+}
+
+.politicas .boton--secundario {
+  margin-top: var(--espacio-6);
+}
+
 .campo__control--area {
   min-height: 96px;
   resize: vertical;
