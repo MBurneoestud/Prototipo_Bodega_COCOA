@@ -206,8 +206,15 @@ function crearSupabaseFalso({
     let operacion = "select";
     let datos = null;
     let columnas = null;
+    let invalido = false;
 
     const ejecutar = () => {
+      if (invalido) {
+        return {
+          data: null,
+          error: { code: "22P02", message: "invalid input syntax: null" },
+        };
+      }
       if (columnas) llamadas.columnas.push({ nombre, columnas });
       const cumple = (f) => filtros.every((fn) => fn(f));
       if (operacion === "insert") {
@@ -296,6 +303,8 @@ function crearSupabaseFalso({
         return c;
       },
       in(col, valores) {
+        // Como PostgREST en una columna uuid o entera: `in.(null)` es un error (22P02).
+        if (valores.includes(null)) invalido = true;
         filtros.push((f) => valores.includes(f[col]));
         return c;
       },
@@ -981,6 +990,284 @@ describe("CA-21.8 · solo el admin", () => {
       assert.equal(r.status, 403);
       assert.equal(r.cuerpo.error, MSG.admin);
       assert.equal(sb.llamadas.rpc.length + sb.llamadas.escrituras.length, 0);
+    });
+  }
+});
+
+// ---------------------------------------------------------------- Spec 32
+// GET /api/admin/busqueda (HU-4.10, S60, DD-29): CA-32.3 a CA-32.5.
+
+function tablasBusqueda() {
+  const t = tablasBase();
+  t.categories.push({ id: 9, name: "Varios", grupo: null });
+  t.products.push(
+    { id: 30, name: "Sony PXW-Z90V", category_id: 3, nivel: 2 },
+    { id: 40, name: "Canon C70", category_id: 3, nivel: 3 },
+    { id: 50, name: "Claqueta", category_id: 9, nivel: null },
+    // El producto de las estaciones del laboratorio (Spec 23).
+    {
+      id: 60,
+      name: "Estación · Laboratorio MS-204",
+      category_id: null,
+      space_id: 1,
+    },
+  );
+  t.assets.push(
+    // #3 de la Tascam DR-40, en uso por Ana (reserva 7, retirada).
+    {
+      id: 273,
+      product_id: 27,
+      unit_number: 3,
+      serial_number: null,
+      status: "disponible",
+    },
+    {
+      id: 303,
+      product_id: 30,
+      unit_number: 3,
+      serial_number: null,
+      status: "dañado",
+    },
+    {
+      id: 403,
+      product_id: 40,
+      unit_number: 3,
+      serial_number: null,
+      status: "extraviado",
+    },
+    {
+      id: 503,
+      product_id: 50,
+      unit_number: 3,
+      serial_number: null,
+      status: "baja",
+    },
+    {
+      id: 603,
+      product_id: 60,
+      unit_number: 3,
+      serial_number: null,
+      status: "disponible",
+      space_id: 1,
+    },
+    {
+      id: 604,
+      product_id: 60,
+      unit_number: 4,
+      serial_number: null,
+      status: "disponible",
+      space_id: 1,
+    },
+  );
+  t.reserva_items.push(
+    { id: 71, reserva_id: 7, tipo: "unidad", asset_id: 273 },
+    // Retirada pero en mantenimiento: la pantalla de producto dice «Mantenimiento».
+    { id: 72, reserva_id: 7, tipo: "unidad", asset_id: 263 },
+  );
+  t.kits = [
+    { id: 4, name: "KIT Sony PXW-Z90V #1", image_url: null },
+    { id: 5, name: "KIT FICCIÓN Nro. 1", image_url: null },
+  ];
+  t.kit_items = [
+    { id: 1, kit_id: 4, product_id: 30, quantity: 1 },
+    { id: 2, kit_id: 5, product_id: 40, quantity: 1 },
+  ];
+  t.spaces = [
+    {
+      id: 1,
+      name: "Laboratorio MS-204",
+      name_en: null,
+      description: "Sony en la descripción no cuenta",
+      description_en: null,
+      solo_profesores_admin: false,
+      status: "disponible",
+      image_path: null,
+    },
+    {
+      id: 2,
+      name: "Set Tascam dado de baja",
+      name_en: null,
+      description: "",
+      description_en: null,
+      solo_profesores_admin: false,
+      status: "baja",
+      image_path: null,
+    },
+  ];
+  return t;
+}
+
+const buscar = (texto, opciones) =>
+  pedir(
+    crearSupabaseFalso({ tablas: tablasBusqueda() }),
+    "GET",
+    `/busqueda?texto=${encodeURIComponent(texto)}`,
+    opciones,
+  );
+
+describe("CA-32.3 · buscar por nombre", () => {
+  test("«tascam»: las dos Tascam con grupo y resumen, sin kits ni espacios", async () => {
+    const r = await buscar("tascam");
+    assert.equal(r.status, 200);
+    assert.equal(r.cuerpo.tipo, "nombre");
+    assert.deepEqual(
+      r.cuerpo.productos.map((p) => [p.nombre, p.grupo, p.resumen]),
+      [
+        [
+          "Grabadora portátil Tascam DR-05",
+          "audio",
+          "3 unidades · 1 en mantenimiento",
+        ],
+        ["Tascam DR-40", "audio", "3 unidades"],
+      ],
+    );
+    assert.equal(r.cuerpo.productos[0].foto, "https://x/a.jpg");
+    assert.deepEqual(r.cuerpo.kits, []);
+    // El espacio dado de baja no aparece.
+    assert.deepEqual(r.cuerpo.espacios, []);
+  });
+
+  test("«SONY»: la cámara y el kit, con la forma de /kits; no busca en descripciones", async () => {
+    const r = await buscar(" SONY ");
+    assert.deepEqual(
+      r.cuerpo.productos.map((p) => [p.nombre, p.grupo]),
+      [["Sony PXW-Z90V", "camaras"]],
+    );
+    assert.deepEqual(r.cuerpo.kits, [
+      {
+        id: 4,
+        nombre: "KIT Sony PXW-Z90V #1",
+        foto: null,
+        contenido: [{ productoId: 30, producto: "Sony PXW-Z90V", cantidad: 1 }],
+        resumen: r.cuerpo.kits[0].resumen,
+      },
+    ]);
+    assert.deepEqual(r.cuerpo.espacios, []);
+  });
+
+  test("«ficcion» sin tilde encuentra el kit; «laboratorio», el espacio y no su producto de estaciones", async () => {
+    const kit = await buscar("ficcion");
+    assert.deepEqual(
+      kit.cuerpo.kits.map((k) => k.nombre),
+      ["KIT FICCIÓN Nro. 1"],
+    );
+    const lab = await buscar("laboratorio");
+    assert.deepEqual(lab.cuerpo.productos, []);
+    assert.deepEqual(
+      lab.cuerpo.espacios.map((e) => [e.nombre, e.estaciones, e.resumen]),
+      [["Laboratorio MS-204", 2, lab.cuerpo.espacios[0].resumen]],
+    );
+  });
+
+  test("las rutas de siempre dan lo mismo que la búsqueda", async () => {
+    const sb = crearSupabaseFalso({ tablas: tablasBusqueda() });
+    const lista = await pedir(sb, "GET", "/productos?grupo=audio");
+    const r = await pedir(sb, "GET", "/busqueda?texto=tascam");
+    assert.deepEqual(r.cuerpo.productos, lista.cuerpo.productos);
+  });
+});
+
+describe("CA-32.4 · buscar por número", () => {
+  test("«#3»: todas menos la de baja, con su estado, Ana y la estación", async () => {
+    const r = await buscar("#3");
+    assert.equal(r.status, 200);
+    assert.equal(r.cuerpo.tipo, "unidad");
+    assert.equal(r.cuerpo.numero, 3);
+    assert.deepEqual(
+      r.cuerpo.unidades.map((u) => [
+        u.id,
+        u.nombre,
+        u.grupo,
+        u.estado,
+        u.retiradaPor,
+      ]),
+      [
+        [403, "Canon C70 #3", "camaras", "extraviado", null],
+        [303, "Sony PXW-Z90V #3", "camaras", "dañado", null],
+        [
+          263,
+          "Grabadora portátil Tascam DR-05 #3",
+          "audio",
+          "mantenimiento",
+          null,
+        ],
+        [273, "Tascam DR-40 #3", "audio", "en_uso", "Ana"],
+        [
+          603,
+          "Laboratorio MS-204 · estación 3",
+          "espacios",
+          "disponible",
+          null,
+        ],
+      ],
+    );
+  });
+
+  test("una #3 retirada en una reserva de profesor (sin estudiante) no rompe la búsqueda", async () => {
+    const tablas = tablasBusqueda();
+    tablas.reservas.push({
+      id: 20,
+      estudiante_id: null,
+      nota: "Prof. López · Cine II",
+      estado: "retirada",
+      inicio: "2026-11-30T14:00:00Z",
+      fin: "2026-12-02T22:00:00Z",
+    });
+    tablas.reserva_items.push({
+      id: 200,
+      reserva_id: 20,
+      tipo: "unidad",
+      asset_id: 403,
+    });
+    tablas.assets.find((a) => a.id === 403).status = "disponible";
+    const r = await pedir(
+      crearSupabaseFalso({ tablas }),
+      "GET",
+      "/busqueda?texto=%233",
+    );
+    assert.equal(r.status, 200);
+    const canon = r.cuerpo.unidades.find((u) => u.id === 403);
+    // DT-84: en uso, pero sin nombre de estudiante.
+    assert.deepEqual([canon.estado, canon.retiradaPor], ["en_uso", null]);
+  });
+  test("«# 03» es lo mismo que «#3»; «#99», ninguna", async () => {
+    assert.equal((await buscar("# 03")).cuerpo.unidades.length, 5);
+    assert.deepEqual((await buscar("#99")).cuerpo, {
+      tipo: "unidad",
+      numero: 99,
+      unidades: [],
+    });
+  });
+
+  test("«tascam #3» busca por nombre, no por número", async () => {
+    const r = await buscar("tascam #3");
+    assert.equal(r.cuerpo.tipo, "nombre");
+    assert.deepEqual(r.cuerpo.productos, []);
+  });
+});
+
+describe("CA-32.5 · seguridad y errores", () => {
+  test("403 al estudiante", async () => {
+    const r = await buscar("tascam", { token: "token-ana" });
+    assert.equal(r.status, 403);
+    assert.equal(r.cuerpo.error, MSG.admin);
+  });
+
+  for (const [caso, ruta] of [
+    ["sin texto", "/busqueda"],
+    ["vacío", "/busqueda?texto="],
+    ["de solo espacios", "/busqueda?texto=%20%20"],
+    ["de más de 100 caracteres", `/busqueda?texto=${"a".repeat(101)}`],
+    ["repetido en la URL", "/busqueda?texto=a&texto=b"],
+  ]) {
+    test(`400 ${caso}`, async () => {
+      const r = await pedir(
+        crearSupabaseFalso({ tablas: tablasBusqueda() }),
+        "GET",
+        ruta,
+      );
+      assert.equal(r.status, 400);
+      assert.equal(r.cuerpo.error, "Escribe qué buscar.");
     });
   }
 });

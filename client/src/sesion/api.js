@@ -163,6 +163,9 @@ export const pedirCategoriasAdmin = (token) =>
   pedir("/api/admin/categorias", token);
 export const pedirProductosAdmin = (token, grupo) =>
   pedir(`/api/admin/productos?grupo=${encodeURIComponent(grupo)}`, token);
+// Spec 32: por nombre, o por número de unidad con «#3».
+export const buscarCatalogoAdmin = (token, texto) =>
+  pedir(`/api/admin/busqueda?texto=${encodeURIComponent(texto)}`, token);
 export const pedirProductoAdmin = (token, id) =>
   pedir(`/api/admin/productos/${idRuta(id)}`, token);
 export const crearProducto = (token, datos) =>

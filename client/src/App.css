@@ -2924,3 +2924,30 @@ fieldset.campo > legend {
 .busqueda__contador--vacia {
   font-weight: 400;
 }
+
+/* ---------------------------------------------------------- buscar en el panel (Spec 32, DD-29) */
+.busqueda--panel {
+  margin-bottom: var(--espacio-4);
+}
+
+/* En el catálogo va debajo de «Nuevo producto», que no tiene margen abajo. */
+.catalogo-admin .busqueda--panel {
+  margin-top: var(--espacio-4);
+}
+
+@media (min-width: 768px) {
+  .busqueda--panel {
+    max-width: 480px;
+  }
+}
+
+.unidad-admin__nombre {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.resultados-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-4);
+}

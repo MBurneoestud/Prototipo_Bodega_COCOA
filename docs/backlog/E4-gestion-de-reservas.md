@@ -292,7 +292,7 @@ Como admin, quiero ver las reservas aprobadas que un estudiante canceló, para n
 Como admin, quiero buscar en Solicitudes, en el catálogo y en Cuentas, para encontrar una reserva, un equipo o un estudiante sin recorrer las listas.
 
 - **Estado:** refinada. **Prioridad:** idea del equipo, no del cliente (S60, D10); el cliente la valida. Después del primer avance.
-- **Alcance:** 14, 22, 5. **Supuestos:** S60. **Decisiones:** DD-11; dónde va el campo se define con sus wireframes (DESIGN.md, «Pendientes»).
+- **Alcance:** 14, 22, 5. **Supuestos:** S60. **Decisiones:** DD-11, DD-29; dónde va el campo y cómo se ve, en los wireframes de la Spec 32 (`docs/specs/32-buscar-panel/wireframes/`).
 - **Depende de:** HU-2.2 para buscar en el catálogo del admin.
 
 **Criterios de aceptación:**

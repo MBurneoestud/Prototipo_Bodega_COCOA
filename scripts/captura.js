@@ -15,6 +15,11 @@
 // --rellenar "Buscar en el catálogo=sony" --clic "Borrar la búsqueda".
 // --local con JSON (cocoa.reserva) pierde las comillas en PowerShell: córrelo
 // desde un script de node con execFileSync.
+// --esperar <ms> espera antes del siguiente paso o de la captura, por ejemplo
+// la búsqueda del catálogo del panel, que pregunta a la API 300 ms después de
+// la última pulsación (Spec 32): --rellenar "Buscar en el catálogo=#3" --esperar 800.
+// --tecla <tecla> pulsa una tecla, para recorrer con el teclado (Spec 32):
+// --tecla Tab --tecla Enter borra la búsqueda con el «×».
 //
 // --rol admin|estudiante entra por /entrar antes de abrir --url, con las cuentas
 // de prueba del .env (CAPTURA_ADMIN_CORREO y CAPTURA_ADMIN_CLAVE,
@@ -100,6 +105,9 @@ for (let i = 0; i < args.length; i += 2) {
     opciones.locales.push([nombre, resto.join("="), clave === "--temporal"]);
   } else if (clave === "--ir") opciones.pasos.push({ tipo: "ir", valor });
   else if (clave === "--clic") opciones.pasos.push({ tipo: "clic", valor });
+  else if (clave === "--tecla") opciones.pasos.push({ tipo: "tecla", valor });
+  else if (clave === "--esperar")
+    opciones.pasos.push({ tipo: "esperar", valor: Number(valor) });
   else if (clave === "--rellenar")
     opciones.pasos.push({ tipo: "rellenar", valor });
   else throw new Error(`Opción desconocida: ${clave}`);
@@ -187,6 +195,10 @@ async function entrarComo(pagina, rol) {
     if (paso.tipo === "recargar") {
       await pagina.reload();
       await pagina.waitForLoadState("networkidle");
+    } else if (paso.tipo === "tecla") {
+      await pagina.keyboard.press(paso.valor);
+    } else if (paso.tipo === "esperar") {
+      await pagina.waitForTimeout(paso.valor);
     } else if (paso.tipo === "ir") {
       await pagina.evaluate((ruta) => {
         window.history.pushState(null, "", ruta);

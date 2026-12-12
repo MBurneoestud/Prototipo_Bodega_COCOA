@@ -1,0 +1,196 @@
+[
+  {
+    "url": "**/api/admin/reservas?estado=pendiente",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 2,
+        "hoy": 0,
+        "retiradas": 1,
+        "atrasadas": 0
+      },
+      "correosSinEnviar": 0,
+      "reservas": [
+        {
+          "id": 51,
+          "estado": "pendiente",
+          "inicio": "2026-12-14T15:00:00.000Z",
+          "fin": "2026-12-14T17:00:00.000Z",
+          "nota": null,
+          "vencida": false,
+          "atrasada": false,
+          "profesor": false,
+          "nombre": "Bruno Andrade",
+          "estudiante": {
+            "nombre": "Bruno Andrade",
+            "correo": "bruno.andrade@estud.usfq.edu.ec",
+            "semestre": 4
+          },
+          "items": [
+            {
+              "tipo": "unidad",
+              "etiqueta": "Sony PXW-Z90V #3",
+              "cantidad": 1
+            }
+          ],
+          "modificada": null,
+          "conflictos": []
+        },
+        {
+          "id": 52,
+          "estado": "pendiente",
+          "inicio": "2026-12-15T14:00:00.000Z",
+          "fin": "2026-12-15T18:00:00.000Z",
+          "nota": null,
+          "vencida": false,
+          "atrasada": false,
+          "profesor": false,
+          "nombre": "Ana Torres",
+          "estudiante": {
+            "nombre": "Ana Torres",
+            "correo": "ana.torres@estud.usfq.edu.ec",
+            "semestre": 3
+          },
+          "items": [
+            {
+              "tipo": "unidad",
+              "etiqueta": "Sony PXW-Z90V #4",
+              "cantidad": 1
+            },
+            {
+              "tipo": "unidad",
+              "etiqueta": "Tascam DR-40 #5",
+              "cantidad": 1
+            }
+          ],
+          "modificada": null,
+          "conflictos": []
+        }
+      ]
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=aprobada",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 2,
+        "hoy": 0,
+        "retiradas": 1,
+        "atrasadas": 0
+      },
+      "correosSinEnviar": 0,
+      "reservas": [
+        {
+          "id": 53,
+          "estado": "aprobada",
+          "inicio": "2026-12-11T14:00:00.000Z",
+          "fin": "2026-12-11T18:00:00.000Z",
+          "nota": null,
+          "vencida": false,
+          "atrasada": false,
+          "profesor": false,
+          "nombre": "Diego Salazar",
+          "estudiante": {
+            "nombre": "Diego Salazar",
+            "correo": "diego.salazar@estud.usfq.edu.ec",
+            "semestre": 8
+          },
+          "items": [
+            {
+              "tipo": "kit",
+              "etiqueta": "KIT Sony PXW-Z90V #1",
+              "cantidad": 1,
+              "piezas": [
+                "Sony PXW-Z90V #4",
+                "Trípode Manfrotto MVH502A #1"
+              ]
+            }
+          ],
+          "modificada": null
+        },
+        {
+          "id": 54,
+          "estado": "aprobada",
+          "inicio": "2026-12-11T19:00:00.000Z",
+          "fin": "2026-12-11T22:00:00.000Z",
+          "nota": null,
+          "vencida": false,
+          "atrasada": false,
+          "profesor": false,
+          "nombre": "Bruno Andrade",
+          "estudiante": {
+            "nombre": "Bruno Andrade",
+            "correo": "bruno.andrade@estud.usfq.edu.ec",
+            "semestre": 4
+          },
+          "items": [
+            {
+              "tipo": "unidad",
+              "etiqueta": "Grabadora portátil Tascam DR-05 #1",
+              "cantidad": 1
+            }
+          ],
+          "modificada": null
+        }
+      ]
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=retirada",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 2,
+        "hoy": 0,
+        "retiradas": 1,
+        "atrasadas": 0
+      },
+      "correosSinEnviar": 0,
+      "reservas": [
+        {
+          "id": 55,
+          "estado": "retirada",
+          "inicio": "2026-12-09T14:00:00.000Z",
+          "fin": "2026-12-10T22:00:00.000Z",
+          "nota": null,
+          "vencida": false,
+          "atrasada": false,
+          "profesor": false,
+          "nombre": "Bruno Andrade",
+          "estudiante": {
+            "nombre": "Bruno Andrade",
+            "correo": "bruno.andrade@estud.usfq.edu.ec",
+            "semestre": 4
+          },
+          "items": [
+            {
+              "tipo": "unidad",
+              "etiqueta": "Tascam DR-40 #2",
+              "cantidad": 1
+            }
+          ],
+          "modificada": null
+        }
+      ]
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=cancelada",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 2,
+        "hoy": 0,
+        "retiradas": 1,
+        "atrasadas": 0
+      },
+      "correosSinEnviar": 0,
+      "reservas": []
+    }
+  }
+]

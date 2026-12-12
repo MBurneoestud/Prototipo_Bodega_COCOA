@@ -1,0 +1,250 @@
+[
+  {
+    "url": "**/api/admin/cuentas",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": [
+      {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "correo": "jose.ramirez@estud.usfq.edu.ec",
+        "nombre": "José Ramírez",
+        "semestre": 6,
+        "creadoEn": "2026-11-20T15:00:00.000Z",
+        "estado": "activa",
+        "carrera": "periodismo",
+        "nivel": null
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "correo": "daniela.ortiz.ramirez@estud.usfq.edu.ec",
+        "nombre": "Daniela Ortiz",
+        "semestre": 2,
+        "creadoEn": "2026-11-20T15:00:00.000Z",
+        "estado": "bloqueada",
+        "carrera": "cine",
+        "nivel": 1,
+        "bloqueadoHasta": "2026-12-14"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000010",
+        "correo": "ana.torres@estud.usfq.edu.ec",
+        "nombre": "Ana Torres",
+        "semestre": 3,
+        "creadoEn": "2026-11-20T15:00:00.000Z",
+        "estado": "activa",
+        "carrera": "cine",
+        "nivel": 2
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000011",
+        "correo": "bruno.andrade@estud.usfq.edu.ec",
+        "nombre": "Bruno Andrade",
+        "semestre": 4,
+        "creadoEn": "2026-11-20T15:00:00.000Z",
+        "estado": "activa",
+        "carrera": "periodismo",
+        "nivel": null
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000012",
+        "correo": "carla.mena@estud.usfq.edu.ec",
+        "nombre": "Carla Mena",
+        "semestre": 7,
+        "creadoEn": "2026-11-20T15:00:00.000Z",
+        "estado": "activa",
+        "carrera": null,
+        "nivel": null
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000013",
+        "correo": "diego.salazar@estud.usfq.edu.ec",
+        "nombre": "Diego Salazar",
+        "semestre": 8,
+        "creadoEn": "2026-11-20T15:00:00.000Z",
+        "estado": "activa",
+        "carrera": "cine",
+        "nivel": 3
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000014",
+        "correo": "elena.vasconez@estud.usfq.edu.ec",
+        "nombre": "Elena Vásconez",
+        "semestre": 5,
+        "creadoEn": "2026-11-20T15:00:00.000Z",
+        "estado": "activa",
+        "carrera": "publicidad",
+        "nivel": null
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000015",
+        "correo": "felipe.cueva@estud.usfq.edu.ec",
+        "nombre": "Felipe Cueva",
+        "semestre": 2,
+        "creadoEn": "2026-11-20T15:00:00.000Z",
+        "estado": "activa",
+        "carrera": "cine",
+        "nivel": 1
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000016",
+        "correo": "gabriela.paz@estud.usfq.edu.ec",
+        "nombre": "Gabriela Paz",
+        "semestre": 6,
+        "creadoEn": "2026-11-20T15:00:00.000Z",
+        "estado": "activa",
+        "carrera": "periodismo",
+        "nivel": null
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000017",
+        "correo": "hugo.benitez@estud.usfq.edu.ec",
+        "nombre": "Hugo Benítez",
+        "semestre": 3,
+        "creadoEn": "2026-11-20T15:00:00.000Z",
+        "estado": "activa",
+        "carrera": "cine",
+        "nivel": 1
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000018",
+        "correo": "isabel.lara@estud.usfq.edu.ec",
+        "nombre": "Isabel Lara",
+        "semestre": 4,
+        "creadoEn": "2026-11-20T15:00:00.000Z",
+        "estado": "activa",
+        "carrera": null,
+        "nivel": null
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000019",
+        "correo": "jorge.andrade@estud.usfq.edu.ec",
+        "nombre": "Jorge Andrade",
+        "semestre": 9,
+        "creadoEn": "2026-11-20T15:00:00.000Z",
+        "estado": "activa",
+        "carrera": "cine",
+        "nivel": 3
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000020",
+        "correo": "karla.moreno@estud.usfq.edu.ec",
+        "nombre": "Karla Moreno",
+        "semestre": 1,
+        "creadoEn": "2026-11-20T15:00:00.000Z",
+        "estado": "activa",
+        "carrera": "publicidad",
+        "nivel": null
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000021",
+        "correo": "luis.daniel.proano@estud.usfq.edu.ec",
+        "nombre": "Luis Daniel Proaño",
+        "semestre": 5,
+        "creadoEn": "2026-11-20T15:00:00.000Z",
+        "estado": "activa",
+        "carrera": "cine",
+        "nivel": 2
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000022",
+        "correo": "maria.jose.vega@estud.usfq.edu.ec",
+        "nombre": "María José Vega",
+        "semestre": 7,
+        "creadoEn": "2026-11-20T15:00:00.000Z",
+        "estado": "activa",
+        "carrera": "periodismo",
+        "nivel": null
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000023",
+        "correo": "nicolas.freire@estud.usfq.edu.ec",
+        "nombre": "Nicolás Freire",
+        "semestre": 2,
+        "creadoEn": "2026-11-20T15:00:00.000Z",
+        "estado": "activa",
+        "carrera": "cine",
+        "nivel": 1
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000024",
+        "correo": "olga.herrera@estud.usfq.edu.ec",
+        "nombre": "Olga Herrera",
+        "semestre": 6,
+        "creadoEn": "2026-11-20T15:00:00.000Z",
+        "estado": "activa",
+        "carrera": null,
+        "nivel": null
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000025",
+        "correo": "pablo.cordero@estud.usfq.edu.ec",
+        "nombre": "Pablo Cordero",
+        "semestre": 4,
+        "creadoEn": "2026-11-20T15:00:00.000Z",
+        "estado": "activa",
+        "carrera": "cine",
+        "nivel": 2
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000026",
+        "correo": "rafael.mora@estud.usfq.edu.ec",
+        "nombre": "Rafael Mora",
+        "semestre": 8,
+        "creadoEn": "2026-11-20T15:00:00.000Z",
+        "estado": "activa",
+        "carrera": "publicidad",
+        "nivel": null
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000027",
+        "correo": "sofia.nunez@estud.usfq.edu.ec",
+        "nombre": "Sofía Núñez",
+        "semestre": 3,
+        "creadoEn": "2026-11-20T15:00:00.000Z",
+        "estado": "activa",
+        "carrera": "cine",
+        "nivel": 1
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000028",
+        "correo": "tomas.rivera@estud.usfq.edu.ec",
+        "nombre": "Tomás Rivera",
+        "semestre": 5,
+        "creadoEn": "2026-11-20T15:00:00.000Z",
+        "estado": "activa",
+        "carrera": "periodismo",
+        "nivel": null
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000029",
+        "correo": "valeria.ruiz@estud.usfq.edu.ec",
+        "nombre": "Valeria Ruiz",
+        "semestre": 2,
+        "creadoEn": "2026-11-20T15:00:00.000Z",
+        "estado": "activa",
+        "carrera": "cine",
+        "nivel": 2
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000030",
+        "correo": "wilson.arias@estud.usfq.edu.ec",
+        "nombre": "Wilson Arias",
+        "semestre": 9,
+        "creadoEn": "2026-11-20T15:00:00.000Z",
+        "estado": "activa",
+        "carrera": null,
+        "nivel": null
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000031",
+        "correo": "ximena.guerra@estud.usfq.edu.ec",
+        "nombre": "Ximena Guerra",
+        "semestre": 6,
+        "creadoEn": "2026-11-20T15:00:00.000Z",
+        "estado": "activa",
+        "carrera": "cine",
+        "nivel": 3
+      }
+    ]
+  }
+]

@@ -21,6 +21,7 @@ const {
 const { idValido, primerNombre } = require("../dominio/bandeja");
 const { partesEcuador } = require("../dominio/solicitud");
 const { validarHorarioEspecial } = require("../dominio/horario");
+const { numeroDeUnidad, coincide } = require("../dominio/busqueda");
 
 // Catálogo del panel (Spec 21; HU-2.2): /api/admin/categorias, /productos y
 // /unidades. Solo el admin (S54). Escriben con la clave secreta; las unidades
@@ -167,13 +168,20 @@ async function enUsoPor(supabase, ids) {
     "leer las reservas retiradas",
   );
   if (retiradas.length === 0) return mapa;
-  const perfiles = datos(
-    await supabase
-      .from("perfiles")
-      .select("id, nombre")
-      .in("id", [...new Set(retiradas.map((r) => r.estudiante_id))]),
-    "leer los estudiantes",
-  );
+  // Una reserva de profesor (Spec 29) no tiene estudiante: `in.(null)` sobre
+  // un uuid es un error de PostgREST, así que no se pregunta por ella (DT-84).
+  const idsEstudiantes = [
+    ...new Set(retiradas.map((r) => r.estudiante_id).filter(Boolean)),
+  ];
+  const perfiles = idsEstudiantes.length
+    ? datos(
+        await supabase
+          .from("perfiles")
+          .select("id, nombre")
+          .in("id", idsEstudiantes),
+        "leer los estudiantes",
+      )
+    : [];
   const nombre = new Map(perfiles.map((p) => [p.id, primerNombre(p.nombre)]));
   const estudiante = new Map(retiradas.map((r) => [r.id, r.estudiante_id]));
   for (const i of items) {
@@ -285,13 +293,198 @@ function contarReservas(reservas, ahora) {
   return cuenta;
 }
 
+// Filas de la lista de productos (GET /productos y la búsqueda), por nombre.
+// `cat`: Map de categorías por id.
+async function armarProductos(supabase, productos, cat) {
+  const ids = productos.map((p) => p.id);
+  const [unidades, stock, fotos] = ids.length
+    ? await Promise.all([
+        supabase
+          .from("assets")
+          .select("product_id, status")
+          .in("product_id", ids)
+          .then((r) => datos(r, "leer las unidades")),
+        supabase
+          .from("stock_items")
+          .select("product_id, quantity")
+          .in("product_id", ids)
+          .then((r) => datos(r, "leer las existencias")),
+        supabase
+          .from("product_images")
+          .select("product_id, url, is_primary, sort_order")
+          .in("product_id", ids)
+          .then((r) => datos(r, "leer las fotos")),
+      ])
+    : [[], [], []];
+
+  return productos
+    .map((p) => {
+      const piezas = stock.filter((s) => s.product_id === p.id);
+      const tipo = piezas.length > 0 ? "cantidad" : "unidad";
+      const [foto] = fotos.filter((f) => f.product_id === p.id).sort(porFoto);
+      return {
+        id: p.id,
+        nombre: p.name,
+        categoria: cat.get(p.category_id)?.name ?? null,
+        grupo: grupoDe(cat, p),
+        nivel: p.nivel,
+        foto: foto?.url ?? null,
+        tipo,
+        resumen:
+          tipo === "cantidad"
+            ? `Por cantidad · ${piezas.reduce((s, x) => s + x.quantity, 0)}`
+            : resumenUnidades(
+                unidades
+                  .filter((u) => u.product_id === p.id)
+                  .map((u) => ({ estado: u.status })),
+              ),
+      };
+    })
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+}
+
+// Sin categoría, o con una sin grupo, va a «Otros», como en v_catalogo_estudiante.
+const grupoDe = (cat, p) => cat.get(p.category_id)?.grupo ?? "otros";
+
+const leerCategorias = (supabase) =>
+  supabase
+    .from("categories")
+    .select("id, name, grupo")
+    .then(
+      (r) => new Map(datos(r, "leer las categorías").map((c) => [c.id, c])),
+    );
+
+const leerProductos = (supabase) =>
+  supabase
+    .from("products")
+    .select("id, name, category_id, nivel, space_id")
+    .then((r) => datos(r, "leer los productos"));
+
+// DD-08: el orden de las pestañas, también el de los resultados por número.
+const PESTANAS = ["camaras", "audio", "luces", "otros", "kits", "espacios"];
+const MSG_BUSQUEDA = "Escribe qué buscar.";
+
+// Spec 32 (HU-4.10, S60, DD-29): unidades con ese número, menos las de baja,
+// con el estado de la pantalla de producto (RN-27) y en el orden de las pestañas.
+async function unidadesConNumero(supabase, numero) {
+  const unidades = datos(
+    await supabase
+      .from("assets")
+      .select("id, product_id, unit_number, status, space_id")
+      .eq("unit_number", numero)
+      .neq("status", "baja"),
+    "leer las unidades",
+  );
+  if (unidades.length === 0) return [];
+  const idsEspacios = [
+    ...new Set(unidades.map((u) => u.space_id).filter((s) => s != null)),
+  ];
+  const [cat, productos, espacios, quien] = await Promise.all([
+    leerCategorias(supabase),
+    supabase
+      .from("products")
+      .select("id, name, category_id")
+      .in("id", [...new Set(unidades.map((u) => u.product_id))])
+      .then((r) => datos(r, "leer los productos")),
+    idsEspacios.length
+      ? supabase
+          .from("spaces")
+          .select("id, name")
+          .in("id", idsEspacios)
+          .then((r) => datos(r, "leer los espacios"))
+      : [],
+    enUsoPor(
+      supabase,
+      unidades.map((u) => u.id),
+    ),
+  ]);
+  const producto = new Map(productos.map((p) => [p.id, p]));
+  const espacio = new Map(espacios.map((e) => [e.id, e.name]));
+  return unidades
+    .map((u) => {
+      const p = producto.get(u.product_id);
+      const estacion = u.space_id != null;
+      // Como estadoVisible del cliente: «En uso» solo si está disponible.
+      const enUso = quien.has(u.id) && u.status === "disponible";
+      return {
+        id: u.id,
+        // DD-20: «Laboratorio MS-204 · estación 3».
+        nombre: estacion
+          ? `${espacio.get(u.space_id) ?? ""} · estación ${u.unit_number}`
+          : `${p?.name ?? ""} #${u.unit_number}`,
+        grupo: estacion ? "espacios" : grupoDe(cat, p ?? {}),
+        estado: enUso ? "en_uso" : u.status,
+        retiradaPor: enUso ? (quien.get(u.id) ?? null) : null,
+      };
+    })
+    .sort(
+      (a, b) =>
+        PESTANAS.indexOf(a.grupo) - PESTANAS.indexOf(b.grupo) ||
+        a.nombre.localeCompare(b.nombre, "es"),
+    );
+}
+
 function rutasAdminCatalogo() {
   const router = express.Router();
   router.use(
-    ["/categorias", "/productos", "/unidades", "/kits", "/espacios"],
+    [
+      "/categorias",
+      "/productos",
+      "/unidades",
+      "/kits",
+      "/espacios",
+      "/busqueda",
+    ],
     requerirSesion,
     requerirAdmin,
   );
+
+  // Spec 32: «#3» busca unidades por número; otro texto, por nombre en
+  // productos, kits y espacios, con la forma de sus listas. Nunca en
+  // descripciones ni series.
+  router.get("/busqueda", async (req, res) => {
+    const { supabase } = req.app.locals;
+    const texto = req.query.texto;
+    if (typeof texto !== "string" || !texto.trim() || texto.length > 100) {
+      throw new ErrorApi(400, MSG_BUSQUEDA);
+    }
+    const numero = numeroDeUnidad(texto);
+    if (numero !== null) {
+      return res.json({
+        tipo: "unidad",
+        numero,
+        unidades: await unidadesConNumero(supabase, numero),
+      });
+    }
+    const [cat, productos, kits, espacios] = await Promise.all([
+      leerCategorias(supabase),
+      leerProductos(supabase),
+      supabase
+        .from("kits")
+        .select("id, name, image_url")
+        .then((r) => datos(r, "leer los kits")),
+      supabase
+        .from("spaces")
+        .select(COLUMNAS_ESPACIO)
+        .then((r) => datos(r, "leer los espacios")),
+    ]);
+    const [p, k, e] = await Promise.all([
+      armarProductos(
+        supabase,
+        productos.filter((x) => x.space_id == null && coincide(x.name, texto)),
+        cat,
+      ),
+      armarKits(
+        supabase,
+        kits.filter((x) => coincide(x.name, texto)),
+      ),
+      armarEspacios(
+        supabase,
+        espacios.filter((x) => x.status !== "baja" && coincide(x.name, texto)),
+      ),
+    ]);
+    res.json({ tipo: "nombre", productos: p, kits: k, espacios: e });
+  });
 
   router.get("/categorias", async (req, res) => {
     const filas = datos(
@@ -313,73 +506,15 @@ function rutasAdminCatalogo() {
     const grupo = req.query.grupo;
     if (!GRUPOS.has(grupo)) throw new ErrorApi(400, MSG.grupo);
 
-    const [categorias, productos] = await Promise.all([
-      supabase
-        .from("categories")
-        .select("id, name, grupo")
-        .then((r) => datos(r, "leer las categorías")),
-      supabase
-        .from("products")
-        .select("id, name, category_id, nivel, space_id")
-        .then((r) => datos(r, "leer los productos")),
+    const [cat, productos] = await Promise.all([
+      leerCategorias(supabase),
+      leerProductos(supabase),
     ]);
-    const cat = new Map(categorias.map((c) => [c.id, c]));
-    // Sin categoría, o con una sin grupo, va a «Otros», como en v_catalogo_estudiante.
-    const grupoDe = (p) => cat.get(p.category_id)?.grupo ?? "otros";
     // El producto de las estaciones de un espacio no es un equipo (Spec 23).
     const delGrupo = productos.filter(
-      (p) => p.space_id == null && grupoDe(p) === grupo,
+      (p) => p.space_id == null && grupoDe(cat, p) === grupo,
     );
-    const ids = delGrupo.map((p) => p.id);
-
-    const [unidades, stock, fotos] = ids.length
-      ? await Promise.all([
-          supabase
-            .from("assets")
-            .select("product_id, status")
-            .in("product_id", ids)
-            .then((r) => datos(r, "leer las unidades")),
-          supabase
-            .from("stock_items")
-            .select("product_id, quantity")
-            .in("product_id", ids)
-            .then((r) => datos(r, "leer las existencias")),
-          supabase
-            .from("product_images")
-            .select("product_id, url, is_primary, sort_order")
-            .in("product_id", ids)
-            .then((r) => datos(r, "leer las fotos")),
-        ])
-      : [[], [], []];
-
-    res.json({
-      productos: delGrupo
-        .map((p) => {
-          const piezas = stock.filter((s) => s.product_id === p.id);
-          const tipo = piezas.length > 0 ? "cantidad" : "unidad";
-          const [foto] = fotos
-            .filter((f) => f.product_id === p.id)
-            .sort(porFoto);
-          return {
-            id: p.id,
-            nombre: p.name,
-            categoria: cat.get(p.category_id)?.name ?? null,
-            grupo,
-            nivel: p.nivel,
-            foto: foto?.url ?? null,
-            tipo,
-            resumen:
-              tipo === "cantidad"
-                ? `Por cantidad · ${piezas.reduce((s, x) => s + x.quantity, 0)}`
-                : resumenUnidades(
-                    unidades
-                      .filter((u) => u.product_id === p.id)
-                      .map((u) => ({ estado: u.status })),
-                  ),
-          };
-        })
-        .sort((a, b) => a.nombre.localeCompare(b.nombre, "es")),
-    });
+    res.json({ productos: await armarProductos(supabase, delGrupo, cat) });
   });
 
   router.get("/productos/:id", async (req, res) => {
@@ -762,39 +897,50 @@ function resultadoGuardar(r) {
   }
 }
 
+// Filas de la lista de kits (GET /kits y la búsqueda), por nombre.
+async function armarKits(supabase, kits) {
+  if (kits.length === 0) return [];
+  const items = datos(
+    await supabase
+      .from("kit_items")
+      .select("kit_id, product_id, quantity")
+      .in(
+        "kit_id",
+        kits.map((k) => k.id),
+      )
+      .order("id"),
+    "leer el contenido de los kits",
+  );
+  const ids = [...new Set(items.map((i) => i.product_id))];
+  const productos = ids.length
+    ? datos(
+        await supabase.from("products").select("id, name").in("id", ids),
+        "leer los productos",
+      )
+    : [];
+  const porId = new Map(productos.map((p) => [p.id, p]));
+  return kits
+    .map((k) => {
+      const propios = items.filter((i) => i.kit_id === k.id);
+      return {
+        id: k.id,
+        nombre: k.name,
+        foto: k.image_url,
+        contenido: lineasDeKit(propios, porId),
+        resumen: resumenKit(propios),
+      };
+    })
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+}
+
 function rutasKits(router) {
   router.get("/kits", async (req, res) => {
     const { supabase } = req.app.locals;
-    const [kits, items, productos] = await Promise.all([
-      supabase
-        .from("kits")
-        .select("id, name, image_url")
-        .then((r) => datos(r, "leer los kits")),
-      supabase
-        .from("kit_items")
-        .select("kit_id, product_id, quantity")
-        .order("id")
-        .then((r) => datos(r, "leer el contenido de los kits")),
-      supabase
-        .from("products")
-        .select("id, name")
-        .then((r) => datos(r, "leer los productos")),
-    ]);
-    const porId = new Map(productos.map((p) => [p.id, p]));
-    res.json({
-      kits: kits
-        .map((k) => {
-          const propios = items.filter((i) => i.kit_id === k.id);
-          return {
-            id: k.id,
-            nombre: k.name,
-            foto: k.image_url,
-            contenido: lineasDeKit(propios, porId),
-            resumen: resumenKit(propios),
-          };
-        })
-        .sort((a, b) => a.nombre.localeCompare(b.nombre, "es")),
-    });
+    const kits = datos(
+      await supabase.from("kits").select("id, name, image_url"),
+      "leer los kits",
+    );
+    res.json({ kits: await armarKits(supabase, kits) });
   });
 
   // Antes de /kits/:id: la lista «Agregar un producto».
@@ -1035,6 +1181,36 @@ function filaEspacio(r, que) {
   return datos(r, que);
 }
 
+// Filas de la lista de espacios (GET /espacios y la búsqueda), por nombre.
+// `espacios` ya viene sin los dados de baja.
+async function armarEspacios(supabase, espacios) {
+  const ids = espacios.map((e) => e.id);
+  const estaciones = ids.length
+    ? datos(
+        await supabase
+          .from("assets")
+          .select("space_id, status")
+          .in("space_id", ids),
+        "leer las estaciones",
+      )
+    : [];
+  return espacios
+    .map((e) => {
+      const n = estaciones.filter(
+        (u) => u.space_id === e.id && u.status !== "baja",
+      ).length;
+      return {
+        id: e.id,
+        nombre: e.name,
+        foto: urlFoto(supabase, e.image_path),
+        soloProfesoresAdmin: e.solo_profesores_admin,
+        estaciones: n,
+        resumen: resumenEstaciones(n),
+      };
+    })
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+}
+
 function rutasEspacios(router) {
   router.get("/espacios", async (req, res) => {
     const { supabase } = req.app.locals;
@@ -1042,33 +1218,7 @@ function rutasEspacios(router) {
       await supabase.from("spaces").select(COLUMNAS_ESPACIO),
       "leer los espacios",
     ).filter((e) => e.status !== "baja");
-    const ids = espacios.map((e) => e.id);
-    const estaciones = ids.length
-      ? datos(
-          await supabase
-            .from("assets")
-            .select("space_id, status")
-            .in("space_id", ids),
-          "leer las estaciones",
-        )
-      : [];
-    res.json({
-      espacios: espacios
-        .map((e) => {
-          const n = estaciones.filter(
-            (u) => u.space_id === e.id && u.status !== "baja",
-          ).length;
-          return {
-            id: e.id,
-            nombre: e.name,
-            foto: urlFoto(supabase, e.image_path),
-            soloProfesoresAdmin: e.solo_profesores_admin,
-            estaciones: n,
-            resumen: resumenEstaciones(n),
-          };
-        })
-        .sort((a, b) => a.nombre.localeCompare(b.nombre, "es")),
-    });
+    res.json({ espacios: await armarEspacios(supabase, espacios) });
   });
 
   router.get("/espacios/:id", async (req, res) => {

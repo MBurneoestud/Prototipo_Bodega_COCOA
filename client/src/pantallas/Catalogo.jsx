@@ -41,7 +41,14 @@ import {
   leerReservaAdmin,
   tieneDestinatario,
 } from "../reserva/reservaAdmin.js";
-import { BarraSuperior, MensajeCarga, MensajeError } from "./Comunes.jsx";
+import {
+  BarraSuperior,
+  CampoBusqueda,
+  ContadorBusqueda,
+  MensajeCarga,
+  MensajeError,
+  SinResultados,
+} from "./Comunes.jsx";
 import { BarraAdmin, ReservaPara } from "./ParaQuien.jsx";
 import { BarraCarrito } from "./BarraCarrito.jsx";
 import { desplazamientoAlCambiarPestana } from "../catalogo/desplazamiento.js";
@@ -491,60 +498,16 @@ function Tarjeta({ pestana, item, ...resto }) {
   return <TarjetaUnidad producto={item} {...resto} />;
 }
 
-// «Buscar en el catálogo» (Spec 31, DD-28): filtra en cada pulsación. Con
-// texto, borde de 2 px y «×» de 44 px; Escape lo vacía (lo hace el navegador
-// en un campo de búsqueda).
-function CampoBusqueda({ valor, alCambiar, alBorrar, campoRef }) {
-  return (
-    <div className="campo busqueda">
-      <label className="campo__etiqueta" htmlFor="busqueda-catalogo">
-        {texto("busqueda.etiqueta")}
-      </label>
-      <div className="busqueda__fila">
-        <input
-          ref={campoRef}
-          id="busqueda-catalogo"
-          type="search"
-          className={
-            valor
-              ? "campo__control busqueda__campo--con-texto"
-              : "campo__control"
-          }
-          placeholder={texto("busqueda.ejemplo")}
-          autoComplete="off"
-          value={valor}
-          onChange={(e) => alCambiar(e.target.value)}
-        />
-        {valor && (
-          <button
-            type="button"
-            className="busqueda__borrar"
-            aria-label={texto("busqueda.borrar")}
-            onClick={alBorrar}
-          >
-            ×
-          </button>
-        )}
-      </div>
-    </div>
-  );
-}
-
 // Resultados de la búsqueda, con la tarjeta de su pestaña y la pestaña en gris
 // arriba del nombre. Sin resultados, cómo volver al catálogo completo.
 function Resultados({ resultados, carrito, alAgregar, alVerTodo }) {
   if (resultados.length === 0) {
     return (
-      <div className="lista-vacia-accion">
-        <p className="lista-vacia">{texto("busqueda.ayudaVacia")}</p>
-        <button
-          type="button"
-          className="boton boton--secundario"
-          onClick={alVerTodo}
-        >
-          {texto("busqueda.verTodo")}
-        </button>
-      </div>
+      <SinResultados
+        ayuda={texto("busqueda.ayudaVacia")}
+        verTodo={texto("busqueda.verTodo")}
+        alVerTodo={alVerTodo}
+      />
     );
   }
   return resultados.map(({ pestana, item }) => (
@@ -762,6 +725,9 @@ export function Catalogo({ admin = false } = {}) {
 
           {!admin && (
             <CampoBusqueda
+              id="busqueda-catalogo"
+              etiqueta={texto("busqueda.etiqueta")}
+              ejemplo={texto("busqueda.ejemplo")}
               valor={busqueda}
               alCambiar={setBusqueda}
               alBorrar={borrarBusqueda}
@@ -793,26 +759,11 @@ export function Catalogo({ admin = false } = {}) {
 
         {/* Siempre en la página, para que el lector anuncie cada cambio. */}
         {!admin && (
-          <p
-            className={
-              resultados?.length === 0
-                ? "busqueda__contador busqueda__contador--vacia"
-                : "busqueda__contador"
-            }
-            aria-live="polite"
-          >
-            {resultados &&
-              (resultados.length === 0
-                ? textoCon("busqueda.sinResultados", {
-                    texto: busqueda.trim(),
-                  })
-                : textoCon(
-                    resultados.length === 1
-                      ? "busqueda.unResultado"
-                      : "busqueda.resultados",
-                    { n: resultados.length, texto: busqueda.trim() },
-                  ))}
-          </p>
+          <ContadorBusqueda
+            buscado={busqueda}
+            n={resultados?.length ?? null}
+            sinResultados="busqueda.sinResultados"
+          />
         )}
 
         <div

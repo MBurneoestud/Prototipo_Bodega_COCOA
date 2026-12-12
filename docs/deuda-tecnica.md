@@ -45,8 +45,10 @@ Del recorte del primer avance ([PRD §7](prd/PRD.md#recorte-del-primer-avance-2-
 | DT-88 | El perfil trae todas las reservas del estudiante, sin paginar (Spec 30). | Con muchos semestres de historial, el perfil carga lento. | Paginar o limitar por semestre cuando haga falta |
 | DT-89 | `leerNombres` nombra las unidades con `v_unidades_estudiante`: una unidad dañada, extraviada o de baja sale como «Unidad», sin nombre ni número. Pasa en la bandeja y en el perfil (visto en el recorrido de la Spec 30, en una reserva rechazada). | El admin no sabe qué unidad tenía una reserva vieja. | Leer `assets` en las rutas del admin |
 | DT-90 | La búsqueda del catálogo (Spec 31) solo mira el nombre: no la descripción, la marca, el número de serie ni el contenido de un kit. | «z90» no encuentra un kit que la lleve si su nombre no la dice. | Pedido del cliente o del uso real |
-| DT-91 | La búsqueda solo está en el catálogo del estudiante (Spec 31): no en el panel (HU-4.10, S60), ni en el catálogo de la reserva del admin (Spec 29), ni en «Agregar un ítem» al editar una reserva. | El admin busca a mano entre pestañas. | Wireframes y spec de HU-4.10 |
+| DT-91 | La búsqueda está en el catálogo del estudiante (Spec 31) y en el panel (Spec 32), pero no en el catálogo de la reserva del admin (Spec 29) ni en «Agregar un ítem» al editar una reserva. | El admin busca a mano entre pestañas al armar o editar una reserva. | Una spec para esas dos pantallas |
 | DT-92 | El COCOA no ha visto la búsqueda del catálogo (S59): dónde va y cómo se ve salen de los wireframes de la Spec 31. | Puede pedir cambios después de usarla. | Próxima visita al cliente |
+| DT-93 | La búsqueda del panel (Spec 32) mira el nombre, la nota, las etiquetas de los ítems y el correo, según la pantalla: no busca por número de serie, por fechas ni en el historial de reservas antiguas, y cada pantalla busca por separado. | El admin no encuentra una reserva vieja ni una unidad por su serie. | Pedido del cliente o del uso real |
+| DT-95 | El COCOA no ha visto la búsqueda del panel (S60, D10): dónde va y cómo se ve salen de los wireframes de la Spec 32. | Puede pedir cambios después de usarla. | Próxima visita al cliente |
 | DT-09 | Seguridad recibe al aprobar un correo de texto, sin el PDF ni el Excel. No recibe aviso si la reserva se modifica o se cancela (S39). | Seguridad no tiene el documento que usa para revisar lo que sale. | HU-5.3 |
 | DT-10 | En la bandeja, el perfil del estudiante es solo el semestre. La carrera y el nivel se registran y se ven en Cuentas desde la Spec 28 y en el perfil desde la Spec 30, pero no en la bandeja (DT-79). No hay incidencias ni score. | El admin aprueba sin el historial que pidió el 11 nov. | HU-4.7, HU-4.8 |
 | DT-11 | La pantalla de políticas no existe: no hay texto del cliente. | El estudiante cancela o se atrasa sin haber leído las reglas. | HU-3.7 (texto del cliente) |
@@ -93,8 +95,10 @@ Del recorte del primer avance ([PRD §7](prd/PRD.md#recorte-del-primer-avance-2-
 | DT-49 | Un archivo que se sube al bucket `catalogo` y después no se registra (se corta la red entre la subida y el registro) queda huérfano. Al quitar una foto del demo no se borra su archivo, porque los kits comparten fotos (Spec 21). | Archivos que nadie usa en Storage. | Una limpieza periódica de `catalogo/productos/` contra `product_images` |
 | DT-82 | En «Revisar y crear» del admin, la línea del ítem que choca sale de leer con una expresión regular el mensaje en español de la API (`lineaChoque` en `client/src/reserva/reservaAdmin.js`, Spec 29); en inglés se muestra el mensaje entero (DT-12). | Si cambia el texto de la API, la línea muestra el mensaje entero. | Que la API mande el rango del choque en `detalles` |
 | DT-83 | En «Fechas» del admin, la cuadrícula marca los días con el horario general: los tramos del horario especial de un espacio «Solo profesores y admin» no abren días extra (Spec 29). La API valida las fechas igual. | El admin no ve de antemano un sábado abierto solo para ese espacio. | Leer `/nueva/catalogo` con su horario, como el del estudiante |
-| DT-84 | Al dar de baja una unidad que tiene retirada una reserva de profesor, el aviso de «en uso» no nombra a nadie, porque busca el nombre en `perfiles` (`enUsoPor` en `src/routes/adminCatalogo.js`, Spec 29). | El admin no sabe quién la tiene. | Usar la nota de la reserva cuando no hay estudiante |
+| DT-84 | Al dar de baja una unidad que tiene retirada una reserva de profesor, el aviso de «en uso» no nombra a nadie, porque busca el nombre en `perfiles` (`enUsoPor` en `src/routes/adminCatalogo.js`, Spec 29). Lo mismo en la pantalla de producto y en la búsqueda «#3» (Spec 32), que la muestran «En uso» sin «retirada por». Desde la Spec 32, `enUsoPor` ya no pregunta por un estudiante null, que hacía fallar la consulta. | El admin no sabe quién la tiene. | Usar la nota de la reserva cuando no hay estudiante |
 | DT-62 | El catálogo del estudiante decide si el rango cae en un día «solo esp.» con una heurística (fin de semana) para el aviso, en vez de leerlo del horario (`diaSoloEspacios` en `Catalogo.jsx`, Spec 24). | Si el general abriera un sábado o cerrara un martes, el aviso nombraría mal el día. | Que la API mande el día en `soloEspacios` |
+| DT-94 | `normalizarBusqueda` está dos veces: en `src/dominio/busqueda.js` (CommonJS) y en `client/src/catalogo/busqueda.js` (ESM) (Spec 32). Un test comprueba que den lo mismo. | Un cambio en una sin la otra hace que la API y el cliente busquen distinto; el test lo detecta. | Un paquete compartido o pasar la API a ESM |
+| DT-96 | Solicitudes busca en las etiquetas de los ítems tal como llegan de la API, en español (Spec 32): en inglés, «station» o «(complete)» no encuentran estaciones ni espacios completos. | Un admin en inglés no encuentra una estación por esa palabra; por el nombre del espacio sí. | Filtrar por el texto que muestra la pantalla |
 
 ## 4. Configuración, datos y operación
 
@@ -124,6 +128,7 @@ Del recorte del primer avance ([PRD §7](prd/PRD.md#recorte-del-primer-avance-2-
 | Id | Atajo de hoy | Se paga con |
 | --- | --- | --- |
 | DT-42 | `docs/specs/10-bandeja-admin.md` todavía nombra `pedirSolicitudes`, `aprobarReserva` y `rechazarReserva`, que la Spec 13 reemplazó por `pedirBandeja` y `actuarReserva`. | Corregir la spec 10 |
+| DT-97 | DESIGN.md y los wireframes nombran los estados de la unidad en femenino («En mantenimiento», «Dañada», «Extraviada»), pero la pantalla de producto, y con ella la búsqueda por número (Spec 32), muestran «Mantenimiento», «Dañado» y «Extraviado». | Textos distintos para el mismo estado. | Elegir una forma y unificar `estadoUnidad.*` y DESIGN.md |
 
 ---
 
@@ -131,6 +136,7 @@ Del recorte del primer avance ([PRD §7](prd/PRD.md#recorte-del-primer-avance-2-
 
 | Id | Deuda | Pagada con |
 | --- | --- | --- |
+| DT-91, en parte | La búsqueda solo estaba en el catálogo del estudiante: el admin buscaba a mano en Solicitudes, el catálogo y Cuentas (S60). | Spec 32 |
 | DT-43 | El admin no tenía una pantalla de historial: una aprobada que el estudiante canceló salía de Solicitudes a su hora de inicio y solo quedaba en la base de datos. Las reservas de un profesor (Spec 29) siguen sin historial. | Spec 30 (perfil del estudiante con todas sus reservas) |
 | DT-08 | Un correo que fallaba quedaba en el registro del servidor y no se reintentaba. | Spec 27, migración 015 |
 | DT-06 | El carrito no vencía a la hora sin actividad ni avisaba al cambiar las fechas: el estudiante se enteraba del choque al enviar. | Spec 26 |

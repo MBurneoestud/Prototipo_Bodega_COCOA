@@ -916,4 +916,31 @@ export default {
   "cuentas.generarReserva": "Generar reserva",
   "cuentas.quitarBloqueoCorto": "Quitar bloq.",
   "cuentas.darDeBajaCorto": "Baja",
+  // Spec 32 (HU-4.10, S60, DD-29): buscar en el panel.
+  "busquedaPanel.solicitudes": "Buscar en Solicitudes",
+  "busquedaPanel.cuentas": "Buscar en Cuentas",
+  "busquedaPanel.buscando": "Buscando…",
+  "busquedaPanel.unidades": "Unidades #{numero} ({n})",
+  "busquedaPanel.columnaPestana": "Pestaña",
+  "busquedaPanel.sinSolicitudes": "No hay reservas con «{texto}».",
+  "busquedaPanel.ayudaSolicitudes":
+    "Revisa cómo lo escribiste o mira todas las solicitudes.",
+  "busquedaPanel.verSolicitudes": "Ver todas las solicitudes",
+  "busquedaPanel.sinCatalogo": "No hay productos ni unidades con «{texto}».",
+  "busquedaPanel.sinCuentas": "No hay cuentas con «{texto}».",
+  "busquedaPanel.ayudaCuentas":
+    "Revisa cómo lo escribiste o mira todas las cuentas.",
+  "busquedaPanel.verCuentas": "Ver todas las cuentas",
+  "busquedaPanel.seccionPendientes": "Pendientes",
+  // Spec 32 (RN-42): el resumen de un producto, en el idioma de la pantalla.
+  "resumen.sinUnidades": "Sin unidades",
+  "resumen.cantidad": "Por cantidad · {n}",
+  "resumen.unidad.uno": "1 unidad",
+  "resumen.unidad.varios": "{n} unidades",
+  "resumen.mantenimiento.uno": "1 en mantenimiento",
+  "resumen.mantenimiento.varios": "{n} en mantenimiento",
+  "resumen.danada.uno": "1 dañada",
+  "resumen.danada.varios": "{n} dañadas",
+  "resumen.extraviada.uno": "1 extraviada",
+  "resumen.extraviada.varios": "{n} extraviadas",
 };
