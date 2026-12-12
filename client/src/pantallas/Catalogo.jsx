@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { nombreEnIdioma, texto, textoCon } from "../textos/index.js";
+import { idioma, nombreEnIdioma, texto, textoCon } from "../textos/index.js";
+import {
+  PESTANAS,
+  buscarEnCatalogo,
+  normalizarBusqueda,
+} from "../catalogo/busqueda.js";
 import { alHacerClic, navegar } from "../navegacion.js";
 import { pedirCatalogo } from "../sesion/api.js";
 import { tokenActual } from "../sesion/token.js";
@@ -53,9 +58,6 @@ import {
 // El botón de cada tarjeta es secundario: el único primario es «Revisar y
 // enviar», en la barra inferior.
 
-// DD-08: este orden.
-const PESTANAS = ["camaras", "audio", "luces", "otros", "kits", "espacios"];
-
 const MOTIVO = {
   "en uso": "catalogo.enUso",
   mantenimiento: "catalogo.mant",
@@ -107,10 +109,19 @@ function Fotos({ nombre, fotos }) {
 }
 
 // `horario`: tramos del horario especial del ítem (Spec 24), o nada si usa el general.
-function Encabezado({ nombre, descripcion, estado, horario, fuera = false }) {
+// `rotulo`: en un resultado de la búsqueda, su pestaña en gris (Spec 31).
+function Encabezado({
+  nombre,
+  descripcion,
+  estado,
+  horario,
+  fuera = false,
+  rotulo,
+}) {
   const motivo = fuera ? "catalogo.fueraDeHorario" : MOTIVO[estado];
   return (
     <>
+      {rotulo && <p className="tarjeta__pestana">{rotulo}</p>}
       <div className="tarjeta__encabezado">
         <h2 className="tarjeta__nombre">{nombre}</h2>
         {motivo && <span className="pildora-motivo">{texto(motivo)}</span>}
@@ -127,7 +138,7 @@ function Encabezado({ nombre, descripcion, estado, horario, fuera = false }) {
 
 // Un ítem con horario especial cuyas fechas no caen en él: se ve, pero no se
 // elige (DD-21). La API rechaza igual una solicitud con él (CA-2.6.4).
-function TarjetaFuera({ nombre, fotos, item }) {
+function TarjetaFuera({ nombre, fotos, item, rotulo }) {
   return (
     <article className="tarjeta">
       <Fotos nombre={nombre} fotos={fotos} />
@@ -136,6 +147,7 @@ function TarjetaFuera({ nombre, fotos, item }) {
         descripcion={item.descripcion}
         horario={item.horario}
         fuera
+        rotulo={rotulo}
       />
       <p className="campo__ayuda">{texto("catalogo.fueraAyuda")}</p>
       <BotonAgregar etiqueta={texto("catalogo.boton.fuera")} deshabilitado />
@@ -182,7 +194,7 @@ function BotonAgregar({
 }
 
 // Unidades como tallas (S53): las no elegibles se ven, con su motivo.
-function TarjetaUnidad({ producto, carrito, alAgregar, alQuitar }) {
+function TarjetaUnidad({ producto, carrito, alAgregar, alQuitar, rotulo }) {
   const [elegida, setElegida] = useState(null);
   const idRotulo = `unidad-${producto.id}`;
   const unidad = producto.unidades.find((u) => u.id === elegida);
@@ -208,6 +220,7 @@ function TarjetaUnidad({ producto, carrito, alAgregar, alQuitar }) {
         nombre={producto.nombre}
         descripcion={producto.descripcion}
         horario={producto.horario}
+        rotulo={rotulo}
       />
       <p className="selector__rotulo" id={idRotulo}>
         {texto("catalogo.unidad")}
@@ -248,7 +261,7 @@ function TarjetaUnidad({ producto, carrito, alAgregar, alQuitar }) {
 
 // Selector numérico de 1 a lo libre en tus fechas (DD-09). Lo que ya está en
 // el carrito descuenta de lo que se puede agregar.
-function TarjetaCantidad({ producto, carrito, alAgregar, alQuitar }) {
+function TarjetaCantidad({ producto, carrito, alAgregar, alQuitar, rotulo }) {
   const [n, setN] = useState(1);
   const idRotulo = `cantidad-${producto.id}`;
   const enCarrito =
@@ -277,6 +290,7 @@ function TarjetaCantidad({ producto, carrito, alAgregar, alQuitar }) {
         nombre={producto.nombre}
         descripcion={producto.descripcion}
         horario={producto.horario}
+        rotulo={rotulo}
       />
       <p className="selector__rotulo" id={idRotulo}>
         {texto("catalogo.cantidad")}
@@ -345,7 +359,7 @@ function botonEntero(tipo, item, carrito) {
   return { etiqueta: texto("catalogo.boton.entero"), deshabilitado: false };
 }
 
-function TarjetaKit({ kit, carrito, alAgregar, alQuitar }) {
+function TarjetaKit({ kit, carrito, alAgregar, alQuitar, rotulo }) {
   return (
     <article className="tarjeta">
       <Fotos nombre={kit.nombre} fotos={kit.foto ? [kit.foto] : []} />
@@ -353,6 +367,7 @@ function TarjetaKit({ kit, carrito, alAgregar, alQuitar }) {
         nombre={kit.nombre}
         descripcion={kit.descripcion}
         estado={kit.estado}
+        rotulo={rotulo}
       />
       <p className="selector__rotulo">{texto("catalogo.incluye")}</p>
       <ul className="tarjeta__contenido">
@@ -380,7 +395,7 @@ function TarjetaKit({ kit, carrito, alAgregar, alQuitar }) {
 // Un espacio con estaciones (Spec 23, CA-2.4.4) lleva el selector «Qué
 // reservas»: «Completo» y «Est. 1», «Est. 2»…, como tallas. Sin estaciones,
 // se agrega entero, como en la Spec 08.
-function TarjetaEspacio({ espacio, carrito, alAgregar, alQuitar }) {
+function TarjetaEspacio({ espacio, carrito, alAgregar, alQuitar, rotulo }) {
   const [elegido, setElegido] = useState(null);
   const conEstaciones = espacio.estaciones?.length > 0;
   const idRotulo = `espacio-${espacio.id}`;
@@ -396,6 +411,7 @@ function TarjetaEspacio({ espacio, carrito, alAgregar, alQuitar }) {
           !conEstaciones || todoOcupado(espacio) ? espacio.estado : undefined
         }
         horario={espacio.horario}
+        rotulo={rotulo}
       />
       {/* Spec 29 (RN-32): solo llega en el catálogo de la reserva del admin. */}
       {espacio.soloProfesores && (
@@ -459,6 +475,7 @@ function Tarjeta({ pestana, item, ...resto }) {
     return (
       <TarjetaFuera
         item={item}
+        rotulo={resto.rotulo}
         nombre={
           espacio ? nombreEnIdioma(item.nombre, item.nombreEn) : item.nombre
         }
@@ -472,6 +489,74 @@ function Tarjeta({ pestana, item, ...resto }) {
   if (item.tipo === "cantidad")
     return <TarjetaCantidad producto={item} {...resto} />;
   return <TarjetaUnidad producto={item} {...resto} />;
+}
+
+// «Buscar en el catálogo» (Spec 31, DD-28): filtra en cada pulsación. Con
+// texto, borde de 2 px y «×» de 44 px; Escape lo vacía (lo hace el navegador
+// en un campo de búsqueda).
+function CampoBusqueda({ valor, alCambiar, alBorrar, campoRef }) {
+  return (
+    <div className="campo busqueda">
+      <label className="campo__etiqueta" htmlFor="busqueda-catalogo">
+        {texto("busqueda.etiqueta")}
+      </label>
+      <div className="busqueda__fila">
+        <input
+          ref={campoRef}
+          id="busqueda-catalogo"
+          type="search"
+          className={
+            valor
+              ? "campo__control busqueda__campo--con-texto"
+              : "campo__control"
+          }
+          placeholder={texto("busqueda.ejemplo")}
+          autoComplete="off"
+          value={valor}
+          onChange={(e) => alCambiar(e.target.value)}
+        />
+        {valor && (
+          <button
+            type="button"
+            className="busqueda__borrar"
+            aria-label={texto("busqueda.borrar")}
+            onClick={alBorrar}
+          >
+            ×
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// Resultados de la búsqueda, con la tarjeta de su pestaña y la pestaña en gris
+// arriba del nombre. Sin resultados, cómo volver al catálogo completo.
+function Resultados({ resultados, carrito, alAgregar, alVerTodo }) {
+  if (resultados.length === 0) {
+    return (
+      <div className="lista-vacia-accion">
+        <p className="lista-vacia">{texto("busqueda.ayudaVacia")}</p>
+        <button
+          type="button"
+          className="boton boton--secundario"
+          onClick={alVerTodo}
+        >
+          {texto("busqueda.verTodo")}
+        </button>
+      </div>
+    );
+  }
+  return resultados.map(({ pestana, item }) => (
+    <Tarjeta
+      key={`${pestana}-${item.id}`}
+      pestana={pestana}
+      item={item}
+      carrito={carrito}
+      alAgregar={alAgregar}
+      rotulo={texto(`catalogo.pestana.${pestana}`)}
+    />
+  ));
 }
 
 // El día del rango que solo abre espacios: el que cae en fin de semana, o el
@@ -500,7 +585,11 @@ export function Catalogo({ admin = false } = {}) {
   });
   const [catalogo, setCatalogo] = useState(() => tomarCatalogo(rango));
   const [error, setError] = useState(null);
+  // La pestaña activa no cambia mientras se busca: al borrar, se vuelve a ella.
   const [activa, setActiva] = useState(PESTANAS[0]);
+  // Spec 31: solo en el estado de la pantalla, nunca guardada (DD-28).
+  const [busqueda, setBusqueda] = useState("");
+  const campoBusquedaRef = useRef(null);
   const [carrito, setCarrito] = useState(() => leerCarrito(almacen));
   const mainRef = useRef(null);
   const cabeceraRef = useRef(null);
@@ -583,6 +672,7 @@ export function Catalogo({ admin = false } = {}) {
   // justo debajo de la cabecera fija (Spec 17, CA-17.3).
   function cambiarPestana(p) {
     olvidarAviso();
+    setBusqueda(""); // tocar una pestaña borra la búsqueda (Spec 31)
     setActiva(p);
     const panel = panelRef.current;
     const cabecera = cabeceraRef.current;
@@ -608,6 +698,16 @@ export function Catalogo({ admin = false } = {}) {
     : PESTANAS;
   const pestana = visibles.includes(activa) ? activa : visibles[0];
   const lista = catalogo?.pestanas?.[pestana] ?? [];
+  // Spec 31: con texto, los resultados de todas las pestañas (null sin buscar).
+  const buscado = admin ? "" : normalizarBusqueda(busqueda);
+  const resultados =
+    buscado && catalogo
+      ? buscarEnCatalogo(catalogo.pestanas, busqueda, idioma)
+      : null;
+  function borrarBusqueda() {
+    setBusqueda("");
+    campoBusquedaRef.current?.focus();
+  }
   // Líneas del carrito que no están libres en este rango (Spec 26, CA-3.3.7).
   const noLibres = catalogo
     ? itemsNoLibres(carrito, catalogo.pestanas).length
@@ -660,8 +760,17 @@ export function Catalogo({ admin = false } = {}) {
             </MensajeError>
           )}
 
+          {!admin && (
+            <CampoBusqueda
+              valor={busqueda}
+              alCambiar={setBusqueda}
+              alBorrar={borrarBusqueda}
+              campoRef={campoBusquedaRef}
+            />
+          )}
+
           <div
-            className="pestanas"
+            className={resultados ? "pestanas pestanas--buscando" : "pestanas"}
             role="tablist"
             aria-label={texto("catalogo.pestanas")}
           >
@@ -671,7 +780,7 @@ export function Catalogo({ admin = false } = {}) {
                 type="button"
                 role="tab"
                 id={`pestana-${p}`}
-                aria-selected={pestana === p}
+                aria-selected={!resultados && pestana === p}
                 aria-controls="panel-catalogo"
                 className="pestana"
                 onClick={() => cambiarPestana(p)}
@@ -682,57 +791,93 @@ export function Catalogo({ admin = false } = {}) {
           </div>
         </div>
 
+        {/* Siempre en la página, para que el lector anuncie cada cambio. */}
+        {!admin && (
+          <p
+            className={
+              resultados?.length === 0
+                ? "busqueda__contador busqueda__contador--vacia"
+                : "busqueda__contador"
+            }
+            aria-live="polite"
+          >
+            {resultados &&
+              (resultados.length === 0
+                ? textoCon("busqueda.sinResultados", {
+                    texto: busqueda.trim(),
+                  })
+                : textoCon(
+                    resultados.length === 1
+                      ? "busqueda.unResultado"
+                      : "busqueda.resultados",
+                    { n: resultados.length, texto: busqueda.trim() },
+                  ))}
+          </p>
+        )}
+
         <div
           ref={panelRef}
           id="panel-catalogo"
-          role="tabpanel"
-          aria-labelledby={`pestana-${pestana}`}
+          // Mientras se busca, ninguna pestaña está activa: no es su panel.
+          role={resultados ? undefined : "tabpanel"}
+          aria-labelledby={resultados ? undefined : `pestana-${pestana}`}
           className="panel-catalogo"
         >
-          {error && (
-            <>
-              <MensajeError>{error}</MensajeError>
-              <button
-                type="button"
-                className="boton boton--secundario"
-                onClick={cambiarFechas}
-              >
-                {texto("catalogo.cambiarFechas")}
-              </button>
-            </>
-          )}
-          {!catalogo && !error && (
-            <MensajeCarga>{texto("catalogo.cargando")}</MensajeCarga>
-          )}
-          {catalogo?.soloEspacios && (
-            <p className="aviso-gris">
-              {textoCon("catalogo.soloEspacios", {
-                dia: etiquetaDia(diaSoloEspacios(rango)),
-              })}
-            </p>
-          )}
-          {catalogo && lista.length === 0 && (
-            <div className="lista-vacia-accion">
-              <p className="lista-vacia">{texto("catalogo.vacia")}</p>
-              <button
-                type="button"
-                className="boton boton--secundario"
-                onClick={cambiarFechas}
-              >
-                {texto("catalogo.cambiarFechas")}
-              </button>
-            </div>
-          )}
-          {lista.map((item) => (
-            <Tarjeta
-              key={`${pestana}-${item.id}`}
-              pestana={pestana}
-              item={item}
+          {resultados ? (
+            <Resultados
+              resultados={resultados}
               carrito={carrito}
               alAgregar={alAgregar}
-              alQuitar={admin ? alQuitar : undefined}
+              alVerTodo={borrarBusqueda}
             />
-          ))}
+          ) : (
+            <>
+              {error && (
+                <>
+                  <MensajeError>{error}</MensajeError>
+                  <button
+                    type="button"
+                    className="boton boton--secundario"
+                    onClick={cambiarFechas}
+                  >
+                    {texto("catalogo.cambiarFechas")}
+                  </button>
+                </>
+              )}
+              {!catalogo && !error && (
+                <MensajeCarga>{texto("catalogo.cargando")}</MensajeCarga>
+              )}
+              {catalogo?.soloEspacios && (
+                <p className="aviso-gris">
+                  {textoCon("catalogo.soloEspacios", {
+                    dia: etiquetaDia(diaSoloEspacios(rango)),
+                  })}
+                </p>
+              )}
+              {catalogo && lista.length === 0 && (
+                <div className="lista-vacia-accion">
+                  <p className="lista-vacia">{texto("catalogo.vacia")}</p>
+                  <button
+                    type="button"
+                    className="boton boton--secundario"
+                    onClick={cambiarFechas}
+                  >
+                    {texto("catalogo.cambiarFechas")}
+                  </button>
+                </div>
+              )}
+              {lista.map((item) => (
+                <Tarjeta
+                  key={`${pestana}-${item.id}`}
+                  pestana={pestana}
+                  item={item}
+                  carrito={carrito}
+                  alAgregar={alAgregar}
+                  alQuitar={admin ? alQuitar : undefined}
+                />
+              ))}
+            </>
+          )}
         </div>
       </main>
       <BarraCarrito items={carrito} noLibres={noLibres} admin={admin} />

@@ -11,6 +11,10 @@
 // tras la etiqueta rellena el n-ésimo campo: --rellenar "Inicio @2=09:00" (Spec 24).
 // También cuando una sección se llama como su campo: en el perfil del estudiante
 // (Spec 30), --clic "Editar semestre" --rellenar "Semestre @2=4".
+// Un campo de búsqueda se rellena igual y filtra al momento (Spec 31):
+// --rellenar "Buscar en el catálogo=sony" --clic "Borrar la búsqueda".
+// --local con JSON (cocoa.reserva) pierde las comillas en PowerShell: córrelo
+// desde un script de node con execFileSync.
 //
 // --rol admin|estudiante entra por /entrar antes de abrir --url, con las cuentas
 // de prueba del .env (CAPTURA_ADMIN_CORREO y CAPTURA_ADMIN_CLAVE,

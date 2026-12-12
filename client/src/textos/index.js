@@ -15,7 +15,8 @@ function leerIdioma() {
     return "es"; // almacenamiento bloqueado (SecurityError): la app igual arranca
   }
 }
-const idioma = leerIdioma();
+// Exportado para la búsqueda del catálogo (Spec 31), que compara en este idioma.
+export const idioma = leerIdioma();
 
 export function texto(clave) {
   const valor = textos[idioma][clave] ?? textos.es[clave];
