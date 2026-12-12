@@ -96,7 +96,61 @@ const MENSAJES_ALTA = {
   nombre: "Escribe el nombre.",
   semestreVacio: "Escribe el semestre.",
   semestre: "Escribe el semestre como un número entero, por ejemplo 5.",
+  // Spec 28 (RN-47).
+  carreraVacia: "Elige la carrera.",
+  carreraFuera: "Elige una carrera de la lista.",
+  nivel: "Elige el nivel: 1, 2 o 3.",
+  soloCine: "Solo Cine tiene nivel.",
 };
+
+// Carreras como códigos (Spec 28; S56, lista provisional). El nombre en cada
+// idioma lo pone quien la muestra. Cambiarla pide también una migración (el check).
+const CARRERAS = ["cine", "periodismo", "comunicacion", "otra"];
+const NOMBRES_CARRERA = {
+  cine: "Cine",
+  periodismo: "Periodismo",
+  comunicacion: "Comunicación",
+  otra: "Otra",
+};
+
+// Carrera y nivel (RN-47): Cine exige un nivel entero de 1 a 3 y las demás no
+// lo aceptan. Devuelve { carrera, nivel, detalles }.
+function leerCarrera(carrera, nivel) {
+  const detalles = {};
+  const vacia =
+    carrera === undefined ||
+    carrera === null ||
+    (typeof carrera === "string" && carrera.trim() === "");
+  if (vacia)
+    return {
+      carrera: null,
+      nivel: null,
+      detalles: { carrera: MENSAJES_ALTA.carreraVacia },
+    };
+  if (!CARRERAS.includes(carrera)) {
+    return {
+      carrera: null,
+      nivel: null,
+      detalles: { carrera: MENSAJES_ALTA.carreraFuera },
+    };
+  }
+  if (carrera === "cine") {
+    if (![1, 2, 3].includes(nivel)) detalles.nivel = MENSAJES_ALTA.nivel;
+    return { carrera, nivel: detalles.nivel ? null : nivel, detalles };
+  }
+  if (nivel !== undefined && nivel !== null)
+    detalles.nivel = MENSAJES_ALTA.soloCine;
+  return { carrera, nivel: null, detalles };
+}
+
+// «Cine · nivel 2», «Periodismo»… o null sin carrera (Spec 28, lista de Cuentas).
+function textoCarrera(academico) {
+  const nombre = NOMBRES_CARRERA[academico?.carrera];
+  if (!nombre) return null;
+  return academico.carrera === "cine"
+    ? `${nombre} · nivel ${academico.nivel}`
+    : nombre;
+}
 
 // Solo dígitos, sin signo ni decimales ni notación científica.
 const ENTERO = /^\d+$/;
@@ -120,11 +174,11 @@ function leerSemestre(semestre) {
   return { valor };
 }
 
-// Alta de una cuenta de estudiante (HU-1.2; RN-02, RN-03).
+// Alta de una cuenta de estudiante (HU-1.2; RN-02, RN-03; Spec 28: carrera y nivel, RN-47).
 // Devuelve { datos, detalles }: `detalles` tiene un mensaje por campo con problema,
 // todos a la vez; si está vacío, `datos` está listo para guardar.
 function validarAlta(cuerpo) {
-  const { correo, nombre, semestre } = cuerpo ?? {};
+  const { correo, nombre, semestre, carrera, nivel } = cuerpo ?? {};
   const detalles = {};
 
   const correoNormalizado = normalizarCorreo(correo);
@@ -139,11 +193,16 @@ function validarAlta(cuerpo) {
   const leido = leerSemestre(semestre);
   if (leido.error) detalles.semestre = leido.error;
 
+  const academico = leerCarrera(carrera, nivel);
+  Object.assign(detalles, academico.detalles);
+
   return {
     datos: {
       correo: correoNormalizado,
       nombre: nombreLimpio,
       semestre: leido.valor ?? null,
+      carrera: academico.carrera,
+      nivel: academico.nivel,
     },
     detalles,
   };
@@ -157,6 +216,8 @@ module.exports = {
   validarAlta,
   validarBloqueo,
   estadoCuenta,
+  CARRERAS,
+  textoCarrera,
   // La bandeja del admin cuenta las reservas de hoy (Spec 13).
   hoyEnEcuador,
 };

@@ -5,14 +5,30 @@ import { tokenActual } from "../sesion/token.js";
 import { navegar, alHacerClic } from "../navegacion.js";
 import { fechaCortaDia } from "../formato.js";
 import {
+  CARRERAS,
+  NIVELES,
+  errorCarrera,
+  moverNivel,
+  textoCarrera,
+  textoExitoAlta,
+} from "../cuentas/carrera.js";
+import {
   BarraPanel,
   Campo,
+  IconoError,
   MensajeCarga,
   MensajeError,
   MensajeExito,
 } from "./Comunes.jsx";
 
-const VACIO = { correo: "", nombre: "", semestre: "" };
+// Spec 28 (DD-25): carrera y, solo con Cine, nivel (null hasta elegirlo).
+const VACIO = {
+  correo: "",
+  nombre: "",
+  semestre: "",
+  carrera: "",
+  nivel: null,
+};
 
 // Pantalla «Cuentas» del panel: alta de estudiantes (HU-1.2) y lista con el
 // estado y las acciones de cada cuenta (HU-1.4, Spec 06).
@@ -31,6 +47,8 @@ export function Cuentas({ aviso = null, alLeerAviso }) {
   const [exitoAccion, setExitoAccion] = useState(aviso);
   const [errorAccion, setErrorAccion] = useState(null);
   const [quitando, setQuitando] = useState(null);
+  // La cuenta recién creada, con borde de 2 px hasta la siguiente acción (Spec 28).
+  const [nueva, setNueva] = useState(null);
 
   useEffect(() => {
     if (aviso) alLeerAviso?.();
@@ -61,6 +79,17 @@ export function Cuentas({ aviso = null, alLeerAviso }) {
   const cambiar = (campo) => (evento) =>
     setDatos((d) => ({ ...d, [campo]: evento.target.value }));
 
+  // Al dejar Cine, el nivel elegido se descarta (DD-25).
+  const cambiarCarrera = (evento) => {
+    const carrera = evento.target.value;
+    setDatos((d) => ({
+      ...d,
+      carrera,
+      nivel: carrera === "cine" ? d.nivel : null,
+    }));
+  };
+  const elegirNivel = (nivel) => setDatos((d) => ({ ...d, nivel }));
+
   async function enviar(evento) {
     evento.preventDefault();
     if (enviando) return;
@@ -68,9 +97,13 @@ export function Cuentas({ aviso = null, alLeerAviso }) {
     setErrores({});
     setError(null);
     setExito(null);
+    setNueva(null);
     let r;
     try {
-      r = await crearCuenta(await tokenActual(), datos);
+      r = await crearCuenta(await tokenActual(), {
+        ...datos,
+        nivel: datos.carrera === "cine" ? datos.nivel : null,
+      });
     } catch {
       r = null;
     }
@@ -78,12 +111,8 @@ export function Cuentas({ aviso = null, alLeerAviso }) {
 
     if (r?.status === 201) {
       const cuenta = r.cuerpo;
-      setExito(
-        textoCon("cuentas.exito", {
-          nombre: cuenta.nombre,
-          correo: cuenta.correo,
-        }),
-      );
+      setExito(textoExitoAlta(cuenta));
+      setNueva(cuenta.id);
       setDatos(VACIO);
       setCuentas((lista) =>
         Array.isArray(lista)
@@ -100,8 +129,17 @@ export function Cuentas({ aviso = null, alLeerAviso }) {
       return;
     }
     // Con 400 o 409, cada mensaje va en su campo y se conservan los datos.
+    // Los de carrera y nivel, en el idioma de la pantalla (Spec 28). Sin nivel,
+    // además arriba: «Falta el nivel de conocimiento. La cuenta no se creó.».
     if (r?.cuerpo?.detalles) {
-      setErrores(r.cuerpo.detalles);
+      const detalles = { ...r.cuerpo.detalles };
+      for (const campo of ["carrera", "nivel"]) {
+        if (detalles[campo]) detalles[campo] = errorCarrera(detalles[campo]);
+      }
+      setErrores(detalles);
+      if (detalles.nivel && datos.carrera === "cine" && datos.nivel === null) {
+        setError(texto("cuentas.faltaNivel"));
+      }
       return;
     }
     setError(r?.cuerpo?.error ?? texto("conexion.error"));
@@ -113,6 +151,7 @@ export function Cuentas({ aviso = null, alLeerAviso }) {
     setQuitando(cuenta.id);
     setExitoAccion(null);
     setErrorAccion(null);
+    setNueva(null);
     let r;
     try {
       r = await quitarBloqueo(await tokenActual(), cuenta.id);
@@ -123,7 +162,8 @@ export function Cuentas({ aviso = null, alLeerAviso }) {
     if (r?.status === 200) {
       setCuentas((lista) =>
         Array.isArray(lista)
-          ? lista.map((c) => (c.id === r.cuerpo.id ? r.cuerpo : c))
+          ? // La respuesta no trae la carrera (Spec 28): se conserva la de la lista.
+            lista.map((c) => (c.id === r.cuerpo.id ? { ...c, ...r.cuerpo } : c))
           : lista,
       );
       setExitoAccion(
@@ -184,6 +224,30 @@ export function Cuentas({ aviso = null, alLeerAviso }) {
                   disabled={enviando}
                 />
               </div>
+              <Campo
+                id="carrera"
+                como="select"
+                etiqueta={texto("cuentas.carrera")}
+                error={errores.carrera}
+                value={datos.carrera}
+                onChange={cambiarCarrera}
+                disabled={enviando}
+              >
+                <option value="">{texto("cuentas.carreraElige")}</option>
+                {CARRERAS.map((c) => (
+                  <option key={c} value={c}>
+                    {texto(`carrera.${c}`)}
+                  </option>
+                ))}
+              </Campo>
+              {datos.carrera === "cine" && (
+                <NivelConocimiento
+                  nivel={datos.nivel}
+                  error={errores.nivel}
+                  alElegir={elegirNivel}
+                  disabled={enviando}
+                />
+              )}
               <button
                 className="boton boton--primario"
                 type="submit"
@@ -200,11 +264,80 @@ export function Cuentas({ aviso = null, alLeerAviso }) {
               error={errorLista}
               quitando={quitando}
               alQuitarBloqueo={alQuitarBloqueo}
+              nueva={nueva}
             />
           </section>
         </div>
       </main>
     </>
+  );
+}
+
+// «Nivel de conocimiento» (DD-25, RN-47): 1, 2 y 3 como tallas, sin ninguno
+// elegido al principio. Es un radiogroup: Tab entra al elegido (o al primero)
+// y las flechas, Inicio y Fin cambian el nivel (CA-28.9).
+function NivelConocimiento({ nivel, error, alElegir, disabled }) {
+  const idNota = "nivel-nota";
+  const enfocable = nivel ?? NIVELES[0];
+  function alTeclear(evento) {
+    const siguiente = moverNivel(nivel, evento.key);
+    if (siguiente === null) return;
+    evento.preventDefault();
+    alElegir(siguiente);
+    evento.currentTarget.querySelector(`[data-nivel="${siguiente}"]`)?.focus();
+  }
+  return (
+    <div className="campo">
+      <p className="campo__etiqueta" id="nivel-rotulo">
+        {texto("cuentas.nivel")}
+      </p>
+      <div
+        className="tallas tallas--nivel"
+        role="radiogroup"
+        aria-labelledby="nivel-rotulo"
+        aria-describedby={idNota}
+        aria-invalid={error ? true : undefined}
+        onKeyDown={alTeclear}
+      >
+        {NIVELES.map((n) => (
+          <button
+            key={n}
+            type="button"
+            role="radio"
+            className="talla"
+            data-nivel={n}
+            aria-checked={nivel === n}
+            aria-label={textoCon("cuentas.nivelOpcion", { n })}
+            tabIndex={n === enfocable ? 0 : -1}
+            disabled={disabled}
+            onClick={() => alElegir(n)}
+          >
+            {n}
+          </button>
+        ))}
+      </div>
+      <div id={idNota}>
+        {error && (
+          <p className="campo__error" role="alert">
+            <IconoError className="campo__icono" />
+            <span>{error}</span>
+          </p>
+        )}
+        <p className="campo__ayuda">{texto("cuentas.nivelAyuda")}</p>
+      </div>
+    </div>
+  );
+}
+
+// Carrera de la lista: «Cine · nivel 2», «Periodismo»… o «Sin carrera» en gris.
+function CarreraCuenta({ cuenta }) {
+  const nombre = textoCarrera(cuenta);
+  return nombre ? (
+    <span className="carrera-cuenta">{nombre}</span>
+  ) : (
+    <span className="carrera-cuenta carrera-cuenta--sin">
+      {texto("cuentas.sinCarrera")}
+    </span>
   );
 }
 
@@ -264,7 +397,7 @@ function AccionesCuenta({ cuenta, quitando, alQuitarBloqueo }) {
   );
 }
 
-function ListaCuentas({ cuentas, error, quitando, alQuitarBloqueo }) {
+function ListaCuentas({ cuentas, error, quitando, alQuitarBloqueo, nueva }) {
   if (cuentas === undefined) {
     return (
       <>
@@ -299,11 +432,13 @@ function ListaCuentas({ cuentas, error, quitando, alQuitarBloqueo }) {
           <ul className="tarjetas-cuenta">
             {cuentas.map((c) => (
               <li
-                className={
-                  c.estado === "baja"
-                    ? "tarjeta-cuenta tarjeta-cuenta--baja"
-                    : "tarjeta-cuenta"
-                }
+                className={[
+                  "tarjeta-cuenta",
+                  c.estado === "baja" && "tarjeta-cuenta--baja",
+                  c.id === nueva && "tarjeta-cuenta--nueva",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
                 key={c.id}
               >
                 <p className="tarjeta-cuenta__fila">
@@ -313,6 +448,9 @@ function ListaCuentas({ cuentas, error, quitando, alQuitarBloqueo }) {
                   </span>
                 </p>
                 <p className="tarjeta-cuenta__correo">{c.correo}</p>
+                <p className="tarjeta-cuenta__carrera">
+                  <CarreraCuenta cuenta={c} />
+                </p>
                 <p className="tarjeta-cuenta__estado">
                   <EtiquetaEstado cuenta={c} />
                 </p>
@@ -329,6 +467,7 @@ function ListaCuentas({ cuentas, error, quitando, alQuitarBloqueo }) {
                 <th scope="col" className="tabla-cuentas__numero">
                   {texto("cuentas.columnaSemestre")}
                 </th>
+                <th scope="col">{texto("cuentas.columnaCarrera")}</th>
                 <th scope="col">{texto("cuentas.columnaEstado")}</th>
                 <th scope="col" className="tabla-cuentas__acciones">
                   {texto("cuentas.columnaAcciones")}
@@ -339,11 +478,21 @@ function ListaCuentas({ cuentas, error, quitando, alQuitarBloqueo }) {
               {cuentas.map((c) => (
                 <tr
                   key={c.id}
-                  className={c.estado === "baja" ? "fila-baja" : undefined}
+                  className={
+                    [
+                      c.estado === "baja" && "fila-baja",
+                      c.id === nueva && "fila-nueva",
+                    ]
+                      .filter(Boolean)
+                      .join(" ") || undefined
+                  }
                 >
                   <td className="tabla-cuentas__nombre">{c.nombre}</td>
                   <td className="tabla-cuentas__correo">{c.correo}</td>
                   <td className="tabla-cuentas__numero">{c.semestre}</td>
+                  <td>
+                    <CarreraCuenta cuenta={c} />
+                  </td>
                   <td>
                     <EtiquetaEstado cuenta={c} />
                   </td>

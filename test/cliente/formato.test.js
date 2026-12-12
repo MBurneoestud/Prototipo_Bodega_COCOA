@@ -42,9 +42,11 @@ describe("textoCon", () => {
     assert.equal(
       textoCon("cuentas.exito", {
         nombre: "Ana Pérez",
+        carrera: "Periodismo",
         correo: "ana.perez@estud.usfq.edu.ec",
       }),
-      "Creamos la cuenta de Ana Pérez. Le enviamos una invitación a ana.perez@estud.usfq.edu.ec para que cree su clave.",
+      // Con la carrera entre paréntesis desde la Spec 28 (DD-25).
+      "Creamos la cuenta de Ana Pérez (Periodismo). Le enviamos una invitación a ana.perez@estud.usfq.edu.ec para que cree su clave.",
     );
   });
 

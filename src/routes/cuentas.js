@@ -11,6 +11,8 @@ const {
 // Cuentas de estudiante: /api/admin/cuentas.
 //   · alta y lista (HU-1.2; RN-01 a RN-03)
 //   · bloqueo, desbloqueo y baja (HU-1.4; RN-06, RN-07; Spec 06)
+//   · carrera y nivel al crear y en la lista (HU-1.6; RN-47; Spec 28). Las
+//     respuestas de bloqueo y baja no los traen: el cliente conserva los suyos.
 // Solo el admin: todas pasan por requerirSesion y requerirAdmin (CA-1.2.6).
 
 const MENSAJE_REVISA = "Revisa los datos marcados.";
@@ -71,6 +73,16 @@ async function actualizarEstudiante(supabase, id, cambios) {
   return data;
 }
 
+// Deshace la invitación de un alta que no terminó (Spec 04 y Spec 28).
+async function borrarInvitado(supabase, id) {
+  const borrado = await supabase.auth.admin.deleteUser(id);
+  if (borrado?.error) {
+    console.error(
+      `No se pudo borrar el usuario invitado ${id}: ${borrado.error.message}`,
+    );
+  }
+}
+
 function errorRepetida(correo) {
   const mensaje = mensajeRepetida(correo);
   return new ErrorApi(409, mensaje, { correo: mensaje });
@@ -96,7 +108,7 @@ function rutasCuentas() {
     if (Object.keys(detalles).length > 0) {
       throw new ErrorApi(400, MENSAJE_REVISA, detalles);
     }
-    const { correo, nombre, semestre } = datos;
+    const { correo, nombre, semestre, carrera, nivel } = datos;
 
     const existente = await supabase
       .from("perfiles")
@@ -131,18 +143,31 @@ function rutasCuentas() {
     });
     if (guardado.error) {
       // Sin perfil no queda una cuenta a medias: se borra el usuario invitado.
-      const borrado = await supabase.auth.admin.deleteUser(id);
-      if (borrado?.error) {
-        console.error(
-          `No se pudo borrar el usuario invitado ${id}: ${borrado.error.message}`,
-        );
-      }
+      await borrarInvitado(supabase, id);
       throw new Error(
         `No se pudo guardar el perfil: ${guardado.error.message}`,
       );
     }
 
-    res.status(201).json({ id, correo, nombre, semestre });
+    // Carrera y nivel, aparte de `perfiles` (Spec 28, CA-1.6.4). Si falla, se
+    // deshace el alta completa: perfil y usuario invitado (CA-28.4).
+    const academico = await supabase
+      .from("perfiles_academicos")
+      .insert({ perfil_id: id, carrera, nivel });
+    if (academico.error) {
+      const sinPerfil = await supabase.from("perfiles").delete().eq("id", id);
+      if (sinPerfil.error) {
+        console.error(
+          `No se pudo borrar el perfil ${id}: ${sinPerfil.error.message}`,
+        );
+      }
+      await borrarInvitado(supabase, id);
+      throw new Error(
+        `No se pudo guardar la carrera: ${academico.error.message}`,
+      );
+    }
+
+    res.status(201).json({ id, correo, nombre, semestre, carrera, nivel });
   });
 
   router.get("/", async (req, res) => {
@@ -154,9 +179,34 @@ function rutasCuentas() {
       .order("creado_en", { ascending: false });
     if (error) throw new Error(`No se pudo leer las cuentas: ${error.message}`);
 
+    // Carrera y nivel de cada cuenta (Spec 28); sin fila, null (CA-1.6.5).
+    const filas = data ?? [];
+    const academicos = new Map();
+    if (filas.length > 0) {
+      const leidos = await supabase
+        .from("perfiles_academicos")
+        .select("perfil_id, carrera, nivel")
+        .in(
+          "perfil_id",
+          filas.map((f) => f.id),
+        );
+      if (leidos.error) {
+        throw new Error(
+          `No se pudo leer las carreras: ${leidos.error.message}`,
+        );
+      }
+      for (const a of leidos.data ?? []) academicos.set(a.perfil_id, a);
+    }
+
     // Las cuentas dadas de baja siguen en la lista (Spec 06).
     const ahora = reloj();
-    res.json((data ?? []).map((fila) => aCuenta(fila, ahora)));
+    res.json(
+      filas.map((fila) => ({
+        ...aCuenta(fila, ahora),
+        carrera: academicos.get(fila.id)?.carrera ?? null,
+        nivel: academicos.get(fila.id)?.nivel ?? null,
+      })),
+    );
   });
 
   // Bloquear hasta una fecha, inclusive (CA-1.4.1, CA-1.4.2).

@@ -1,0 +1,40 @@
+[
+  {
+    "url": "**/api/admin/cuentas",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": [
+      {
+        "id": "00000000-0000-4000-8000-00000000b001",
+        "correo": "bruno.andrade@estud.usfq.edu.ec",
+        "nombre": "Bruno Andrade",
+        "semestre": 4,
+        "creadoEn": "2026-12-02T15:00:00.000Z",
+        "estado": "activa",
+        "carrera": "periodismo",
+        "nivel": null
+      },
+      {
+        "id": "00000000-0000-4000-8000-00000000c001",
+        "correo": "carla.mena@estud.usfq.edu.ec",
+        "nombre": "Carla Mena",
+        "semestre": 7,
+        "creadoEn": "2026-11-20T15:00:00.000Z",
+        "estado": "activa",
+        "carrera": null,
+        "nivel": null
+      }
+    ]
+  },
+  {
+    "url": "**/api/admin/cuentas",
+    "metodo": "POST",
+    "status": 400,
+    "cuerpo": {
+      "error": "Revisa los datos marcados.",
+      "detalles": {
+        "nivel": "Elige el nivel: 1, 2 o 3."
+      }
+    }
+  }
+]

@@ -76,6 +76,16 @@ function crearSupabaseFalso({ cambios = {} } = {}) {
   const llamadas = { borrar: [], deletes: 0, updates: [] };
 
   function consulta(nombre) {
+    // Spec 28 (CA-28.6): la lista lee la carrera; aquí ninguna cuenta la tiene,
+    // y bloquear o dar de baja funciona igual.
+    if (nombre === "perfiles_academicos") {
+      const vacia = {
+        select: () => vacia,
+        in: () => vacia,
+        then: (resolver) => resolver({ data: [], error: null }),
+      };
+      return vacia;
+    }
     assert.equal(nombre, "perfiles");
     const estado = { operacion: "select", filtros: [], datos: null };
 

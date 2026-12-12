@@ -44,7 +44,8 @@
 // --recargar (sin valor) recarga la página, por ejemplo para comprobar que el
 // carrito sigue igual (Spec 09, CA-3.3.5).
 //
-// --clic busca primero un botón, enlace o pestaña con ese nombre exacto y, si no
+// --clic busca primero un botón, enlace, pestaña u opción de un radiogroup
+// (Spec 28) con ese nombre exacto y, si no
 // hay, uno cuyo nombre lo contenga: «jue 3 dic» elige el día y no el campo
 // «Retiro jue 3 dic · 13:00» (Spec 08). Con « @n» al final elige la n-ésima
 // coincidencia: --clic "Cancelar reserva @2" toca el segundo botón (Spec 12).
@@ -191,7 +192,9 @@ async function entrarComo(pagina, rol) {
         pagina
           .getByRole("button", { name: nombre, exact })
           .or(pagina.getByRole("link", { name: nombre, exact }))
-          .or(pagina.getByRole("tab", { name: nombre, exact }));
+          .or(pagina.getByRole("tab", { name: nombre, exact }))
+          // Opciones de un radiogroup, como el nivel de Cine (Spec 28).
+          .or(pagina.getByRole("radio", { name: nombre, exact }));
       const exacto = porRol(true);
       const parecido = porRol(false);
       const objetivo =
