@@ -62,6 +62,8 @@ const MSG = {
   categoria: (v) => `La categoría «${v}» no existe.`,
   producto: (v) => `El producto «${v}» no existe.`,
   kit: (v) => `El kit ${v} no existe.`,
+  sinContenido: (v) =>
+    `El kit ${v} no tiene contenido en la hoja «Contenido de kits».`,
   cantidad: "La cantidad debe ser un número entero, por ejemplo 2.",
 };
 
@@ -164,6 +166,9 @@ function validarCatalogo(hojas) {
     productos: new Set(datos.productos.map((r) => r.slug).filter(Boolean)),
     kits: new Set(datos.kits.map((r) => r.legacy_id).filter(Number.isInteger)),
   };
+  // Un kit sin contenido quedaría vacío y reservable sin piezas (como en
+  // guardar_kit, un kit necesita al menos un componente).
+  const conContenido = new Set(datos.contenido.map((r) => r.kit_legacy_id));
 
   for (const def of HOJAS) {
     const lista = datos[def.clave];
@@ -194,6 +199,13 @@ function validarCatalogo(hojas) {
         !existen.kits.has(r.kit_legacy_id)
       ) {
         malas.push(MSG.kit(r.kit_legacy_id));
+      }
+      if (
+        def.clave === "kits" &&
+        Number.isInteger(r.legacy_id) &&
+        !conContenido.has(r.legacy_id)
+      ) {
+        malas.push(MSG.sinContenido(r.legacy_id));
       }
       for (const m of malas) error(def, [r.fila], m);
     }

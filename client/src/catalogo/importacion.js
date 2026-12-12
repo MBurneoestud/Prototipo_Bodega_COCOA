@@ -71,6 +71,15 @@ export function mensajeImportado(resumen) {
   });
 }
 
+// Mientras se importa no se sale de la pantalla: un clic en cualquier enlace
+// (barra del panel, «← Catálogo», «Cancelar») se detiene. Devuelve si lo detuvo.
+export function detenerSiImporta(evento, importando) {
+  if (!importando || !evento.target?.closest?.("a")) return false;
+  evento.preventDefault();
+  evento.stopPropagation();
+  return true;
+}
+
 // Antes de subirlo: otro formato o más de 5 MB (lo mismo que dice la API).
 export function errorArchivo(archivo) {
   if (!archivo) return null;

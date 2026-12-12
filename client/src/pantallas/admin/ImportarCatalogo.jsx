@@ -1,9 +1,10 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { texto } from "../../textos/index.js";
 import { alHacerClic } from "../../navegacion.js";
 import { importarCatalogo, revisarImportacion } from "../../sesion/api.js";
 import { tokenActual } from "../../sesion/token.js";
 import {
+  detenerSiImporta,
   errorArchivo,
   filasResumen,
   mensajeBajaConReserva,
@@ -38,6 +39,14 @@ export function ImportarCatalogo({ alTerminar }) {
   const [bloqueo, setBloqueo] = useState(null);
   const [error, setError] = useState(null);
   const [enviando, setEnviando] = useState(null); // "revisando" | "importando"
+
+  // «Importando…» sin poder tocar nada: ningún enlace de la página navega.
+  useEffect(() => {
+    if (!enviando) return undefined;
+    const detener = (evento) => detenerSiImporta(evento, true);
+    document.addEventListener("click", detener, true);
+    return () => document.removeEventListener("click", detener, true);
+  }, [enviando]);
 
   function limpiar() {
     setErrorCampo(null);

@@ -113,15 +113,34 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 
 En la base solo existe «Oculus quest #1» (no la #2 que nombra el criterio): la verificación usa la primera unidad de ese producto. `get_advisors` (security) no da avisos nuevos; siguen los de antes (vistas `security definer` del estudiante, `cuenta_activa()`, protección de claves filtradas).
 
-**Tests.** `npm test`: 1078 tests, 1078 pasan, 0 fallan. Nuevos: 10 en `test/dominio/importacion.test.js` (CA-34.1), 15 en `test/admin-importacion.test.js` (CA-34.2 a CA-34.5), 5 en `test/cliente/importacion.test.js`, 2 en `test/cliente/importacionIngles.test.js` (CA-34.7, RN-42) y 2 de la ruta en `test/cliente/navegacion.test.js`. El Excel de ejemplo sale de `scripts/catalogo-ejemplo.js` (lee los CSV del catálogo demo sin tocarlos); el archivo con errores se arma en el test con `write-excel-file`, en lugar de guardar archivos en `test/datos/`.
+**Tests.** `npm test`: 1080 tests, 1080 pasan, 0 fallan. Nuevos: 11 en `test/dominio/importacion.test.js` (CA-34.1, y un kit sin filas en «Contenido de kits» es un error de la hoja Kits), 15 en `test/admin-importacion.test.js` (CA-34.2 a CA-34.5), 6 en `test/cliente/importacion.test.js` (con el bloqueo de los enlaces mientras se importa), 2 en `test/cliente/importacionIngles.test.js` (CA-34.7, RN-42) y 2 de la ruta en `test/cliente/navegacion.test.js`. El Excel de ejemplo sale de `scripts/catalogo-ejemplo.js` (lee los CSV del catálogo demo sin tocarlos); el archivo con errores se arma en el test con `write-excel-file`, en lugar de guardar archivos en `test/datos/`.
 
-**Pantallas (CA-34.7).** Capturas en `docs/specs/34-importar-catalogo/capturas/`, con las simulaciones de `simulaciones/` y `--archivo` (nuevo en `scripts/captura.js`): `importar-movil`, `importar-escritorio`, `revision-movil`, `revision-escritorio`, `errores-movil`, `baja-con-reserva-movil`, `archivo-no-xlsx-movil`, `importando-movil`, `importado-movil` y `catalogo-escritorio`, y cada una con su versión `en-`. La estructura, el orden y los textos coinciden con los wireframes. Diferencias: el tamaño es el del archivo real («16 KB», no «84 KB»); el Catálogo ya tiene «Buscar en el catálogo» (Spec 32), que el wireframe de `importado-movil` no dibuja.
+**Pantallas (CA-34.7).** Capturas en `docs/specs/34-importar-catalogo/capturas/`, con las simulaciones de `simulaciones/` y `--archivo` (nuevo en `scripts/captura.js`): `importar-movil`, `importar-escritorio`, `revision-movil`, `revision-escritorio`, `errores-movil`, `baja-con-reserva-movil`, `archivo-no-xlsx-movil`, `importando-movil`, `importado-movil` y `catalogo-escritorio`, y cada una con su versión `en-`. La estructura, el orden y los textos coinciden con los wireframes. Diferencias: el tamaño es el del archivo real («16 KB», no «84 KB»); el Catálogo ya tiene «Buscar en el catálogo» (Spec 32), que el wireframe de `importado-movil` no dibuja. Mientras dice «Revisando el archivo…» o «Importando…», ningún enlace de la página navega («← Catálogo», «Cancelar» ni la barra del panel).
 
-**De punta a punta (CA-34.8).** Con la API real y la cuenta de admin, la revisión del archivo de ejemplo dio 0 nuevos en todos los tipos y ninguna baja (`capturas/revision-real-movil.png`). No se pulsó «Importar el catálogo»: con los mismos valores no cambia nada visible, pero borra y vuelve a crear el contenido de los kits (ids nuevos, origen `excel`) en el catálogo real. Lo que hace la importación se comprobó con las verificaciones 34.6_3 a 34.6_7.
+**De punta a punta (CA-34.8).** Con la API real y la cuenta de admin, la revisión del archivo de ejemplo dio 0 nuevos en todos los tipos y ninguna baja (`capturas/revision-real-movil.png`). La importación del mismo archivo no se pulsó en la app, porque escribiría en el catálogo real; en su lugar, `supabase/verificaciones/018_importar_catalogo_ejemplo.sql` llama a `importar_catalogo(<datos del ejemplo>, true)` con los datos exactos que arma la API (`node scripts/catalogo-ejemplo.js --datos`), compara el catálogo fila por fila antes y después, y termina en `rollback`. Resultado (`execute_sql`):
+
+| Tabla | Agregadas | Quitadas | Cambiadas | Cambiadas sin contar los saltos de línea |
+| --- | --- | --- | --- | --- |
+| categories | 0 | 0 | 0 | 0 |
+| products | 0 | 0 | 6 | 0 |
+| assets | 0 | 0 | 9 | 0 |
+| stock_items | 0 | 0 | 0 | 0 |
+| kits | 0 | 0 | 4 | 0 |
+| kit_items (kit, producto, unidad fija, cantidad) | 0 | 0 | 0 | 0 |
+
+`ok = true`, 0 nuevos y 0 bajas: los mismos ids y el mismo contenido de los kits. Las 19 filas «cambiadas» son textos del demo con saltos de línea `\r\n`, que vuelven como `\n`: el .xlsx no conserva `\r` (Excel guarda los saltos como `\n`), así que se ven igual. Los `kit_items` sí cambian de id y pasan a origen `excel`, porque se vuelven a crear.
 
 ## Pendientes
 
 - El formato del Excel es provisional; las fotos y los espacios no vienen en él, y una importación no se deshace (DT-101).
 - Una categoría nueva se crea sin `grupo` y no aparece en ninguna pestaña; al volver a importar, una unidad no cambia de producto (DT-102).
 - Los motivos de cada fila llegan en español; dos dependencias nuevas (DT-103).
-- El Excel del cliente no se importó todavía, y el recorrido de punta a punta solo revisó (DT-33).
+- El Excel del cliente no se importó todavía; el recorrido de punta a punta revisó en la app e importó solo dentro de una transacción con `rollback` (DT-33).
+- De la revisión adversarial, sin corregir en esta spec (DT-104):
+  - Archivos que pasan la validación y fallan con un 500 al importar: dos categorías con el mismo `name`, una categoría o un kit que choca con uno que ya existe con otro slug, o un `legacy_id` o una `quantity` mayor que 2147483647. La revisión no lo detecta. Falta validar esos repetidos y el rango, y comprobar los choques con la base también con `p_aplicar = false`.
+  - En una reserva de profesor, el 409 usa el primer nombre de la nota («la reserva de Prof.»). Debería usar la nota completa, como `nombreDeQuien` (Spec 29).
+  - Al reemplazar el contenido de un kit se pierde la unidad fija (`kit_items.asset_id`, S1). El demo no tiene ninguna; falta conservarla o rechazar esos kits.
+  - La verificación 34.6_3 compara el conteo de productos, no sus ids. La de CA-34.8 sí compara los ids y todas las columnas de cada tabla (con `grupo`, `nivel` y los textos en inglés), pero no las fotos (`product_images`).
+  - Se puede bajar la `quantity` de un ítem por cantidad por debajo de lo comprometido en reservas aprobadas o retiradas (RN-18), sin aviso.
+  - Si falta una hoja o una columna, la pantalla dice «1 fila tiene errores» aunque no haya filas malas.
+  - Volver a importar el mismo Excel cambia `\r\n` por `\n` en los textos que venían del demo.

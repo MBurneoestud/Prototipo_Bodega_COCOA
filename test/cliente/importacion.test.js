@@ -107,6 +107,25 @@ describe("importar desde Excel", () => {
     );
   });
 
+  test("mientras importa, un clic en un enlace no navega", () => {
+    const evento = (enEnlace) => {
+      const e = { detenido: 0 };
+      e.target = { closest: (s) => (s === "a" && enEnlace ? {} : null) };
+      e.preventDefault = () => e.detenido++;
+      e.stopPropagation = () => e.detenido++;
+      return e;
+    };
+    const enlace = evento(true);
+    assert.equal(m.detenerSiImporta(enlace, true), true);
+    assert.equal(enlace.detenido, 2);
+    const boton = evento(false);
+    assert.equal(m.detenerSiImporta(boton, true), false);
+    assert.equal(boton.detenido, 0);
+    const libre = evento(true);
+    assert.equal(m.detenerSiImporta(libre, false), false);
+    assert.equal(libre.detenido, 0);
+  });
+
   test("el archivo: .xlsx de hasta 5 MB, y su tamaño", () => {
     const ok = { name: "catalogo-cocoa-dic.XLSX", size: 84 * 1024 };
     assert.equal(m.errorArchivo(ok), null);

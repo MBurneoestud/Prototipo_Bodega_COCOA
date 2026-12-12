@@ -147,7 +147,25 @@ async function escribirXlsx(hojas) {
   ).toBuffer();
 }
 
-if (require.main === module) {
+// --datos: escribe en la salida estándar el JSON que la API manda a
+// importar_catalogo con el archivo de ejemplo (para la verificación de CA-34.8).
+if (require.main === module && process.argv[2] === "--datos") {
+  const leer = require("read-excel-file/node").default;
+  const { validarCatalogo } = require("../src/dominio/importacion.js");
+  const xlsx = path.join(
+    __dirname,
+    "..",
+    "docs",
+    "specs",
+    "34-importar-catalogo",
+    "catalogo-ejemplo.xlsx",
+  );
+  leer(fs.readFileSync(xlsx)).then((hojas) => {
+    const { datos, errores } = validarCatalogo(hojas);
+    if (errores.length > 0) throw new Error(JSON.stringify(errores));
+    process.stdout.write(JSON.stringify(datos));
+  });
+} else if (require.main === module) {
   const salida =
     process.argv[2] ??
     path.join(

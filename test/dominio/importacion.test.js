@@ -199,6 +199,25 @@ describe("validarCatalogo", () => {
     assert.equal(validarCatalogo(hojas).datos.unidades.length, 2);
   });
 
+  test("un kit sin filas en «Contenido de kits» es un error de la hoja Kits", () => {
+    const hojas = hojasValidas();
+    hoja(hojas, "Kits").data.push([8, "kit-vacio", "KIT vacío", null]);
+    assert.deepEqual(validarCatalogo(hojas).errores, [
+      {
+        hoja: "Kits",
+        filas: [3],
+        mensaje: "El kit 8 no tiene contenido en la hoja «Contenido de kits».",
+      },
+    ]);
+    // Con la hoja solo con encabezados, ningún kit tiene contenido.
+    const vacia = hojasValidas();
+    hoja(vacia, "Contenido de kits").data.splice(1);
+    assert.deepEqual(
+      validarCatalogo(vacia).errores.map((e) => [e.hoja, e.filas]),
+      [["Kits", [2]]],
+    );
+  });
+
   test("con una fila, el mensaje va en singular", () => {
     assert.equal(
       mensajeErrores([{ hoja: "Kits", filas: [3], mensaje: "x" }]),
