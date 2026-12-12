@@ -77,28 +77,67 @@ function tablasBase() {
     // Spec 25: piezas de los kits y estaciones de otras reservas.
     reserva_kit_piezas: [],
     assets: [],
+    // Spec 27: la cola de correos que fallaron.
+    correos_pendientes: [],
   };
 }
 
-// Doble de Supabase: Auth, tablas en memoria y las RPC que usan
-// POST /api/reservas y la bandeja del admin.
-function crearSupabaseFalso({ cambio = null } = {}) {
+// Doble de Supabase: Auth, tablas en memoria (select, insert, update y delete
+// con eq e is) y las RPC que usan POST /api/reservas, la bandeja del admin y
+// los reintentos (Spec 27). `fallaCola` hace fallar el insert en la cola.
+function crearSupabaseFalso({ cambio = null, fallaCola = false } = {}) {
   const tablas = tablasBase();
   let siguienteId = 50;
+  let siguienteCorreo = 1;
 
   function from(nombre) {
     assert.ok(nombre in tablas, `tabla inesperada: ${nombre}`);
     const filtros = [];
+    let accion = { tipo: "select" };
     const ejecutar = (unica) => {
-      const filas = tablas[nombre]
-        .filter((f) => filtros.every((cumple) => cumple(f)))
-        .map((f) => ({ ...f }));
+      const elegidas = tablas[nombre].filter((f) =>
+        filtros.every((cumple) => cumple(f)),
+      );
+      if (accion.tipo === "insert") {
+        if (fallaCola && nombre === "correos_pendientes") {
+          return { data: null, error: { code: "PGRST301", message: "no" } };
+        }
+        for (const fila of [accion.filas].flat()) {
+          tablas[nombre].push({ id: siguienteCorreo++, ...fila });
+        }
+        return { data: null, error: null };
+      }
+      if (accion.tipo === "update") {
+        for (const f of elegidas) Object.assign(f, accion.cambios);
+        return { data: null, error: null };
+      }
+      if (accion.tipo === "delete") {
+        tablas[nombre] = tablas[nombre].filter((f) => !elegidas.includes(f));
+        return { data: null, error: null };
+      }
+      const filas = elegidas.map((f) => ({ ...f }));
       return { data: unica ? (filas[0] ?? null) : filas, error: null };
     };
     const c = {
       select: () => c,
+      insert(filas) {
+        accion = { tipo: "insert", filas };
+        return c;
+      },
+      update(cambios) {
+        accion = { tipo: "update", cambios };
+        return c;
+      },
+      delete() {
+        accion = { tipo: "delete" };
+        return c;
+      },
       eq(col, valor) {
         filtros.push((f) => f[col] === valor);
+        return c;
+      },
+      is(col, valor) {
+        filtros.push((f) => (f[col] ?? null) === valor);
         return c;
       },
       in(col, valores) {
@@ -115,6 +154,24 @@ function crearSupabaseFalso({ cambio = null } = {}) {
   }
 
   async function rpc(nombre, args) {
+    if (nombre === "tomar_correos_para_reintentar") {
+      // Como la 015: los vencidos, por siguiente_intento, corridos 10 min.
+      const ahora = Date.parse(args.p_ahora);
+      const vencidos = tablas.correos_pendientes
+        .filter(
+          (f) =>
+            f.siguiente_intento && Date.parse(f.siguiente_intento) <= ahora,
+        )
+        .sort(
+          (a, b) =>
+            Date.parse(a.siguiente_intento) - Date.parse(b.siguiente_intento),
+        )
+        .slice(0, args.p_limite);
+      for (const f of vencidos) {
+        f.siguiente_intento = new Date(ahora + 10 * 60_000).toISOString();
+      }
+      return { data: vencidos.map((f) => ({ ...f })), error: null };
+    }
     if (nombre === "ocupacion") return { data: [], error: null };
     if (nombre === "conflictos_reserva") return { data: [], error: null };
     if (nombre === "crear_reserva") {
@@ -166,36 +223,47 @@ function crearSupabaseFalso({ cambio = null } = {}) {
           : { data: { user: null }, error: { status: 401, message: "no" } };
       },
     },
+    tablas,
     from,
     rpc,
   };
 }
 
 // Doble de correo: registra lo enviado; `falla` hace que `enviar` lance
-// ("lanza") o devuelva una promesa rechazada ("rechaza").
+// ("lanza") o devuelva una promesa rechazada ("rechaza"). `falla` se puede
+// cambiar después, para que el correo «vuelva» (Spec 27).
 function crearCorreoFalso({ falla = null } = {}) {
   const enviados = [];
-  return {
+  const correo = {
     enviados,
+    falla,
+    intentos: 0,
     enviar(mensaje) {
-      if (falla === "lanza") throw new Error("SMTP caído");
+      correo.intentos += 1;
+      if (correo.falla === "lanza") throw new Error("SMTP caído");
+      if (correo.falla === "rechaza") {
+        const error = new Error("SMTP caído");
+        error.code = "ECONNREFUSED";
+        return Promise.reject(error);
+      }
       enviados.push(mensaje);
-      if (falla === "rechaza") return Promise.reject(new Error("SMTP caído"));
       return Promise.resolve();
     },
   };
+  return correo;
 }
 
 const servidores = [];
 after(() => servidores.forEach((s) => s.close()));
 
-async function levantar({ supabase, correo }) {
+// `reloj` (Spec 27) es un objeto { ahora } que el test puede adelantar.
+async function levantar({ supabase, correo, reloj = { ahora: AHORA } }) {
   const app = crearApp({
     supabase,
     correo,
     correosAdmin: ADMINS,
     correoSeguridad: SEGURIDAD,
-    reloj: () => AHORA,
+    reloj: () => reloj.ahora,
     urlCliente: URL_CLIENTE,
   });
   const servidor = app.listen(0);
@@ -412,6 +480,212 @@ describe("Aprobar y rechazar (POST /api/admin/reservas/:id/…)", () => {
     });
     assert.equal(r.status, 404);
     assert.equal(correo.enviados.length, 0);
+  });
+});
+
+// Spec 27 (CA-5.1.3, S30, DD-24): la cola de correos que fallaron.
+const mas = (min) => new Date(AHORA.getTime() + min * 60_000);
+const enSilencio = async (hacer) => {
+  const original = console.error;
+  const errores = [];
+  console.error = (...args) => errores.push(args.join(" "));
+  try {
+    await hacer();
+  } finally {
+    console.error = original;
+  }
+  return errores;
+};
+
+describe("Spec 27 · correos que fallan", () => {
+  test("CA-27.1: la nueva solicitud que falla queda en la cola, a 1 min, y responde 201", async () => {
+    const supabase = crearSupabaseFalso();
+    const correo = crearCorreoFalso({ falla: "rechaza" });
+    const api = await levantar({ supabase, correo });
+    let r;
+    await enSilencio(async () => {
+      r = await enviarSolicitud(api);
+    });
+    assert.equal(r.status, 201);
+    const [fila, ...resto] = supabase.tablas.correos_pendientes;
+    assert.equal(resto.length, 0);
+    assert.equal(fila.tipo, "nueva solicitud");
+    assert.equal(fila.destino, "admins");
+    assert.equal(fila.reserva_id, r.cuerpo.reserva.id);
+    assert.equal(fila.estudiante_nombre, "Ana Pérez");
+    assert.deepEqual(fila.para, ADMINS);
+    assert.ok(fila.asunto.startsWith("Nueva solicitud de Ana Pérez"));
+    assert.ok(fila.texto.includes("Para el corto de Cine II"));
+    assert.equal(fila.intentos, 1);
+    assert.equal(fila.ultimo_intento, AHORA.toISOString());
+    assert.equal(fila.siguiente_intento, mas(1).toISOString());
+    assert.equal(fila.ultimo_error, "ECONNREFUSED");
+  });
+
+  test("CA-27.1: al aprobar con el correo caído, tres filas: estudiante, admins y seguridad", async () => {
+    const supabase = crearSupabaseFalso();
+    const correo = crearCorreoFalso({ falla: "lanza" });
+    const api = await levantar({ supabase, correo });
+    await enSilencio(async () => {
+      const r = await api.pedir("POST", "/admin/reservas/41/aprobar", {
+        token: "token-admin",
+      });
+      assert.equal(r.status, 200);
+    });
+    const filas = supabase.tablas.correos_pendientes;
+    assert.deepEqual(
+      filas.map((f) => [f.tipo, f.destino, f.reserva_id, f.estudiante_nombre]),
+      [
+        ["aprobación", "estudiante", 41, "Ana Pérez"],
+        ["aprobación", "admins", 41, "Ana Pérez"],
+        ["aprobación", "seguridad", 41, "Ana Pérez"],
+      ],
+    );
+    assert.deepEqual(
+      filas.map((f) => f.para),
+      [["ana.perez@estud.usfq.edu.ec"], ADMINS, [SEGURIDAD]],
+    );
+    // «lanza» no tiene code: se guarda el nombre del error.
+    assert.equal(filas[0].ultimo_error, "Error");
+  });
+
+  test("un correo que sale no entra en la cola", async () => {
+    const supabase = crearSupabaseFalso();
+    const api = await levantar({ supabase, correo: crearCorreoFalso() });
+    await api.pedir("POST", "/admin/reservas/41/rechazar", {
+      token: "token-admin",
+    });
+    assert.equal(supabase.tablas.correos_pendientes.length, 0);
+  });
+
+  test("si guardar en la cola también falla, se avisa en la consola sin datos personales", async () => {
+    const supabase = crearSupabaseFalso({ fallaCola: true });
+    const api = await levantar({
+      supabase,
+      correo: crearCorreoFalso({ falla: "rechaza" }),
+    });
+    let r;
+    const errores = await enSilencio(async () => {
+      r = await enviarSolicitud(api);
+    });
+    assert.equal(r.status, 201);
+    assert.ok(
+      errores.includes(
+        "No se pudo guardar el correo de nueva solicitud para reintentarlo (PGRST301).",
+      ),
+      errores.join("\n"),
+    );
+    for (const e of errores) {
+      for (const dato of ["Ana", "ana.perez", "usfq", "Cine II"]) {
+        assert.ok(!e.includes(dato), e);
+      }
+    }
+  });
+
+  test("CA-27.2: se reintenta a 1, 5 y 30 min y, tras el cuarto intento, queda en el panel", async () => {
+    const supabase = crearSupabaseFalso();
+    const correo = crearCorreoFalso({ falla: "rechaza" });
+    const reloj = { ahora: AHORA };
+    const api = await levantar({ supabase, correo, reloj });
+    await enSilencio(() => enviarSolicitud(api));
+    const fila = () => supabase.tablas.correos_pendientes[0];
+    assert.equal(correo.intentos, 1);
+
+    // Antes de 1 min no se reintenta.
+    reloj.ahora = new Date(AHORA.getTime() + 59_000);
+    await enSilencio(() => api.pedir("GET", "/salud"));
+    assert.equal(correo.intentos, 1);
+
+    const pasos = [
+      [1, 2, mas(1 + 5)],
+      [1 + 5, 3, mas(1 + 5 + 30)],
+      [1 + 5 + 30, 4, null],
+    ];
+    for (const [minuto, intentos, siguiente] of pasos) {
+      reloj.ahora = mas(minuto);
+      await enSilencio(() => api.pedir("GET", "/salud"));
+      assert.equal(fila().intentos, intentos);
+      assert.equal(fila().ultimo_intento, mas(minuto).toISOString());
+      assert.equal(fila().siguiente_intento, siguiente?.toISOString() ?? null);
+    }
+    assert.equal(correo.intentos, 4);
+
+    // Ya no se reintenta solo, aunque pase un día.
+    reloj.ahora = mas(24 * 60);
+    await enSilencio(() => api.pedir("GET", "/salud"));
+    assert.equal(correo.intentos, 4);
+    assert.equal(fila().intentos, 4);
+  });
+
+  test("CA-27.2: si el reintento sale, la fila se borra con el mismo asunto y texto", async () => {
+    const supabase = crearSupabaseFalso();
+    const correo = crearCorreoFalso({ falla: "rechaza" });
+    const reloj = { ahora: AHORA };
+    const api = await levantar({ supabase, correo, reloj });
+    await enSilencio(() => enviarSolicitud(api));
+    const { asunto, texto } = supabase.tablas.correos_pendientes[0];
+
+    correo.falla = null;
+    reloj.ahora = mas(1);
+    await api.pedir("GET", "/salud");
+    assert.equal(supabase.tablas.correos_pendientes.length, 0);
+    assert.deepEqual(correo.enviados, [{ para: ADMINS, asunto, texto }]);
+  });
+
+  test("CA-27.3: dos peticiones en el mismo minuto lanzan un solo reintento", async () => {
+    const supabase = crearSupabaseFalso();
+    const llamadas = [];
+    const rpc = supabase.rpc;
+    supabase.rpc = (nombre, args) => {
+      if (nombre === "tomar_correos_para_reintentar")
+        llamadas.push(args.p_ahora);
+      return rpc(nombre, args);
+    };
+    const reloj = { ahora: AHORA };
+    const api = await levantar({ supabase, correo: crearCorreoFalso(), reloj });
+    await api.pedir("GET", "/salud");
+    reloj.ahora = new Date(AHORA.getTime() + 30_000);
+    await api.pedir("GET", "/salud");
+    assert.equal(llamadas.length, 1);
+    reloj.ahora = mas(1);
+    await api.pedir("GET", "/salud");
+    assert.equal(llamadas.length, 2);
+  });
+
+  test("CA-27.3: la respuesta no espera al reintento", async () => {
+    const supabase = crearSupabaseFalso();
+    let soltar;
+    const freno = new Promise((r) => {
+      soltar = r;
+    });
+    supabase.rpc = async (nombre) => {
+      assert.equal(nombre, "tomar_correos_para_reintentar");
+      await freno;
+      return { data: [], error: null };
+    };
+    const app = crearApp({
+      supabase,
+      correo: crearCorreoFalso(),
+      reloj: () => AHORA,
+    });
+    const servidor = app.listen(0);
+    servidores.push(servidor);
+    await new Promise((r) => servidor.once("listening", r));
+    const r = await fetch(
+      `http://127.0.0.1:${servidor.address().port}/api/salud`,
+    );
+    assert.equal(r.status, 200);
+    // El reintento sigue en curso mientras la respuesta ya llegó.
+    assert.equal(app.locals.correosEnCurso.size, 1);
+    soltar();
+    await Promise.all([...app.locals.correosEnCurso]);
+  });
+
+  test("sin correo configurado no se reintenta nada", async () => {
+    const supabase = crearSupabaseFalso();
+    supabase.rpc = () => assert.fail("no debía reintentar");
+    const api = await levantar({ supabase, correo: null });
+    assert.equal((await api.pedir("GET", "/salud")).status, 200);
   });
 });
 

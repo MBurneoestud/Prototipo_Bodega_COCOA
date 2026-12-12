@@ -32,7 +32,11 @@ Del recorte del primer avance ([PRD §7](prd/PRD.md#recorte-del-primer-avance-2-
 | DT-69 | «Revisar y enviar» no tiene selector de cantidad: un ítem por cantidad que pide de más se quita y se vuelve a agregar desde el catálogo (Spec 26). | Un paso más para el estudiante. | Un selector de cantidad en «Revisar» |
 | DT-70 | No se avisa antes de que el carrito venza (Spec 26). | El estudiante que vuelve a la hora y un minuto encuentra el carrito vacío sin haber sido avisado. | Un aviso unos minutos antes |
 | DT-71 | El carrito guarda solo el nombre en español de un espacio completo: en inglés, «Revisar y enviar» muestra «Estudio Podcast» (Specs 09 y 23; visto en las capturas de la Spec 26). Las estaciones sí guardan `nombreEn`. | Un texto en español en la pantalla en inglés (RN-42). | Guardar `nombreEn` al agregar un espacio y usar `nombreEnIdioma` en `etiqueta` |
-| DT-08 | Un correo que falla queda en el registro del servidor y no se reintenta. | Un estudiante puede no enterarse de su aprobación, el problema que tenía EZRentOut. | HU-5.1 (reintento, S30) |
+| DT-72 | Los correos de Supabase Auth (invitación y recuperación de clave) no pasan por la API: no entran en la cola ni en «Correos sin enviar» (Spec 27). | Un estudiante sin invitación no aparece en ningún aviso del panel. | Leer los fallos de Auth en sus registros, o enviar esos correos desde la API |
+| DT-73 | Si el correo deja de funcionar, el admin solo se entera al abrir Solicitudes: no hay aviso por otro medio (Spec 27). | Días sin correos si nadie entra al panel. | Un aviso por otro canal (por ejemplo, el resumen diario de HU-5.5) |
+| DT-74 | Los reintentos solo corren cuando la API está despierta: al arrancar y después de una petición, una vez por minuto como mucho (Spec 27, DT-31). | Con la API dormida, un correo espera a la siguiente visita. | Un ping o un cron que despierte la API |
+| DT-75 | La cola guarda los destinatarios del momento del fallo: si cambian `CORREOS_ADMIN` o `CORREO_SEGURIDAD`, el reintento va a los de antes (Spec 27). | Un aviso a una dirección que ya no se usa. | Guardar el destino y armar `para` al reintentar |
+| DT-76 | Mientras Resend no tenga dominio (DT-29), todo correo a un estudiante falla con `EMESSAGE` y termina en «Correos sin enviar» (visto en el recorrido de la Spec 27). | El panel se llena de correos que no pueden salir. | Verificar el dominio en Resend (DT-29) |
 | DT-09 | Seguridad recibe al aprobar un correo de texto, sin el PDF ni el Excel. No recibe aviso si la reserva se modifica o se cancela (S39). | Seguridad no tiene el documento que usa para revisar lo que sale. | HU-5.3 |
 | DT-10 | El perfil del estudiante es solo el semestre, en la bandeja y en Cuentas. No hay carrera, nivel, incidencias ni score. | El admin aprueba sin el historial que pidió el 11 nov. | HU-1.6, HU-4.6, HU-4.7, HU-4.8 |
 | DT-11 | La pantalla de políticas no existe: no hay texto del cliente. | El estudiante cancela o se atrasa sin haber leído las reglas. | HU-3.7 (texto del cliente) |
@@ -112,6 +116,7 @@ Del recorte del primer avance ([PRD §7](prd/PRD.md#recorte-del-primer-avance-2-
 
 | Id | Deuda | Pagada con |
 | --- | --- | --- |
+| DT-08 | Un correo que fallaba quedaba en el registro del servidor y no se reintentaba. | Spec 27, migración 015 |
 | DT-06 | El carrito no vencía a la hora sin actividad ni avisaba al cambiar las fechas: el estudiante se enteraba del choque al enviar. | Spec 26 |
 | DT-05 | Un kit solo chocaba con otra reserva del mismo kit, sin bloquear las unidades sueltas de sus componentes, y un espacio solo con otra reserva del mismo espacio (S1). | Spec 25, migración 014 |
 | DT-53 | El espacio completo y sus estaciones no se bloqueaban entre sí (S2, CA-3.2.6). | Spec 25, migración 014 |

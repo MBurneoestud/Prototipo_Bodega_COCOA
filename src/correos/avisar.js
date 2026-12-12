@@ -1,14 +1,54 @@
 // Envía correos en segundo plano, sin frenar la respuesta de la ruta (CA-5.1.2).
 //   avisar(locals, tipo, armar)
-// `armar` (puede ser async) devuelve la lista de mensajes { para, asunto, texto }.
+// `armar` (puede ser async) devuelve la lista de mensajes
+// { para, asunto, texto, destino, reservaId, estudianteNombre }.
 // Cada mensaje se envía por separado: si uno falla, los demás salen igual.
 // Un fallo se escribe en la consola con el tipo de correo y el código del
 // error, nunca con destinatarios, nombres ni el texto (sin datos personales).
-// Sin reintentos ni aviso en el panel (CA-5.1.3 sale del 2 dic).
+// Spec 27 (CA-5.1.3, DD-24): el mensaje que falla se guarda en
+// `correos_pendientes` para reintentarlo (src/correos/reintentar.js).
 // Las tareas en curso quedan en `locals.correosEnCurso` para que los tests las esperen.
+
+const { siguienteIntento } = require("./pendientes");
 
 function codigoDe(error) {
   return error?.code ?? error?.name ?? "Error";
+}
+
+// Lo que se guarda en la cola: el mensaje tal como se envía, sin el mensaje
+// del error (solo su código).
+function filaPendiente(tipo, mensaje, error, ahora) {
+  return {
+    tipo,
+    destino: mensaje.destino,
+    reserva_id: mensaje.reservaId ?? null,
+    estudiante_nombre: mensaje.estudianteNombre ?? null,
+    para: [mensaje.para].flat(),
+    asunto: mensaje.asunto,
+    texto: mensaje.texto,
+    intentos: 1,
+    ultimo_intento: ahora.toISOString(),
+    siguiente_intento: siguienteIntento(1, ahora).toISOString(),
+    ultimo_error: codigoDe(error),
+  };
+}
+
+async function guardarFallidos(locals, tipo, fallidos) {
+  if (fallidos.length === 0) return;
+  const { supabase, reloj } = locals;
+  const ahora = reloj();
+  try {
+    const { error } = await supabase
+      .from("correos_pendientes")
+      .insert(
+        fallidos.map(({ m, error: e }) => filaPendiente(tipo, m, e, ahora)),
+      );
+    if (error) throw error;
+  } catch (error) {
+    console.error(
+      `No se pudo guardar el correo de ${tipo} para reintentarlo (${codigoDe(error)}).`,
+    );
+  }
 }
 
 function avisar(locals, tipo, armar) {
@@ -22,12 +62,19 @@ function avisar(locals, tipo, armar) {
     const resultados = await Promise.allSettled(
       mensajes.map(async (m) => correo.enviar(m)),
     );
-    const fallidos = resultados.filter((r) => r.status === "rejected");
+    const fallidos = resultados
+      .map((r, i) => ({
+        m: mensajes[i],
+        error: r.reason,
+        fallo: r.status === "rejected",
+      }))
+      .filter((f) => f.fallo);
     if (fallidos.length > 0) {
       console.error(
-        `No se pudo enviar ${fallidos.length} de ${mensajes.length} correo(s) de ${tipo} (${codigoDe(fallidos[0].reason)}).`,
+        `No se pudo enviar ${fallidos.length} de ${mensajes.length} correo(s) de ${tipo} (${codigoDe(fallidos[0].error)}).`,
       );
     }
+    await guardarFallidos(locals, tipo, fallidos);
   })()
     .catch((error) => {
       console.error(
@@ -38,4 +85,4 @@ function avisar(locals, tipo, armar) {
   correosEnCurso.add(tarea);
 }
 
-module.exports = { avisar };
+module.exports = { avisar, codigoDe };

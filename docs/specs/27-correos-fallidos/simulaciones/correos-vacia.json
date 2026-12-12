@@ -1,0 +1,10 @@
+[
+  {
+    "url": "**/api/admin/correos",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "correos": []
+    }
+  }
+]

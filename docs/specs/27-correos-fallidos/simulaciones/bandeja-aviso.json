@@ -1,0 +1,86 @@
+[
+  {
+    "url": "**/api/admin/reservas?estado=pendiente",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 1,
+        "hoy": 2,
+        "retiradas": 0,
+        "atrasadas": 0
+      },
+      "correosSinEnviar": 2,
+      "reservas": [
+        {
+          "id": 58,
+          "estado": "pendiente",
+          "inicio": "2026-12-03T14:00:00.000Z",
+          "fin": "2026-12-03T18:00:00.000Z",
+          "nota": null,
+          "vencida": false,
+          "atrasada": false,
+          "estudiante": {
+            "nombre": "Bruno Andrade",
+            "correo": "bruno.andrade@estud.usfq.edu.ec",
+            "semestre": 4
+          },
+          "items": [
+            {
+              "tipo": "unidad",
+              "etiqueta": "Grabadora portátil Tascam DR-05 #1",
+              "cantidad": 1
+            }
+          ],
+          "modificada": null,
+          "conflictos": []
+        }
+      ]
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=aprobada",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 1,
+        "hoy": 2,
+        "retiradas": 0,
+        "atrasadas": 0
+      },
+      "correosSinEnviar": 2,
+      "reservas": []
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=retirada",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 1,
+        "hoy": 2,
+        "retiradas": 0,
+        "atrasadas": 0
+      },
+      "correosSinEnviar": 2,
+      "reservas": []
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=cancelada",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 1,
+        "hoy": 2,
+        "retiradas": 0,
+        "atrasadas": 0
+      },
+      "correosSinEnviar": 2,
+      "reservas": []
+    }
+  }
+]

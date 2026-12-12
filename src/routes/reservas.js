@@ -303,6 +303,10 @@ function rutasReservas() {
       return [
         {
           para: correosAdmin,
+          // Spec 27: para guardarlo en la cola si falla.
+          destino: "admins",
+          reservaId: reserva.id,
+          estudianteNombre: estudiante?.nombre ?? null,
           ...nuevaSolicitud({
             reserva: { ...reserva, estudiante: estudiante ?? {} },
             urlCliente,

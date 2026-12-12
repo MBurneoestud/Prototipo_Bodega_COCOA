@@ -3,6 +3,7 @@ const { createClient } = require("@supabase/supabase-js");
 const nodemailer = require("nodemailer");
 const { crearApp } = require("./app");
 const { crearCorreo, leerConfigCorreo } = require("./correo");
+const { lanzarReintentos } = require("./correos/reintentar");
 
 const OBLIGATORIAS = ["SUPABASE_URL", "SUPABASE_SECRET_KEY"];
 
@@ -42,12 +43,15 @@ if (configCorreo) {
   );
 }
 
-crearApp({
+const app = crearApp({
   supabase,
   urlCliente,
   correo,
   correosAdmin: configCorreo?.correosAdmin ?? [],
   correoSeguridad: configCorreo?.correoSeguridad ?? null,
-}).listen(puerto, () => {
+});
+app.listen(puerto, () => {
   console.log(`API de la bodega COCOA escuchando en el puerto ${puerto}`);
+  // Spec 27 (DD-24): al despertar, los correos que quedaron pendientes.
+  lanzarReintentos(app.locals);
 });

@@ -93,6 +93,17 @@ export const enviarSolicitud = (token, solicitud) =>
 export const pedirBandeja = (token, estado) =>
   pedir(`/api/admin/reservas?estado=${encodeURIComponent(estado)}`, token);
 
+// Correos sin enviar (Spec 27).
+export const pedirCorreos = (token) => pedir("/api/admin/correos", token);
+export const reintentarCorreo = (token, id) =>
+  pedir(`/api/admin/correos/${encodeURIComponent(id)}/reintentar`, token, {
+    method: "POST",
+  });
+export const descartarCorreo = (token, id) =>
+  pedir(`/api/admin/correos/${encodeURIComponent(id)}`, token, {
+    method: "DELETE",
+  });
+
 // `accion`: aprobar, rechazar, retirada, devuelta o no-retirada.
 export const actuarReserva = (token, id, accion) =>
   pedir(

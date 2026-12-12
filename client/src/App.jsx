@@ -28,6 +28,7 @@ import { Revisar } from "./pantallas/Revisar.jsx";
 import { Enviada } from "./pantallas/Enviada.jsx";
 import { MisReservas } from "./pantallas/MisReservas.jsx";
 import { Cuentas } from "./pantallas/Cuentas.jsx";
+import { Correos } from "./pantallas/admin/Correos.jsx";
 import { CrearClave } from "./pantallas/CrearClave.jsx";
 import { Recuperar } from "./pantallas/Recuperar.jsx";
 import { NuevaClave } from "./pantallas/NuevaClave.jsx";
@@ -268,6 +269,8 @@ export default function App() {
         return <AgregarItem key={resultado.id} id={resultado.id} />;
       case "cuentas":
         return <Cuentas aviso={avisoCuentas} alLeerAviso={leerAvisoCuentas} />;
+      case "correos":
+        return <Correos />;
       case "bloquear":
         return (
           <Bloquear
