@@ -136,6 +136,24 @@ describe("resolverRuta", () => {
     });
   });
 
+  test("Spec 30: el admin abre el perfil de una cuenta sin romper bloquear ni baja", () => {
+    const id = "11111111-1111-4111-8111-111111111111";
+    assert.deepEqual(resolverRuta(`/admin/cuentas/${id}`, ADMIN), {
+      pantalla: "perfil",
+      id,
+    });
+    assert.deepEqual(resolverRuta(`/admin/cuentas/${id}/bloquear`, ADMIN), {
+      pantalla: "bloquear",
+      id,
+    });
+    assert.deepEqual(resolverRuta("/admin/cuentas/%E0%A4%A", ADMIN), {
+      redirigir: "/admin/solicitudes",
+    });
+    assert.deepEqual(resolverRuta(`/admin/cuentas/${id}`, ESTUDIANTE), {
+      pantalla: "sinAcceso",
+    });
+  });
+
   test("Spec 20: el admin edita una reserva y le agrega un ítem", () => {
     assert.deepEqual(resolverRuta("/admin/solicitudes/41/editar", ADMIN), {
       pantalla: "editarReserva",

@@ -331,7 +331,7 @@ function NivelConocimiento({ nivel, error, alElegir, disabled }) {
 }
 
 // Carrera de la lista: «Cine · nivel 2», «Periodismo»… o «Sin carrera» en gris.
-function CarreraCuenta({ cuenta }) {
+export function CarreraCuenta({ cuenta }) {
   const nombre = textoCarrera(cuenta);
   return nombre ? (
     <span className="carrera-cuenta">{nombre}</span>
@@ -342,8 +342,21 @@ function CarreraCuenta({ cuenta }) {
   );
 }
 
+// El nombre es un enlace al perfil del estudiante (Spec 30, DD-27).
+function NombreCuenta({ cuenta, className }) {
+  return (
+    <a
+      className={className ? `enlace ${className}` : "enlace"}
+      href={`/admin/cuentas/${encodeURIComponent(cuenta.id)}`}
+      onClick={alHacerClic}
+    >
+      {cuenta.nombre}
+    </a>
+  );
+}
+
 // Etiqueta de estado (DESIGN.md): píldora siempre con texto.
-function EtiquetaEstado({ cuenta }) {
+export function EtiquetaEstado({ cuenta }) {
   const textoEstado =
     cuenta.estado === "bloqueada"
       ? textoCon("cuentas.estado.bloqueada", {
@@ -469,7 +482,7 @@ function ListaCuentas({ cuentas, error, quitando, alQuitarBloqueo, nueva }) {
                 key={c.id}
               >
                 <p className="tarjeta-cuenta__fila">
-                  <span className="tarjeta-cuenta__nombre">{c.nombre}</span>
+                  <NombreCuenta cuenta={c} className="tarjeta-cuenta__nombre" />
                   <span className="tarjeta-cuenta__semestre">
                     {textoCon("cuentas.semestreTexto", { n: c.semestre })}
                   </span>
@@ -514,7 +527,9 @@ function ListaCuentas({ cuentas, error, quitando, alQuitarBloqueo, nueva }) {
                       .join(" ") || undefined
                   }
                 >
-                  <td className="tabla-cuentas__nombre">{c.nombre}</td>
+                  <td className="tabla-cuentas__nombre">
+                    <NombreCuenta cuenta={c} />
+                  </td>
                   <td className="tabla-cuentas__correo">{c.correo}</td>
                   <td className="tabla-cuentas__numero">{c.semestre}</td>
                   <td>

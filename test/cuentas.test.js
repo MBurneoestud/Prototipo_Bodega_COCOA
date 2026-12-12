@@ -792,3 +792,444 @@ describe("Spec 28 · carrera y nivel", () => {
     ]);
   });
 });
+
+// Perfil del estudiante y su semestre (Spec 30, HU-4.6).
+//   GET   /api/admin/cuentas/:id
+//   PATCH /api/admin/cuentas/:id/semestre
+
+const ec = (fechaHora) => `${fechaHora}:00-05:00`;
+const JUE_10_DIC = new Date(ec("2026-12-10T09:30"));
+const ID_ANA = "11111111-1111-4111-8111-111111111111";
+const ID_BRUNO = "22222222-2222-4222-8222-222222222222";
+const ID_CARLA = "33333333-3333-4333-8333-333333333333";
+const ID_ADMIN = "44444444-4444-4444-8444-444444444444";
+const ID_NADIE = "55555555-5555-4555-8555-555555555555";
+
+const USUARIOS_PERFIL = {
+  "token-admin": { id: ID_ADMIN, email: "santiago@usfq.edu.ec" },
+  "token-ana": { id: ID_ANA, email: "ana.torres@estud.usfq.edu.ec" },
+};
+
+function tablasPerfil() {
+  return {
+    perfiles: [
+      {
+        id: ID_ANA,
+        correo: "ana.torres@estud.usfq.edu.ec",
+        nombre: "Ana Torres",
+        semestre: 3,
+        creado_en: "2026-08-10T14:00:00Z",
+        semestre_actualizado_en: "2026-08-10T14:00:00Z",
+        bloqueado_hasta: null,
+        dado_de_baja_en: null,
+      },
+      {
+        id: ID_BRUNO,
+        correo: "bruno.andrade@estud.usfq.edu.ec",
+        nombre: "Bruno Andrade",
+        semestre: 5,
+        creado_en: "2026-09-01T14:00:00Z",
+        semestre_actualizado_en: null,
+        bloqueado_hasta: "2026-12-14",
+        dado_de_baja_en: null,
+      },
+      {
+        id: ID_CARLA,
+        correo: "carla.mena@estud.usfq.edu.ec",
+        nombre: "Carla Mena",
+        semestre: 7,
+        creado_en: "2026-08-20T14:00:00Z",
+        semestre_actualizado_en: "2026-08-20T14:00:00Z",
+        bloqueado_hasta: null,
+        dado_de_baja_en: "2026-11-30T15:00:00Z",
+      },
+      {
+        id: ID_ADMIN,
+        correo: "santiago@usfq.edu.ec",
+        nombre: "Santiago",
+        semestre: null,
+        creado_en: "2026-08-01T14:00:00Z",
+        semestre_actualizado_en: null,
+        bloqueado_hasta: null,
+        dado_de_baja_en: null,
+      },
+    ],
+    perfiles_academicos: [{ perfil_id: ID_ANA, carrera: "cine", nivel: 2 }],
+    // Desordenadas a propósito.
+    reservas: [
+      {
+        id: 30,
+        estudiante_id: ID_ANA,
+        estado: "rechazada",
+        inicio: ec("2026-11-23T10:00"),
+        fin: ec("2026-11-23T12:00"),
+      },
+      {
+        id: 41,
+        estudiante_id: ID_ANA,
+        estado: "pendiente",
+        inicio: ec("2026-12-15T09:00"),
+        fin: ec("2026-12-15T12:00"),
+      },
+      {
+        id: 35,
+        estudiante_id: ID_ANA,
+        estado: "devuelta",
+        inicio: ec("2026-11-26T09:00"),
+        fin: ec("2026-11-26T13:00"),
+      },
+      {
+        id: 38,
+        estudiante_id: ID_ANA,
+        estado: "aprobada",
+        inicio: ec("2026-12-03T10:00"),
+        fin: ec("2026-12-03T13:00"),
+      },
+      {
+        id: 50,
+        estudiante_id: ID_BRUNO,
+        estado: "aprobada",
+        inicio: ec("2026-12-02T09:00"),
+        fin: ec("2026-12-02T12:00"),
+      },
+    ],
+    reserva_items: [
+      { id: 101, reserva_id: 41, tipo: "kit", kit_id: 4, cantidad: 1 },
+      { id: 102, reserva_id: 41, tipo: "espacio", space_id: 2, cantidad: 1 },
+      { id: 90, reserva_id: 30, tipo: "unidad", asset_id: 51, cantidad: 1 },
+      { id: 95, reserva_id: 35, tipo: "unidad", asset_id: 302, cantidad: 1 },
+      { id: 96, reserva_id: 38, tipo: "unidad", asset_id: 302, cantidad: 1 },
+      { id: 97, reserva_id: 38, tipo: "unidad", asset_id: 51, cantidad: 1 },
+      { id: 120, reserva_id: 50, tipo: "unidad", asset_id: 302, cantidad: 1 },
+    ],
+    products: [
+      { id: 30, name: "Sony FS5" },
+      { id: 12, name: "Grabadora portátil Tascam DR-05" },
+    ],
+    v_unidades_estudiante: [
+      { id: 302, product_id: 30, unit_number: 2, space_id: null },
+      { id: 51, product_id: 12, unit_number: 1, space_id: null },
+    ],
+    kits: [{ id: 4, name: "KIT Sony PXW-Z90V #1" }],
+    spaces: [{ id: 2, name: "Estudio de fotografía" }],
+  };
+}
+
+// Doble de Supabase para el perfil: Auth y tablas en memoria con select, eq,
+// in, is, order, maybeSingle y update. `escrituras` son los update.
+function crearDoblePerfil({ falla = null } = {}) {
+  const tablas = tablasPerfil();
+  const llamadas = { escrituras: [], tablas: [] };
+
+  function from(nombre) {
+    assert.ok(nombre in tablas, `tabla inesperada: ${nombre}`);
+    const filtros = [];
+    let orden = null;
+    let cambios = null;
+    const ejecutar = () => {
+      llamadas.tablas.push(nombre);
+      if (falla === nombre) {
+        return { data: null, error: { message: `${nombre} falló` } };
+      }
+      const filas = tablas[nombre].filter((f) => filtros.every((c) => c(f)));
+      if (cambios) {
+        llamadas.escrituras.push({ tabla: nombre, cambios });
+        for (const f of filas) Object.assign(f, cambios);
+      }
+      const copia = filas.map((f) => ({ ...f }));
+      if (orden) {
+        const [col, { ascending = true } = {}] = orden;
+        copia.sort((a, b) => {
+          const d =
+            col === "inicio"
+              ? new Date(a[col]) - new Date(b[col])
+              : a[col] - b[col];
+          return ascending ? d : -d;
+        });
+      }
+      return { data: copia, error: null };
+    };
+    const c = {
+      select: () => c,
+      update(valores) {
+        cambios = valores;
+        return c;
+      },
+      eq(col, valor) {
+        filtros.push((f) => f[col] === valor);
+        return c;
+      },
+      in(col, valores) {
+        filtros.push((f) => valores.includes(f[col]));
+        return c;
+      },
+      is(col, valor) {
+        filtros.push((f) => (f[col] ?? null) === valor);
+        return c;
+      },
+      order(col, opciones) {
+        orden = [col, opciones];
+        return c;
+      },
+      maybeSingle: async () => {
+        const r = ejecutar();
+        return r.error ? r : { data: r.data[0] ?? null, error: null };
+      },
+      then(resolver, rechazar) {
+        return Promise.resolve(ejecutar()).then(resolver, rechazar);
+      },
+    };
+    return c;
+  }
+
+  const supabase = {
+    auth: {
+      async getUser(token) {
+        const user = USUARIOS_PERFIL[token];
+        if (!user) {
+          return {
+            data: { user: null },
+            error: { status: 403, message: "invalid JWT" },
+          };
+        }
+        return { data: { user }, error: null };
+      },
+    },
+    from,
+  };
+  return { supabase, tablas, llamadas };
+}
+
+async function levantarPerfil(doble) {
+  const app = crearApp({
+    supabase: doble.supabase,
+    reloj: () => JUE_10_DIC,
+    urlCliente: URL_CLIENTE,
+  });
+  const servidor = app.listen(0);
+  servidores.push(servidor);
+  await new Promise((r) => servidor.once("listening", r));
+  return `http://127.0.0.1:${servidor.address().port}`;
+}
+
+async function pedirPerfil(base, metodo, ruta, token, cuerpo) {
+  const headers = {};
+  if (token) headers.authorization = `Bearer ${token}`;
+  if (cuerpo !== undefined) headers["content-type"] = "application/json";
+  const r = await fetch(`${base}/api/admin/cuentas/${ruta}`, {
+    method: metodo,
+    headers,
+    body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+  });
+  return { status: r.status, cuerpo: await r.json().catch(() => null) };
+}
+
+const MSG_PERFIL = {
+  noEncontrada: "No encontramos esa cuenta.",
+  deBaja: "Esta cuenta está dada de baja.",
+  vacio: "Escribe el semestre.",
+  entero: "Escribe el semestre como un número entero, por ejemplo 5.",
+};
+
+describe("GET /api/admin/cuentas/:id (Spec 30)", () => {
+  test("CA-30.1: datos, carrera, semestre con su fecha y las reservas de la más tardía a la más temprana", async () => {
+    const base = await levantarPerfil(crearDoblePerfil());
+    const r = await pedirPerfil(base, "GET", ID_ANA, "token-admin");
+
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.cuerpo, {
+      id: ID_ANA,
+      correo: "ana.torres@estud.usfq.edu.ec",
+      nombre: "Ana Torres",
+      semestre: 3,
+      semestreActualizadoEn: "2026-08-10T14:00:00Z",
+      carrera: "cine",
+      nivel: 2,
+      estado: "activa",
+      bloqueadoHasta: null,
+      reservas: [
+        {
+          id: 41,
+          estado: "pendiente",
+          inicio: "2026-12-15T14:00:00.000Z",
+          fin: "2026-12-15T17:00:00.000Z",
+          items: ["KIT Sony PXW-Z90V #1", "Estudio de fotografía"],
+        },
+        {
+          id: 38,
+          estado: "aprobada",
+          inicio: "2026-12-03T15:00:00.000Z",
+          fin: "2026-12-03T18:00:00.000Z",
+          items: ["Sony FS5 #2", "Grabadora portátil Tascam DR-05 #1"],
+        },
+        {
+          id: 35,
+          estado: "devuelta",
+          inicio: "2026-11-26T14:00:00.000Z",
+          fin: "2026-11-26T18:00:00.000Z",
+          items: ["Sony FS5 #2"],
+        },
+        {
+          id: 30,
+          estado: "rechazada",
+          inicio: "2026-11-23T15:00:00.000Z",
+          fin: "2026-11-23T17:00:00.000Z",
+          items: ["Grabadora portátil Tascam DR-05 #1"],
+        },
+      ],
+    });
+  });
+
+  test("CA-30.2: cuenta bloqueada, sin fila académica y sin fecha de semestre → creado_en", async () => {
+    const base = await levantarPerfil(crearDoblePerfil());
+    const r = await pedirPerfil(base, "GET", ID_BRUNO, "token-admin");
+
+    assert.equal(r.status, 200);
+    assert.equal(r.cuerpo.carrera, null);
+    assert.equal(r.cuerpo.nivel, null);
+    assert.equal(r.cuerpo.estado, "bloqueada");
+    assert.equal(r.cuerpo.bloqueadoHasta, "2026-12-14");
+    assert.equal(r.cuerpo.semestreActualizadoEn, "2026-09-01T14:00:00Z");
+    assert.deepEqual(
+      r.cuerpo.reservas.map((x) => x.id),
+      [50],
+    );
+  });
+
+  test("CA-30.2: cuenta dada de baja y sin reservas → 200 con reservas: []", async () => {
+    const base = await levantarPerfil(crearDoblePerfil());
+    const r = await pedirPerfil(base, "GET", ID_CARLA, "token-admin");
+
+    assert.equal(r.status, 200);
+    assert.equal(r.cuerpo.estado, "baja");
+    assert.deepEqual(r.cuerpo.reservas, []);
+  });
+
+  for (const [caso, id] of [
+    ["un id que no es UUID", "id-ana"],
+    ["un id que no existe", ID_NADIE],
+    ["el id de un admin", ID_ADMIN],
+  ]) {
+    test(`CA-30.2: ${caso} → 404`, async () => {
+      const base = await levantarPerfil(crearDoblePerfil());
+      const r = await pedirPerfil(base, "GET", id, "token-admin");
+      assert.equal(r.status, 404);
+      assert.equal(r.cuerpo.error, MSG_PERFIL.noEncontrada);
+    });
+  }
+});
+
+describe("PATCH /api/admin/cuentas/:id/semestre (Spec 30)", () => {
+  for (const semestre of [4, "4"]) {
+    test(`CA-30.3: con ${JSON.stringify(semestre)} guarda el semestre y la fecha del reloj`, async () => {
+      const doble = crearDoblePerfil();
+      const base = await levantarPerfil(doble);
+      const r = await pedirPerfil(
+        base,
+        "PATCH",
+        `${ID_ANA}/semestre`,
+        "token-admin",
+        { semestre },
+      );
+
+      assert.equal(r.status, 200);
+      assert.deepEqual(r.cuerpo, {
+        semestre: 4,
+        semestreActualizadoEn: JUE_10_DIC.toISOString(),
+      });
+      const ana = doble.tablas.perfiles.find((p) => p.id === ID_ANA);
+      assert.equal(ana.semestre, 4);
+      assert.equal(ana.semestre_actualizado_en, JUE_10_DIC.toISOString());
+    });
+  }
+
+  test("CA-30.3: el mismo semestre solo cambia la fecha", async () => {
+    const doble = crearDoblePerfil();
+    const base = await levantarPerfil(doble);
+    const r = await pedirPerfil(
+      base,
+      "PATCH",
+      `${ID_ANA}/semestre`,
+      "token-admin",
+      { semestre: 3 },
+    );
+
+    assert.equal(r.status, 200);
+    assert.deepEqual(doble.llamadas.escrituras, [
+      {
+        tabla: "perfiles",
+        cambios: {
+          semestre: 3,
+          semestre_actualizado_en: JUE_10_DIC.toISOString(),
+        },
+      },
+    ]);
+  });
+
+  for (const [semestre, mensaje] of [
+    ["", MSG_PERFIL.vacio],
+    [0, MSG_PERFIL.entero],
+    [5.5, MSG_PERFIL.entero],
+    ["cuarto", MSG_PERFIL.entero],
+  ]) {
+    test(`CA-30.4: con ${JSON.stringify(semestre)} → 400 y no escribe`, async () => {
+      const doble = crearDoblePerfil();
+      const base = await levantarPerfil(doble);
+      const r = await pedirPerfil(
+        base,
+        "PATCH",
+        `${ID_ANA}/semestre`,
+        "token-admin",
+        { semestre },
+      );
+
+      assert.equal(r.status, 400);
+      assert.equal(r.cuerpo.detalles.semestre, mensaje);
+      assert.deepEqual(doble.llamadas.escrituras, []);
+    });
+  }
+
+  test("CA-30.4: una cuenta dada de baja → 409 y no escribe", async () => {
+    const doble = crearDoblePerfil();
+    const base = await levantarPerfil(doble);
+    const r = await pedirPerfil(
+      base,
+      "PATCH",
+      `${ID_CARLA}/semestre`,
+      "token-admin",
+      { semestre: 8 },
+    );
+
+    assert.equal(r.status, 409);
+    assert.equal(r.cuerpo.error, MSG_PERFIL.deBaja);
+    assert.deepEqual(doble.llamadas.escrituras, []);
+  });
+});
+
+describe("Perfil: acceso (Spec 30, CA-30.5)", () => {
+  for (const [metodo, ruta, cuerpo] of [
+    ["GET", ID_ANA, undefined],
+    ["GET", ID_BRUNO, undefined],
+    ["PATCH", `${ID_ANA}/semestre`, { semestre: 9 }],
+    ["PATCH", `${ID_BRUNO}/semestre`, { semestre: 9 }],
+  ]) {
+    test(`un estudiante con ${metodo} ${ruta} → 403 sin leer ni escribir`, async () => {
+      const doble = crearDoblePerfil();
+      const base = await levantarPerfil(doble);
+      const r = await pedirPerfil(base, metodo, ruta, "token-ana", cuerpo);
+
+      assert.equal(r.status, 403);
+      // Solo la lectura de su propia sesión (requerirSesion).
+      assert.deepEqual(doble.llamadas.tablas, ["perfiles"]);
+      assert.deepEqual(doble.llamadas.escrituras, []);
+    });
+
+    test(`sin sesión, ${metodo} ${ruta} → 401`, async () => {
+      const doble = crearDoblePerfil();
+      const base = await levantarPerfil(doble);
+      const r = await pedirPerfil(base, metodo, ruta, null, cuerpo);
+      assert.equal(r.status, 401);
+      assert.deepEqual(doble.llamadas.tablas, []);
+    });
+  }
+});

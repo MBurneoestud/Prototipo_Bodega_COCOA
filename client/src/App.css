@@ -2774,3 +2774,92 @@ fieldset.campo > legend {
 .tabla-cuentas .acciones-cuenta {
   gap: var(--espacio-2);
 }
+
+/* ---------------------------------------------------------- perfil del estudiante (Spec 30, DD-27) */
+.perfil__datos p {
+  margin: var(--espacio-2) 0 0;
+}
+
+.perfil__nombre {
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+
+.perfil__correo {
+  color: var(--color-texto-secundario);
+  overflow-wrap: anywhere;
+}
+
+/* El recuadro del semestre: lectura o, con «Editar semestre», el campo. */
+.recuadro-semestre {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espacio-2);
+  padding: var(--espacio-4);
+  border: 1px solid var(--color-superficie);
+  border-radius: var(--radio-tarjeta);
+}
+
+.recuadro-semestre p {
+  margin: 0;
+}
+
+.recuadro-semestre .formulario {
+  width: 100%;
+}
+
+.recuadro-semestre__numero {
+  font-size: var(--texto-tarjeta);
+  font-weight: 700;
+}
+
+.recuadro-semestre__fecha,
+.recuadro-semestre__ahora {
+  font-size: var(--texto-minimo);
+  color: var(--color-texto-secundario);
+}
+
+.recuadro-semestre__editar {
+  margin-top: var(--espacio-2);
+  width: auto;
+  padding-inline: var(--espacio-5);
+}
+
+.recuadro-semestre__botones {
+  display: flex;
+  align-items: baseline;
+  gap: var(--espacio-4);
+}
+
+.recuadro-semestre__botones .boton {
+  width: auto;
+  padding-inline: var(--espacio-5);
+}
+
+.recuadro-semestre__botones .boton-enlace {
+  margin: 0;
+}
+
+.perfil__tabla td:nth-child(2) {
+  white-space: nowrap;
+}
+
+/* La tabla (.tabla-unidades) solo aparece desde 1024 px. Desde 1024 px: datos y semestre en 400 px a la izquierda, reservas en tabla
+   a la derecha, dentro de 1200 px (DD-11, DD-18). */
+@media (min-width: 1024px) {
+  .perfil {
+    display: grid;
+    grid-template-columns: 400px minmax(0, 1fr);
+    align-items: start;
+    gap: var(--espacio-6);
+  }
+
+  .perfil__tarjetas {
+    display: none;
+  }
+
+  .perfil__reservas > .titulo-seccion:first-child {
+    margin-top: 0;
+  }
+}

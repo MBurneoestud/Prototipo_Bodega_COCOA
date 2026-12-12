@@ -9,6 +9,8 @@
 // se ejecutan en el orden en que se escriben. En una lista (<select>), --rellenar
 // elige la opción con ese texto: --rellenar "Nivel=Nivel 2" (Spec 21). Con « @n»
 // tras la etiqueta rellena el n-ésimo campo: --rellenar "Inicio @2=09:00" (Spec 24).
+// También cuando una sección se llama como su campo: en el perfil del estudiante
+// (Spec 30), --clic "Editar semestre" --rellenar "Semestre @2=4".
 //
 // --rol admin|estudiante entra por /entrar antes de abrir --url, con las cuentas
 // de prueba del .env (CAPTURA_ADMIN_CORREO y CAPTURA_ADMIN_CLAVE,

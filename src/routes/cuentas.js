@@ -6,13 +6,18 @@ const {
   validarBloqueo,
   estadoCuenta,
   rolPorCorreo,
+  leerSemestre,
 } = require("../dominio/cuentas");
+const { etiquetasDeItems } = require("../dominio/bandeja");
+const { datosDe } = require("./catalogo");
+const { leerNombres } = require("./adminReservas");
 
 // Cuentas de estudiante: /api/admin/cuentas.
 //   · alta y lista (HU-1.2; RN-01 a RN-03)
 //   · bloqueo, desbloqueo y baja (HU-1.4; RN-06, RN-07; Spec 06)
 //   · carrera y nivel al crear y en la lista (HU-1.6; RN-47; Spec 28). Las
 //     respuestas de bloqueo y baja no los traen: el cliente conserva los suyos.
+//   · perfil y semestre (HU-4.6; RN-40; S23; Spec 30)
 // Solo el admin: todas pasan por requerirSesion y requerirAdmin (CA-1.2.6).
 
 const MENSAJE_REVISA = "Revisa los datos marcados.";
@@ -21,7 +26,7 @@ const MENSAJE_DE_BAJA = "Esta cuenta está dada de baja.";
 const mensajeRepetida = (correo) => `Ya existe una cuenta con ${correo}.`;
 const SUFIJO_ESTUDIANTE = "@estud.usfq.edu.ec";
 const COLUMNAS_CUENTA =
-  "id, correo, nombre, semestre, creado_en, bloqueado_hasta, dado_de_baja_en";
+  "id, correo, nombre, semestre, semestre_actualizado_en, creado_en, bloqueado_hasta, dado_de_baja_en";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Una fila de `perfiles` en el formato de la API. `bloqueadoHasta` solo cuando
@@ -40,10 +45,9 @@ function aCuenta(fila, ahora) {
   return cuenta;
 }
 
-// Perfil de estudiante con ese id, sin baja. 404 si no es un uuid, no existe o
-// no es de un estudiante (nunca se bloquea ni se da de baja a un admin);
-// 409 si ya está dada de baja.
-async function buscarEstudiante(supabase, id) {
+// Perfil de estudiante con ese id, también dado de baja. 404 si no es un uuid,
+// no existe o no es de un estudiante.
+async function leerEstudiante(supabase, id) {
   if (!UUID.test(id)) throw new ErrorApi(404, MENSAJE_NO_ENCONTRADA);
   const { data, error } = await supabase
     .from("perfiles")
@@ -54,8 +58,53 @@ async function buscarEstudiante(supabase, id) {
   if (!data || rolPorCorreo(data.correo) !== "estudiante") {
     throw new ErrorApi(404, MENSAJE_NO_ENCONTRADA);
   }
+  return data;
+}
+
+// Como leerEstudiante, pero 409 si ya está dada de baja (nunca se bloquea ni
+// se da de baja a un admin).
+async function buscarEstudiante(supabase, id) {
+  const data = await leerEstudiante(supabase, id);
   if (data.dado_de_baja_en != null) throw new ErrorApi(409, MENSAJE_DE_BAJA);
   return data;
+}
+
+// Todas las reservas del estudiante, de la que empieza más tarde a la que
+// empezó antes, con las etiquetas de sus ítems (Spec 30).
+async function reservasDe(supabase, estudianteId) {
+  const filas = datosDe(
+    await supabase
+      .from("reservas")
+      .select("id, estado, inicio, fin")
+      .eq("estudiante_id", estudianteId)
+      .order("inicio", { ascending: false }),
+    "las reservas",
+  );
+  if (filas.length === 0) return [];
+  const items = datosDe(
+    await supabase
+      .from("reserva_items")
+      .select(
+        "id, reserva_id, tipo, asset_id, product_id, kit_id, space_id, cantidad",
+      )
+      .in(
+        "reserva_id",
+        filas.map((f) => f.id),
+      )
+      .order("id"),
+    "los ítems de las reservas",
+  );
+  const nombres = await leerNombres(supabase, items);
+  return filas.map((fila) => {
+    const suyos = items.filter((it) => it.reserva_id === fila.id);
+    return {
+      id: fila.id,
+      estado: fila.estado,
+      inicio: new Date(fila.inicio).toISOString(),
+      fin: new Date(fila.fin).toISOString(),
+      items: etiquetasDeItems(suyos, nombres),
+    };
+  });
 }
 
 // Aplica los cambios solo si la cuenta sigue sin baja: si el admin la dio de
@@ -207,6 +256,51 @@ function rutasCuentas() {
         nivel: academicos.get(fila.id)?.nivel ?? null,
       })),
     );
+  });
+
+  // Perfil del estudiante (CA-4.6.1): también bloqueado o dado de baja.
+  router.get("/:id", async (req, res) => {
+    const { supabase, reloj } = req.app.locals;
+    const fila = await leerEstudiante(supabase, req.params.id);
+    const [academico, reservas] = await Promise.all([
+      supabase
+        .from("perfiles_academicos")
+        .select("carrera, nivel")
+        .eq("perfil_id", fila.id)
+        .maybeSingle()
+        .then((r) => datosDe(r, "la carrera")),
+      reservasDe(supabase, fila.id),
+    ]);
+    const { creadoEn, ...cuenta } = aCuenta(fila, reloj());
+    res.json({
+      ...cuenta,
+      semestreActualizadoEn: fila.semestre_actualizado_en ?? creadoEn,
+      carrera: academico?.carrera ?? null,
+      nivel: academico?.nivel ?? null,
+      bloqueadoHasta: cuenta.bloqueadoHasta ?? null,
+      reservas,
+    });
+  });
+
+  // Corregir el semestre (CA-4.6.2, S23). El mismo número también renueva la
+  // fecha: así el admin confirma que sigue al día.
+  router.patch("/:id/semestre", async (req, res) => {
+    const { supabase, reloj } = req.app.locals;
+    const { id } = req.params;
+    await buscarEstudiante(supabase, id);
+
+    const leido = leerSemestre(req.body?.semestre);
+    if (leido.error) {
+      throw new ErrorApi(400, leido.error, { semestre: leido.error });
+    }
+    const fila = await actualizarEstudiante(supabase, id, {
+      semestre: leido.valor,
+      semestre_actualizado_en: reloj().toISOString(),
+    });
+    res.json({
+      semestre: fila.semestre,
+      semestreActualizadoEn: fila.semestre_actualizado_en,
+    });
   });
 
   // Bloquear hasta una fecha, inclusive (CA-1.4.1, CA-1.4.2).
