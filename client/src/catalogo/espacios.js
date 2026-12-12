@@ -37,14 +37,18 @@ export function botonEspacio(espacio, elegido, carrito) {
   if (elegido === "completo") {
     if (MOTIVO_BOTON[espacio.estado]) return no(MOTIVO_BOTON[espacio.estado]);
     if (estaEnCarrito(carrito, "espacio", espacio.id))
-      return no("catalogo.boton.yaEsta");
+      return {
+        ...no("catalogo.boton.yaEsta"),
+        quitar: `espacio-${espacio.id}`,
+      };
     return { etiqueta: texto("catalogo.boton.completo"), deshabilitado: false };
   }
   const estacion = espacio.estaciones.find((s) => s.id === elegido);
   if (!estacion || MOTIVO_BOTON[estacion.estado])
     return no(MOTIVO_BOTON[estacion?.estado] ?? "catalogo.boton.eligeEspacio");
+  // `quitar` (Spec 29): la clave para «Quitar de la reserva» del admin.
   if (estaEnCarrito(carrito, "unidad", estacion.id))
-    return no("catalogo.boton.yaEsta");
+    return { ...no("catalogo.boton.yaEsta"), quitar: `unidad-${estacion.id}` };
   return {
     etiqueta: textoCon("catalogo.boton.estacion", { n: estacion.numero }),
     deshabilitado: false,

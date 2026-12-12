@@ -7,8 +7,10 @@ import { alHacerClic } from "../navegacion.js";
 import { olvidarEdicion } from "../reserva/memoria.js";
 import { textoModificada } from "../reserva/edicion.js";
 import { textoAvisoCorreos } from "../reserva/correos.js";
+import { RUTA_NUEVA, empezarReservaAdmin } from "../reserva/reservaAdmin.js";
 import {
   aplicarCambio,
+  nombreCompleto,
   mensajeExito,
   sePuedeAprobar,
   textoAprobar,
@@ -50,7 +52,9 @@ export function Solicitudes({ aviso = null, alLeerAviso } = {}) {
   const [errorCarga, setErrorCarga] = useState(null);
   // { id, accion } mientras se envía una acción (DD-05).
   const [enviando, setEnviando] = useState(null);
-  const [exito, setExito] = useState(aviso);
+  const [exito, setExito] = useState(aviso?.mensaje ?? null);
+  // La reserva recién creada (Spec 29): borde de 2 px hasta la siguiente acción.
+  const [resaltar, setResaltar] = useState(aviso?.resaltar ?? null);
   const [error, setError] = useState(null);
 
   const cargar = useCallback(async () => {
@@ -95,6 +99,7 @@ export function Solicitudes({ aviso = null, alLeerAviso } = {}) {
   function actualizar() {
     setDatos(undefined);
     setExito(null);
+    setResaltar(null);
     setError(null);
     cargar();
   }
@@ -103,6 +108,7 @@ export function Solicitudes({ aviso = null, alLeerAviso } = {}) {
     if (enviando) return;
     setEnviando({ id: reserva.id, accion });
     setExito(null);
+    setResaltar(null);
     setError(null);
     let r;
     try {
@@ -123,13 +129,26 @@ export function Solicitudes({ aviso = null, alLeerAviso } = {}) {
     cargar();
   }
 
-  const acciones = { enviando, actuar };
+  const acciones = { enviando, actuar, resaltar };
 
   return (
     <>
       <BarraPanel activa="solicitudes" />
       <main className="contenido contenido--ancho">
-        <h1 className="titulo-pantalla">{texto("solicitudes.titulo")}</h1>
+        <div className="titulo-con-accion">
+          <h1 className="titulo-pantalla">{texto("solicitudes.titulo")}</h1>
+          {/* Spec 29: secundario, porque el primario es «Aprobar la de …». */}
+          <a
+            className="boton boton--secundario titulo-con-accion__boton"
+            href={RUTA_NUEVA}
+            onClick={(evento) => {
+              empezarReservaAdmin();
+              alHacerClic(evento);
+            }}
+          >
+            {texto("nueva.titulo")}
+          </a>
+        </div>
         {exito && <MensajeExito>{exito}</MensajeExito>}
         {error && <MensajeError>{error}</MensajeError>}
         {datos === undefined ? (
@@ -241,7 +260,8 @@ function Seccion({ titulo, vacia, reservas, ...resto }) {
 }
 
 // Celular: tarjetas. Escritorio: tabla a todo el ancho.
-function Lista({ tipo, reservas, ...acciones }) {
+// `resaltar` no llega a las acciones: solo marca la tarjeta o la fila.
+function Lista({ tipo, reservas, resaltar, ...acciones }) {
   return (
     <>
       <ul className="tarjetas-solicitud">
@@ -250,11 +270,17 @@ function Lista({ tipo, reservas, ...acciones }) {
             key={reserva.id}
             tipo={tipo}
             reserva={reserva}
+            nueva={reserva.id === resaltar}
             {...acciones}
           />
         ))}
       </ul>
-      <TablaSolicitudes tipo={tipo} reservas={reservas} {...acciones} />
+      <TablaSolicitudes
+        tipo={tipo}
+        reservas={reservas}
+        resaltar={resaltar}
+        {...acciones}
+      />
     </>
   );
 }
@@ -339,12 +365,18 @@ function ItemsYNota({ reserva }) {
           <ItemSolicitud key={i} item={item} />
         ))}
       </ul>
-      {reserva.nota && (
-        <p className="nota-solicitud">
-          {textoCon("solicitudes.nota", { nota: reserva.nota })}
-        </p>
-      )}
+      <Nota reserva={reserva} />
     </>
+  );
+}
+
+// La nota, salvo en la de un profesor: ya es su título (Spec 29).
+function Nota({ reserva }) {
+  if (!reserva.nota || reserva.profesor) return null;
+  return (
+    <p className="nota-solicitud">
+      {textoCon("solicitudes.nota", { nota: reserva.nota })}
+    </p>
   );
 }
 
@@ -484,18 +516,20 @@ function Acciones({ tipo, reserva, ...envio }) {
   );
 }
 
-function TarjetaSolicitud({ tipo, reserva, ...acciones }) {
+function TarjetaSolicitud({ tipo, reserva, nueva, ...acciones }) {
   return (
     <li
-      className={
-        resaltada(tipo, reserva)
-          ? "tarjeta-solicitud tarjeta-solicitud--vencida"
-          : "tarjeta-solicitud"
-      }
+      className={[
+        "tarjeta-solicitud",
+        resaltada(tipo, reserva) && "tarjeta-solicitud--vencida",
+        nueva && "tarjeta-solicitud--nueva",
+      ]
+        .filter(Boolean)
+        .join(" ")}
     >
       <p className="tarjeta-solicitud__fila">
         <span className="tarjeta-solicitud__nombre">
-          {reserva.estudiante.nombre}
+          {nombreCompleto(reserva)}
         </span>
         <span className="tarjeta-solicitud__semestre">
           {textoSemestre(reserva)}
@@ -514,11 +548,7 @@ function TarjetaSolicitud({ tipo, reserva, ...acciones }) {
         {formatoRango(reserva.inicio, reserva.fin)}
       </p>
       {tipo === "cancelada" && <CanceladaEl reserva={reserva} />}
-      {reserva.nota && (
-        <p className="nota-solicitud">
-          {textoCon("solicitudes.nota", { nota: reserva.nota })}
-        </p>
-      )}
+      <Nota reserva={reserva} />
       <Modificada reserva={reserva} />
       {tipo === "pendiente" && <Choques reserva={reserva} />}
       {tipo !== "cancelada" && (
@@ -536,7 +566,7 @@ const rangoEnTabla = (reserva) =>
     .map((parte) => parte.replace(/ /g, "\u00a0"))
     .join(" – ");
 
-function TablaSolicitudes({ tipo, reservas, ...acciones }) {
+function TablaSolicitudes({ tipo, reservas, resaltar, ...acciones }) {
   return (
     <table className="tabla-solicitudes">
       <thead>
@@ -558,11 +588,18 @@ function TablaSolicitudes({ tipo, reservas, ...acciones }) {
         {reservas.map((reserva) => (
           <tr
             key={reserva.id}
-            className={resaltada(tipo, reserva) ? "fila-vencida" : undefined}
+            className={
+              [
+                resaltada(tipo, reserva) && "fila-vencida",
+                reserva.id === resaltar && "fila-nueva",
+              ]
+                .filter(Boolean)
+                .join(" ") || undefined
+            }
           >
             <td>
               <span className="tabla-solicitudes__nombre">
-                {reserva.estudiante.nombre}
+                {nombreCompleto(reserva)}
               </span>
               <span className="tabla-solicitudes__semestre">
                 {textoSemestre(reserva)}

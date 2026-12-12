@@ -136,8 +136,59 @@ function crearSupabaseFalso({
   tablas = tablasBase(),
   modificar = null,
   ocupacion = [],
+  crearAdmin = null,
 } = {}) {
   const llamadas = { rpc: [], tablas: [] };
+
+  // crear_reserva_admin (Spec 29): el resultado configurado o, si no hay, crea
+  // la reserva aprobada con sus ítems y su evento; con una clave ya usada por
+  // ese admin, devuelve la suya.
+  let siguienteReserva = 500;
+  function crearAdminFalso(a) {
+    if (crearAdmin) return { data: crearAdmin, error: null };
+    const previa = tablas.reservas.find(
+      (r) => r.creada_por === a.p_admin && r.clave_envio === a.p_clave,
+    );
+    if (previa) {
+      return { data: { ok: true, id: previa.id, repetida: true }, error: null };
+    }
+    const id = siguienteReserva++;
+    const columna = {
+      unidad: "asset_id",
+      cantidad: "product_id",
+      kit: "kit_id",
+      espacio: "space_id",
+    };
+    tablas.reservas.push({
+      id,
+      estudiante_id: a.p_estudiante,
+      creada_por: a.p_admin,
+      clave_envio: a.p_clave,
+      estado: "aprobada",
+      inicio: a.p_inicio,
+      fin: a.p_fin,
+      nota: a.p_nota,
+    });
+    a.p_items.forEach((it, i) =>
+      tablas.reserva_items.push({
+        id: id * 10 + i,
+        reserva_id: id,
+        tipo: it.tipo,
+        [columna[it.tipo]]: it.id,
+        cantidad: it.cantidad,
+      }),
+    );
+    tablas.reserva_eventos.push({
+      id: id * 10,
+      reserva_id: id,
+      estado_anterior: null,
+      estado_nuevo: "aprobada",
+      hecho_por: a.p_admin,
+      hecho_en: AHORA.toISOString(),
+      cambios: null,
+    });
+    return { data: { ok: true, id }, error: null };
+  }
 
   // modificar_reserva (Spec 20): el resultado configurado o, si no hay,
   // reemplaza los ítems de la reserva (con ids nuevos), como la función.
@@ -229,6 +280,7 @@ function crearSupabaseFalso({
     }
     if (nombre === "modificar_reserva") return modificarFalso(args);
     if (nombre === "ocupacion") return { data: ocupacion, error: null };
+    if (nombre === "crear_reserva_admin") return crearAdminFalso(args);
     assert.equal(nombre, "cambiar_estado_reserva");
     if (cambio) return { data: cambio, error: null };
     const fila = tablas.reservas.find((r) => r.id === args.p_reserva_id);
@@ -304,6 +356,9 @@ describe("GET /api/admin/reservas?estado=pendiente", () => {
       nota: "Para el corto de Cine II",
       vencida: false,
       atrasada: false,
+      // Spec 29: la de un estudiante no es de profesor y se nombra con él.
+      profesor: false,
+      nombre: "Bruno Andrade",
       estudiante: {
         nombre: "Bruno Andrade",
         correo: "bruno.andrade@estud.usfq.edu.ec",
@@ -1862,5 +1917,420 @@ describe("Spec 25: piezas de los kits y choques cruzados (CA-25.2, CA-25.3, CA-2
       r.cuerpo.error,
       "No se guardaron los cambios: al KIT Sony PXW-Z90V #1 le falta un Avenger Steel Baby Stand libre en esas fechas. Elige otro kit.",
     );
+  });
+});
+
+// ------------------------------------------------------------ Spec 29
+// Reserva hecha por el admin para un profesor o un estudiante (HU-4.5;
+// CA-29.1 a CA-29.7).
+
+const ANA_TORRES = "a0000000-0000-4000-8000-000000000001";
+const ELENA = "a0000000-0000-4000-8000-000000000002";
+const CLAVE_ADMIN = "3f0c9a52-6d1e-4c7a-9b8e-2a1d4e5f6a7b";
+
+// Las de la edición, más el calendario (Spec 24), el Estudio de TV «Solo
+// profesores y admin», Bruno bloqueado hasta el lun 14 dic, Carla dada de
+// baja, Ana Torres activa y Elena bloqueada (las dos con id UUID).
+function tablasNueva() {
+  const t = tablasEdicion();
+  t.feriados = [{ fecha: "2026-12-25" }];
+  t.configuracion_bodega = [{ id: 1, fin_semestre: "2026-12-18" }];
+  t.horarios_especiales = [];
+  t.spaces.push({
+    id: 1,
+    name: "Estudio de TV",
+    description: null,
+    status: "disponible",
+    solo_profesores_admin: true,
+  });
+  const bruno = t.perfiles.find((p) => p.id === "id-bruno");
+  bruno.bloqueado_hasta = "2026-12-14";
+  const carla = t.perfiles.find((p) => p.id === "id-carla");
+  carla.dado_de_baja_en = "2026-11-30T15:00:00Z";
+  t.perfiles.push(
+    {
+      id: ANA_TORRES,
+      nombre: "Ana Torres",
+      correo: "ana.torres@estud.usfq.edu.ec",
+      semestre: 3,
+      bloqueado_hasta: null,
+      dado_de_baja_en: null,
+    },
+    {
+      id: ELENA,
+      nombre: "Elena Vega",
+      correo: "elena.vega@estud.usfq.edu.ec",
+      semestre: 6,
+      bloqueado_hasta: "2026-12-14",
+      dado_de_baja_en: null,
+    },
+  );
+  return t;
+}
+
+const PROFESOR = {
+  para: "profesor",
+  nota: "Prof. López · Cine II",
+  inicio: ec("2026-12-03T10:00"),
+  fin: ec("2026-12-03T13:00"),
+  clave: CLAVE_ADMIN,
+  items: [{ tipo: "unidad", id: 302 }],
+};
+const PARA_ANA = {
+  ...PROFESOR,
+  para: "estudiante",
+  estudianteId: ANA_TORRES,
+  nota: "",
+};
+
+// Como `pedir`, con un doble de correo; espera los correos en segundo plano.
+async function pedirConCorreo(supabase, metodo, ruta, cuerpo) {
+  const enviados = [];
+  const app = crearApp({
+    supabase,
+    reloj: () => AHORA,
+    correo: { enviar: async (m) => enviados.push(m) },
+    correosAdmin: ["santiago@usfq.edu.ec"],
+    correoSeguridad: "seguridad@usfq.edu.ec",
+  });
+  const servidor = app.listen(0);
+  try {
+    const { port } = servidor.address();
+    const r = await fetch(`http://127.0.0.1:${port}/api${ruta}`, {
+      method: metodo,
+      headers: {
+        Authorization: "Bearer token-admin",
+        "Content-Type": "application/json",
+      },
+      body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+    });
+    const respuesta = { status: r.status, cuerpo: await r.json(), enviados };
+    await Promise.all([...app.locals.correosEnCurso]);
+    return respuesta;
+  } finally {
+    servidor.close();
+  }
+}
+
+const crearLlamadas = (supabase) =>
+  supabase.llamadas.rpc.filter((c) => c.nombre === "crear_reserva_admin");
+
+describe("POST /api/admin/reservas (Spec 29)", () => {
+  test("CA-29.1: la de un profesor queda aprobada, sin estudiante y sin correos", async () => {
+    const supabase = crearSupabaseFalso({ tablas: tablasNueva() });
+    const r = await pedirConCorreo(
+      supabase,
+      "POST",
+      "/admin/reservas",
+      PROFESOR,
+    );
+    assert.equal(r.status, 201);
+    assert.equal(r.cuerpo.reserva.estado, "aprobada");
+    assert.equal(r.cuerpo.reserva.profesor, true);
+    assert.equal(r.cuerpo.reserva.estudiante, null);
+    assert.equal(r.cuerpo.reserva.nombre, "Prof. López · Cine II");
+    assert.deepEqual(r.cuerpo.reserva.items, [
+      { tipo: "unidad", etiqueta: "Sony FS5 #2", cantidad: 1 },
+    ]);
+    assert.deepEqual(crearLlamadas(supabase)[0].args, {
+      p_admin: "id-admin",
+      p_estudiante: null,
+      p_inicio: "2026-12-03T15:00:00.000Z",
+      p_fin: "2026-12-03T18:00:00.000Z",
+      p_nota: "Prof. López · Cine II",
+      p_items: [{ tipo: "unidad", id: 302, cantidad: 1 }],
+      p_clave: CLAVE_ADMIN,
+    });
+    assert.equal(r.enviados.length, 0);
+
+    // La bandeja la trae aprobada, con la nota como nombre.
+    const aprobadas = await pedir(
+      supabase,
+      "GET",
+      "/admin/reservas?estado=aprobada",
+    );
+    const suya = aprobadas.cuerpo.reservas.find(
+      (x) => x.id === r.cuerpo.reserva.id,
+    );
+    assert.equal(suya.profesor, true);
+    assert.equal(suya.nombre, "Prof. López · Cine II");
+    assert.equal(
+      aprobadas.cuerpo.reservas.find((x) => x.id === 7).profesor,
+      false,
+    );
+
+    // «Cambios» dice que se creó ya aprobada.
+    const detalle = await pedir(
+      supabase,
+      "GET",
+      `/admin/reservas/${r.cuerpo.reserva.id}`,
+    );
+    assert.deepEqual(
+      detalle.cuerpo.reserva.cambios.map((c) => [c.por, c.texto]),
+      [["Santiago", "Creó la reserva ya aprobada."]],
+    );
+  });
+
+  test("CA-29.2: mismas reglas de horario; con la unidad ocupada, 409, y no se crea nada", async () => {
+    const supabase = crearSupabaseFalso({
+      tablas: tablasNueva(),
+      ocupacion: [
+        {
+          tipo: "unidad",
+          asset_id: 302,
+          reserva_id: 7,
+          reserva_inicio: "2026-12-03T15:00:00+00:00",
+          reserva_fin: "2026-12-03T18:00:00+00:00",
+          estudiante_nombre: "Ana Pérez",
+        },
+      ],
+    });
+    const domingo = await pedir(
+      supabase,
+      "POST",
+      "/admin/reservas",
+      "token-admin",
+      {
+        ...PROFESOR,
+        inicio: ec("2026-12-06T10:00"),
+        fin: ec("2026-12-06T13:00"),
+      },
+    );
+    assert.equal(domingo.status, 400);
+    assert.ok(domingo.cuerpo.detalles.inicio);
+    const pasado = await pedir(
+      supabase,
+      "POST",
+      "/admin/reservas",
+      "token-admin",
+      {
+        ...PROFESOR,
+        inicio: ec("2026-11-30T10:00"),
+        fin: ec("2026-11-30T13:00"),
+      },
+    );
+    assert.equal(pasado.status, 400);
+    const choca = await pedir(
+      supabase,
+      "POST",
+      "/admin/reservas",
+      "token-admin",
+      PROFESOR,
+    );
+    assert.equal(choca.status, 409);
+    assert.equal(
+      choca.cuerpo.error,
+      "La Sony FS5 #2 ya no está libre de 10:00 a 13:00. Elige otra unidad o cambia las fechas.",
+    );
+    assert.equal(crearLlamadas(supabase).length, 0);
+  });
+
+  test("CA-29.3: si la base ve un choque que la revisión no vio, 409 con el primero", async () => {
+    const supabase = crearSupabaseFalso({
+      tablas: tablasNueva(),
+      crearAdmin: {
+        ok: false,
+        motivo: "conflicto",
+        conflictos: [
+          {
+            item_id: null,
+            tipo: "unidad",
+            id: 302,
+            reserva_id: 9,
+            estudiante_nombre: "Prof. Ruiz · Foto I",
+            reserva_inicio: "2026-12-03T15:00:00+00:00",
+            reserva_fin: "2026-12-03T18:00:00+00:00",
+            kit_id: null,
+            space_id: null,
+            falta_product_id: null,
+          },
+        ],
+      },
+    });
+    const r = await pedir(
+      supabase,
+      "POST",
+      "/admin/reservas",
+      "token-admin",
+      PROFESOR,
+    );
+    const mensaje =
+      "La Sony FS5 #2 ya no está libre de 10:00 a 13:00. Elige otra unidad o cambia las fechas.";
+    assert.equal(r.status, 409);
+    assert.equal(r.cuerpo.error, mensaje);
+    assert.deepEqual(r.cuerpo.detalles, { "unidad-302": mensaje });
+  });
+
+  test("CA-29.4: el Estudio de TV se incluye y el catálogo del admin lo trae", async () => {
+    const supabase = crearSupabaseFalso({ tablas: tablasNueva() });
+    const r = await pedir(supabase, "POST", "/admin/reservas", "token-admin", {
+      ...PARA_ANA,
+      items: [{ tipo: "espacio", id: 1 }],
+    });
+    assert.equal(r.status, 201);
+    assert.deepEqual(r.cuerpo.reserva.items, [
+      { tipo: "espacio", etiqueta: "Estudio de TV", cantidad: 1 },
+    ]);
+    const catalogo = await pedir(
+      supabase,
+      "GET",
+      `/admin/reservas/nueva/catalogo?inicio=${encodeURIComponent(ec("2026-12-03T10:00"))}&fin=${encodeURIComponent(ec("2026-12-03T13:00"))}`,
+    );
+    assert.equal(catalogo.status, 200);
+    const tv = catalogo.cuerpo.pestanas.espacios.find((e) => e.id === 1);
+    assert.equal(tv.soloProfesores, true);
+    // El rango se valida como el del estudiante.
+    const domingo = await pedir(
+      supabase,
+      "GET",
+      `/admin/reservas/nueva/catalogo?inicio=${encodeURIComponent(ec("2026-12-06T10:00"))}&fin=${encodeURIComponent(ec("2026-12-06T13:00"))}`,
+    );
+    assert.equal(domingo.status, 400);
+  });
+
+  test("CA-29.5: la de un profesor sin nota, o sin «para», da 400 y no crea nada", async () => {
+    const supabase = crearSupabaseFalso({ tablas: tablasNueva() });
+    const sinNota = await pedir(
+      supabase,
+      "POST",
+      "/admin/reservas",
+      "token-admin",
+      {
+        ...PROFESOR,
+        nota: "   ",
+      },
+    );
+    assert.equal(sinNota.status, 400);
+    assert.deepEqual(sinNota.cuerpo.detalles, {
+      nota: "Escribe el profesor y la clase.",
+    });
+    const { para: _para, ...sinPara } = PROFESOR;
+    const r = await pedir(
+      supabase,
+      "POST",
+      "/admin/reservas",
+      "token-admin",
+      sinPara,
+    );
+    assert.equal(r.status, 400);
+    assert.deepEqual(r.cuerpo.detalles, {
+      para: "Elige para quién es la reserva.",
+    });
+    assert.equal(crearLlamadas(supabase).length, 0);
+  });
+
+  test("CA-29.6: el correo del estudiante se comprueba con su mensaje exacto", async () => {
+    const supabase = crearSupabaseFalso({ tablas: tablasNueva() });
+    const destinatario = (correo) =>
+      pedir(
+        supabase,
+        "GET",
+        `/admin/reservas/nueva/destinatario?correo=${encodeURIComponent(correo)}`,
+      );
+    const casos = [
+      [
+        "santiago@usfq.edu.ec",
+        "correo",
+        "Ese correo no es de un estudiante. Usa uno que termina en @estud.usfq.edu.ec.",
+      ],
+      [
+        "nadie@estud.usfq.edu.ec",
+        "sin_cuenta",
+        "No hay ninguna cuenta con ese correo.",
+      ],
+      [
+        "bruno.andrade@estud.usfq.edu.ec",
+        "bloqueada",
+        "La cuenta de Bruno Andrade está bloqueada hasta el lun 14 dic. No se le puede hacer una reserva.",
+      ],
+      [
+        "carla.mena@estud.usfq.edu.ec",
+        "baja",
+        "La cuenta de Carla Mena está dada de baja. No se le puede hacer una reserva.",
+      ],
+    ];
+    for (const [correo, codigo, mensaje] of casos) {
+      const r = await destinatario(correo);
+      assert.equal(r.status, 422, correo);
+      assert.equal(r.cuerpo.error, mensaje);
+      assert.equal(r.cuerpo.codigo, codigo);
+    }
+    const ana = await destinatario("  ANA.TORRES@estud.usfq.edu.ec ");
+    assert.equal(ana.status, 200);
+    assert.deepEqual(ana.cuerpo, {
+      id: ANA_TORRES,
+      nombre: "Ana Torres",
+      correo: "ana.torres@estud.usfq.edu.ec",
+      semestre: 3,
+    });
+
+    const bloqueada = await pedir(
+      supabase,
+      "POST",
+      "/admin/reservas",
+      "token-admin",
+      {
+        ...PARA_ANA,
+        estudianteId: ELENA,
+      },
+    );
+    assert.equal(bloqueada.status, 422);
+    assert.equal(
+      bloqueada.cuerpo.error,
+      "La cuenta de Elena Vega está bloqueada hasta el lun 14 dic. No se le puede hacer una reserva.",
+    );
+    assert.equal(crearLlamadas(supabase).length, 0);
+  });
+
+  test("CA-29.7: la de Ana queda a su nombre y le llega «Tu reserva está aprobada»; la misma clave no repite", async () => {
+    const supabase = crearSupabaseFalso({ tablas: tablasNueva() });
+    const r = await pedirConCorreo(
+      supabase,
+      "POST",
+      "/admin/reservas",
+      PARA_ANA,
+    );
+    assert.equal(r.status, 201);
+    assert.equal(r.cuerpo.reserva.estado, "aprobada");
+    assert.equal(r.cuerpo.reserva.profesor, false);
+    assert.deepEqual(r.cuerpo.reserva.estudiante, {
+      nombre: "Ana Torres",
+      correo: "ana.torres@estud.usfq.edu.ec",
+      semestre: 3,
+    });
+    assert.equal(crearLlamadas(supabase)[0].args.p_estudiante, ANA_TORRES);
+    assert.deepEqual(
+      r.enviados.map((m) => [m.para, m.asunto]),
+      [["ana.torres@estud.usfq.edu.ec", "Tu reserva está aprobada"]],
+    );
+
+    const otra = await pedirConCorreo(
+      supabase,
+      "POST",
+      "/admin/reservas",
+      PARA_ANA,
+    );
+    assert.equal(otra.status, 200);
+    assert.equal(otra.cuerpo.reserva.id, r.cuerpo.reserva.id);
+    assert.equal(otra.enviados.length, 0);
+  });
+
+  test("solo el admin crea reservas desde el panel", async () => {
+    const supabase = crearSupabaseFalso({ tablas: tablasNueva() });
+    const r = await pedir(
+      supabase,
+      "POST",
+      "/admin/reservas",
+      "token-ana",
+      PROFESOR,
+    );
+    assert.equal(r.status, 403);
+    const d = await pedir(
+      supabase,
+      "GET",
+      "/admin/reservas/nueva/destinatario?correo=ana.torres%40estud.usfq.edu.ec",
+      "token-ana",
+    );
+    assert.equal(d.status, 403);
   });
 });

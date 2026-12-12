@@ -1,0 +1,111 @@
+[
+  {
+    "url": "**/api/admin/reservas/nueva/catalogo?**",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "rango": {
+        "inicio": "2026-12-04T14:00:00.000Z",
+        "fin": "2026-12-04T18:00:00.000Z"
+      },
+      "pestanas": {
+        "camaras": [
+          {
+            "id": 24,
+            "nombre": "Sony PXW-Z90V",
+            "descripcion": null,
+            "fotos": [
+              "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23d9d9d9%22%2F%3E%3Ctext%20x%3D%22200%22%20y%3D%22160%22%20font-family%3D%22sans-serif%22%20font-size%3D%2228%22%20text-anchor%3D%22middle%22%20fill%3D%22%23616161%22%3EFoto%3C%2Ftext%3E%3C%2Fsvg%3E"
+            ],
+            "tipo": "unidad",
+            "unidades": [
+              {
+                "id": 241,
+                "etiqueta": "#1",
+                "estado": "disponible"
+              },
+              {
+                "id": 242,
+                "etiqueta": "#2",
+                "estado": "disponible"
+              },
+              {
+                "id": 243,
+                "etiqueta": "#3",
+                "estado": "en uso"
+              },
+              {
+                "id": 244,
+                "etiqueta": "#4",
+                "estado": "disponible"
+              }
+            ]
+          }
+        ],
+        "audio": [],
+        "luces": [],
+        "otros": [
+          {
+            "id": 31,
+            "nombre": "Trípode Manfrotto MVH500A",
+            "descripcion": null,
+            "fotos": [
+              "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23d9d9d9%22%2F%3E%3Ctext%20x%3D%22200%22%20y%3D%22160%22%20font-family%3D%22sans-serif%22%20font-size%3D%2228%22%20text-anchor%3D%22middle%22%20fill%3D%22%23616161%22%3EFoto%3C%2Ftext%3E%3C%2Fsvg%3E"
+            ],
+            "tipo": "unidad",
+            "unidades": [
+              {
+                "id": 311,
+                "etiqueta": "#1",
+                "estado": "disponible"
+              },
+              {
+                "id": 312,
+                "etiqueta": "#2",
+                "estado": "disponible"
+              }
+            ]
+          }
+        ],
+        "kits": [],
+        "espacios": [
+          {
+            "id": 1,
+            "nombre": "Estudio de TV",
+            "nombreEn": "TV Studio",
+            "descripcion": null,
+            "foto": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23d9d9d9%22%2F%3E%3Ctext%20x%3D%22200%22%20y%3D%22160%22%20font-family%3D%22sans-serif%22%20font-size%3D%2228%22%20text-anchor%3D%22middle%22%20fill%3D%22%23616161%22%3EFoto%3C%2Ftext%3E%3C%2Fsvg%3E",
+            "estado": "disponible",
+            "estaciones": [],
+            "soloProfesores": true
+          },
+          {
+            "id": 3,
+            "nombre": "Laboratorio MS-204",
+            "nombreEn": "Lab MS-204",
+            "descripcion": null,
+            "foto": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23d9d9d9%22%2F%3E%3Ctext%20x%3D%22200%22%20y%3D%22160%22%20font-family%3D%22sans-serif%22%20font-size%3D%2228%22%20text-anchor%3D%22middle%22%20fill%3D%22%23616161%22%3EFoto%3C%2Ftext%3E%3C%2Fsvg%3E",
+            "estado": "disponible",
+            "estaciones": [
+              {
+                "id": 901,
+                "numero": 1,
+                "estado": "disponible"
+              },
+              {
+                "id": 902,
+                "numero": 2,
+                "estado": "disponible"
+              },
+              {
+                "id": 903,
+                "numero": 3,
+                "estado": "disponible"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+]

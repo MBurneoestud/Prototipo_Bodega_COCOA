@@ -77,11 +77,24 @@ export const pedirHorario = (token) => pedir("/api/horario", token);
 
 // Catálogo disponible en un rango (Spec 08). 400 con `detalles` si las fechas
 // no sirven.
-export const pedirCatalogo = (token, { inicio, fin }) =>
+// Con `admin` (Spec 29), el de la reserva del admin, con los espacios «Solo
+// profesores y admin».
+export const pedirCatalogo = (token, { inicio, fin }, admin = false) =>
   pedir(
-    `/api/catalogo?inicio=${encodeURIComponent(inicio)}&fin=${encodeURIComponent(fin)}`,
+    `${admin ? "/api/admin/reservas/nueva/catalogo" : "/api/catalogo"}?inicio=${encodeURIComponent(inicio)}&fin=${encodeURIComponent(fin)}`,
     token,
   );
+
+// Reserva hecha por el admin (Spec 29): la cuenta del estudiante (200, o 422
+// con el motivo) y crearla (201, 200 si la clave se repitió, 400, 409 o 422).
+export const pedirDestinatario = (token, correo) =>
+  pedir(
+    `/api/admin/reservas/nueva/destinatario?correo=${encodeURIComponent(correo)}`,
+    token,
+  );
+
+export const crearReservaAdmin = (token, reserva) =>
+  pedir("/api/admin/reservas", token, { method: "POST", cuerpo: reserva });
 
 // Enviar la solicitud de reserva (Spec 09): 201 nueva, 200 si la clave ya se
 // usó, 400 o 409 con `detalles`.

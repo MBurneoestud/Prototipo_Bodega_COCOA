@@ -4,6 +4,7 @@ import { crearCuenta, pedirCuentas, quitarBloqueo } from "../sesion/api.js";
 import { tokenActual } from "../sesion/token.js";
 import { navegar, alHacerClic } from "../navegacion.js";
 import { fechaCortaDia } from "../formato.js";
+import { RUTA_FECHAS, empezarReservaAdmin } from "../reserva/reservaAdmin.js";
 import {
   CARRERAS,
   NIVELES,
@@ -360,7 +361,9 @@ function EtiquetaEstado({ cuenta }) {
 
 // Acciones según el estado: activa → «Bloquear»; bloqueada → «Quitar bloqueo»;
 // las dos con el enlace «Dar de baja». Una cuenta dada de baja no tiene acciones.
-function AccionesCuenta({ cuenta, quitando, alQuitarBloqueo }) {
+// `corto` (Spec 29): en la tabla, «Quitar bloq.» y «Baja», para que quepa
+// «Generar reserva» (wireframe cuentas-escritorio.svg).
+function AccionesCuenta({ cuenta, quitando, alQuitarBloqueo, corto = false }) {
   if (cuenta.estado === "baja") return null;
   const id = encodeURIComponent(cuenta.id);
   const quitandoEsta = quitando === cuenta.id;
@@ -375,23 +378,47 @@ function AccionesCuenta({ cuenta, quitando, alQuitarBloqueo }) {
         >
           {quitandoEsta
             ? texto("cuentas.quitandoBloqueo")
-            : texto("cuentas.quitarBloqueo")}
+            : texto(
+                corto ? "cuentas.quitarBloqueoCorto" : "cuentas.quitarBloqueo",
+              )}
         </button>
       ) : (
-        <button
-          className="boton boton--secundario acciones-cuenta__boton"
-          type="button"
-          onClick={() => navegar(`/admin/cuentas/${id}/bloquear`)}
-        >
-          {texto("cuentas.bloquear")}
-        </button>
+        <>
+          <button
+            className="boton boton--secundario acciones-cuenta__boton"
+            type="button"
+            onClick={() => navegar(`/admin/cuentas/${id}/bloquear`)}
+          >
+            {texto("cuentas.bloquear")}
+          </button>
+          {/* Spec 29 (DD-13): solo en las activas; abre las fechas con el
+              estudiante ya elegido. */}
+          <button
+            className="boton boton--secundario acciones-cuenta__boton"
+            type="button"
+            onClick={() => {
+              empezarReservaAdmin({
+                origen: "cuentas",
+                estudiante: {
+                  id: cuenta.id,
+                  nombre: cuenta.nombre,
+                  correo: cuenta.correo,
+                  semestre: cuenta.semestre,
+                },
+              });
+              navegar(RUTA_FECHAS);
+            }}
+          >
+            {texto("cuentas.generarReserva")}
+          </button>
+        </>
       )}
       <a
         className="enlace acciones-cuenta__enlace"
         href={`/admin/cuentas/${id}/baja`}
         onClick={alHacerClic}
       >
-        {texto("cuentas.darDeBaja")}
+        {texto(corto ? "cuentas.darDeBajaCorto" : "cuentas.darDeBaja")}
       </a>
     </div>
   );
@@ -497,7 +524,7 @@ function ListaCuentas({ cuentas, error, quitando, alQuitarBloqueo, nueva }) {
                     <EtiquetaEstado cuenta={c} />
                   </td>
                   <td className="tabla-cuentas__acciones">
-                    <AccionesCuenta cuenta={c} {...acciones} />
+                    <AccionesCuenta cuenta={c} {...acciones} corto />
                   </td>
                 </tr>
               ))}

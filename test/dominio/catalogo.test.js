@@ -330,3 +330,23 @@ describe("armarCatalogo", () => {
     );
   });
 });
+
+describe("armarCatalogo con permitirSoloProfesores (Spec 29, CA-29.4)", () => {
+  test("incluye el Estudio de TV con soloProfesores: true; sin la opción, no", () => {
+    const admin = armarCatalogo({ ...base(), permitirSoloProfesores: true });
+    const tv = admin.espacios.find((e) => e.nombre === "Estudio de TV");
+    assert.equal(tv.soloProfesores, true);
+    assert.equal(tv.estado, "disponible");
+    const podcast = admin.espacios.find((e) => e.nombre === "Estudio Podcast");
+    assert.equal(podcast.soloProfesores, undefined);
+    const estudiante = armarCatalogo(base());
+    assert.equal(
+      estudiante.espacios.some((e) => e.nombre === "Estudio de TV"),
+      false,
+    );
+    assert.deepEqual(
+      admin.espacios.filter((e) => e.nombre !== "Estudio de TV"),
+      estudiante.espacios,
+    );
+  });
+});

@@ -433,3 +433,55 @@ describe("POST /api/reservas/:id/cancelar", () => {
     assert.equal(cambios(supabase).length, 0);
   });
 });
+
+describe("Spec 29: la reserva que el admin creó para Ana (CA-29.7)", () => {
+  // Aprobada, creada por el admin, el jue 3 dic de 14:00 a 16:00.
+  const conLaDelAdmin = () => {
+    const supabase = crearSupabaseFalso();
+    supabase.tablas.reservas.push({
+      id: 500,
+      estudiante_id: "id-ana",
+      creada_por: "id-admin",
+      estado: "aprobada",
+      inicio: ec("2026-12-03T14:00"),
+      fin: ec("2026-12-03T16:00"),
+      nota: null,
+    });
+    supabase.tablas.reserva_items.push({
+      id: 5000,
+      reserva_id: 500,
+      tipo: "unidad",
+      asset_id: 302,
+      cantidad: 1,
+    });
+    return supabase;
+  };
+
+  test("Ana la ve como cualquier aprobada, sin ninguna marca", async () => {
+    const r = await pedir(conLaDelAdmin(), "GET", "/reservas");
+    const suya = r.cuerpo.reservas.find((x) => x.id === 500);
+    assert.deepEqual(suya, {
+      id: 500,
+      estado: "aprobada",
+      inicio: "2026-12-03T19:00:00.000Z",
+      fin: "2026-12-03T21:00:00.000Z",
+      nota: null,
+      items: [{ tipo: "unidad", etiqueta: "Sony FS5 #2", cantidad: 1 }],
+      cancelable: true,
+      cancelarHasta: "2026-12-03T18:00:00.000Z",
+    });
+  });
+
+  test("la puede cancelar hasta 1 h antes (RN-22), y después ya no", async () => {
+    const antes = await cancelar(conLaDelAdmin(), 500, {
+      ahora: new Date(ec("2026-12-03T13:00")),
+    });
+    assert.equal(antes.status, 200);
+    assert.equal(antes.cuerpo.reserva.estado, "cancelada");
+    const tarde = await cancelar(conLaDelAdmin(), 500, {
+      ahora: new Date(ec("2026-12-03T13:01")),
+    });
+    assert.equal(tarde.status, 409);
+    assert.equal(tarde.cuerpo.error, MSG.limite);
+  });
+});

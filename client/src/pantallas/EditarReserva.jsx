@@ -8,7 +8,11 @@ import {
 } from "../sesion/api.js";
 import { tokenActual } from "../sesion/token.js";
 import { formatoRango } from "../reserva/fechas.js";
-import { etiquetaItem, textoSemestre } from "../reserva/bandeja.js";
+import {
+  etiquetaItem,
+  nombreCompleto,
+  textoSemestre,
+} from "../reserva/bandeja.js";
 import {
   olvidarEdicion,
   recordarEdicion,
@@ -213,10 +217,10 @@ function Edicion({
         <span className="editar-reserva__estudiante">
           {semestre
             ? textoCon("editar.datos", {
-                nombre: reserva.estudiante.nombre,
+                nombre: nombreCompleto(reserva),
                 semestre,
               })
-            : reserva.estudiante.nombre}
+            : nombreCompleto(reserva)}
         </span>
       </div>
       {!editable && (

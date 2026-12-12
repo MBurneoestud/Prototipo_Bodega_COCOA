@@ -13,6 +13,7 @@ const {
   HORARIO_GENERAL,
 } = require("./horario");
 const { etiquetaItem } = require("./reservas");
+const { rolPorCorreo } = require("./cuentas");
 const {
   contenidoConLibres,
   piezaQueFalta,
@@ -128,6 +129,79 @@ function validarSolicitud(cuerpo, contexto) {
   };
 }
 
+// ---------------------------------------------------------------- reserva del admin
+
+// Spec 29 (HU-4.5; RN-49, S20, DD-14, DD-26).
+const MENSAJES_ADMIN = {
+  para: "Elige para quién es la reserva.",
+  notaProfesor: "Escribe el profesor y la clase.",
+  correo:
+    "Ese correo no es de un estudiante. Usa uno que termina en @estud.usfq.edu.ec.",
+  sinCuenta: "No hay ninguna cuenta con ese correo.",
+};
+
+/**
+ * Cuerpo de POST /api/admin/reservas: lo de validarSolicitud (mismo horario,
+ * CA-4.5.2) más `para` y, con un profesor, la nota obligatoria (CA-4.5.4).
+ * @returns {{ detalles: Record<string, string>, datos: object | null }}
+ */
+function validarReservaAdmin(cuerpo, contexto) {
+  const c = cuerpo && typeof cuerpo === "object" ? cuerpo : {};
+  const { detalles, datos } = validarSolicitud(c, contexto);
+  const estudianteId =
+    typeof c.estudianteId === "string" && UUID.test(c.estudianteId)
+      ? c.estudianteId.toLowerCase()
+      : null;
+  const para =
+    c.para === "profesor" || (c.para === "estudiante" && estudianteId !== null)
+      ? c.para
+      : null;
+  if (!para) detalles.para = MENSAJES_ADMIN.para;
+  // validarNota deja en null una nota vacía o en blanco.
+  if (para === "profesor" && validarNota(c.nota).nota === null) {
+    detalles.nota = MENSAJES_ADMIN.notaProfesor;
+  }
+  if (Object.keys(detalles).length > 0) return { detalles, datos: null };
+  return {
+    detalles,
+    datos: {
+      ...datos,
+      para,
+      estudianteId: para === "estudiante" ? estudianteId : null,
+    },
+  };
+}
+
+/**
+ * ¿Se le puede hacer una reserva a esta cuenta? (S20, CA-4.5.6)
+ * @param {object | null} perfil fila de `perfiles` (null si no hay)
+ * @param {string} correo el correo escrito, ya normalizado
+ * @param {string} hoy "AAAA-MM-DD" de hoy en Ecuador (S36)
+ * @returns {{ ok: true } | { ok: false, motivo: string, mensaje: string }}
+ */
+function revisarDestinatario(perfil, correo, hoy) {
+  const no = (motivo, mensaje) => ({ ok: false, motivo, mensaje });
+  if (rolPorCorreo(correo) !== "estudiante") {
+    return no("correo", MENSAJES_ADMIN.correo);
+  }
+  if (!perfil) return no("sin_cuenta", MENSAJES_ADMIN.sinCuenta);
+  if (perfil.dado_de_baja_en) {
+    return no(
+      "baja",
+      `La cuenta de ${perfil.nombre} está dada de baja. No se le puede hacer una reserva.`,
+    );
+  }
+  // El bloqueo incluye su último día (CA-1.4.1).
+  if (perfil.bloqueado_hasta && hoy <= perfil.bloqueado_hasta) {
+    const fecha = partesEcuador(`${perfil.bloqueado_hasta}T12:00:00-05:00`);
+    return no(
+      "bloqueada",
+      `La cuenta de ${perfil.nombre} está bloqueada hasta el ${fecha.corta}. No se le puede hacer una reserva.`,
+    );
+  }
+  return { ok: true };
+}
+
 // ---------------------------------------------------------------- disponibilidad
 
 const DIAS = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"];
@@ -200,6 +274,8 @@ function revisarItems({
   especiales,
   feriados = [],
   rango,
+  // Spec 29 (CA-4.5.3): el admin incluye los espacios «Solo profesores y admin».
+  permitirSoloProfesores = false,
 }) {
   // Spec 24 (CA-2.6.4): cada ítem con su horario especial o con el general.
   // Sin `rango` no se revisa el horario.
@@ -242,7 +318,7 @@ function revisarItems({
       const e = u?.space_id == null ? null : espacioPorId.get(u.space_id);
       if (!u || !p || (u.space_id != null && (!e || e.status === "baja"))) {
         invalidos[clave] = MENSAJES.noExiste;
-      } else if (e?.solo_profesores_admin) {
+      } else if (e?.solo_profesores_admin && !permitirSoloProfesores) {
         invalidos[clave] = MENSAJES.soloProfesores;
       } else {
         etiqueta = etiquetaItem({
@@ -337,7 +413,7 @@ function revisarItems({
       const e = espacioPorId.get(item.id);
       if (!e || e.status === "baja") {
         invalidos[clave] = MENSAJES.noExiste;
-      } else if (e.solo_profesores_admin) {
+      } else if (e.solo_profesores_admin && !permitirSoloProfesores) {
         invalidos[clave] = MENSAJES.soloProfesores; // CA-2.4.3
       } else {
         // v_unidades_estudiante no trae las de baja (CA-25.8).
@@ -380,6 +456,10 @@ function revisarItems({
 
 module.exports = {
   validarSolicitud,
+  validarReservaAdmin,
+  revisarDestinatario,
+  MENSAJES_ADMIN,
+  cuando,
   validarItems,
   revisarItems,
   partesEcuador,

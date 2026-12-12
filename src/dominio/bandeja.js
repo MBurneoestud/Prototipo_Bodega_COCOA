@@ -4,7 +4,7 @@
 
 const { etiquetaItem } = require("./reservas");
 const { hoyEnEcuador } = require("./cuentas");
-const { partesEcuador } = require("./solicitud");
+const { partesEcuador, cuando } = require("./solicitud");
 
 // Etiqueta de respaldo si el ítem ya no está en el catálogo (Spec 09).
 const RESPALDO = {
@@ -27,6 +27,16 @@ function primerNombre(nombre) {
   if (typeof nombre !== "string") return null;
   const [primero] = nombre.trim().split(/\s+/);
   return primero || null;
+}
+
+// Spec 29: quién tiene la reserva con que algo choca u ocupa. La de un
+// profesor (su id en `profesores`) se nombra con la nota completa: «Prof.
+// López · Cine II»; la de un estudiante, con su primer nombre.
+function nombreDeQuien(fila, profesores) {
+  if (profesores?.has(fila.reserva_id)) {
+    return fila.estudiante_nombre?.trim() || null;
+  }
+  return primerNombre(fila.estudiante_nombre);
 }
 
 // "41" → 41. Solo enteros positivos en decimal; cualquier otra cosa, null (404).
@@ -127,7 +137,7 @@ function unirConflictos(filas, items, etiquetas, nombres) {
         tipo: items[i].tipo,
         etiqueta: etiquetas[i],
         reservaId: f.reserva_id ?? null,
-        estudiante: primerNombre(f.estudiante_nombre),
+        estudiante: nombreDeQuien(f, nombres?.profesores),
         ...cruceDe(f, items[i].tipo, nombres),
       };
     });
@@ -204,6 +214,10 @@ function armarReserva({
   ahora,
 }) {
   const inicio = new Date(fila.inicio);
+  // Spec 29 (DD-26): la reserva de un profesor no tiene estudiante y se
+  // nombra con su nota.
+  // La API siempre lee la columna: null (no undefined) es «sin estudiante».
+  const profesor = fila.estudiante_id === null;
   const reserva = {
     id: fila.id,
     estado: fila.estado,
@@ -212,11 +226,15 @@ function armarReserva({
     nota: fila.nota ?? null,
     vencida: inicio.getTime() < ahora.getTime(),
     atrasada: estaAtrasada(fila, ahora),
-    estudiante: {
-      nombre: estudiante?.nombre ?? null,
-      correo: estudiante?.correo ?? null,
-      semestre: estudiante?.semestre ?? null,
-    },
+    profesor,
+    nombre: profesor ? (fila.nota ?? null) : (estudiante?.nombre ?? null),
+    estudiante: profesor
+      ? null
+      : {
+          nombre: estudiante?.nombre ?? null,
+          correo: estudiante?.correo ?? null,
+          semestre: estudiante?.semestre ?? null,
+        },
     items: items.map((item, i) => ({
       tipo: item.tipo,
       etiqueta: etiquetas[i],
@@ -386,7 +404,12 @@ function describirEvento(evento, etiquetas) {
     );
     return frases.length > 0 ? frases.join(" ") : "Modificó la reserva.";
   }
-  if (evento.estado_anterior == null) return "Envió la solicitud.";
+  if (evento.estado_anterior == null) {
+    // Spec 29: la reserva que el admin creó ya aprobada.
+    return evento.estado_nuevo === "aprobada"
+      ? "Creó la reserva ya aprobada."
+      : "Envió la solicitud.";
+  }
   return TEXTO_ESTADO[evento.estado_nuevo] ?? evento.estado_nuevo;
 }
 
@@ -429,7 +452,7 @@ function unirConflictosModificacion(filas, items, etiquetas, nombres) {
       tipo: f.tipo,
       etiqueta: etiquetas[indice.get(`${f.tipo}-${f.id}`)],
       estudiante:
-        f.reserva_id == null ? null : primerNombre(f.estudiante_nombre),
+        f.reserva_id == null ? null : nombreDeQuien(f, nombres?.profesores),
       inicio: f.reserva_inicio ?? null,
       fin: f.reserva_fin ?? null,
       ...cruceDe(f, f.tipo, nombres),
@@ -468,6 +491,27 @@ function detallesModificacion(conflictos) {
   return detalles;
 }
 
+// Spec 29 (CA-29.3): 409 de crear la reserva del admin cuando la base ve un
+// choque, con el texto de POST /api/reservas: «La Sony FS5 #2 ya no está
+// libre de 10:00 a 13:00. Elige otra unidad o cambia las fechas.».
+// `c`: una fila de unirConflictosModificacion.
+function mensajeCreacion(c) {
+  const otro = PIDE_OTRO[c.tipo].replace(/\.$/, "");
+  if (c.falta !== undefined) {
+    return `Al ${c.etiqueta} le falta un ${c.falta} libre en esas fechas. ${otro} o cambia las fechas.`;
+  }
+  const sujeto = articuloDe(c) ? `La ${c.etiqueta}` : c.etiqueta;
+  const rango = c.inicio && c.fin ? cuando(c.inicio, c.fin) : "en esas fechas";
+  return `${sujeto} ya no está libre ${rango}. ${otro} o cambia las fechas.`;
+}
+
+// `detalles` del 409: una entrada por ítem; si choca con varias, la primera.
+function detallesCreacion(conflictos) {
+  const detalles = {};
+  for (const c of conflictos) detalles[c.clave] ??= mensajeCreacion(c);
+  return detalles;
+}
+
 // La fila de ocupación que empieza antes, de las que cumplen `cumple`.
 function primeraOcupacion(ocupacion, cumple) {
   let primera = null;
@@ -484,9 +528,9 @@ function primeraOcupacion(ocupacion, cumple) {
 }
 
 // { quien, rango } de la reserva que ocupa algo, para el selector del admin.
-function quienOcupa(fila) {
+function quienOcupa(fila, profesores) {
   if (!fila) return {};
-  const anotacion = { quien: primerNombre(fila.estudiante_nombre) };
+  const anotacion = { quien: nombreDeQuien(fila, profesores) };
   if (fila.reserva_inicio && fila.reserva_fin) {
     anotacion.rango = {
       inicio: new Date(fila.reserva_inicio).toISOString(),
@@ -499,10 +543,14 @@ function quienOcupa(fila) {
 // Pestañas del catálogo (armarCatalogo) con `quien` y `rango` en cada unidad,
 // kit o espacio «en uso» (Spec 20): de quién es la reserva que lo ocupa y su
 // rango. Si lo ocupan varias, la que empieza antes. No modifica la entrada.
-function anotarOcupacion(pestanas, ocupacion) {
+// `profesores`: ids de las reservas de profesores (Spec 29).
+function anotarOcupacion(pestanas, ocupacion, profesores) {
   const anotar = (entrada, cumple) =>
     entrada.estado === "en uso"
-      ? { ...entrada, ...quienOcupa(primeraOcupacion(ocupacion, cumple)) }
+      ? {
+          ...entrada,
+          ...quienOcupa(primeraOcupacion(ocupacion, cumple), profesores),
+        }
       : entrada;
   const resultado = {};
   for (const [pestana, lista] of Object.entries(pestanas)) {
@@ -594,6 +642,8 @@ module.exports = {
   unirConflictosModificacion,
   mensajeModificacion,
   detallesModificacion,
+  mensajeCreacion,
+  detallesCreacion,
   COLUMNA_ID,
   primerNombre,
   idValido,

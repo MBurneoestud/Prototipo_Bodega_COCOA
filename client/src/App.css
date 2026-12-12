@@ -2624,3 +2624,153 @@ fieldset.campo > legend {
   border-top: 2px solid var(--color-acento);
   border-bottom: 2px solid var(--color-acento);
 }
+
+/* ---------------------------------------------------------- reserva hecha por el admin (Spec 29, DD-26) */
+/* «Nueva reserva»: secundario a la derecha del título de Solicitudes. */
+.titulo-con-accion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  margin: var(--espacio-5) 0 var(--espacio-2);
+}
+
+.titulo-con-accion .titulo-pantalla {
+  margin: 0;
+}
+
+.titulo-con-accion__boton {
+  flex: none;
+  width: auto;
+  text-decoration: none;
+}
+
+/* «¿Para quién es?»: dos opciones de radio de 72 px; la elegida en negro. */
+.opciones-para {
+  display: grid;
+  gap: var(--espacio-2);
+}
+
+.opcion-para {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  min-height: 72px;
+  padding: var(--espacio-2) var(--espacio-4);
+  border: 1px solid var(--color-acento);
+  border-radius: var(--radio-control);
+  cursor: pointer;
+}
+
+.opcion-para--elegida {
+  background: var(--color-acento);
+  color: var(--color-fondo);
+}
+
+.opcion-para input:focus-visible {
+  outline: var(--foco);
+  outline-color: currentColor;
+}
+
+.opcion-para__texto {
+  display: flex;
+  flex-direction: column;
+}
+
+.opcion-para__titulo {
+  font-weight: 700;
+}
+
+.opcion-para__ayuda {
+  font-size: var(--texto-minimo);
+}
+
+/* El recuadro «Reserva para», arriba de las fechas, el catálogo y «Revisar y crear». */
+.reserva-para {
+  margin-bottom: var(--espacio-2);
+}
+
+.reserva-para p {
+  margin: 0;
+}
+
+.reserva-para__nombre {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.reserva-para__detalle {
+  font-size: var(--texto-minimo);
+  color: var(--color-texto-secundario);
+  overflow-wrap: anywhere;
+}
+
+/* Catálogo del admin: el espacio «Solo profesores y admin» y lo ya agregado. */
+.tarjeta__solo-profesores {
+  margin: var(--espacio-2) 0 0;
+}
+
+.tarjeta__en-reserva {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: var(--espacio-2);
+}
+
+.tarjeta__en-reserva-etiqueta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  font-size: var(--texto-boton);
+  font-weight: 700;
+  color: var(--color-fondo);
+  background: var(--color-acento);
+  border-radius: var(--radio-control);
+}
+
+/* La reserva recién creada, en «Por retirar»: borde de 2 px hasta la siguiente acción. */
+.tarjeta-solicitud--nueva {
+  border: 2px solid var(--color-acento);
+}
+
+.tabla-solicitudes .fila-nueva td {
+  border-top: 2px solid var(--color-acento);
+  border-bottom: 2px solid var(--color-acento);
+}
+
+/* Cuentas, en el celular: «Bloquear» y «Generar reserva» en una línea, y
+   «Dar de baja» en la siguiente. */
+.tarjeta-cuenta .acciones-cuenta {
+  flex-wrap: wrap;
+}
+
+.tarjeta-cuenta .acciones-cuenta__boton {
+  flex: 1 1 140px;
+  min-width: 0;
+}
+
+/* «Cancelar» de la reserva del admin, separado del primario. */
+.reserva-admin__cancelar {
+  margin-top: var(--espacio-3);
+}
+/* Cuentas, en la tabla: con «Generar reserva», el correo se corta con «…»
+   (completo en la tarjeta y para el lector de pantalla) y los botones no se
+   parten (wireframe cuentas-escritorio.svg). */
+.tabla-cuentas td.tabla-cuentas__correo {
+  max-width: 8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tabla-cuentas .acciones-cuenta__boton {
+  flex: none;
+  white-space: nowrap;
+}
+
+.tabla-cuentas .acciones-cuenta {
+  gap: var(--espacio-2);
+}

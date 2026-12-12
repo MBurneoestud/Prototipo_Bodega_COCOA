@@ -1,0 +1,183 @@
+[
+  {
+    "url": "**/api/admin/reservas?estado=pendiente",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 1,
+        "hoy": 2,
+        "retiradas": 0,
+        "atrasadas": 0
+      },
+      "correosSinEnviar": 0,
+      "reservas": [
+        {
+          "id": 41,
+          "estado": "pendiente",
+          "inicio": "2026-12-03T15:00:00.000Z",
+          "fin": "2026-12-03T17:00:00.000Z",
+          "nota": null,
+          "vencida": false,
+          "atrasada": false,
+          "profesor": false,
+          "nombre": "Bruno Andrade",
+          "estudiante": {
+            "nombre": "Bruno Andrade",
+            "correo": "bruno.andrade@estud.usfq.edu.ec",
+            "semestre": 4
+          },
+          "items": [
+            {
+              "tipo": "unidad",
+              "etiqueta": "Sony PXW-Z90V #3",
+              "cantidad": 1
+            }
+          ],
+          "conflictos": [],
+          "modificada": null
+        }
+      ]
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=aprobada",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 1,
+        "hoy": 2,
+        "retiradas": 0,
+        "atrasadas": 0
+      },
+      "correosSinEnviar": 0,
+      "reservas": [
+        {
+          "id": 500,
+          "estado": "aprobada",
+          "inicio": "2026-12-04T14:00:00.000Z",
+          "fin": "2026-12-04T18:00:00.000Z",
+          "nota": "Prof. López · Cine II",
+          "vencida": false,
+          "atrasada": false,
+          "profesor": true,
+          "nombre": "Prof. López · Cine II",
+          "estudiante": null,
+          "items": [
+            {
+              "tipo": "espacio",
+              "etiqueta": "Estudio de TV",
+              "cantidad": 1
+            },
+            {
+              "tipo": "unidad",
+              "etiqueta": "Sony PXW-Z90V #2",
+              "cantidad": 1
+            },
+            {
+              "tipo": "unidad",
+              "etiqueta": "Trípode Manfrotto MVH500A #1",
+              "cantidad": 1
+            }
+          ],
+          "conflictos": [],
+          "modificada": null
+        },
+        {
+          "id": 501,
+          "estado": "aprobada",
+          "inicio": "2026-12-04T19:00:00.000Z",
+          "fin": "2026-12-04T22:00:00.000Z",
+          "nota": "la retira en persona.",
+          "vencida": false,
+          "atrasada": false,
+          "profesor": false,
+          "nombre": "Ana Torres",
+          "estudiante": {
+            "nombre": "Ana Torres",
+            "correo": "ana.torres@estud.usfq.edu.ec",
+            "semestre": 3
+          },
+          "items": [
+            {
+              "tipo": "unidad",
+              "etiqueta": "Grabadora portátil Tascam DR-05 #1",
+              "cantidad": 1
+            }
+          ],
+          "conflictos": [],
+          "modificada": null
+        }
+      ]
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=retirada",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 1,
+        "hoy": 2,
+        "retiradas": 0,
+        "atrasadas": 0
+      },
+      "correosSinEnviar": 0,
+      "reservas": []
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=cancelada",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 1,
+        "hoy": 2,
+        "retiradas": 0,
+        "atrasadas": 0
+      },
+      "correosSinEnviar": 0,
+      "reservas": []
+    }
+  },
+  {
+    "url": "**/api/admin/reservas",
+    "metodo": "POST",
+    "status": 201,
+    "cuerpo": {
+      "reserva": {
+        "id": 500,
+        "estado": "aprobada",
+        "inicio": "2026-12-04T14:00:00.000Z",
+        "fin": "2026-12-04T18:00:00.000Z",
+        "nota": "Prof. López · Cine II",
+        "vencida": false,
+        "atrasada": false,
+        "profesor": true,
+        "nombre": "Prof. López · Cine II",
+        "estudiante": null,
+        "items": [
+          {
+            "tipo": "espacio",
+            "etiqueta": "Estudio de TV",
+            "cantidad": 1
+          },
+          {
+            "tipo": "unidad",
+            "etiqueta": "Sony PXW-Z90V #2",
+            "cantidad": 1
+          },
+          {
+            "tipo": "unidad",
+            "etiqueta": "Trípode Manfrotto MVH500A #1",
+            "cantidad": 1
+          }
+        ],
+        "conflictos": [],
+        "modificada": null
+      }
+    }
+  }
+]

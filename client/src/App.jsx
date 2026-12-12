@@ -25,6 +25,7 @@ import { AgregarItem } from "./pantallas/AgregarItem.jsx";
 import { Fechas } from "./pantallas/Fechas.jsx";
 import { Catalogo } from "./pantallas/Catalogo.jsx";
 import { Revisar } from "./pantallas/Revisar.jsx";
+import { ParaQuien } from "./pantallas/ParaQuien.jsx";
 import { Enviada } from "./pantallas/Enviada.jsx";
 import { MisReservas } from "./pantallas/MisReservas.jsx";
 import { Cuentas } from "./pantallas/Cuentas.jsx";
@@ -84,7 +85,8 @@ export default function App() {
   const [mensajeEntrada, setMensajeEntrada] = useState(null);
   // Mensaje de éxito con el que se vuelve a «Cuentas» (Spec 06).
   const [avisoCuentas, setAvisoCuentas] = useState(null);
-  // Mensaje de éxito con el que se vuelve a «Solicitudes» (Spec 20).
+  // Mensaje de éxito con el que se vuelve a «Solicitudes» (Spec 20) y, al
+  // crear una reserva (Spec 29), el id que se resalta: { mensaje, resaltar }.
   const [avisoSolicitudes, setAvisoSolicitudes] = useState(null);
   // Mensajes con los que se llega a un producto (Spec 21), a un kit o a la
   // pestaña Kits (Spec 22), o a un espacio o a la pestaña Espacios (Spec 23):
@@ -184,8 +186,8 @@ export default function App() {
   }, []);
   const leerAvisoCuentas = useCallback(() => setAvisoCuentas(null), []);
 
-  const volverASolicitudes = useCallback((mensaje) => {
-    setAvisoSolicitudes(mensaje);
+  const volverASolicitudes = useCallback((mensaje, resaltar = null) => {
+    setAvisoSolicitudes({ mensaje, resaltar });
     navegar("/admin/solicitudes");
   }, []);
   const leerAvisoSolicitudes = useCallback(() => setAvisoSolicitudes(null), []);
@@ -246,6 +248,15 @@ export default function App() {
         return <Catalogo key={vencimientos} />;
       case "revisar":
         return <Revisar key={vencimientos} />;
+      // Spec 29: el mismo flujo, en modo admin.
+      case "nuevaReserva":
+        return <ParaQuien />;
+      case "nuevaFechas":
+        return <Fechas key="admin" admin />;
+      case "nuevaCatalogo":
+        return <Catalogo key="admin" admin />;
+      case "nuevaRevisar":
+        return <Revisar key="admin" admin alCrear={volverASolicitudes} />;
       case "enviada":
         return <Enviada />;
       case "misReservas":
