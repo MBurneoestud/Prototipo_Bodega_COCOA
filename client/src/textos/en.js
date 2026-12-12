@@ -96,6 +96,34 @@ export default {
   "carrito.resumen": "{n} items · same dates",
   "carrito.resumenUno": "1 item · same dates",
   "carrito.revisar": "Review and send",
+  // Spec 26 (DD-23): the cart expires and items that are no longer free.
+  "carrito.noLibres": "{n} not free",
+  "carrito.noLibre": "1 not free",
+  "carrito.vencido":
+    "Your booking was emptied because there was no activity for 1 hour. Add what you need again.",
+  "catalogo.revisarReserva": "Review my booking",
+  "fechas.conItems":
+    "You have {n} items in your booking. If you change the dates, we’ll tell you which ones are no longer free.",
+  "fechas.conItemsUno":
+    "You have 1 item in your booking. If you change the dates, we’ll tell you if it is no longer free.",
+  "noLibres.catalogo":
+    "{n} items in your booking are no longer free on the new dates. Check them before sending.",
+  "noLibres.catalogoUno":
+    "1 item in your booking is no longer free on the new dates. Check it before sending.",
+  "noLibres.revisar":
+    "{n} items are no longer free on your dates. Remove them or change the dates.",
+  "noLibres.revisarUno":
+    "1 item is no longer free on your dates. Remove it or change the dates.",
+  "noLibres.ayuda":
+    "Remove the {n} items that are not free or change the dates.",
+  "noLibres.ayudaUno": "Remove the item that is not free or change the dates.",
+  "motivo.enUso": "No longer free on your dates",
+  "motivo.mant": "Under maintenance",
+  "motivo.faltanPiezas": "A piece is missing on your dates",
+  "motivo.noEsta": "Can no longer be booked on your dates",
+  "motivo.soloQuedan": "Only {n} left on your dates",
+  "motivo.soloQueda": "Only 1 left on your dates",
+  "motivo.ningunoQueda": "None left on your dates",
 
   "revisar.titulo": "Review and send",
   "revisar.tuReserva": "Your booking · {total}",

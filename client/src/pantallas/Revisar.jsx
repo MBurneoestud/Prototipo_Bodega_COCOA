@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { texto, textoCon } from "../textos/index.js";
 import { alHacerClic, navegar } from "../navegacion.js";
-import { enviarSolicitud } from "../sesion/api.js";
+import { enviarSolicitud, pedirCatalogo } from "../sesion/api.js";
 import { tokenActual } from "../sesion/token.js";
 import {
+  abrirPantallaReserva,
   guardarCarrito,
   leerCarrito,
   leerRango,
@@ -12,12 +13,20 @@ import {
 import {
   claveItem,
   etiqueta,
+  itemsNoLibres,
   itemsParaEnviar,
   quitarItem,
   resumenCarrito,
+  textoMotivo,
+  textoNoLibres,
 } from "../reserva/carrito.js";
 import { formatoRango } from "../reserva/fechas.js";
-import { recordarEnviada } from "../reserva/memoria.js";
+import {
+  marcarVencido,
+  recordarCatalogo,
+  recordarEnviada,
+  tomarCatalogo,
+} from "../reserva/memoria.js";
 import {
   BarraSuperior,
   IconoError,
@@ -40,8 +49,15 @@ const total = (items) => {
 };
 
 export function Revisar() {
+  // Spec 26 (DD-23): si el carrito venció, se lee vacío y se va al catálogo,
+  // que muestra el aviso.
+  useState(() => {
+    if (abrirPantallaReserva()) marcarVencido();
+  });
   const [rango] = useState(leerRango);
   const [carrito, setCarrito] = useState(leerCarrito);
+  // Catálogo del rango, para señalar lo que ya no está libre (CA-3.3.7).
+  const [catalogo, setCatalogo] = useState(() => tomarCatalogo(rango));
   const [clave] = useState(() => crypto.randomUUID());
   const [nota, setNota] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -57,6 +73,34 @@ export function Revisar() {
     if (destino) navegar(destino, { reemplazar: true });
   }, [destino]);
 
+  // Si falla, no se marca nada: al enviar, la API vuelve a revisar (CA-3.4.3).
+  useEffect(() => {
+    if (!rango || catalogo) return undefined;
+    let vigente = true;
+    (async () => {
+      try {
+        const r = await pedirCatalogo(await tokenActual(), rango);
+        if (vigente && r.status === 200) {
+          recordarCatalogo(rango, r.cuerpo);
+          setCatalogo(r.cuerpo);
+        }
+      } catch {
+        // sin conexión: se envía igual y la API nombra lo que no está libre
+      }
+    })();
+    return () => {
+      vigente = false;
+    };
+  }, [rango, catalogo]);
+
+  const marcas = Object.fromEntries(
+    (catalogo ? itemsNoLibres(carrito, catalogo.pestanas) : []).map((m) => [
+      m.clave,
+      textoMotivo(m.motivo),
+    ]),
+  );
+  const noLibres = Object.keys(marcas).length;
+
   function quitar(item) {
     const nuevo = quitarItem(carrito, claveItem(item));
     setCarrito(nuevo);
@@ -65,7 +109,7 @@ export function Revisar() {
   }
 
   async function enviar() {
-    if (enviando) return;
+    if (enviando || noLibres > 0) return;
     setEnviando(true);
     setError(null);
     setFallos({});
@@ -133,13 +177,17 @@ export function Revisar() {
             {formatoRango(rango.inicio, rango.fin)}
           </p>
         </section>
+        {noLibres > 0 && (
+          <MensajeError>{textoNoLibres("revisar", noLibres)}</MensajeError>
+        )}
 
         <h2 className="titulo-lista">
           {textoCon("revisar.tuReserva", { total: total(carrito) })}
         </h2>
         <ul className="lista-items">
           {carrito.map((item) => {
-            const fallo = fallos[claveItem(item)];
+            // Lo que dijo la API al enviar manda sobre lo que marca el catálogo.
+            const fallo = fallos[claveItem(item)] ?? marcas[claveItem(item)];
             const nombre = etiqueta(item);
             return (
               <li
@@ -197,11 +245,17 @@ export function Revisar() {
         <button
           type="button"
           className="boton boton--primario"
-          disabled={enviando}
+          disabled={enviando || noLibres > 0}
+          aria-describedby={noLibres > 0 ? "enviar-ayuda" : undefined}
           onClick={enviar}
         >
           {enviando ? texto("revisar.enviando") : texto("revisar.boton")}
         </button>
+        {noLibres > 0 && (
+          <p className="campo__ayuda" id="enviar-ayuda">
+            {textoNoLibres("ayuda", noLibres)}
+          </p>
+        )}
       </main>
     </>
   );

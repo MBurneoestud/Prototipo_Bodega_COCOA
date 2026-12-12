@@ -1,8 +1,9 @@
 // Lo que el estudiante va armando para su reserva, guardado en el teléfono
 // (localStorage, clave «cocoa.reserva»): `{ rango, items, actualizadoEn }`.
 // La Spec 08 guarda el rango y la Spec 09 el carrito, en el mismo objeto: cada
-// función cambia lo suyo y conserva lo demás. El carrito no vence ni se borra al
-// cambiar las fechas (recorte del 2 dic).
+// función cambia lo suyo y conserva lo demás. `actualizadoEn` es la última
+// actividad: tras 1 h sin ella vence el carrito, no las fechas (Spec 26, DD-23).
+// Cambiar las fechas no borra nada.
 // `almacen` se inyecta para los tests; si no hay localStorage, no se guarda nada.
 import { esItemValido } from "./carrito.js";
 
@@ -67,6 +68,36 @@ export function guardarCarrito(items, almacen = almacenPorDefecto()) {
 
 export function vaciarCarrito(almacen = almacenPorDefecto()) {
   escribir({ items: [] }, almacen);
+}
+
+// Actividad sin cambios (abrir una pantalla de la reserva): reinicia el plazo.
+export function tocarReserva(almacen = almacenPorDefecto()) {
+  escribir({}, almacen);
+}
+
+const UNA_HORA = 60 * 60 * 1000;
+
+// Vacía el carrito si pasó más de 1 h desde la última actividad (S5).
+// Devuelve true si lo vació. A la hora exacta todavía no vence.
+export function vencerSiHaceFalta(ahora, almacen = almacenPorDefecto()) {
+  const { actualizadoEn } = leerTodo(almacen);
+  const ultima =
+    typeof actualizadoEn === "string" ? Date.parse(actualizadoEn) : NaN;
+  if (Number.isNaN(ultima) || leerCarrito(almacen).length === 0) return false;
+  if (Number(ahora) - ultima <= UNA_HORA) return false;
+  vaciarCarrito(almacen);
+  return true;
+}
+
+// Al abrir «Tus fechas», el catálogo o «Revisar y enviar»: primero el
+// vencimiento, después la actividad. Devuelve true si el carrito venció.
+export function abrirPantallaReserva(
+  ahora = Date.now(),
+  almacen = almacenPorDefecto(),
+) {
+  const vencio = vencerSiHaceFalta(ahora, almacen);
+  tocarReserva(almacen);
+  return vencio;
 }
 
 // Quita todo lo guardado (fechas y carrito) al cerrar la sesión (Spec 18).

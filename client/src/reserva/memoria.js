@@ -45,9 +45,24 @@ export function olvidarEdicion() {
   edicion = null;
 }
 
+// El carrito venció (Spec 26, DD-23): el catálogo muestra el aviso hasta la
+// siguiente acción. No se borra al leerla, por el mismo motivo que `ultima`.
+let vencido = false;
+
+export function marcarVencido() {
+  vencido = true;
+}
+
+export const carritoVencido = () => vencido;
+
+export function olvidarVencido() {
+  vencido = false;
+}
+
 // Al cerrar la sesión (Spec 18) no queda nada de la sesión anterior en memoria.
 export function olvidarMemoria() {
   ultima = null;
   enviada = null;
   edicion = null;
+  vencido = false;
 }

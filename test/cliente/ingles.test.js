@@ -69,6 +69,58 @@ describe("CA-25.11 · textos del bloqueo cruzado en inglés", () => {
     for (const c of choques) assert.doesNotMatch(c, ESPANOL);
   });
 
+  test("Spec 26 (CA-26.7): vencimiento y no libres, en inglés y con su plural", async () => {
+    const c = await importar("reserva", "carrito.js");
+    const kit = { tipo: "kit", id: 7, nombre: "KIT GODOX foto estudio #1" };
+    const avenger = { tipo: "cantidad", id: 5, nombre: "Avenger", cantidad: 3 };
+    const valores = [
+      textos.texto("carrito.vencido"),
+      textos.texto("catalogo.revisarReserva"),
+      c.textoResumen([kit, avenger, kit], 2),
+      c.textoResumen([kit], 1),
+      ...[
+        "enUso",
+        "mant",
+        "faltanPiezas",
+        "noEsta",
+        { soloQuedan: 2 },
+        { soloQuedan: 1 },
+        { soloQuedan: 0 },
+      ].map(c.textoMotivo),
+      c.textoNoLibres("catalogo", 2),
+      c.textoNoLibres("catalogo", 1),
+      c.textoNoLibres("revisar", 2),
+      c.textoNoLibres("revisar", 1),
+      c.textoNoLibres("ayuda", 2),
+      c.textoNoLibres("ayuda", 1),
+      c.textoConItems(3),
+      c.textoConItems(1),
+    ];
+    assert.deepEqual(valores, [
+      "Your booking was emptied because there was no activity for 1 hour. Add what you need again.",
+      "Review my booking",
+      "5 items · 2 not free",
+      "1 item · 1 not free",
+      "No longer free on your dates",
+      "Under maintenance",
+      "A piece is missing on your dates",
+      "Can no longer be booked on your dates",
+      "Only 2 left on your dates",
+      "Only 1 left on your dates",
+      "None left on your dates",
+      "2 items in your booking are no longer free on the new dates. Check them before sending.",
+      "1 item in your booking is no longer free on the new dates. Check it before sending.",
+      "2 items are no longer free on your dates. Remove them or change the dates.",
+      "1 item is no longer free on your dates. Remove it or change the dates.",
+      "Remove the 2 items that are not free or change the dates.",
+      "Remove the item that is not free or change the dates.",
+      "You have 3 items in your booking. If you change the dates, we’ll tell you which ones are no longer free.",
+      "You have 1 item in your booking. If you change the dates, we’ll tell you if it is no longer free.",
+    ]);
+    for (const v of valores)
+      assert.doesNotMatch(v, /ítem|reserva|fechas|libre/);
+  });
+
   test("la tarjeta de kit y la de espacio del catálogo salen en inglés", () => {
     const { texto, textoCon } = textos;
     const valores = [
