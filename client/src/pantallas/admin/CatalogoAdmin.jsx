@@ -86,6 +86,8 @@ export function CatalogoAdmin({ pestana, aviso = null, alLeerAviso }) {
   // El mensaje y el kit resaltado duran hasta la siguiente acción.
   const [exito, setExito] = useState(aviso?.exito ?? null);
   const [resaltado, setResaltado] = useState(aviso?.resaltar ?? null);
+  // Spec 34: el mensaje de la importación va arriba, debajo del título.
+  const [exitoArriba] = useState(Boolean(aviso?.arriba));
 
   useEffect(() => {
     if (aviso) alLeerAviso?.();
@@ -165,13 +167,24 @@ export function CatalogoAdmin({ pestana, aviso = null, alLeerAviso }) {
       <BarraPanel activa="catalogo" />
       <main className="contenido contenido--ancho catalogo-admin">
         <h1 className="titulo-pantalla">{texto("catalogoAdmin.titulo")}</h1>
-        <a
-          className="boton boton--primario boton-ancla"
-          href={propia.nuevo}
-          onClick={alHacerClic}
-        >
-          {texto(propia.textoNuevo)}
-        </a>
+        {exito && exitoArriba && <MensajeExito>{exito}</MensajeExito>}
+        <div className="catalogo-admin__acciones">
+          <a
+            className="boton boton--primario boton-ancla"
+            href={propia.nuevo}
+            onClick={alHacerClic}
+          >
+            {texto(propia.textoNuevo)}
+          </a>
+          {/* Spec 34 (DD-31): debajo en el celular, a la izquierda en la computadora. */}
+          <a
+            className="boton boton--secundario boton-ancla"
+            href="/admin/catalogo/importar"
+            onClick={alHacerClic}
+          >
+            {texto("importar.boton")}
+          </a>
+        </div>
         <CampoBusqueda
           id="busqueda-catalogo-admin"
           etiqueta={texto("busqueda.etiqueta")}
@@ -218,7 +231,7 @@ export function CatalogoAdmin({ pestana, aviso = null, alLeerAviso }) {
           role={buscado ? undefined : "tabpanel"}
           aria-labelledby={buscado ? undefined : `pestana-${activa}`}
         >
-          {exito && <MensajeExito>{exito}</MensajeExito>}
+          {exito && !exitoArriba && <MensajeExito>{exito}</MensajeExito>}
           {buscado ? (
             <ResultadosBusqueda
               resultado={resultado}

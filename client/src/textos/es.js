@@ -972,4 +972,65 @@ export default {
   "politicas.retrasos": "Retrasos en la devolución",
   "politicas.retrasosTexto":
     "Cada día de retraso equivale a 2 semanas sin poder reservar: tu cuenta queda bloqueada ese tiempo.",
+
+  // Importar el catálogo desde el Excel (Spec 34; DD-31)
+  "importar.boton": "Importar desde Excel",
+  "importar.titulo": "Importar desde Excel",
+  "importar.volver": "← Catálogo",
+  "importar.intro":
+    "Carga o actualiza el catálogo completo. Primero revisamos el archivo: nada cambia hasta que confirmes.",
+  "importar.campo": "Archivo del catálogo",
+  "importar.elegir": "Elegir archivo",
+  "importar.cambiar": "Cambiar",
+  "importar.ayuda":
+    "Un Excel (.xlsx) con las hojas del catálogo: productos, unidades, ítems por cantidad y kits. Hasta 5 MB.",
+  "importar.errorArchivo": "Sube un Excel (.xlsx) de hasta 5 MB.",
+  "importar.revisar": "Revisar el archivo",
+  "importar.revisando": "Revisando el archivo…",
+  "importar.cancelar": "Cancelar",
+  "importar.revisaTitulo": "Revisa la importación",
+  "importar.cambiarArchivo": "Cambiar archivo",
+  "importar.queCambia": "Qué va a cambiar",
+  "importar.tipo.productos": "Productos",
+  "importar.tipo.unidades": "Unidades",
+  "importar.tipo.items": "Ítems por cantidad",
+  "importar.tipo.kits": "Kits",
+  "importar.nuevos": "{n} nuevos",
+  "importar.nuevos.uno": "1 nuevo",
+  "importar.nuevas": "{n} nuevas",
+  "importar.nuevas.uno": "1 nueva",
+  "importar.actualizan": "{n} se actualizan",
+  "importar.actualizan.uno": "1 se actualiza",
+  "importar.bajas": "{n} pasan a baja",
+  "importar.bajas.uno": "1 pasa a baja",
+  "importar.bajasTitulo": "Pasan a baja ({n})",
+  "importar.bajasAyuda":
+    "No están en el archivo. Conservan su historial y dejan de verse en el catálogo.",
+  "importar.reservasNoCambian":
+    "Las reservas no cambian: cada una sigue con sus unidades, sus fechas y su estado.",
+  "importar.importar": "Importar el catálogo",
+  "importar.importando": "Importando…",
+  "importar.errores":
+    "No se puede importar: {n} filas tienen errores. Corrígelas en el Excel y vuelve a subirlo.",
+  "importar.errores.uno":
+    "No se puede importar: 1 fila tiene errores. Corrígela en el Excel y vuelve a subirlo.",
+  "importar.erroresTitulo": "Filas con errores ({n})",
+  "importar.masErrores": "y {n} filas más con errores",
+  "importar.hoja": "Hoja {hoja}",
+  "importar.fila": "fila {filas}",
+  "importar.filas": "filas {filas}",
+  "importar.bajaConReserva":
+    "No se puede importar. La {unidad} no está en el archivo, pero está en la reserva de {estudiante} del {fecha}. Cámbiala en esa reserva o agrégala al Excel, y vuelve a subirlo.",
+  "importar.unEstudiante": "un estudiante",
+  "importar.verReserva": "Ver la reserva de {nombre}",
+  "importar.verReservaSola": "Ver la reserva",
+  "importar.importado":
+    "Importaste el catálogo: {productos}, {actualizados} y {bajas}. Las reservas no cambiaron.",
+  "importar.productosNuevos": "{n} productos nuevos",
+  "importar.productosNuevos.uno": "1 producto nuevo",
+  "importar.actualizados": "{n} actualizados",
+  "importar.actualizados.uno": "1 actualizado",
+  "importar.bajasHechas": "{n} unidades dadas de baja",
+  "importar.bajasHechas.uno": "1 unidad dada de baja",
+  "importar.decimal": ",",
 };

@@ -1,0 +1,15 @@
+[
+  {
+    "url": "**/api/admin/importacion/revision",
+    "metodo": "POST",
+    "status": 409,
+    "cuerpo": {
+      "error": "No se puede importar. La Tascam DR-40 #9 no está en el archivo, pero está en la reserva de Ana del jue 17 dic. Cámbiala en esa reserva o agrégala al Excel, y vuelve a subirlo.",
+      "codigo": "baja_con_reserva",
+      "reservaId": 57,
+      "unidad": "Tascam DR-40 #9",
+      "estudiante": "Ana",
+      "inicio": "2026-12-17T14:00:00+00:00"
+    }
+  }
+]

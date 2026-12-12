@@ -1,0 +1,78 @@
+[
+  {
+    "url": "**/api/admin/importacion/revision",
+    "metodo": "POST",
+    "status": 200,
+    "cuerpo": {
+      "resumen": {
+        "categorias": {
+          "nuevos": 0,
+          "actualizados": 13
+        },
+        "productos": {
+          "nuevos": 12,
+          "actualizados": 30
+        },
+        "unidades": {
+          "nuevos": 41,
+          "actualizados": 96,
+          "bajas": 3
+        },
+        "items": {
+          "nuevos": 2,
+          "actualizados": 10
+        },
+        "kits": {
+          "nuevos": 70,
+          "actualizados": 5
+        }
+      },
+      "bajas": [
+        {
+          "id": 31,
+          "nombre": "Sony VPLL - Converter #1"
+        },
+        {
+          "id": 32,
+          "nombre": "Tascam DR-40 #9"
+        },
+        {
+          "id": 33,
+          "nombre": "Luz Led individual #12"
+        }
+      ]
+    }
+  },
+  {
+    "url": "**/api/admin/importacion",
+    "metodo": "POST",
+    "status": 200,
+    "retraso": 0,
+    "cuerpo": {
+      "resumen": {
+        "categorias": {
+          "nuevos": 0,
+          "actualizados": 13
+        },
+        "productos": {
+          "nuevos": 12,
+          "actualizados": 30
+        },
+        "unidades": {
+          "nuevos": 41,
+          "actualizados": 96,
+          "bajas": 3
+        },
+        "items": {
+          "nuevos": 2,
+          "actualizados": 10
+        },
+        "kits": {
+          "nuevos": 70,
+          "actualizados": 5
+        }
+      },
+      "mensaje": "Importaste el catálogo: 12 productos nuevos, 30 actualizados y 3 unidades dadas de baja. Las reservas no cambiaron."
+    }
+  }
+]

@@ -19,13 +19,20 @@ export function alPerderSesion(funcion) {
   };
 }
 
-async function pedir(ruta, token, { cuerpo, ...opciones } = {}) {
+// `archivo` (Spec 34): un File que se manda tal cual, con su tipo.
+async function pedir(ruta, token, { cuerpo, archivo, tipo, ...opciones } = {}) {
   const headers = { Authorization: `Bearer ${token}` };
   if (cuerpo !== undefined) headers["Content-Type"] = "application/json";
+  if (archivo !== undefined) headers["Content-Type"] = tipo;
   const respuesta = await fetch(ruta, {
     ...opciones,
     headers,
-    body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+    body:
+      archivo !== undefined
+        ? archivo
+        : cuerpo === undefined
+          ? undefined
+          : JSON.stringify(cuerpo),
   });
   const json = await respuesta.json().catch(() => null);
   if (debeCerrarSesion(respuesta.status, json) && avisarSesionPerdida) {
@@ -288,3 +295,20 @@ export const registrarFotoEspacio = (token, id, ruta) =>
   });
 export const quitarFotoEspacio = (token, id) =>
   pedir(`/api/admin/espacios/${idRuta(id)}/foto`, token, { method: "DELETE" });
+
+// Importar el catálogo desde el Excel (Spec 34): revisar sin cambiar nada, o
+// aplicar. El mismo archivo en los dos pasos.
+const TIPO_XLSX =
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+export const revisarImportacion = (token, archivo) =>
+  pedir("/api/admin/importacion/revision", token, {
+    method: "POST",
+    archivo,
+    tipo: TIPO_XLSX,
+  });
+export const importarCatalogo = (token, archivo) =>
+  pedir("/api/admin/importacion", token, {
+    method: "POST",
+    archivo,
+    tipo: TIPO_XLSX,
+  });

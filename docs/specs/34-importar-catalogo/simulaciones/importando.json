@@ -1,0 +1,34 @@
+[
+  {
+    "url": "**/api/admin/importacion",
+    "metodo": "POST",
+    "status": 200,
+    "retraso": 60000,
+    "cuerpo": {
+      "resumen": {
+        "categorias": {
+          "nuevos": 0,
+          "actualizados": 13
+        },
+        "productos": {
+          "nuevos": 12,
+          "actualizados": 30
+        },
+        "unidades": {
+          "nuevos": 41,
+          "actualizados": 96,
+          "bajas": 3
+        },
+        "items": {
+          "nuevos": 2,
+          "actualizados": 10
+        },
+        "kits": {
+          "nuevos": 70,
+          "actualizados": 5
+        }
+      },
+      "mensaje": ""
+    }
+  }
+]

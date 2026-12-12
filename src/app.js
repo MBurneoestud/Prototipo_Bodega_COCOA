@@ -8,6 +8,7 @@ const { rutasAdminReservas } = require("./routes/adminReservas");
 const { rutasAdminCatalogo } = require("./routes/adminCatalogo");
 const { rutasAdminHorario } = require("./routes/adminHorario");
 const { rutasAdminCorreos } = require("./routes/adminCorreos");
+const { rutasAdminImportacion } = require("./routes/adminImportacion");
 const { lanzarReintentos } = require("./correos/reintentar");
 
 const URL_CLIENTE_POR_DEFECTO = "http://localhost:5173";
@@ -53,6 +54,7 @@ function crearApp({
   api.use("/admin/cuentas", rutasCuentas());
   api.use("/admin/reservas", rutasAdminReservas());
   api.use("/admin/correos", rutasAdminCorreos());
+  api.use("/admin/importacion", rutasAdminImportacion());
   api.use("/admin", rutasAdminHorario());
   api.use("/admin", rutasAdminCatalogo());
   api.use(rutasCatalogo());

@@ -62,6 +62,9 @@
 // hay, uno cuyo nombre lo contenga: «jue 3 dic» elige el día y no el campo
 // «Retiro jue 3 dic · 13:00» (Spec 08). Con « @n» al final elige la n-ésima
 // coincidencia: --clic "Cancelar reserva @2" toca el segundo botón (Spec 12).
+// --archivo <ruta> elige ese archivo en el primer campo de archivo de la página,
+// por ejemplo el Excel del catálogo (Spec 34):
+// --archivo docs/specs/34-importar-catalogo/catalogo-ejemplo.xlsx --clic "Revisar el archivo".
 // El ida y vuelta a las políticas (Spec 33), desde /revisar con el carrito en
 // --local: --rellenar "Nota para la bodega (opcional)=…"
 // --clic "Ver políticas de la bodega" --clic "Volver a tu reserva".
@@ -109,6 +112,8 @@ for (let i = 0; i < args.length; i += 2) {
   } else if (clave === "--ir") opciones.pasos.push({ tipo: "ir", valor });
   else if (clave === "--clic") opciones.pasos.push({ tipo: "clic", valor });
   else if (clave === "--tecla") opciones.pasos.push({ tipo: "tecla", valor });
+  else if (clave === "--archivo")
+    opciones.pasos.push({ tipo: "archivo", valor });
   else if (clave === "--esperar")
     opciones.pasos.push({ tipo: "esperar", valor: Number(valor) });
   else if (clave === "--rellenar")
@@ -202,6 +207,12 @@ async function entrarComo(pagina, rol) {
       await pagina.keyboard.press(paso.valor);
     } else if (paso.tipo === "esperar") {
       await pagina.waitForTimeout(paso.valor);
+    } else if (paso.tipo === "archivo") {
+      // El primer campo de archivo de la página, aunque esté oculto (Spec 34).
+      await pagina
+        .locator('input[type="file"]')
+        .first()
+        .setInputFiles(paso.valor);
     } else if (paso.tipo === "ir") {
       await pagina.evaluate((ruta) => {
         window.history.pushState(null, "", ruta);
