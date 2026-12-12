@@ -7,8 +7,10 @@ const actual = () => window.location.pathname + window.location.search;
 // `ruta` puede llevar query (/admin/catalogo?pestana=kits, Spec 22).
 export function navegar(ruta, { reemplazar = false } = {}) {
   if (ruta === actual()) return;
-  if (reemplazar) window.history.replaceState(null, "", ruta);
-  else window.history.pushState(null, "", ruta);
+  // `interno`: se llegó desde otra pantalla de la app, así que «Volver» puede
+  // usar history.back() (Spec 33).
+  if (reemplazar) window.history.replaceState(window.history.state, "", ruta);
+  else window.history.pushState({ interno: true }, "", ruta);
   window.dispatchEvent(new Event(EVENTO));
 }
 

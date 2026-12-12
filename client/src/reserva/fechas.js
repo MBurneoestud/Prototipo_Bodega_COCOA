@@ -116,7 +116,7 @@ export function franjas(horario, especiales = [], fecha = null) {
 export const nombreDia = (d) => texto("fecha.dias")[d % 7];
 
 // «lun, mié y vie»: comas y la conjunción del idioma.
-function lista(partes) {
+export function lista(partes) {
   if (partes.length <= 1) return partes.join("");
   return `${partes.slice(0, -1).join(", ")}${texto("horario.y")}${partes.at(-1)}`;
 }

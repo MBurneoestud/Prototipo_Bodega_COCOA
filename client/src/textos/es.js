@@ -943,4 +943,33 @@ export default {
   "resumen.danada.varios": "{n} dañadas",
   "resumen.extraviada.uno": "1 extraviada",
   "resumen.extraviada.varios": "{n} extraviadas",
+
+  // Políticas de la bodega (Spec 33; DD-30). Provisionales hasta que el
+  // cliente entregue su texto.
+  "politicas.ver": "Ver políticas de la bodega",
+  "politicas.titulo": "Políticas de la bodega",
+  "politicas.entrada": "Lo que aceptas al enviar una solicitud.",
+  "politicas.volverArriba": "← Volver a tu reserva",
+  "politicas.volver": "Volver a tu reserva",
+  "politicas.cargando": "Cargando el horario…",
+  "politicas.horario": "Horario de retiro y devolución",
+  "politicas.horarioTexto":
+    "Retiras y devuelves en este horario: {horario}. La bodega cierra a las 17:20: el último turno es a las 17:00.",
+  "politicas.horarioRespaldo":
+    "Retiras y devuelves en el horario de la bodega. La bodega cierra a las 17:20: el último turno es a las 17:00.",
+  "politicas.finde": "Fines de semana y feriados",
+  "politicas.findeTexto":
+    "No se retira ni se devuelve en sábado, domingo ni feriados.",
+  "politicas.proximosFeriados": "Próximos feriados: {feriados}.",
+  "politicas.espacios":
+    "Algunos espacios abren con horario especial: lo ves al elegir tus fechas.",
+  "politicas.cancelar": "Cancelar tu reserva",
+  "politicas.cancelarTexto":
+    "Puedes cancelarla en «Mis reservas» hasta 1 hora antes de que empiece. Después, ya no se puede desde el sistema.",
+  "politicas.noRetiro": "Si no retiras",
+  "politicas.noRetiroTexto":
+    "La bodega te espera 30 minutos desde el inicio de tu reserva. Después, la bodega la libera y la marca como «No retirada».",
+  "politicas.retrasos": "Retrasos en la devolución",
+  "politicas.retrasosTexto":
+    "Cada día de retraso equivale a 2 semanas sin poder reservar: tu cuenta queda bloqueada ese tiempo.",
 };

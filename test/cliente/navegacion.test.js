@@ -347,6 +347,29 @@ describe("Spec 09: /revisar y /enviada", () => {
   }
 });
 
+describe("Spec 33: /politicas (CA-33.5)", () => {
+  test("un estudiante abre /politicas", () => {
+    assert.deepEqual(resolverRuta("/politicas", ESTUDIANTE), {
+      pantalla: "politicas",
+    });
+  });
+  test("un admin en /politicas va a su panel", () => {
+    assert.deepEqual(resolverRuta("/politicas", ADMIN), {
+      redirigir: "/admin",
+    });
+  });
+  test("sin sesión, /politicas va a /entrar", () => {
+    assert.deepEqual(resolverRuta("/politicas", null), {
+      redirigir: "/entrar",
+    });
+  });
+  test("con el aviso de privacidad pendiente, primero el aviso", () => {
+    assert.deepEqual(resolverRuta("/politicas", NUEVO), {
+      redirigir: "/privacidad",
+    });
+  });
+});
+
 describe("Spec 12: /mis-reservas", () => {
   test("un estudiante abre /mis-reservas", () => {
     assert.deepEqual(resolverRuta("/mis-reservas", ESTUDIANTE), {

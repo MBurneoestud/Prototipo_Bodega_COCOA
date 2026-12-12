@@ -51,7 +51,8 @@ Del recorte del primer avance ([PRD §7](prd/PRD.md#recorte-del-primer-avance-2-
 | DT-95 | El COCOA no ha visto la búsqueda del panel (S60, D10): dónde va y cómo se ve salen de los wireframes de la Spec 32. | Puede pedir cambios después de usarla. | Próxima visita al cliente |
 | DT-09 | Seguridad recibe al aprobar un correo de texto, sin el PDF ni el Excel. No recibe aviso si la reserva se modifica o se cancela (S39). | Seguridad no tiene el documento que usa para revisar lo que sale. | HU-5.3 |
 | DT-10 | En la bandeja, el perfil del estudiante es solo el semestre. La carrera y el nivel se registran y se ven en Cuentas desde la Spec 28 y en el perfil desde la Spec 30, pero no en la bandeja (DT-79). No hay incidencias ni score. | El admin aprueba sin el historial que pidió el 11 nov. | HU-4.7, HU-4.8 |
-| DT-11 | La pantalla de políticas no existe: no hay texto del cliente. | El estudiante cancela o se atrasa sin haber leído las reglas. | HU-3.7 (texto del cliente) |
+| DT-99 | No hay casilla de «acepto las políticas» antes de enviar: «Políticas de la bodega» solo se lee (Spec 33, DD-30). | No queda constancia de que el estudiante las leyó. | Pedido del cliente |
+| DT-100 | Las políticas solo se abren desde «Revisar y enviar» o con el enlace directo `/politicas`: no hay enlace en la barra superior ni en el aviso de privacidad (Spec 33). | El estudiante no las encuentra si no está armando una reserva. | Pedido del cliente o del uso real |
 | DT-12 | El idioma es el español (`client/src/textos/index.js`); el inglés solo se activa a mano con `cocoa.idioma` = `en` en localStorage, para capturas y tests (Spec 25). La interfaz tiene sus textos en inglés, pero no hay selector, y los mensajes de error de la API, los correos y el contenido del catálogo (`name_en`, `description_en`) existen solo en español. | Un estudiante de intercambio no puede usar la página en inglés (RN-42). | Alcance 32, después de cerrar los textos de las pantallas nuevas |
 | DT-44 | Al modificar los ítems de una reserva (Spec 20) no sale ningún correo: ni al estudiante ni a seguridad, aunque la reserva ya esté aprobada (S39). El cambio queda en «Cambios» de la reserva. | El estudiante llega a retirar lo que pidió y le entregan otra unidad sin aviso; seguridad revisa la salida con la lista vieja. | HU-5.3 y el correo de modificación al estudiante |
 | DT-45 | Desde el panel no se da de baja un producto entero, ni se crea un producto por cantidad, ni se cambian sus existencias (`stock_items`) (Spec 21). Los productos por cantidad solo se editan en sus datos y fotos. | Cambiar las existencias o retirar un producto pide SQL. | Una spec de productos por cantidad y baja de productos (DD-09) |
@@ -122,6 +123,7 @@ Del recorte del primer avance ([PRD §7](prd/PRD.md#recorte-del-primer-avance-2-
 | DT-39 | Un botón deshabilitado sobre `--color-superficie` (tarjeta atrasada o pendiente vencida) tiene el mismo gris que el fondo y solo se distingue por el texto (Specs 10 y 13). | Bajo contraste del control. | Definirlo en DESIGN.md |
 | DT-40 | En el celular en horizontal, la cabecera fija del catálogo ocuparía casi la mitad de la pantalla (Spec 17). En Cuentas a 1024 y 1280 px, la columna de la tabla es angosta y las etiquetas se parten (Spec 16). | Incomodidad en tamaños poco comunes. | Decidir con el cliente |
 | DT-41 | El brand board v1.3 no incluye lo que se agregó después del PRD 1.5 (DD-10 a DD-15, RN-47, RN-10). Rige el PRD (§10). | Quien diseñe solo con el brand board se equivoca. | Brand board v1.4, con el PDF exportado por el equipo |
+| DT-98 | Los textos de «Políticas de la bodega» son provisionales: salen de las reglas del PRD (RN-07, RN-08, RN-10, RN-22, RN-23) porque el cliente todavía no entregó los suyos (Spec 33). | Pueden no decir lo que la bodega quiere comunicar. | El texto del cliente, cambiando solo `politicas.*` en `es.js` y `en.js` |
 
 ## 6. Documentación desactualizada
 
@@ -136,6 +138,7 @@ Del recorte del primer avance ([PRD §7](prd/PRD.md#recorte-del-primer-avance-2-
 
 | Id | Deuda | Pagada con |
 | --- | --- | --- |
+| DT-11 | La pantalla de políticas no existía: el estudiante enviaba sin poder leer las reglas. Sus textos siguen provisionales (DT-98). | Spec 33 |
 | DT-91, en parte | La búsqueda solo estaba en el catálogo del estudiante: el admin buscaba a mano en Solicitudes, el catálogo y Cuentas (S60). | Spec 32 |
 | DT-43 | El admin no tenía una pantalla de historial: una aprobada que el estudiante canceló salía de Solicitudes a su hora de inicio y solo quedaba en la base de datos. Las reservas de un profesor (Spec 29) siguen sin historial. | Spec 30 (perfil del estudiante con todas sus reservas) |
 | DT-08 | Un correo que fallaba quedaba en el registro del servidor y no se reintentaba. | Spec 27, migración 015 |

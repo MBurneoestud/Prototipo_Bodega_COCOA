@@ -136,5 +136,6 @@ export function resolverRuta(ruta, sesion) {
   if (ruta === "/revisar") return { pantalla: "revisar" };
   if (ruta === "/enviada") return { pantalla: "enviada" };
   if (ruta === "/mis-reservas") return { pantalla: "misReservas" };
+  if (ruta === "/politicas") return { pantalla: "politicas" };
   return { redirigir: destinoDeSesion(sesion) };
 }
