@@ -8,6 +8,8 @@ const {
   validarAlta,
   validarBloqueo,
   estadoCuenta,
+  CARRERAS,
+  textoCarrera,
 } = require("../../src/dominio/cuentas");
 const { fechaLarga } = require("../../src/dominio/horario");
 
@@ -125,6 +127,7 @@ describe("validarAlta (Spec 04)", () => {
     correo: "ana.perez@estud.usfq.edu.ec",
     nombre: "Ana Pérez",
     semestre: 5,
+    carrera: "periodismo",
   };
 
   test("CA-04.1: normaliza el correo, recorta el nombre y pasa el semestre a entero", () => {
@@ -132,12 +135,15 @@ describe("validarAlta (Spec 04)", () => {
       correo: " Ana.Perez@estud.usfq.edu.ec",
       nombre: " Ana Pérez ",
       semestre: "5",
+      carrera: "periodismo",
     });
     assert.deepEqual(r, {
       datos: {
         correo: "ana.perez@estud.usfq.edu.ec",
         nombre: "Ana Pérez",
         semestre: 5,
+        carrera: "periodismo",
+        nivel: null,
       },
       detalles: {},
     });
@@ -162,16 +168,23 @@ describe("validarAlta (Spec 04)", () => {
       correo: MSG.correoVacio,
       nombre: MSG.nombre,
       semestre: MSG.semestreVacio,
+      carrera: "Elige la carrera.",
     });
     assert.deepEqual(validarAlta(undefined).detalles, {
       correo: MSG.correoVacio,
       nombre: MSG.nombre,
       semestre: MSG.semestreVacio,
+      carrera: "Elige la carrera.",
     });
   });
 
   test("CA-04.4: nombre y semestre solo con espacios cuentan como vacíos", () => {
-    const r = validarAlta({ correo: "   ", nombre: "   ", semestre: "  " });
+    const r = validarAlta({
+      correo: "   ",
+      nombre: "   ",
+      semestre: "  ",
+      carrera: "periodismo",
+    });
     assert.deepEqual(r.detalles, {
       correo: MSG.correoVacio,
       nombre: MSG.nombre,
@@ -220,6 +233,111 @@ describe("validarAlta (Spec 04)", () => {
     assert.deepEqual(validarAlta({ ...valido, correo: 5 }).detalles, {
       correo: MSG.correoVacio,
     });
+  });
+});
+
+// Spec 28 (HU-1.6; RN-47, S56): carrera y, solo para Cine, nivel.
+describe("validarAlta · carrera y nivel (Spec 28, CA-28.8)", () => {
+  const MSG = {
+    carreraVacia: "Elige la carrera.",
+    carreraFuera: "Elige una carrera de la lista.",
+    nivel: "Elige el nivel: 1, 2 o 3.",
+    soloCine: "Solo Cine tiene nivel.",
+  };
+  const base = {
+    correo: "ana.torres@estud.usfq.edu.ec",
+    nombre: "Ana Torres",
+    semestre: 3,
+  };
+
+  test("CARRERAS es la lista provisional de S56, como códigos", () => {
+    assert.deepEqual(CARRERAS, ["cine", "periodismo", "comunicacion", "otra"]);
+  });
+
+  test("una carrera sin nivel deja nivel en null; Cine con nivel lo guarda", () => {
+    for (const carrera of ["periodismo", "comunicacion", "otra"]) {
+      const r = validarAlta({ ...base, carrera });
+      assert.deepEqual(r.detalles, {}, carrera);
+      assert.equal(r.datos.carrera, carrera);
+      assert.equal(r.datos.nivel, null);
+    }
+    for (const nivel of [1, 2, 3]) {
+      const r = validarAlta({ ...base, carrera: "cine", nivel });
+      assert.deepEqual(r.detalles, {});
+      assert.equal(r.datos.nivel, nivel);
+    }
+    // nivel null explícito con otra carrera también vale.
+    assert.deepEqual(
+      validarAlta({ ...base, carrera: "otra", nivel: null }).detalles,
+      {},
+    );
+  });
+
+  test("sin carrera, o vacía: «Elige la carrera.»", () => {
+    for (const carrera of [undefined, null, "", "   "]) {
+      assert.deepEqual(
+        validarAlta({ ...base, carrera }).detalles,
+        { carrera: MSG.carreraVacia },
+        String(carrera),
+      );
+    }
+  });
+
+  test("una carrera fuera de la lista: «Elige una carrera de la lista.»", () => {
+    for (const carrera of ["arquitectura", "Cine", "cine ", 5, ["cine"]]) {
+      assert.deepEqual(
+        validarAlta({ ...base, carrera }).detalles,
+        { carrera: MSG.carreraFuera },
+        String(carrera),
+      );
+    }
+  });
+
+  test("Cine sin nivel, o con un nivel que no es 1, 2 o 3 entero", () => {
+    for (const nivel of [undefined, null, 0, 4, "2", 2.5, -1, true, NaN]) {
+      assert.deepEqual(
+        validarAlta({ ...base, carrera: "cine", nivel }).detalles,
+        { nivel: MSG.nivel },
+        String(nivel),
+      );
+    }
+  });
+
+  test("otra carrera con nivel: «Solo Cine tiene nivel.»", () => {
+    for (const nivel of [1, 2, "1", 0]) {
+      assert.deepEqual(
+        validarAlta({ ...base, carrera: "periodismo", nivel }).detalles,
+        { nivel: MSG.soloCine },
+        String(nivel),
+      );
+    }
+  });
+
+  test("los mensajes se suman a los de la Spec 04, todos a la vez", () => {
+    assert.deepEqual(validarAlta({ carrera: "cine" }).detalles, {
+      correo: "Escribe el correo institucional.",
+      nombre: "Escribe el nombre.",
+      semestre: "Escribe el semestre.",
+      nivel: MSG.nivel,
+    });
+  });
+});
+
+describe("textoCarrera (Spec 28, CA-28.8)", () => {
+  test("nombres de la lista, con el nivel solo en Cine", () => {
+    assert.equal(textoCarrera({ carrera: "cine", nivel: 2 }), "Cine · nivel 2");
+    assert.equal(
+      textoCarrera({ carrera: "periodismo", nivel: null }),
+      "Periodismo",
+    );
+    assert.equal(textoCarrera({ carrera: "comunicacion" }), "Comunicación");
+    assert.equal(textoCarrera({ carrera: "otra", nivel: null }), "Otra");
+  });
+
+  test("sin carrera, null", () => {
+    assert.equal(textoCarrera({ carrera: null, nivel: null }), null);
+    assert.equal(textoCarrera({}), null);
+    assert.equal(textoCarrera(undefined), null);
   });
 });
 

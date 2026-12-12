@@ -2570,3 +2570,57 @@ fieldset.campo > legend {
   min-width: 280px;
   white-space: normal;
 }
+
+/* ------------------------------------------------- Carrera y nivel (Spec 28, DD-25) */
+/* «Nivel de conocimiento»: 1, 2 y 3 como tallas, de 44 px o más. */
+.tallas--nivel {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 240px;
+}
+
+.tallas--nivel .talla {
+  min-height: 44px;
+  font-size: var(--texto-base);
+}
+
+.talla[aria-checked="true"] {
+  background: var(--color-acento);
+  border-color: var(--color-acento);
+  color: var(--color-fondo);
+  font-weight: 700;
+}
+
+.tallas--nivel[aria-invalid="true"] .talla {
+  border-color: var(--color-error-borde);
+}
+
+.tarjeta-cuenta .tarjeta-cuenta__carrera {
+  margin-top: var(--espacio-1);
+  font-size: var(--texto-minimo);
+}
+
+/* Cuenta creada antes de la Spec 28: «Sin carrera» en gris (CA-1.6.5). */
+.carrera-cuenta--sin {
+  color: var(--color-texto-secundario);
+}
+
+/* La cuenta recién creada, con borde de 2 px hasta la siguiente acción. */
+.tarjeta-cuenta--nueva {
+  border: 2px solid var(--color-acento);
+}
+
+/* Con la columna «Carrera», la tabla necesita su espacio: el botón ya no
+   pide 170 px y la carrera va en una línea, en tamaño mínimo. */
+.tabla-cuentas .acciones-cuenta__boton {
+  min-width: 0;
+}
+
+.tabla-cuentas .carrera-cuenta {
+  font-size: var(--texto-minimo);
+  white-space: nowrap;
+}
+
+.tabla-cuentas .fila-nueva td {
+  border-top: 2px solid var(--color-acento);
+  border-bottom: 2px solid var(--color-acento);
+}
