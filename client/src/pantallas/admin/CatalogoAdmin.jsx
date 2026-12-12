@@ -1,13 +1,18 @@
-import { useEffect, useState } from "react";
-import { texto } from "../../textos/index.js";
+import { useEffect, useRef, useState } from "react";
+import { texto, textoCon } from "../../textos/index.js";
 import {
+  buscarCatalogoAdmin,
   pedirEspaciosAdmin,
   pedirKitsAdmin,
   pedirProductosAdmin,
 } from "../../sesion/api.js";
 import { tokenActual } from "../../sesion/token.js";
 import { alHacerClic, navegar } from "../../navegacion.js";
-import { textoNivel } from "../../catalogo/panel.js";
+import {
+  claseEstadoUnidad,
+  textoEstadoUnidad,
+  textoNivel,
+} from "../../catalogo/panel.js";
 import {
   textoContenido,
   textoPiezas,
@@ -16,9 +21,12 @@ import {
 import { textoEstaciones } from "../../catalogo/espacios.js";
 import {
   BarraPanel,
+  CampoBusqueda,
+  ContadorBusqueda,
   MensajeCarga,
   MensajeError,
   MensajeExito,
+  SinResultados,
 } from "../Comunes.jsx";
 
 // Pestañas del panel (DD-08, DD-18, DD-19, DD-20).
@@ -81,7 +89,46 @@ export function CatalogoAdmin({ pestana, aviso = null, alLeerAviso }) {
     // Solo al montar: el aviso ya se copió en el estado.
   }, []);
 
+  // Spec 32 (CA-4.10.2): no se guarda al cambiar de sección del panel.
+  const [busqueda, setBusqueda] = useState("");
+  const campoRef = useRef(null);
+  const buscado = busqueda.trim();
+  // La respuesta va con su texto: mientras no llega la del texto actual,
+  // «Buscando…» (DD-05). null = no se pudo buscar.
+  const [respuesta, setRespuesta] = useState({ de: null, cuerpo: undefined });
+  const resultado = respuesta.de === buscado ? respuesta.cuerpo : undefined;
+  const n = cuantos(resultado);
+
+  useEffect(() => {
+    if (!buscado) return;
+    let vigente = true;
+    // 300 ms después de la última pulsación; las que llegan tarde se descartan.
+    const espera = setTimeout(async () => {
+      let cuerpo = null;
+      let falla = texto("conexion.error");
+      try {
+        const r = await buscarCatalogoAdmin(await tokenActual(), buscado);
+        if (r.status === 200) cuerpo = r.cuerpo;
+        else falla = r.cuerpo?.error ?? falla;
+      } catch {
+        // sin conexión: el mensaje de siempre
+      }
+      if (vigente) setRespuesta({ de: buscado, cuerpo, falla });
+    }, 300);
+    return () => {
+      vigente = false;
+      clearTimeout(espera);
+    };
+  }, [buscado]);
+
+  function borrarBusqueda() {
+    setBusqueda("");
+    campoRef.current?.focus();
+  }
+
+  // Tocar una pestaña borra la búsqueda y abre esa pestaña.
   function elegir(p) {
+    setBusqueda("");
     if (p === activa) return;
     setExito(null);
     setResaltado(null);
@@ -122,8 +169,17 @@ export function CatalogoAdmin({ pestana, aviso = null, alLeerAviso }) {
         >
           {texto(propia.textoNuevo)}
         </a>
+        <CampoBusqueda
+          id="busqueda-catalogo-admin"
+          etiqueta={texto("busqueda.etiqueta")}
+          valor={busqueda}
+          alCambiar={setBusqueda}
+          alBorrar={borrarBusqueda}
+          campoRef={campoRef}
+          panel
+        />
         <div
-          className="pestanas"
+          className={buscado ? "pestanas pestanas--buscando" : "pestanas"}
           role="tablist"
           aria-label={texto("catalogo.pestanas")}
         >
@@ -134,7 +190,7 @@ export function CatalogoAdmin({ pestana, aviso = null, alLeerAviso }) {
               type="button"
               role="tab"
               className="pestana"
-              aria-selected={p === activa}
+              aria-selected={!buscado && p === activa}
               aria-controls="panel-productos"
               onClick={() => elegir(p)}
             >
@@ -142,29 +198,172 @@ export function CatalogoAdmin({ pestana, aviso = null, alLeerAviso }) {
             </button>
           ))}
         </div>
+        {/* Siempre en la página, para que el lector anuncie cada cambio. */}
+        <ContadorBusqueda
+          buscado={buscado}
+          n={n}
+          sinResultados="busquedaPanel.sinCatalogo"
+          vaciaEnNegrita
+          titulo={
+            resultado?.tipo === "unidad" &&
+            textoCon("busquedaPanel.unidades", { numero: resultado.numero, n })
+          }
+        />
         <section
           id="panel-productos"
-          role="tabpanel"
-          aria-labelledby={`pestana-${activa}`}
+          // Mientras se busca, ninguna pestaña está activa: no es su panel.
+          role={buscado ? undefined : "tabpanel"}
+          aria-labelledby={buscado ? undefined : `pestana-${activa}`}
         >
           {exito && <MensajeExito>{exito}</MensajeExito>}
-          {lista === undefined && (
-            <MensajeCarga>{texto(propia.cargando)}</MensajeCarga>
+          {buscado ? (
+            <ResultadosBusqueda
+              resultado={resultado}
+              error={respuesta.falla}
+              alVerTodo={borrarBusqueda}
+            />
+          ) : (
+            <>
+              {lista === undefined && (
+                <MensajeCarga>{texto(propia.cargando)}</MensajeCarga>
+              )}
+              {lista === null && <MensajeError>{error}</MensajeError>}
+              {lista?.length === 0 && (
+                <p className="lista-vacia">{texto(propia.vacia)}</p>
+              )}
+              {lista?.length > 0 &&
+                (activa === "kits" ? (
+                  <ListaKits kits={lista} resaltado={resaltado} />
+                ) : activa === "espacios" ? (
+                  <ListaEspacios espacios={lista} resaltado={resaltado} />
+                ) : (
+                  <ListaProductos productos={lista} />
+                ))}
+            </>
           )}
-          {lista === null && <MensajeError>{error}</MensajeError>}
-          {lista?.length === 0 && (
-            <p className="lista-vacia">{texto(propia.vacia)}</p>
-          )}
-          {lista?.length > 0 &&
-            (activa === "kits" ? (
-              <ListaKits kits={lista} resaltado={resaltado} />
-            ) : activa === "espacios" ? (
-              <ListaEspacios espacios={lista} resaltado={resaltado} />
-            ) : (
-              <ListaProductos productos={lista} />
-            ))}
         </section>
       </main>
+    </>
+  );
+}
+
+// Spec 32: «#3» → las unidades con ese número; otro texto → los productos,
+// kits y espacios con su tarjeta o su fila de siempre.
+// Cuántos resultados hay, o null mientras busca o si falló.
+function cuantos(resultado) {
+  if (!resultado) return null;
+  return resultado.tipo === "unidad"
+    ? resultado.unidades.length
+    : resultado.productos.length +
+        resultado.kits.length +
+        resultado.espacios.length;
+}
+
+function ResultadosBusqueda({ resultado, error, alVerTodo }) {
+  if (resultado === undefined) {
+    return <MensajeCarga>{texto("busquedaPanel.buscando")}</MensajeCarga>;
+  }
+  if (resultado === null) return <MensajeError>{error}</MensajeError>;
+  return (
+    <>
+      {cuantos(resultado) === 0 ? (
+        <SinResultados
+          ayuda={texto("busqueda.ayudaVacia")}
+          verTodo={texto("busqueda.verTodo")}
+          alVerTodo={alVerTodo}
+        />
+      ) : resultado.tipo === "unidad" ? (
+        <UnidadesConNumero unidades={resultado.unidades} />
+      ) : (
+        <div className="resultados-panel">
+          {resultado.productos.length > 0 && (
+            <ListaProductos productos={resultado.productos} />
+          )}
+          {resultado.kits.length > 0 && <ListaKits kits={resultado.kits} />}
+          {resultado.espacios.length > 0 && (
+            <ListaEspacios espacios={resultado.espacios} />
+          )}
+        </div>
+      )}
+    </>
+  );
+}
+
+// Estado de la pantalla de producto: «En uso» con «retirada por Ana».
+function EstadoUnidadBuscada({ unidad }) {
+  const estado = unidad.estado === "en_uso" ? "en uso" : unidad.estado;
+  return (
+    <span className="unidad-admin__estado">
+      <span className={claseEstadoUnidad(estado)}>
+        {textoEstadoUnidad(estado)}
+      </span>
+      {unidad.retiradaPor && (
+        <span className="unidad-admin__quien">
+          {textoCon("producto.retiradaPor", { nombre: unidad.retiradaPor })}
+        </span>
+      )}
+    </span>
+  );
+}
+
+function EditarUnidad({ unidad }) {
+  return (
+    <a
+      className="enlace unidad-admin__editar"
+      href={`/admin/unidades/${unidad.id}`}
+      onClick={alHacerClic}
+      aria-label={`${texto("producto.editarUnidad")} ${unidad.nombre}`}
+    >
+      {texto("producto.editarUnidad")}
+    </a>
+  );
+}
+
+// Celular: tarjetas con nombre, pestaña, estado y «Editar». Desde 1024 px,
+// tabla con Unidad, Pestaña, Estado y «Editar».
+function UnidadesConNumero({ unidades }) {
+  return (
+    <>
+      <ul className="unidades-admin">
+        {unidades.map((u) => (
+          <li key={u.id} className="unidad-admin">
+            <span className="unidad-admin__datos">
+              <span className="unidad-admin__nombre">{u.nombre}</span>
+              <span className="tarjeta__pestana">
+                {texto(`catalogo.pestana.${u.grupo}`)}
+              </span>
+              <EstadoUnidadBuscada unidad={u} />
+            </span>
+            <EditarUnidad unidad={u} />
+          </li>
+        ))}
+      </ul>
+      <table className="tabla-unidades">
+        <thead>
+          <tr>
+            <th scope="col">{texto("producto.columnaUnidad")}</th>
+            <th scope="col">{texto("busquedaPanel.columnaPestana")}</th>
+            <th scope="col">{texto("producto.columnaEstado")}</th>
+            <th scope="col" className="tabla-unidades__acciones">
+              {texto("producto.columnaAcciones")}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {unidades.map((u) => (
+            <tr key={u.id}>
+              <td className="unidad-admin__nombre">{u.nombre}</td>
+              <td>{texto(`catalogo.pestana.${u.grupo}`)}</td>
+              <td>
+                <EstadoUnidadBuscada unidad={u} />
+              </td>
+              <td className="tabla-unidades__acciones">
+                <EditarUnidad unidad={u} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </>
   );
 }

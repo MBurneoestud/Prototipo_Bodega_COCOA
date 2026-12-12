@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { filtrarReservas } from "../catalogo/busqueda.js";
 import { texto, textoCon } from "../textos/index.js";
 import { actuarReserva, pedirBandeja } from "../sesion/api.js";
 import { tokenActual } from "../sesion/token.js";
@@ -20,10 +21,13 @@ import {
 } from "../reserva/bandeja.js";
 import {
   BarraPanel,
+  CampoBusqueda,
+  ContadorBusqueda,
   IconoError,
   MensajeCarga,
   MensajeError,
   MensajeExito,
+  SinResultados,
 } from "./Comunes.jsx";
 
 // Bandeja del admin (Spec 10; HU-4.1, HU-4.3): solicitudes pendientes por
@@ -131,6 +135,17 @@ export function Solicitudes({ aviso = null, alLeerAviso } = {}) {
 
   const acciones = { enviando, actuar, resaltar };
 
+  // Spec 32 (CA-4.10.1): sigue después de una acción, con la bandeja
+  // recargada; no se guarda al cambiar de sección del panel.
+  const [busqueda, setBusqueda] = useState("");
+  const campoRef = useRef(null);
+  const secciones =
+    datos && busqueda.trim() ? seccionesBuscadas(datos, busqueda) : null;
+  function borrarBusqueda() {
+    setBusqueda("");
+    campoRef.current?.focus();
+  }
+
   return (
     <>
       <BarraPanel activa="solicitudes" />
@@ -149,12 +164,34 @@ export function Solicitudes({ aviso = null, alLeerAviso } = {}) {
             {texto("nueva.titulo")}
           </a>
         </div>
+        <CampoBusqueda
+          id="busqueda-solicitudes"
+          etiqueta={texto("busquedaPanel.solicitudes")}
+          valor={busqueda}
+          alCambiar={setBusqueda}
+          alBorrar={borrarBusqueda}
+          campoRef={campoRef}
+          panel
+        />
+        {/* Siempre en la página, para que el lector anuncie cada cambio. */}
+        <ContadorBusqueda
+          buscado={busqueda}
+          n={secciones ? contar(secciones) : null}
+          sinResultados="busquedaPanel.sinSolicitudes"
+          vaciaEnNegrita
+        />
         {exito && <MensajeExito>{exito}</MensajeExito>}
         {error && <MensajeError>{error}</MensajeError>}
         {datos === undefined ? (
           <MensajeCarga>{texto("solicitudes.cargando")}</MensajeCarga>
         ) : datos === null ? (
           <MensajeError>{errorCarga}</MensajeError>
+        ) : secciones ? (
+          <ResultadosBusqueda
+            secciones={secciones}
+            alVerTodo={borrarBusqueda}
+            acciones={acciones}
+          />
         ) : (
           <>
             {datos.correosSinEnviar > 0 && (
@@ -219,6 +256,57 @@ export function Solicitudes({ aviso = null, alLeerAviso } = {}) {
           </>
         )}
       </main>
+    </>
+  );
+}
+
+// Spec 32: las secciones de la bandeja, en su orden, con lo que coincide.
+function seccionesBuscadas(datos, busqueda) {
+  return [
+    ["pendiente", "busquedaPanel.seccionPendientes", datos.pendientes],
+    ["aprobada", "solicitudes.porRetirar", datos.aprobadas],
+    ["cancelada", "solicitudes.seccionCanceladas", datos.canceladas],
+    ["retirada", "solicitudes.seccionRetiradas", datos.retiradas],
+  ].map(([tipo, titulo, reservas]) => ({
+    tipo,
+    titulo,
+    reservas: filtrarReservas(reservas, busqueda),
+  }));
+}
+
+const contar = (secciones) =>
+  secciones.reduce((s, x) => s + x.reservas.length, 0);
+
+// Sin contadores (cuentan toda la bandeja), solo las secciones con
+// resultados, con su título.
+function ResultadosBusqueda({ secciones, alVerTodo, acciones }) {
+  return (
+    <>
+      {contar(secciones) === 0 ? (
+        <SinResultados
+          ayuda={texto("busquedaPanel.ayudaSolicitudes")}
+          verTodo={texto("busquedaPanel.verSolicitudes")}
+          alVerTodo={alVerTodo}
+        />
+      ) : (
+        secciones
+          .filter((s) => s.reservas.length > 0)
+          .map(({ tipo, titulo, reservas }) => (
+            <section className="seccion-bandeja" key={tipo}>
+              <h2 className="titulo-seccion">{texto(titulo)}</h2>
+              {tipo === "cancelada" ? (
+                <>
+                  <p className="seccion-bandeja__aviso">
+                    {texto("solicitudes.canceladasAviso")}
+                  </p>
+                  <Lista tipo={tipo} reservas={reservas} />
+                </>
+              ) : (
+                <Lista tipo={tipo} reservas={reservas} {...acciones} />
+              )}
+            </section>
+          ))
+      )}
     </>
   );
 }

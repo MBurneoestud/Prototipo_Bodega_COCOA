@@ -140,11 +140,109 @@ describe("Spec 31 · buscarEnCatalogo", () => {
     );
   });
 
-  test("una pestaña que no llega (día de solo espacios) no rompe la búsqueda", () => {
+  test("una pestaña que no llega (día de solo espacios) no rompe la búsqueda (Spec 31)", () => {
     const pestanas = { espacios: catalogo().espacios };
     assert.deepEqual(
       resumen(busqueda.buscarEnCatalogo(pestanas, "television", "es")),
       [["espacios", "Set de televisión"]],
     );
+  });
+});
+
+// ---------------------------------------------------------------- Spec 32
+// HU-4.10 (S60, DD-29): buscar en Solicitudes y en Cuentas.
+
+// La bandeja como la da GET /api/admin/reservas, por sección.
+function bandeja() {
+  const reserva = (id, nombre, items, extra = {}) => ({
+    id,
+    nombre,
+    nota: null,
+    profesor: false,
+    items,
+    ...extra,
+  });
+  return {
+    pendientes: [
+      reserva(1, "Ana Torres", [{ etiqueta: "Sony PXW-Z90V #4" }]),
+      reserva(2, "Bruno Andrade", [{ etiqueta: "Tascam DR-40 #1" }]),
+    ],
+    aprobadas: [
+      reserva(3, "Bruno Andrade", [{ etiqueta: "2 × Trípode Manfrotto" }]),
+      reserva(4, "Diego Salazar", [
+        {
+          etiqueta: "KIT Sony PXW-Z90V #1",
+          piezas: ["Sony PXW-Z90V #4", "Trípode Manfrotto #2"],
+        },
+      ]),
+      reserva(
+        5,
+        "Prof. Ramírez · Ficción II",
+        [{ etiqueta: "Set de televisión" }],
+        {
+          nota: "Prof. Ramírez · Ficción II",
+          profesor: true,
+        },
+      ),
+    ],
+    retiradas: [reserva(6, "Bruno Andrade", [{ etiqueta: "Canon C70 #2" }])],
+  };
+}
+
+const ids = (reservas) => reservas.map((r) => r.id);
+
+describe("Spec 32 · filtrarReservas (CA-32.2)", () => {
+  test("«bruno» deja solo las de Bruno, en sus secciones", () => {
+    const b = bandeja();
+    assert.deepEqual(ids(busqueda.filtrarReservas(b.pendientes, "bruno")), [2]);
+    assert.deepEqual(ids(busqueda.filtrarReservas(b.aprobadas, "bruno")), [3]);
+    assert.deepEqual(ids(busqueda.filtrarReservas(b.retiradas, "BRUNO")), [6]);
+  });
+
+  test("«sony pxw-z90v #4» encuentra la de Ana (suelta) y la de Diego (dentro del kit, DD-22)", () => {
+    const b = bandeja();
+    const todas = [...b.pendientes, ...b.aprobadas, ...b.retiradas];
+    assert.deepEqual(
+      ids(busqueda.filtrarReservas(todas, "sony pxw-z90v #4")),
+      [1, 4],
+    );
+  });
+
+  test("la nota de un profesor (DD-26), sin tildes", () => {
+    const b = bandeja();
+    assert.deepEqual(
+      ids(busqueda.filtrarReservas(b.aprobadas, "ramirez")),
+      [5],
+    );
+  });
+
+  test("vacío → la lista completa, la misma", () => {
+    const b = bandeja();
+    assert.equal(busqueda.filtrarReservas(b.pendientes, "  "), b.pendientes);
+  });
+});
+
+describe("Spec 32 · filtrarCuentas (CA-32.6)", () => {
+  const cuentas = [
+    { id: "a", nombre: "José Ramírez", correo: "jramirez@estud.usfq.edu.ec" },
+    {
+      id: "b",
+      nombre: "Daniela Ortiz",
+      correo: "daniela.ortiz.ramirez@estud.usfq.edu.ec",
+    },
+    { id: "c", nombre: "Bruno Andrade", correo: "bandrade@estud.usfq.edu.ec" },
+  ];
+  const deCuentas = (texto) =>
+    busqueda.filtrarCuentas(cuentas, texto).map((c) => c.id);
+
+  test("por nombre o por correo, sin mayúsculas ni tildes", () => {
+    assert.deepEqual(deCuentas("ramirez"), ["a", "b"]);
+    assert.deepEqual(deCuentas("RAMÍREZ"), ["a", "b"]);
+    assert.deepEqual(deCuentas("ortiz.ram"), ["b"]);
+    assert.deepEqual(deCuentas("zapata"), []);
+  });
+
+  test("vacío → la lista completa", () => {
+    assert.equal(busqueda.filtrarCuentas(cuentas, ""), cuentas);
   });
 });

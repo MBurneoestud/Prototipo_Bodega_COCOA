@@ -920,4 +920,18 @@ export default {
   "cuentas.generarReserva": "Generate booking",
   "cuentas.quitarBloqueoCorto": "Unblock",
   "cuentas.darDeBajaCorto": "Deactivate",
+  // Spec 32 (HU-4.10, S60, DD-29): search in the panel.
+  "busquedaPanel.solicitudes": "Search requests",
+  "busquedaPanel.cuentas": "Search accounts",
+  "busquedaPanel.buscando": "Searching…",
+  "busquedaPanel.unidades": "Units #{numero} ({n})",
+  "busquedaPanel.columnaPestana": "Tab",
+  "busquedaPanel.sinSolicitudes": 'No bookings with "{texto}".',
+  "busquedaPanel.ayudaSolicitudes": "Check the spelling or see all requests.",
+  "busquedaPanel.verSolicitudes": "See all requests",
+  "busquedaPanel.sinCatalogo": 'No products or units with "{texto}".',
+  "busquedaPanel.sinCuentas": 'No accounts with "{texto}".',
+  "busquedaPanel.ayudaCuentas": "Check the spelling or see all accounts.",
+  "busquedaPanel.verCuentas": "See all accounts",
+  "busquedaPanel.seccionPendientes": "Pending",
 };

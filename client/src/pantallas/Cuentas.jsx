@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { filtrarCuentas } from "../catalogo/busqueda.js";
 import { texto, textoCon } from "../textos/index.js";
 import { crearCuenta, pedirCuentas, quitarBloqueo } from "../sesion/api.js";
 import { tokenActual } from "../sesion/token.js";
@@ -16,10 +17,13 @@ import {
 import {
   BarraPanel,
   Campo,
+  CampoBusqueda,
+  ContadorBusqueda,
   IconoError,
   MensajeCarga,
   MensajeError,
   MensajeExito,
+  SinResultados,
 } from "./Comunes.jsx";
 
 // Spec 28 (DD-25): carrera y, solo con Cine, nivel (null hasta elegirlo).
@@ -438,6 +442,13 @@ function AccionesCuenta({ cuenta, quitando, alQuitarBloqueo, corto = false }) {
 }
 
 function ListaCuentas({ cuentas, error, quitando, alQuitarBloqueo, nueva }) {
+  // Spec 32 (CA-4.10.3): no se guarda al cambiar de sección del panel.
+  const [busqueda, setBusqueda] = useState("");
+  const campoRef = useRef(null);
+  function borrarBusqueda() {
+    setBusqueda("");
+    campoRef.current?.focus();
+  }
   if (cuentas === undefined) {
     return (
       <>
@@ -459,18 +470,45 @@ function ListaCuentas({ cuentas, error, quitando, alQuitarBloqueo, nueva }) {
     );
   }
   const acciones = { quitando, alQuitarBloqueo };
+  const visibles = filtrarCuentas(cuentas, busqueda);
   return (
     <>
+      {/* El contador cuenta todas, también mientras se busca. */}
       <h2 className="titulo-seccion" id="titulo-lista">
         {textoCon("cuentas.lista", { n: cuentas.length })}
       </h2>
+      {cuentas.length > 0 && (
+        <>
+          <CampoBusqueda
+            id="busqueda-cuentas"
+            etiqueta={texto("busquedaPanel.cuentas")}
+            valor={busqueda}
+            alCambiar={setBusqueda}
+            alBorrar={borrarBusqueda}
+            campoRef={campoRef}
+            panel
+          />
+          <ContadorBusqueda
+            buscado={busqueda}
+            n={visibles.length}
+            sinResultados="busquedaPanel.sinCuentas"
+            vaciaEnNegrita
+          />
+        </>
+      )}
       {cuentas.length === 0 ? (
         <p className="lista-vacia">{texto("cuentas.vacia")}</p>
+      ) : visibles.length === 0 ? (
+        <SinResultados
+          ayuda={texto("busquedaPanel.ayudaCuentas")}
+          verTodo={texto("busquedaPanel.verCuentas")}
+          alVerTodo={borrarBusqueda}
+        />
       ) : (
         <>
           {/* Celular: tarjetas. */}
           <ul className="tarjetas-cuenta">
-            {cuentas.map((c) => (
+            {visibles.map((c) => (
               <li
                 className={[
                   "tarjeta-cuenta",
@@ -515,7 +553,7 @@ function ListaCuentas({ cuentas, error, quitando, alQuitarBloqueo, nueva }) {
               </tr>
             </thead>
             <tbody>
-              {cuentas.map((c) => (
+              {visibles.map((c) => (
                 <tr
                   key={c.id}
                   className={

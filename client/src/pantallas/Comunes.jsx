@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import { texto } from "../textos/index.js";
+import { texto, textoCon } from "../textos/index.js";
 import { alHacerClic } from "../navegacion.js";
 import { fechaCorta } from "../formato.js";
 
@@ -212,6 +212,111 @@ export function Campo({
           </p>
         )
       )}
+    </div>
+  );
+}
+
+// Campo de búsqueda (Spec 31, DD-28; Spec 32, DD-29): filtra en cada
+// pulsación. Con texto, borde de 2 px y «×» de 44 px; Escape lo vacía (lo
+// hace el navegador en un campo de búsqueda).
+export function CampoBusqueda({
+  id,
+  etiqueta,
+  ejemplo,
+  valor,
+  alCambiar,
+  alBorrar,
+  campoRef,
+  panel = false,
+}) {
+  return (
+    <div
+      className={panel ? "campo busqueda busqueda--panel" : "campo busqueda"}
+    >
+      <label className="campo__etiqueta" htmlFor={id}>
+        {etiqueta}
+      </label>
+      <div className="busqueda__fila">
+        <input
+          ref={campoRef}
+          id={id}
+          type="search"
+          className={
+            valor
+              ? "campo__control busqueda__campo--con-texto"
+              : "campo__control"
+          }
+          placeholder={ejemplo}
+          autoComplete="off"
+          value={valor}
+          onChange={(e) => alCambiar(e.target.value)}
+        />
+        {valor && (
+          <button
+            type="button"
+            className="busqueda__borrar"
+            aria-label={texto("busqueda.borrar")}
+            onClick={alBorrar}
+          >
+            ×
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// «3 resultados para «bruno»», o el título en negrita si no hay ninguno.
+// Siempre en la página, para que el lector anuncie cada cambio; vacío sin
+// búsqueda. `n` null: todavía no hay resultados (Buscando…).
+// `vaciaEnNegrita`: en el panel, «No hay …» es un título (Spec 32). `titulo`
+// reemplaza al contador («Unidades #3 (15)»).
+export function ContadorBusqueda({
+  buscado,
+  n,
+  sinResultados,
+  vaciaEnNegrita = false,
+  titulo = null,
+}) {
+  const valor = buscado.trim();
+  return (
+    <p
+      className={
+        n === 0 && !vaciaEnNegrita
+          ? "busqueda__contador busqueda__contador--vacia"
+          : "busqueda__contador"
+      }
+      aria-live="polite"
+    >
+      {valor &&
+        n != null &&
+        (n > 0 && titulo
+          ? titulo
+          : n === 0
+            ? textoCon(sinResultados, { texto: valor })
+            : textoCon(
+                n === 1 ? "busqueda.unResultado" : "busqueda.resultados",
+                {
+                  n,
+                  texto: valor,
+                },
+              ))}
+    </p>
+  );
+}
+
+// Sin resultados: la ayuda en gris y el secundario que vacía la búsqueda.
+export function SinResultados({ ayuda, verTodo, alVerTodo }) {
+  return (
+    <div className="lista-vacia-accion">
+      <p className="lista-vacia">{ayuda}</p>
+      <button
+        type="button"
+        className="boton boton--secundario"
+        onClick={alVerTodo}
+      >
+        {verTodo}
+      </button>
     </div>
   );
 }
