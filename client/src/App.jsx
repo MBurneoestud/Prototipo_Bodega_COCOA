@@ -9,7 +9,8 @@ import {
   pedirSesion,
 } from "./sesion/api.js";
 import { salir } from "./sesion/salir.js";
-import { olvidarMemoria } from "./reserva/memoria.js";
+import { marcarVencido, olvidarMemoria } from "./reserva/memoria.js";
+import { vencerSiHaceFalta } from "./reserva/almacen.js";
 import {
   BarraSuperior,
   ContextoSalir,
@@ -44,6 +45,8 @@ import { Espacio } from "./pantallas/admin/Espacio.jsx";
 import { Horario } from "./pantallas/admin/Horario.jsx";
 import { HorarioEspecial } from "./pantallas/admin/HorarioEspecial.jsx";
 import "./App.css";
+
+const RUTAS_RESERVA = new Set(["/fechas", "/catalogo", "/revisar"]);
 
 // Comprueba que la API responde (Spec 01). Devuelve el mensaje de error o null.
 async function comprobarConexion() {
@@ -86,6 +89,25 @@ export default function App() {
   // pestaña Kits (Spec 22), o a un espacio o a la pestaña Espacios (Spec 23):
   // { exito, error, quitados, resaltar }.
   const [avisoProducto, setAvisoProducto] = useState(null);
+  // Sube cada vez que vence el carrito, para volver a montar la pantalla.
+  const [vencimientos, setVencimientos] = useState(0);
+
+  // Spec 26 (CA-3.3.6, DD-23): el carrito se revisa al abrir la app y al volver
+  // a ella. Si vence en una pantalla de la reserva, se va al catálogo.
+  useEffect(() => {
+    const revisar = () => {
+      if (document.visibilityState === "hidden") return;
+      if (!vencerSiHaceFalta(Date.now())) return;
+      marcarVencido();
+      setVencimientos((n) => n + 1);
+      if (RUTAS_RESERVA.has(window.location.pathname)) {
+        navegar("/catalogo", { reemplazar: true });
+      }
+    };
+    revisar();
+    document.addEventListener("visibilitychange", revisar);
+    return () => document.removeEventListener("visibilitychange", revisar);
+  }, []);
 
   // Si una llamada a la API corta la sesión (401, cuenta bloqueada o dada de
   // baja), se cierra la de Supabase y se vuelve a /entrar con el mensaje de la
@@ -218,11 +240,11 @@ export default function App() {
       case "privacidad":
         return <Privacidad alContinuar={alContinuarAviso} />;
       case "fechas":
-        return <Fechas />;
+        return <Fechas key={vencimientos} />;
       case "catalogo":
-        return <Catalogo />;
+        return <Catalogo key={vencimientos} />;
       case "revisar":
-        return <Revisar />;
+        return <Revisar key={vencimientos} />;
       case "enviada":
         return <Enviada />;
       case "misReservas":

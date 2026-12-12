@@ -3,8 +3,18 @@ import { texto, textoCon } from "../textos/index.js";
 import { navegar } from "../navegacion.js";
 import { pedirCatalogo, pedirHorario } from "../sesion/api.js";
 import { tokenActual } from "../sesion/token.js";
-import { guardarRango, leerRango } from "../reserva/almacen.js";
-import { recordarCatalogo } from "../reserva/memoria.js";
+import {
+  abrirPantallaReserva,
+  guardarRango,
+  leerCarrito,
+  leerRango,
+} from "../reserva/almacen.js";
+import {
+  marcarVencido,
+  olvidarVencido,
+  recordarCatalogo,
+} from "../reserva/memoria.js";
+import { resumenCarrito, textoConItems } from "../reserva/carrito.js";
 import {
   aIso,
   etiquetaDia,
@@ -57,6 +67,14 @@ function ErrorCampo({ id, mensajes }) {
 }
 
 export function Fechas() {
+  // Spec 26 (DD-23): si el carrito venció y hay fechas, se va al catálogo con
+  // el aviso. Sin fechas, el aviso espera a que se abra el catálogo.
+  const [vencio] = useState(() => {
+    const v = abrirPantallaReserva();
+    if (v) marcarVencido();
+    return v && leerRango() !== null;
+  });
+  const [piezas] = useState(() => resumenCarrito(leerCarrito()).piezas);
   const [calendario, setCalendario] = useState(null);
   const [errorCarga, setErrorCarga] = useState(null);
   const [seleccion, setSeleccion] = useState(seleccionInicial);
@@ -64,6 +82,10 @@ export function Fechas() {
   const [errores, setErrores] = useState({});
   const [errorGeneral, setErrorGeneral] = useState(null);
   const [enviando, setEnviando] = useState(false);
+
+  useEffect(() => {
+    if (vencio) navegar("/catalogo", { reemplazar: true });
+  }, [vencio]);
 
   useEffect(() => {
     let activo = true;
@@ -129,6 +151,7 @@ export function Fechas() {
       const r = await pedirCatalogo(await tokenActual(), rango);
       if (r.status === 200) {
         guardarRango(rango);
+        olvidarVencido();
         recordarCatalogo(rango, r.cuerpo);
         navegar("/catalogo");
         return;
@@ -159,6 +182,7 @@ export function Fechas() {
           <br />
           {texto("fechas.subtitulo2")}
         </p>
+        {piezas > 0 && <p className="aviso-gris">{textoConItems(piezas)}</p>}
 
         {errorCarga && <MensajeError>{errorCarga}</MensajeError>}
         {!calendario && !errorCarga && (

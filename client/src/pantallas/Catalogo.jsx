@@ -3,15 +3,30 @@ import { nombreEnIdioma, texto, textoCon } from "../textos/index.js";
 import { alHacerClic, navegar } from "../navegacion.js";
 import { pedirCatalogo } from "../sesion/api.js";
 import { tokenActual } from "../sesion/token.js";
-import { guardarCarrito, leerCarrito, leerRango } from "../reserva/almacen.js";
-import { tomarCatalogo } from "../reserva/memoria.js";
+import {
+  abrirPantallaReserva,
+  guardarCarrito,
+  leerCarrito,
+  leerRango,
+} from "../reserva/almacen.js";
+import {
+  carritoVencido,
+  marcarVencido,
+  olvidarVencido,
+  tomarCatalogo,
+} from "../reserva/memoria.js";
 import {
   etiquetaDia,
   formatoRango,
   partesIso,
   textoHorario,
 } from "../reserva/fechas.js";
-import { agregarItem, estaEnCarrito } from "../reserva/carrito.js";
+import {
+  agregarItem,
+  estaEnCarrito,
+  itemsNoLibres,
+  textoNoLibres,
+} from "../reserva/carrito.js";
 import { BarraSuperior, MensajeCarga, MensajeError } from "./Comunes.jsx";
 import { BarraCarrito } from "./BarraCarrito.jsx";
 import { desplazamientoAlCambiarPestana } from "../catalogo/desplazamiento.js";
@@ -411,6 +426,11 @@ function diaSoloEspacios(rango) {
 
 export function Catalogo() {
   const [rango] = useState(leerRango);
+  // Antes de leer el carrito: si venció, se lee ya vacío (Spec 26, DD-23).
+  const [vencido, setVencido] = useState(() => {
+    if (abrirPantallaReserva()) marcarVencido();
+    return carritoVencido();
+  });
   const [catalogo, setCatalogo] = useState(() => tomarCatalogo(rango));
   const [error, setError] = useState(null);
   const [activa, setActiva] = useState(PESTANAS[0]);
@@ -465,7 +485,15 @@ export function Catalogo() {
     };
   }, [rango, catalogo]);
 
+  // El aviso de vencimiento dura hasta la siguiente acción.
+  function olvidarAviso() {
+    if (!vencido) return;
+    setVencido(false);
+    olvidarVencido();
+  }
+
   function alAgregar(item, opciones) {
+    olvidarAviso();
     const nuevo = agregarItem(carrito, item, opciones);
     setCarrito(nuevo);
     guardarCarrito(nuevo);
@@ -474,6 +502,7 @@ export function Catalogo() {
   // Con la página bajada, la nueva categoría se ve desde su primera tarjeta,
   // justo debajo de la cabecera fija (Spec 17, CA-17.3).
   function cambiarPestana(p) {
+    olvidarAviso();
     setActiva(p);
     const panel = panelRef.current;
     const cabecera = cabeceraRef.current;
@@ -494,6 +523,10 @@ export function Catalogo() {
     : PESTANAS;
   const pestana = visibles.includes(activa) ? activa : visibles[0];
   const lista = catalogo?.pestanas?.[pestana] ?? [];
+  // Líneas del carrito que no están libres en este rango (Spec 26, CA-3.3.7).
+  const noLibres = catalogo
+    ? itemsNoLibres(carrito, catalogo.pestanas).length
+    : 0;
 
   return (
     <>
@@ -521,6 +554,21 @@ export function Catalogo() {
               {formatoRango(rango.inicio, rango.fin)}
             </p>
           </section>
+
+          {vencido && <p className="aviso-gris">{texto("carrito.vencido")}</p>}
+          {noLibres > 0 && (
+            <MensajeError>
+              {textoNoLibres("catalogo", noLibres)}
+              <br />
+              <a
+                className="enlace mensaje-error__accion"
+                href="/revisar"
+                onClick={alHacerClic}
+              >
+                {texto("catalogo.revisarReserva")}
+              </a>
+            </MensajeError>
+          )}
 
           <div
             className="pestanas"
@@ -596,7 +644,7 @@ export function Catalogo() {
           ))}
         </div>
       </main>
-      <BarraCarrito items={carrito} />
+      <BarraCarrito items={carrito} noLibres={noLibres} />
     </>
   );
 }

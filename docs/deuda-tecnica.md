@@ -28,7 +28,10 @@ Del recorte del primer avance ([PRD §7](prd/PRD.md#recorte-del-primer-avance-2-
 | DT-67 | Un estudiante que está en Supabase Auth sin fila en `perfiles` pasa la sesión, pero al reservar recibe un 500: falla la llave foránea `reservas_estudiante_id_fkey`. Pasó con una cuenta de prueba creada a mano (Spec 25, CA-25.12). | Una cuenta creada fuera de la invitación no puede reservar y ve «Algo salió mal». | Exigir el perfil en `requerirSesion` o crearlo al entrar |
 | DT-60 | Al editar una reserva (Spec 20), el admin no valida el horario (Spec 24). | El admin puede dejar un ítem fuera de su horario especial. | Validar con `validarRango` y los especiales en la edición |
 | DT-61 | Los feriados que se repiten cada año se cargan uno por uno (Spec 24). | Olvidar cargar el feriado del año siguiente. | Feriados con repetición anual |
-| DT-06 | El carrito no vence a la hora sin actividad ni avisa al cambiar las fechas. Al enviar, la API vuelve a revisar la disponibilidad y nombra el ítem que ya no está libre. | El estudiante se entera del choque al final, no al cambiar las fechas. | HU-3.3 |
+| DT-68 | El carrito vence solo en el teléfono (`localStorage`) y no aparta nada mientras está armado (RN-17, Spec 26). | Dos estudiantes arman el mismo ítem a la vez; el segundo se entera al enviar (409). | Una spec que aparte los ítems en el servidor, si el cliente lo pide |
+| DT-69 | «Revisar y enviar» no tiene selector de cantidad: un ítem por cantidad que pide de más se quita y se vuelve a agregar desde el catálogo (Spec 26). | Un paso más para el estudiante. | Un selector de cantidad en «Revisar» |
+| DT-70 | No se avisa antes de que el carrito venza (Spec 26). | El estudiante que vuelve a la hora y un minuto encuentra el carrito vacío sin haber sido avisado. | Un aviso unos minutos antes |
+| DT-71 | El carrito guarda solo el nombre en español de un espacio completo: en inglés, «Revisar y enviar» muestra «Estudio Podcast» (Specs 09 y 23; visto en las capturas de la Spec 26). Las estaciones sí guardan `nombreEn`. | Un texto en español en la pantalla en inglés (RN-42). | Guardar `nombreEn` al agregar un espacio y usar `nombreEnIdioma` en `etiqueta` |
 | DT-08 | Un correo que falla queda en el registro del servidor y no se reintenta. | Un estudiante puede no enterarse de su aprobación, el problema que tenía EZRentOut. | HU-5.1 (reintento, S30) |
 | DT-09 | Seguridad recibe al aprobar un correo de texto, sin el PDF ni el Excel. No recibe aviso si la reserva se modifica o se cancela (S39). | Seguridad no tiene el documento que usa para revisar lo que sale. | HU-5.3 |
 | DT-10 | El perfil del estudiante es solo el semestre, en la bandeja y en Cuentas. No hay carrera, nivel, incidencias ni score. | El admin aprueba sin el historial que pidió el 11 nov. | HU-1.6, HU-4.6, HU-4.7, HU-4.8 |
@@ -109,6 +112,7 @@ Del recorte del primer avance ([PRD §7](prd/PRD.md#recorte-del-primer-avance-2-
 
 | Id | Deuda | Pagada con |
 | --- | --- | --- |
+| DT-06 | El carrito no vencía a la hora sin actividad ni avisaba al cambiar las fechas: el estudiante se enteraba del choque al enviar. | Spec 26 |
 | DT-05 | Un kit solo chocaba con otra reserva del mismo kit, sin bloquear las unidades sueltas de sus componentes, y un espacio solo con otra reserva del mismo espacio (S1). | Spec 25, migración 014 |
 | DT-53 | El espacio completo y sus estaciones no se bloqueaban entre sí (S2, CA-3.2.6). | Spec 25, migración 014 |
 | DT-03 | El horario era el general de la Spec 02, sin pantalla ni horarios especiales, y los feriados se cargaban por migración. | Spec 24, migración 013 |

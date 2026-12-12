@@ -95,6 +95,34 @@ export default {
   "carrito.resumen": "{n} ítems · mismas fechas",
   "carrito.resumenUno": "1 ítem · mismas fechas",
   "carrito.revisar": "Revisar y enviar",
+  // Spec 26 (DD-23): vencimiento del carrito e ítems que ya no están libres.
+  "carrito.noLibres": "{n} no libres",
+  "carrito.noLibre": "1 no libre",
+  "carrito.vencido":
+    "Tu reserva se vació porque pasó 1 h sin actividad. Vuelve a agregar lo que necesitas.",
+  "catalogo.revisarReserva": "Revisar mi reserva",
+  "fechas.conItems":
+    "Tienes {n} ítems en tu reserva. Si cambias las fechas, te diremos cuáles ya no están libres.",
+  "fechas.conItemsUno":
+    "Tienes 1 ítem en tu reserva. Si cambias las fechas, te diremos si ya no está libre.",
+  "noLibres.catalogo":
+    "{n} ítems de tu reserva ya no están libres en las nuevas fechas. Revísalos antes de enviar.",
+  "noLibres.catalogoUno":
+    "1 ítem de tu reserva ya no está libre en las nuevas fechas. Revísalo antes de enviar.",
+  "noLibres.revisar":
+    "{n} ítems ya no están libres en tus fechas. Quítalos o cambia las fechas.",
+  "noLibres.revisarUno":
+    "1 ítem ya no está libre en tus fechas. Quítalo o cambia las fechas.",
+  "noLibres.ayuda":
+    "Quita los {n} ítems que no están libres o cambia las fechas.",
+  "noLibres.ayudaUno": "Quita el ítem que no está libre o cambia las fechas.",
+  "motivo.enUso": "Ya no está libre en tus fechas",
+  "motivo.mant": "Está en mantenimiento",
+  "motivo.faltanPiezas": "Falta una pieza en tus fechas",
+  "motivo.noEsta": "Ya no se puede reservar en tus fechas",
+  "motivo.soloQuedan": "Solo quedan {n} libres en tus fechas",
+  "motivo.soloQueda": "Solo queda 1 libre en tus fechas",
+  "motivo.ningunoQueda": "Ya no quedan libres en tus fechas",
 
   "revisar.titulo": "Revisar y enviar",
   "revisar.tuReserva": "Tu reserva · {total}",
