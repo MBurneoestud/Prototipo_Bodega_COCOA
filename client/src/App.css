@@ -1125,6 +1125,101 @@
   margin-bottom: var(--espacio-4);
 }
 
+/* «Importar desde Excel» (Spec 34, DD-31). */
+.importar__elegido {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-3);
+  padding: var(--espacio-2) var(--espacio-3);
+  border: 1px solid var(--color-texto);
+  border-radius: var(--radio-control);
+}
+
+.importar__elegido--error {
+  border-color: var(--color-error-borde);
+}
+
+.importar__nombre {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.importar__tamano {
+  margin: 0;
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-minimo);
+}
+
+.importar__archivo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+  margin: 0 0 var(--espacio-4);
+}
+
+.importar__archivo .subtitulo {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.importar__resumen {
+  margin: 0;
+}
+
+.importar__fila {
+  padding: var(--espacio-2) 0;
+  border-bottom: 1px solid var(--color-superficie);
+}
+
+.importar__fila dt {
+  font-weight: 600;
+}
+
+.importar__fila dd {
+  margin: 0;
+}
+
+.importar__bajas,
+.importar__errores {
+  margin: 0 0 var(--espacio-4);
+  padding-left: var(--espacio-5);
+}
+
+.importar__errores {
+  padding-left: 0;
+  list-style: none;
+}
+
+.importar__errores li {
+  display: flex;
+  flex-direction: column;
+  padding: var(--espacio-2) 0;
+  border-bottom: 1px solid var(--color-superficie);
+}
+
+.importar__hoja {
+  font-weight: 600;
+}
+
+.importar__nota {
+  margin: var(--espacio-4) 0 var(--espacio-5);
+}
+
+.importar .campo,
+.importar__reserva {
+  margin-bottom: var(--espacio-5);
+}
+
+.importar__reserva {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
 /* Página «Políticas de la bodega» (Spec 33, DD-30). */
 .politicas__apartado p {
   margin: 0;
@@ -2190,8 +2285,21 @@
   min-height: 44px;
 }
 
+/* «Nuevo producto» y, debajo, «Importar desde Excel» (Spec 34). */
+.catalogo-admin__acciones {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
 @media (min-width: 768px) {
-  .catalogo-admin > .boton-ancla {
+  /* En una fila: «Importar desde Excel» a la izquierda del primario. */
+  .catalogo-admin__acciones {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+  }
+
+  .catalogo-admin__acciones > .boton-ancla {
     display: inline-flex;
     width: auto;
     padding-inline: var(--espacio-5);

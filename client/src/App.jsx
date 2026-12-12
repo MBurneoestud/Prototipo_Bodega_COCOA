@@ -38,6 +38,7 @@ import { NuevaClave } from "./pantallas/NuevaClave.jsx";
 import { Bloquear } from "./pantallas/Bloquear.jsx";
 import { ConfirmarBaja } from "./pantallas/ConfirmarBaja.jsx";
 import { CatalogoAdmin } from "./pantallas/admin/CatalogoAdmin.jsx";
+import { ImportarCatalogo } from "./pantallas/admin/ImportarCatalogo.jsx";
 import { FormularioProducto } from "./pantallas/admin/FormularioProducto.jsx";
 import { Producto } from "./pantallas/admin/Producto.jsx";
 import { Unidad } from "./pantallas/admin/Unidad.jsx";
@@ -310,6 +311,14 @@ export default function App() {
             pestana={parametro("pestana")}
             aviso={avisoProducto}
             alLeerAviso={leerAvisoProducto}
+          />
+        );
+      case "importarCatalogo":
+        return (
+          <ImportarCatalogo
+            alTerminar={(exito) =>
+              irAProducto("/admin/catalogo", { exito, arriba: true })
+            }
           />
         );
       case "nuevoKit":

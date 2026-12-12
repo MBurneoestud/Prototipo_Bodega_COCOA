@@ -347,6 +347,19 @@ describe("Spec 09: /revisar y /enviada", () => {
   }
 });
 
+describe("Spec 34: /admin/catalogo/importar", () => {
+  test("un admin abre «Importar desde Excel»", () => {
+    assert.deepEqual(resolverRuta("/admin/catalogo/importar", ADMIN), {
+      pantalla: "importarCatalogo",
+    });
+  });
+  test("un estudiante ve «Sin acceso»", () => {
+    assert.deepEqual(resolverRuta("/admin/catalogo/importar", ESTUDIANTE), {
+      pantalla: "sinAcceso",
+    });
+  });
+});
+
 describe("Spec 33: /politicas (CA-33.5)", () => {
   test("un estudiante abre /politicas", () => {
     assert.deepEqual(resolverRuta("/politicas", ESTUDIANTE), {

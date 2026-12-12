@@ -974,4 +974,65 @@ export default {
   "politicas.retrasos": "Late returns",
   "politicas.retrasosTexto":
     "Each day late means 2 weeks without being able to book: your account stays blocked for that time.",
+
+  // Import the catalog from Excel (Spec 34; DD-31)
+  "importar.boton": "Import from Excel",
+  "importar.titulo": "Import from Excel",
+  "importar.volver": "← Catalog",
+  "importar.intro":
+    "Loads or updates the whole catalog. We check the file first: nothing changes until you confirm.",
+  "importar.campo": "Catalog file",
+  "importar.elegir": "Choose file",
+  "importar.cambiar": "Change",
+  "importar.ayuda":
+    "An Excel file (.xlsx) with the catalog sheets: products, units, quantity items and kits. Up to 5 MB.",
+  "importar.errorArchivo": "Upload an Excel file (.xlsx) of up to 5 MB.",
+  "importar.revisar": "Check the file",
+  "importar.revisando": "Checking the file…",
+  "importar.cancelar": "Cancel",
+  "importar.revisaTitulo": "Review the import",
+  "importar.cambiarArchivo": "Change file",
+  "importar.queCambia": "What will change",
+  "importar.tipo.productos": "Products",
+  "importar.tipo.unidades": "Units",
+  "importar.tipo.items": "Quantity items",
+  "importar.tipo.kits": "Kits",
+  "importar.nuevos": "{n} new",
+  "importar.nuevos.uno": "1 new",
+  "importar.nuevas": "{n} new",
+  "importar.nuevas.uno": "1 new",
+  "importar.actualizan": "{n} updated",
+  "importar.actualizan.uno": "1 updated",
+  "importar.bajas": "{n} retired",
+  "importar.bajas.uno": "1 retired",
+  "importar.bajasTitulo": "Retired ({n})",
+  "importar.bajasAyuda":
+    "They are not in the file. They keep their history and no longer show in the catalog.",
+  "importar.reservasNoCambian":
+    "Bookings don't change: each one keeps its units, its dates and its status.",
+  "importar.importar": "Import the catalog",
+  "importar.importando": "Importing…",
+  "importar.errores":
+    "The catalog can't be imported: {n} rows have errors. Fix them in the Excel file and upload it again.",
+  "importar.errores.uno":
+    "The catalog can't be imported: 1 row has errors. Fix it in the Excel file and upload it again.",
+  "importar.erroresTitulo": "Rows with errors ({n})",
+  "importar.masErrores": "and {n} more rows with errors",
+  "importar.hoja": "Sheet {hoja}",
+  "importar.fila": "row {filas}",
+  "importar.filas": "rows {filas}",
+  "importar.bajaConReserva":
+    "The catalog can't be imported. {unidad} is not in the file, but it's in {estudiante}'s booking on {fecha}. Change it in that booking or add it to the Excel file, and upload it again.",
+  "importar.unEstudiante": "a student",
+  "importar.verReserva": "See {nombre}'s booking",
+  "importar.verReservaSola": "See the booking",
+  "importar.importado":
+    "You imported the catalog: {productos}, {actualizados} and {bajas}. Bookings didn't change.",
+  "importar.productosNuevos": "{n} new products",
+  "importar.productosNuevos.uno": "1 new product",
+  "importar.actualizados": "{n} updated",
+  "importar.actualizados.uno": "1 updated",
+  "importar.bajasHechas": "{n} units retired",
+  "importar.bajasHechas.uno": "1 unit retired",
+  "importar.decimal": ".",
 };

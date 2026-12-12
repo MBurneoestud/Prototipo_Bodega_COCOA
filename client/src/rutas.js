@@ -68,6 +68,10 @@ export function resolverRuta(ruta, sesion) {
     if (nueva) return { pantalla: nueva };
     if (ruta === "/admin/catalogo") return { pantalla: "catalogoAdmin" };
     if (ruta === "/admin/catalogo/nuevo") return { pantalla: "nuevoProducto" };
+    // Importar desde Excel (Spec 34).
+    if (ruta === "/admin/catalogo/importar") {
+      return { pantalla: "importarCatalogo" };
+    }
     const producto = PRODUCTO.exec(ruta);
     if (producto) {
       return {
