@@ -109,6 +109,7 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
   - Hay tres capturas más: «Sin resultados» en Solicitudes y en el catálogo, y `catalogo-borrada-movil`, que vuelve a la pestaña Cámaras con el foco en el campo.
   - La estructura, el orden y los textos coinciden con los wireframes, salvo:
     - Los estados de las unidades dicen «Dañado», «Extraviado» y «Mantenimiento», como en la pantalla de producto, y no «Dañada», «Extraviada» y «En mantenimiento» como en el wireframe (DT-97).
+    - En inglés, las estaciones se nombran «Laboratorio MS-204 · station 3» con `etiquetaItem`, como en la bandeja; el nombre del espacio queda como está en el catálogo (S50).
     - En la computadora, una búsqueda por nombre que da productos y kits muestra una tabla por tipo, cada una con sus columnas.
 - **No comprobado a mano:**
   - el recorrido con la cuenta de admin del equipo contra la API real;
@@ -122,3 +123,9 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 - En inglés, Solicitudes no encuentra «station» ni «(complete)», porque busca en las etiquetas en español (DT-96).
 - Los estados de la unidad en masculino en la pantalla y en femenino en DESIGN.md (DT-97).
 - Sigue sin búsqueda el catálogo de la reserva del admin y «Agregar un ítem» (DT-91).
+- De la revisión adversarial (intento 1), sin corregir en esta spec:
+  - [media] `filtrarReservas` busca también en la nota de una reserva de estudiante: «bruno» encontraría una reserva de Ana con la nota «grabo con Bruno». Corregirlo con `r.profesor && coincide(r.nota, …)` y un test.
+  - [media] `enUsoPor` pasa `estudiante_id` null (reserva de profesor retirada) a `.in("id", …)` sobre `perfiles`. Si PostgREST lo rechaza, toda la búsqueda «#N» daría 500. Filtrar los null antes del `.in` y probarlo con un doble que rechace null.
+  - [media] En Solicitudes, mientras hay texto en el buscador, se oculta también el aviso de correos sin enviar (DD-24). Debe verse con y sin búsqueda.
+  - [baja] En inglés, el resumen de los productos («3 unidades · 1 extraviada») sigue en español, como en la lista de antes. Traducirlo en el cliente, como `textoResumenKit`.
+  - [baja] HU-4.10 en `docs/backlog/E4-gestion-de-reservas.md` todavía remite a «Pendientes» de DESIGN.md. Citar DD-29 y los wireframes de la Spec 32.

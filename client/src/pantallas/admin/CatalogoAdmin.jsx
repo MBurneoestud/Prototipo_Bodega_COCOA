@@ -19,6 +19,8 @@ import {
   textoResumenKit,
 } from "../../catalogo/kits.js";
 import { textoEstaciones } from "../../catalogo/espacios.js";
+// DD-20: «· estación 3» en el idioma de la pantalla, como en la bandeja.
+import { etiquetaItem } from "../../reserva/bandeja.js";
 import {
   BarraPanel,
   CampoBusqueda,
@@ -312,7 +314,7 @@ function EditarUnidad({ unidad }) {
       className="enlace unidad-admin__editar"
       href={`/admin/unidades/${unidad.id}`}
       onClick={alHacerClic}
-      aria-label={`${texto("producto.editarUnidad")} ${unidad.nombre}`}
+      aria-label={`${texto("producto.editarUnidad")} ${etiquetaItem(unidad.nombre)}`}
     >
       {texto("producto.editarUnidad")}
     </a>
@@ -328,7 +330,9 @@ function UnidadesConNumero({ unidades }) {
         {unidades.map((u) => (
           <li key={u.id} className="unidad-admin">
             <span className="unidad-admin__datos">
-              <span className="unidad-admin__nombre">{u.nombre}</span>
+              <span className="unidad-admin__nombre">
+                {etiquetaItem(u.nombre)}
+              </span>
               <span className="tarjeta__pestana">
                 {texto(`catalogo.pestana.${u.grupo}`)}
               </span>
@@ -352,7 +356,7 @@ function UnidadesConNumero({ unidades }) {
         <tbody>
           {unidades.map((u) => (
             <tr key={u.id}>
-              <td className="unidad-admin__nombre">{u.nombre}</td>
+              <td className="unidad-admin__nombre">{etiquetaItem(u.nombre)}</td>
               <td>{texto(`catalogo.pestana.${u.grupo}`)}</td>
               <td>
                 <EstadoUnidadBuscada unidad={u} />
