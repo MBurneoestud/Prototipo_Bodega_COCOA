@@ -62,6 +62,15 @@ export default {
   "catalogo.pestana.otros": "Other",
   "catalogo.pestana.kits": "Kits",
   "catalogo.pestana.espacios": "Spaces",
+  // Spec 31 (DD-28, S59): catalog search.
+  "busqueda.etiqueta": "Search the catalog",
+  "busqueda.ejemplo": "Equipment, kit or space name",
+  "busqueda.borrar": "Clear search",
+  "busqueda.resultados": '{n} results for "{texto}"',
+  "busqueda.unResultado": '1 result for "{texto}"',
+  "busqueda.sinResultados": 'No equipment called "{texto}" in your dates.',
+  "busqueda.ayudaVacia": "Check the spelling or see the whole catalog.",
+  "busqueda.verTodo": "See the whole catalog",
   "catalogo.cargando": "Looking for available equipment on your dates…",
   "catalogo.vacia":
     "There is no equipment available in this category on your dates.",
