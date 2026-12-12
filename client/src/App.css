@@ -2534,3 +2534,39 @@ fieldset.campo > legend {
     width: auto;
   }
 }
+
+/* ------------------------------------------------- Correos sin enviar (Spec 27, DD-24) */
+/* Usa las tarjetas y la tabla de la bandeja; aquí solo lo propio. */
+.correos__ayuda,
+.correos__vacia {
+  margin: 0 0 var(--espacio-5);
+  color: var(--color-texto-secundario);
+}
+
+.correos__intentos {
+  font-size: var(--texto-minimo);
+  color: var(--color-texto-secundario);
+}
+
+.acciones-correo {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-5);
+  margin-top: var(--espacio-3);
+}
+
+.tarjeta-solicitud .mensaje-error {
+  margin: var(--espacio-3) 0 0;
+}
+
+.tabla-solicitudes .acciones-correo {
+  justify-content: flex-end;
+  margin-top: 0;
+  white-space: nowrap;
+}
+
+.tabla-solicitudes td .mensaje-error {
+  margin: 0 0 var(--espacio-3);
+  min-width: 280px;
+  white-space: normal;
+}

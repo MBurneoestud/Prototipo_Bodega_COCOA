@@ -1,0 +1,51 @@
+[
+  {
+    "url": "**/api/admin/correos",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "correos": [
+        {
+          "id": 5,
+          "tipo": "nueva solicitud",
+          "destino": "admins",
+          "estudianteNombre": "Bruno Andrade",
+          "que": "Nueva solicitud de Bruno Andrade",
+          "para": "los admins",
+          "reserva": {
+            "id": 58,
+            "inicio": "2026-12-03T14:00:00.000Z",
+            "fin": "2026-12-03T18:00:00.000Z"
+          },
+          "intentos": 4,
+          "ultimoIntento": "2026-12-03T15:40:00.000Z"
+        },
+        {
+          "id": 7,
+          "tipo": "aprobación",
+          "destino": "estudiante",
+          "estudianteNombre": "Carla Mena",
+          "que": "Aprobación para Carla Mena",
+          "para": "Carla Mena (estudiante)",
+          "reserva": {
+            "id": 61,
+            "inicio": "2026-12-03T13:30:00.000Z",
+            "fin": "2026-12-03T17:00:00.000Z"
+          },
+          "intentos": 4,
+          "ultimoIntento": "2026-12-03T16:05:00.000Z"
+        }
+      ]
+    }
+  },
+  {
+    "url": "**/api/admin/correos/5/reintentar",
+    "metodo": "POST",
+    "status": 200,
+    "cuerpo": {
+      "enviado": true,
+      "que": "Nueva solicitud de Bruno Andrade"
+    },
+    "retraso": 60000
+  }
+]

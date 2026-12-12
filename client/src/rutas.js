@@ -51,6 +51,7 @@ export function resolverRuta(ruta, sesion) {
     if (ruta === SOLICITUDES) return { pantalla: "solicitudes" };
     if (ruta === "/admin/cuentas") return { pantalla: "cuentas" };
     if (ruta === "/admin/horario") return { pantalla: "horario" };
+    if (ruta === "/admin/correos") return { pantalla: "correos" };
     if (ruta === "/admin/catalogo") return { pantalla: "catalogoAdmin" };
     if (ruta === "/admin/catalogo/nuevo") return { pantalla: "nuevoProducto" };
     const producto = PRODUCTO.exec(ruta);

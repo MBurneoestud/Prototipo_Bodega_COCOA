@@ -541,14 +541,30 @@ function cambiarEstado(nuevo) {
     const tipo = nuevo === "aprobada" ? "aprobación" : "rechazo";
     avisar(req.app.locals, tipo, () => {
       const alEstudiante = reserva.estudiante.correo;
+      // Spec 27: para guardarlo en la cola si falla.
+      const datos = (destino) => ({
+        destino,
+        reservaId: reserva.id,
+        estudianteNombre: reserva.estudiante.nombre ?? null,
+      });
       if (nuevo === "rechazada") {
-        return [{ para: alEstudiante, ...rechazadaEstudiante({ reserva }) }];
+        return [
+          {
+            para: alEstudiante,
+            ...datos("estudiante"),
+            ...rechazadaEstudiante({ reserva }),
+          },
+        ];
       }
       const alAdmin = aprobadaAdmin({ reserva });
       return [
-        { para: alEstudiante, ...aprobadaEstudiante({ reserva }) },
-        { para: correosAdmin, ...alAdmin },
-        { para: correoSeguridad, ...alAdmin },
+        {
+          para: alEstudiante,
+          ...datos("estudiante"),
+          ...aprobadaEstudiante({ reserva }),
+        },
+        { para: correosAdmin, ...datos("admins"), ...alAdmin },
+        { para: correoSeguridad, ...datos("seguridad"), ...alAdmin },
       ];
     });
   };
@@ -684,7 +700,7 @@ function rutasAdminReservas() {
       });
       return completas.map((c) => c.reserva);
     };
-    const [reservas, paraContar] = await Promise.all([
+    const [reservas, paraContar, sinEnviar] = await Promise.all([
       leerLista(),
       // Solo lo que hace falta para los contadores.
       supabase
@@ -692,8 +708,18 @@ function rutasAdminReservas() {
         .select("id, estado, inicio, fin")
         .in("estado", ESTADOS_CONTADOS)
         .then((r) => datosDe(r, "los contadores de la bandeja")),
+      // Spec 27 (DD-24): los correos que agotaron los reintentos automáticos.
+      supabase
+        .from("correos_pendientes")
+        .select("id")
+        .is("siguiente_intento", null)
+        .then((r) => datosDe(r, "los correos sin enviar")),
     ]);
-    res.json({ contadores: contarBandeja(paraContar, ahora), reservas });
+    res.json({
+      contadores: contarBandeja(paraContar, ahora),
+      correosSinEnviar: sinEnviar.length,
+      reservas,
+    });
   });
 
   router.get("/:id", async (req, res) => {

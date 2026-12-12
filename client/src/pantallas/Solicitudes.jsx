@@ -6,6 +6,7 @@ import { formatoMomento, formatoRango } from "../reserva/fechas.js";
 import { alHacerClic } from "../navegacion.js";
 import { olvidarEdicion } from "../reserva/memoria.js";
 import { textoModificada } from "../reserva/edicion.js";
+import { textoAvisoCorreos } from "../reserva/correos.js";
 import {
   aplicarCambio,
   mensajeExito,
@@ -35,6 +36,7 @@ import {
 // Spec 20 (HU-4.2, DD-17): «Editar unidades» en las pendientes y en las
 // aprobadas, y «Modificada por…» debajo del rango y de la nota.
 // En el celular, tarjetas; en escritorio, una tabla por sección (DESIGN.md).
+// Spec 27 (DD-24): arriba de los contadores, el aviso de correos sin enviar.
 
 const ESTADOS = ["pendiente", "aprobada", "retirada", "cancelada"];
 
@@ -66,6 +68,7 @@ export function Solicitudes({ aviso = null, alLeerAviso } = {}) {
         );
         setDatos({
           contadores: respuestas[0].cuerpo.contadores,
+          correosSinEnviar: respuestas[0].cuerpo.correosSinEnviar ?? 0,
           pendientes,
           aprobadas,
           retiradas,
@@ -135,6 +138,19 @@ export function Solicitudes({ aviso = null, alLeerAviso } = {}) {
           <MensajeError>{errorCarga}</MensajeError>
         ) : (
           <>
+            {datos.correosSinEnviar > 0 && (
+              <MensajeError>
+                {textoAvisoCorreos(datos.correosSinEnviar)}
+                <br />
+                <a
+                  className="enlace mensaje-error__accion"
+                  href="/admin/correos"
+                  onClick={alHacerClic}
+                >
+                  {texto("correos.verTodos")}
+                </a>
+              </MensajeError>
+            )}
             <Contadores contadores={datos.contadores} />
             {datos.pendientes.length === 0 ? (
               <div className="bandeja-vacia">

@@ -120,6 +120,8 @@ function tablasBase() {
     // Spec 25: piezas de los kits y estaciones de otras reservas.
     reserva_kit_piezas: [],
     assets: [],
+    // Spec 27: la cola de correos; los de siguiente_intento nulo van al panel.
+    correos_pendientes: [],
   };
 }
 
@@ -200,6 +202,10 @@ function crearSupabaseFalso({
       },
       gt(col, valor) {
         filtros.push((f) => Date.parse(f[col]) > Date.parse(valor));
+        return c;
+      },
+      is(col, valor) {
+        filtros.push((f) => (f[col] ?? null) === valor);
         return c;
       },
       order(col) {
@@ -382,9 +388,29 @@ describe("GET /api/admin/reservas?estado=pendiente", () => {
     assert.equal(r.status, 200);
     assert.deepEqual(r.cuerpo, {
       contadores: { pendientes: 0, hoy: 0, retiradas: 0, atrasadas: 0 },
+      correosSinEnviar: 0,
       reservas: [],
     });
     assert.equal(supabase.llamadas.rpc.length, 0);
+  });
+
+  test("Spec 27 (CA-27.4): correosSinEnviar cuenta solo los de siguiente_intento nulo", async () => {
+    const tablas = tablasBase();
+    tablas.correos_pendientes = [
+      { id: 1, siguiente_intento: null },
+      { id: 2, siguiente_intento: null },
+      { id: 3, siguiente_intento: "2026-12-01T15:05:00.000Z" },
+    ];
+    const supabase = crearSupabaseFalso({ tablas });
+    for (const estado of ["pendiente", "aprobada", "retirada", "cancelada"]) {
+      const r = await pedir(
+        supabase,
+        "GET",
+        `/admin/reservas?estado=${estado}`,
+      );
+      assert.equal(r.status, 200);
+      assert.equal(r.cuerpo.correosSinEnviar, 2);
+    }
   });
 
   test("un estado fuera de la bandeja, o que falta, responde 400", async () => {
@@ -1708,10 +1734,27 @@ describe("Spec 25: piezas de los kits y choques cruzados (CA-25.2, CA-25.3, CA-2
     const supabase = crearSupabaseFalso({
       tablas: tablasCruce(),
       conflictos: {
-        41: [{ item_id: 101, reserva_id: 7, estudiante_nombre: "Ana Pérez", kit_id: 4 }],
+        41: [
+          {
+            item_id: 101,
+            reserva_id: 7,
+            estudiante_nombre: "Ana Pérez",
+            kit_id: 4,
+          },
+        ],
         42: [
-          { item_id: 104, reserva_id: 7, estudiante_nombre: "Ana Pérez", space_id: 2 },
-          { item_id: 103, reserva_id: null, estudiante_nombre: null, falta_product_id: 5 },
+          {
+            item_id: 104,
+            reserva_id: 7,
+            estudiante_nombre: "Ana Pérez",
+            space_id: 2,
+          },
+          {
+            item_id: 103,
+            reserva_id: null,
+            estudiante_nombre: null,
+            falta_product_id: 5,
+          },
         ],
       },
     });
@@ -1774,7 +1817,12 @@ describe("Spec 25: piezas de los kits y choques cruzados (CA-25.2, CA-25.3, CA-2
         ok: false,
         motivo: "conflicto",
         conflictos: [
-          { item_id: 101, reserva_id: 7, estudiante_nombre: "Ana Pérez", kit_id: 4 },
+          {
+            item_id: 101,
+            reserva_id: 7,
+            estudiante_nombre: "Ana Pérez",
+            kit_id: 4,
+          },
         ],
       },
     });
