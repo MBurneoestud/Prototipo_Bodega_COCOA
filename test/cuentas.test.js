@@ -912,24 +912,48 @@ function tablasPerfil() {
     ],
     kits: [{ id: 4, name: "KIT Sony PXW-Z90V #1" }],
     spaces: [{ id: 2, name: "Estudio de fotografía" }],
+    incidencias: [],
   };
 }
 
 // Doble de Supabase para el perfil: Auth y tablas en memoria con select, eq,
-// in, is, order, maybeSingle y update. `escrituras` son los update.
-function crearDoblePerfil({ falla = null } = {}) {
+// in, is, order, maybeSingle, single, update e insert. `escrituras` son los
+// update; `inserciones`, los insert (Spec 35). `choque` hace que el insert de
+// una incidencia responda 23505, como el índice único de anula_id.
+function crearDoblePerfil({
+  falla = null,
+  incidencias = [],
+  choque = false,
+} = {}) {
   const tablas = tablasPerfil();
-  const llamadas = { escrituras: [], tablas: [] };
+  tablas.incidencias.push(...incidencias.map((i) => ({ ...i })));
+  const llamadas = { escrituras: [], tablas: [], inserciones: [] };
+  let siguienteId = 900;
 
   function from(nombre) {
     assert.ok(nombre in tablas, `tabla inesperada: ${nombre}`);
     const filtros = [];
     let orden = null;
     let cambios = null;
+    let nueva = null;
     const ejecutar = () => {
       llamadas.tablas.push(nombre);
       if (falla === nombre) {
         return { data: null, error: { message: `${nombre} falló` } };
+      }
+      if (nueva) {
+        llamadas.inserciones.push({ tabla: nombre, fila: nueva });
+        if (choque)
+          return { data: null, error: { code: "23505", message: "dup" } };
+        const fila = {
+          id: siguienteId++,
+          registrada_en: JUE_10_DIC.toISOString(),
+          dias_retraso: null,
+          bloqueado_hasta: null,
+          ...nueva,
+        };
+        tablas[nombre].push(fila);
+        return { data: [{ ...fila }], error: null };
       }
       const filas = tablas[nombre].filter((f) => filtros.every((c) => c(f)));
       if (cambios) {
@@ -955,6 +979,10 @@ function crearDoblePerfil({ falla = null } = {}) {
         cambios = valores;
         return c;
       },
+      insert(fila) {
+        nueva = fila;
+        return c;
+      },
       eq(col, valor) {
         filtros.push((f) => f[col] === valor);
         return c;
@@ -974,6 +1002,10 @@ function crearDoblePerfil({ falla = null } = {}) {
       maybeSingle: async () => {
         const r = ejecutar();
         return r.error ? r : { data: r.data[0] ?? null, error: null };
+      },
+      single: async () => {
+        const r = ejecutar();
+        return r.error ? r : { data: r.data[0], error: null };
       },
       then(resolver, rechazar) {
         return Promise.resolve(ejecutar()).then(resolver, rechazar);
@@ -1077,6 +1109,7 @@ describe("GET /api/admin/cuentas/:id (Spec 30)", () => {
           items: ["Grabadora portátil Tascam DR-05 #1"],
         },
       ],
+      incidencias: [],
     });
   });
 
@@ -1230,6 +1263,360 @@ describe("Perfil: acceso (Spec 30, CA-30.5)", () => {
       const r = await pedirPerfil(base, metodo, ruta, null, cuerpo);
       assert.equal(r.status, 401);
       assert.deepEqual(doble.llamadas.tablas, []);
+    });
+  }
+});
+
+// Incidencias del estudiante (Spec 35, HU-4.7).
+//   GET  /api/admin/cuentas/:id           → incidencias
+//   POST /api/admin/cuentas/:id/incidencias
+
+const ID_LUIS_DANIEL = "66666666-6666-4666-8666-666666666666";
+const DANO = {
+  tipo: "dano",
+  fecha: "2026-12-09",
+  reservaId: 38,
+  nota: "Devolvió el trípode Manfrotto con el plato roto.",
+};
+
+// Las incidencias de los wireframes, desordenadas. 72 y 73 son del mismo día:
+// manda registrada_en. La 80 es de Bruno.
+function incidenciasDeAna() {
+  return [
+    {
+      id: 71,
+      perfil_id: ID_ANA,
+      tipo: "no_retiro",
+      fecha: "2026-11-30",
+      reserva_id: 35,
+      nota: null,
+      dias_retraso: null,
+      bloqueado_hasta: null,
+      registrada_por: ID_ADMIN,
+      registrada_en: "2026-11-30T20:00:00Z",
+      anula_id: null,
+    },
+    {
+      id: 73,
+      perfil_id: ID_ANA,
+      tipo: "bloqueo",
+      fecha: "2026-12-04",
+      reserva_id: null,
+      nota: null,
+      dias_retraso: null,
+      bloqueado_hasta: "2027-01-01",
+      registrada_por: ID_ADMIN,
+      registrada_en: "2026-12-04T16:05:00Z",
+      anula_id: null,
+    },
+    {
+      id: 75,
+      perfil_id: ID_ANA,
+      tipo: "otra",
+      fecha: "2026-12-10",
+      reserva_id: null,
+      nota: "El plato ya venía roto.",
+      dias_retraso: null,
+      bloqueado_hasta: null,
+      registrada_por: ID_ADMIN,
+      registrada_en: "2026-12-10T14:00:00Z",
+      anula_id: 74,
+    },
+    {
+      id: 72,
+      perfil_id: ID_ANA,
+      tipo: "entrega_tardia",
+      fecha: "2026-12-04",
+      reserva_id: 38,
+      nota: null,
+      dias_retraso: 2,
+      bloqueado_hasta: null,
+      registrada_por: ID_ADMIN,
+      registrada_en: "2026-12-04T16:00:00Z",
+      anula_id: null,
+    },
+    {
+      id: 74,
+      perfil_id: ID_ANA,
+      tipo: "dano",
+      fecha: "2026-12-09",
+      reserva_id: 38,
+      nota: "Devolvió el trípode con el plato roto.",
+      dias_retraso: null,
+      bloqueado_hasta: null,
+      // Un admin sin perfil: su nombre llega como null.
+      registrada_por: ID_LUIS_DANIEL,
+      registrada_en: "2026-12-09T18:00:00Z",
+      anula_id: null,
+    },
+    {
+      id: 80,
+      perfil_id: ID_BRUNO,
+      tipo: "multa",
+      fecha: "2026-12-08",
+      reserva_id: 50,
+      nota: "Multa de Bruno.",
+      dias_retraso: null,
+      bloqueado_hasta: null,
+      registrada_por: ID_ADMIN,
+      registrada_en: "2026-12-08T18:00:00Z",
+      anula_id: null,
+    },
+  ];
+}
+
+describe("Incidencias en el perfil (Spec 35)", () => {
+  test("CA-35.4 y CA-35.9: vienen por fecha y, el mismo día, por registrada_en, con autor, reserva y anulación", async () => {
+    const base = await levantarPerfil(
+      crearDoblePerfil({ incidencias: incidenciasDeAna() }),
+    );
+    const r = await pedirPerfil(base, "GET", ID_ANA, "token-admin");
+
+    assert.equal(r.status, 200);
+    assert.deepEqual(
+      r.cuerpo.incidencias.map((i) => i.id),
+      [75, 74, 73, 72, 71],
+    );
+    const [otra, dano, bloqueo, tardia, noRetiro] = r.cuerpo.incidencias;
+    assert.deepEqual(otra, {
+      id: 75,
+      tipo: "otra",
+      fecha: "2026-12-10",
+      reserva: null,
+      nota: "El plato ya venía roto.",
+      diasRetraso: null,
+      bloqueadoHasta: null,
+      registradaPor: "Santiago",
+      registradaEn: "2026-12-10T14:00:00Z",
+      anula: { id: 74, tipo: "dano", fecha: "2026-12-09" },
+      anuladaPor: null,
+    });
+    assert.deepEqual(dano.anuladaPor, { id: 75, fecha: "2026-12-10" });
+    assert.equal(dano.registradaPor, null);
+    assert.deepEqual(dano.reserva, {
+      id: 38,
+      inicio: "2026-12-03T15:00:00.000Z",
+      fin: "2026-12-03T18:00:00.000Z",
+    });
+    assert.equal(bloqueo.bloqueadoHasta, "2027-01-01");
+    assert.equal(tardia.diasRetraso, 2);
+    assert.equal(noRetiro.tipo, "no_retiro");
+  });
+
+  test("CA-35.4: sin incidencias → incidencias: []", async () => {
+    const base = await levantarPerfil(
+      crearDoblePerfil({ incidencias: incidenciasDeAna() }),
+    );
+    const r = await pedirPerfil(base, "GET", ID_CARLA, "token-admin");
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.cuerpo.incidencias, []);
+  });
+});
+
+describe("POST /api/admin/cuentas/:id/incidencias (Spec 35)", () => {
+  test("CA-35.2: registra el daño con su autor y GET lo trae primero", async () => {
+    const doble = crearDoblePerfil();
+    const base = await levantarPerfil(doble);
+    const r = await pedirPerfil(
+      base,
+      "POST",
+      `${ID_ANA}/incidencias`,
+      "token-admin",
+      DANO,
+    );
+
+    assert.equal(r.status, 201);
+    assert.deepEqual(r.cuerpo, {
+      id: 900,
+      tipo: "dano",
+      fecha: "2026-12-09",
+      reserva: {
+        id: 38,
+        inicio: "2026-12-03T15:00:00.000Z",
+        fin: "2026-12-03T18:00:00.000Z",
+      },
+      nota: "Devolvió el trípode Manfrotto con el plato roto.",
+      diasRetraso: null,
+      bloqueadoHasta: null,
+      registradaPor: "Santiago",
+      registradaEn: JUE_10_DIC.toISOString(),
+      anula: null,
+      anuladaPor: null,
+    });
+    assert.deepEqual(doble.llamadas.inserciones, [
+      {
+        tabla: "incidencias",
+        fila: {
+          perfil_id: ID_ANA,
+          tipo: "dano",
+          fecha: "2026-12-09",
+          reserva_id: 38,
+          anula_id: null,
+          nota: "Devolvió el trípode Manfrotto con el plato roto.",
+          registrada_por: ID_ADMIN,
+        },
+      },
+    ]);
+
+    const perfil = await pedirPerfil(base, "GET", ID_ANA, "token-admin");
+    assert.equal(perfil.cuerpo.incidencias[0].id, 900);
+  });
+
+  test("CA-35.2: con la reserva de otro estudiante → 400 y no inserta", async () => {
+    const doble = crearDoblePerfil();
+    const base = await levantarPerfil(doble);
+    const r = await pedirPerfil(
+      base,
+      "POST",
+      `${ID_ANA}/incidencias`,
+      "token-admin",
+      { ...DANO, reservaId: 50 },
+    );
+    assert.equal(r.status, 400);
+    assert.deepEqual(r.cuerpo.detalles, {
+      reservaId: "Elige una de sus reservas.",
+    });
+    assert.deepEqual(doble.llamadas.inserciones, []);
+  });
+
+  test("CA-35.2: sin reserva y en una cuenta dada de baja también registra", async () => {
+    const doble = crearDoblePerfil();
+    const base = await levantarPerfil(doble);
+    const r = await pedirPerfil(
+      base,
+      "POST",
+      `${ID_CARLA}/incidencias`,
+      "token-admin",
+      { tipo: "multa", fecha: "2026-12-10", nota: "Multa por pérdida." },
+    );
+    assert.equal(r.status, 201);
+    assert.equal(r.cuerpo.reserva, null);
+  });
+
+  test("CA-35.1: datos inválidos → 400 con todos los detalles y no inserta", async () => {
+    const doble = crearDoblePerfil();
+    const base = await levantarPerfil(doble);
+    const r = await pedirPerfil(
+      base,
+      "POST",
+      `${ID_ANA}/incidencias`,
+      "token-admin",
+      { tipo: "", fecha: "2026-12-11", nota: "  " },
+    );
+    assert.equal(r.status, 400);
+    assert.deepEqual(r.cuerpo.detalles, {
+      tipo: "Elige el tipo.",
+      fecha: "La fecha no puede ser posterior a hoy.",
+      nota: "Escribe qué pasó.",
+    });
+    assert.deepEqual(doble.llamadas.inserciones, []);
+  });
+
+  test("CA-35.9: una «Otra» que anula el daño → 201; GET trae las dos enlazadas", async () => {
+    const doble = crearDoblePerfil({
+      incidencias: incidenciasDeAna().filter((i) => i.id !== 75),
+    });
+    const base = await levantarPerfil(doble);
+    const r = await pedirPerfil(
+      base,
+      "POST",
+      `${ID_ANA}/incidencias`,
+      "token-admin",
+      {
+        tipo: "otra",
+        fecha: "2026-12-10",
+        anulaId: 74,
+        nota: "El plato ya venía roto.",
+      },
+    );
+    assert.equal(r.status, 201);
+    assert.deepEqual(r.cuerpo.anula, {
+      id: 74,
+      tipo: "dano",
+      fecha: "2026-12-09",
+    });
+    const perfil = await pedirPerfil(base, "GET", ID_ANA, "token-admin");
+    const dano = perfil.cuerpo.incidencias.find((i) => i.id === 74);
+    assert.deepEqual(dano.anuladaPor, { id: r.cuerpo.id, fecha: "2026-12-10" });
+  });
+
+  const ANULA = "Elige una incidencia de este estudiante que no esté anulada.";
+  for (const [caso, cuerpo, mensaje] of [
+    ["anularla otra vez", { tipo: "otra", anulaId: 74 }, { anulaId: ANULA }],
+    [
+      "anular una incidencia de otro estudiante",
+      { tipo: "otra", anulaId: 80 },
+      { anulaId: ANULA },
+    ],
+    [
+      "anulaId con «Daño»",
+      { tipo: "dano", anulaId: 72 },
+      { anulaId: "Solo una incidencia «Otra» anula a otra." },
+    ],
+  ]) {
+    test(`CA-35.9: ${caso} → 400 y no inserta`, async () => {
+      const doble = crearDoblePerfil({ incidencias: incidenciasDeAna() });
+      const base = await levantarPerfil(doble);
+      const r = await pedirPerfil(
+        base,
+        "POST",
+        `${ID_ANA}/incidencias`,
+        "token-admin",
+        { fecha: "2026-12-10", nota: "Corrección.", ...cuerpo },
+      );
+      assert.equal(r.status, 400);
+      assert.deepEqual(r.cuerpo.detalles, mensaje);
+      assert.deepEqual(doble.llamadas.inserciones, []);
+    });
+  }
+
+  test("CA-35.9: dos admins anulan la misma a la vez (23505) → 400", async () => {
+    const doble = crearDoblePerfil({
+      incidencias: incidenciasDeAna().filter((i) => i.id !== 75),
+      choque: true,
+    });
+    const base = await levantarPerfil(doble);
+    const r = await pedirPerfil(
+      base,
+      "POST",
+      `${ID_ANA}/incidencias`,
+      "token-admin",
+      { tipo: "otra", fecha: "2026-12-10", anulaId: 74, nota: "Corrección." },
+    );
+    assert.equal(r.status, 400);
+    assert.deepEqual(r.cuerpo.detalles, { anulaId: ANULA });
+  });
+
+  test("CA-35.5: un estudiante pide el perfil o registra → 403 y no inserta", async () => {
+    const doble = crearDoblePerfil({ incidencias: incidenciasDeAna() });
+    const base = await levantarPerfil(doble);
+    const perfil = await pedirPerfil(base, "GET", ID_ANA, "token-ana");
+    assert.equal(perfil.status, 403);
+    const r = await pedirPerfil(
+      base,
+      "POST",
+      `${ID_ANA}/incidencias`,
+      "token-ana",
+      DANO,
+    );
+    assert.equal(r.status, 403);
+    assert.deepEqual(doble.llamadas.inserciones, []);
+  });
+
+  for (const metodo of ["PATCH", "DELETE"]) {
+    test(`CA-35.5: ${metodo} de una incidencia → 404 y no cambia nada`, async () => {
+      const doble = crearDoblePerfil({ incidencias: incidenciasDeAna() });
+      const base = await levantarPerfil(doble);
+      const r = await pedirPerfil(
+        base,
+        metodo,
+        `${ID_ANA}/incidencias/74`,
+        "token-admin",
+        metodo === "PATCH" ? { nota: "editada" } : undefined,
+      );
+      assert.equal(r.status, 404);
+      assert.deepEqual(doble.llamadas.escrituras, []);
+      assert.deepEqual(doble.llamadas.inserciones, []);
     });
   }
 });

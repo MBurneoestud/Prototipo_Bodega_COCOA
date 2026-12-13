@@ -10,8 +10,9 @@ const esRutaDelPanel = (ruta) =>
 // La bandeja del admin (Spec 10): a ella lleva /admin.
 const SOLICITUDES = "/admin/solicitudes";
 
-// /admin/cuentas/<id>/bloquear y /admin/cuentas/<id>/baja (Spec 06).
-const ACCION_CUENTA = /^\/admin\/cuentas\/([^/]+)\/(bloquear|baja)$/;
+// /admin/cuentas/<id>/bloquear y /admin/cuentas/<id>/baja (Spec 06), y
+// /admin/cuentas/<id>/incidencia: registrar una incidencia (Spec 35).
+const ACCION_CUENTA = /^\/admin\/cuentas\/([^/]+)\/(bloquear|baja|incidencia)$/;
 // /admin/cuentas/<id>: perfil del estudiante (Spec 30).
 const PERFIL = /^\/admin\/cuentas\/([^/]+)$/;
 

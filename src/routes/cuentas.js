@@ -7,7 +7,12 @@ const {
   estadoCuenta,
   rolPorCorreo,
   leerSemestre,
+  hoyEnEcuador,
 } = require("../dominio/cuentas");
+const {
+  validarIncidencia,
+  MENSAJES_INCIDENCIA,
+} = require("../dominio/incidencias");
 const { etiquetasDeItems } = require("../dominio/bandeja");
 const { datosDe } = require("./catalogo");
 const { leerNombres } = require("./adminReservas");
@@ -18,6 +23,8 @@ const { leerNombres } = require("./adminReservas");
 //   · carrera y nivel al crear y en la lista (HU-1.6; RN-47; Spec 28). Las
 //     respuestas de bloqueo y baja no los traen: el cliente conserva los suyos.
 //   · perfil y semestre (HU-4.6; RN-40; S23; Spec 30)
+//   · incidencias: historial en el perfil y registro a mano; no se editan ni
+//     se borran, se anulan con una «otra» (HU-4.7; RN-40; S62; Spec 35)
 // Solo el admin: todas pasan por requerirSesion y requerirAdmin (CA-1.2.6).
 
 const MENSAJE_REVISA = "Revisa los datos marcados.";
@@ -105,6 +112,116 @@ async function reservasDe(supabase, estudianteId) {
       items: etiquetasDeItems(suyos, nombres),
     };
   });
+}
+
+const COLUMNAS_INCIDENCIA =
+  "id, tipo, fecha, reserva_id, nota, dias_retraso, bloqueado_hasta, registrada_por, registrada_en, anula_id";
+
+// Historial de incidencias del estudiante (CA-4.7.5): de la fecha más reciente
+// a la más antigua y, el mismo día, de la última registrada a la primera. Cada
+// una con su reserva, el nombre de quien la registró (null si no tiene perfil,
+// como las cuentas de admin de hoy) y qué anula o quién la anuló.
+async function leerIncidencias(supabase, estudianteId) {
+  const filas = datosDe(
+    await supabase
+      .from("incidencias")
+      .select(COLUMNAS_INCIDENCIA)
+      .eq("perfil_id", estudianteId),
+    "las incidencias",
+  );
+  if (filas.length === 0) return [];
+  const sinRepetir = (ids) => [...new Set(ids.filter((x) => x != null))];
+  const idsReserva = sinRepetir(filas.map((f) => f.reserva_id));
+  const idsAutor = sinRepetir(filas.map((f) => f.registrada_por));
+  const [reservas, autores] = await Promise.all([
+    idsReserva.length === 0
+      ? []
+      : supabase
+          .from("reservas")
+          .select("id, inicio, fin")
+          .in("id", idsReserva)
+          .then((r) => datosDe(r, "las reservas de las incidencias")),
+    idsAutor.length === 0
+      ? []
+      : supabase
+          .from("perfiles")
+          .select("id, nombre")
+          .in("id", idsAutor)
+          .then((r) => datosDe(r, "quién registró las incidencias")),
+  ]);
+  const reservaPorId = new Map(reservas.map((r) => [r.id, r]));
+  const nombrePorId = new Map(autores.map((a) => [a.id, a.nombre]));
+  const porId = new Map(filas.map((f) => [f.id, f]));
+  const anuladaPor = new Map(
+    filas.filter((f) => f.anula_id != null).map((f) => [f.anula_id, f]),
+  );
+  const resumen = (f) => f && { id: f.id, tipo: f.tipo, fecha: f.fecha };
+  return [...filas]
+    .sort(
+      (a, b) =>
+        b.fecha.localeCompare(a.fecha) ||
+        new Date(b.registrada_en) - new Date(a.registrada_en),
+    )
+    .map((f) => {
+      const reserva = reservaPorId.get(f.reserva_id);
+      const otra = anuladaPor.get(f.id);
+      return {
+        id: f.id,
+        tipo: f.tipo,
+        fecha: f.fecha,
+        reserva: reserva
+          ? {
+              id: reserva.id,
+              inicio: new Date(reserva.inicio).toISOString(),
+              fin: new Date(reserva.fin).toISOString(),
+            }
+          : null,
+        nota: f.nota,
+        diasRetraso: f.dias_retraso,
+        bloqueadoHasta: f.bloqueado_hasta,
+        registradaPor: nombrePorId.get(f.registrada_por) ?? null,
+        registradaEn: f.registrada_en,
+        anula: resumen(porId.get(f.anula_id)) ?? null,
+        anuladaPor: otra ? { id: otra.id, fecha: otra.fecha } : null,
+      };
+    });
+}
+
+// Comprueba que la reserva y la incidencia que se anula son de ese estudiante
+// (CA-4.7.2, CA-4.7.6). Devuelve los detalles del 400, o {} si sirven.
+async function revisarReferencias(supabase, estudianteId, datos) {
+  const detalles = {};
+  if (datos.reservaId !== null) {
+    const reserva = datosDe(
+      await supabase
+        .from("reservas")
+        .select("id")
+        .eq("id", datos.reservaId)
+        .eq("estudiante_id", estudianteId)
+        .maybeSingle(),
+      "la reserva",
+    );
+    if (!reserva) detalles.reservaId = MENSAJES_INCIDENCIA.reserva;
+  }
+  if (datos.anulaId !== null) {
+    const [suya, yaAnulada] = await Promise.all([
+      supabase
+        .from("incidencias")
+        .select("id")
+        .eq("id", datos.anulaId)
+        .eq("perfil_id", estudianteId)
+        .maybeSingle()
+        .then((r) => datosDe(r, "la incidencia que se anula")),
+      supabase
+        .from("incidencias")
+        .select("id")
+        .eq("anula_id", datos.anulaId)
+        .maybeSingle()
+        .then((r) => datosDe(r, "la anulación")),
+    ]);
+    if (!suya || yaAnulada) detalles.anulaId = MENSAJES_INCIDENCIA.anula;
+  }
+  return detalles;
 }
 
 // Aplica los cambios solo si la cuenta sigue sin baja: si el admin la dio de
@@ -262,7 +379,7 @@ function rutasCuentas() {
   router.get("/:id", async (req, res) => {
     const { supabase, reloj } = req.app.locals;
     const fila = await leerEstudiante(supabase, req.params.id);
-    const [academico, reservas] = await Promise.all([
+    const [academico, reservas, incidencias] = await Promise.all([
       supabase
         .from("perfiles_academicos")
         .select("carrera, nivel")
@@ -270,6 +387,7 @@ function rutasCuentas() {
         .maybeSingle()
         .then((r) => datosDe(r, "la carrera")),
       reservasDe(supabase, fila.id),
+      leerIncidencias(supabase, fila.id),
     ]);
     const { creadoEn, ...cuenta } = aCuenta(fila, reloj());
     res.json({
@@ -279,7 +397,52 @@ function rutasCuentas() {
       nivel: academico?.nivel ?? null,
       bloqueadoHasta: cuenta.bloqueadoHasta ?? null,
       reservas,
+      incidencias,
     });
+  });
+
+  // Registrar una incidencia a mano (CA-4.7.1 a CA-4.7.3, CA-4.7.6). Una
+  // cuenta dada de baja también la acepta: el historial se conserva.
+  router.post("/:id/incidencias", async (req, res) => {
+    const { supabase, reloj } = req.app.locals;
+    const fila = await leerEstudiante(supabase, req.params.id);
+
+    const { datos, detalles } = validarIncidencia(
+      req.body,
+      hoyEnEcuador(reloj()),
+    );
+    if (Object.keys(detalles).length > 0) {
+      throw new ErrorApi(400, MENSAJE_REVISA, detalles);
+    }
+    const ajenas = await revisarReferencias(supabase, fila.id, datos);
+    if (Object.keys(ajenas).length > 0) {
+      throw new ErrorApi(400, MENSAJE_REVISA, ajenas);
+    }
+
+    const { data, error } = await supabase
+      .from("incidencias")
+      .insert({
+        perfil_id: fila.id,
+        tipo: datos.tipo,
+        fecha: datos.fecha,
+        reserva_id: datos.reservaId,
+        anula_id: datos.anulaId,
+        nota: datos.nota,
+        registrada_por: req.usuario.id,
+      })
+      .select("id")
+      .single();
+    // Dos admins anulando la misma a la vez: el índice único deja pasar uno.
+    if (error?.code === "23505") {
+      throw new ErrorApi(400, MENSAJE_REVISA, {
+        anulaId: MENSAJES_INCIDENCIA.anula,
+      });
+    }
+    if (error) {
+      throw new Error(`No se pudo guardar la incidencia: ${error.message}`);
+    }
+    const lista = await leerIncidencias(supabase, fila.id);
+    res.status(201).json(lista.find((i) => i.id === data.id));
   });
 
   // Corregir el semestre (CA-4.6.2, S23). El mismo número también renueva la
@@ -303,7 +466,8 @@ function rutasCuentas() {
     });
   });
 
-  // Bloquear hasta una fecha, inclusive (CA-1.4.1, CA-1.4.2).
+  // Bloquear hasta una fecha, inclusive (CA-1.4.1, CA-1.4.2). bloquear_cuenta
+  // registra la incidencia «bloqueo» en la misma transacción (CA-4.7.4).
   router.post("/:id/bloqueo", async (req, res) => {
     const { supabase, reloj } = req.app.locals;
     const { id } = req.params;
@@ -314,10 +478,16 @@ function rutasCuentas() {
     const problema = validarBloqueo(hasta, ahora);
     if (problema) throw new ErrorApi(400, problema, { hasta: problema });
 
-    const fila = await actualizarEstudiante(supabase, id, {
-      bloqueado_hasta: hasta,
+    const { data, error } = await supabase.rpc("bloquear_cuenta", {
+      p_perfil_id: id,
+      p_hasta: hasta,
+      p_por: req.usuario.id,
     });
-    res.json(aCuenta(fila, ahora));
+    if (error)
+      throw new Error(`No se pudo bloquear la cuenta: ${error.message}`);
+    // Dada de baja entre la lectura y el bloqueo.
+    if (!data?.ok) throw new ErrorApi(409, MENSAJE_DE_BAJA);
+    res.json(aCuenta(data.cuenta, ahora));
   });
 
   // Quitar el bloqueo (CA-1.4.3).

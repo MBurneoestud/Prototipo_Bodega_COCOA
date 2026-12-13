@@ -222,4 +222,6 @@ module.exports = {
   textoCarrera,
   // La bandeja del admin cuenta las reservas de hoy (Spec 13).
   hoyEnEcuador,
+  // La fecha de una incidencia (Spec 35).
+  esFechaReal,
 };
