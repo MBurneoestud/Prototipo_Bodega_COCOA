@@ -65,5 +65,10 @@ El catálogo es el [catálogo demo](catalogo_demo_estudiantes/LEEME.md) que entr
 2. En Supabase, Authentication → URL Configuration: «Site URL» igual a la URL del Static Site y, en «Redirect URLs», `<URL del Static Site>/crear-clave` y `<URL del Static Site>/nueva-clave`, además de las de `localhost:5173` para desarrollo.
 3. Si la API tiene otro subdominio, corregir la `route` de `/api/*` en `render.yaml` y volver a desplegar el Static Site.
 4. El Web Service del plan gratis se duerme a los 15 min sin uso, y la primera petición tarda cerca de un minuto. Antes de una demo, se abre `<URL del Static Site>/api/salud` y se espera la respuesta.
+5. Recordatorios y avisos de retraso (Spec 38). La migración `020_avisos_programados.sql` programa en `pg_cron` una llamada cada 5 min a la API. Para que funcione:
+   1. Crear una clave larga y aleatoria, por ejemplo con `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+   2. En Render, en el Web Service, agregar la variable `CLAVE_TAREAS` con esa clave.
+   3. En Supabase, Project Settings → Vault, crear dos secretos: `url_tareas`, con `https://<URL de la API>/api/tareas/avisos`, y `clave_tareas`, con la misma clave.
+   4. A los 5 min, comprobar en Supabase que `select status, return_message from cron.job_run_details order by start_time desc limit 5;` dice `succeeded`, y en los registros de Render que llega `POST /api/tareas/avisos` con 200. Mientras falten los secretos, la tarea falla sin hacer nada.
 
 Las variables `VITE_*` se usan al compilar el cliente: si cambia su valor, hay que volver a desplegar el Static Site.

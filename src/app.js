@@ -9,6 +9,7 @@ const { rutasAdminCatalogo } = require("./routes/adminCatalogo");
 const { rutasAdminHorario } = require("./routes/adminHorario");
 const { rutasAdminCorreos } = require("./routes/adminCorreos");
 const { rutasAdminImportacion } = require("./routes/adminImportacion");
+const { rutasTareas } = require("./routes/tareas");
 const { lanzarReintentos } = require("./correos/reintentar");
 
 const URL_CLIENTE_POR_DEFECTO = "http://localhost:5173";
@@ -20,6 +21,7 @@ const URL_CLIENTE_POR_DEFECTO = "http://localhost:5173";
 // `rutasExtra` (opcional) es un router que se monta bajo /api; lo usan los tests.
 // `correo` (opcional, Spec 11) expone `enviar`; sin él no se envían correos.
 // `correosAdmin` (lista) y `correoSeguridad` son los destinatarios de los avisos.
+// `claveTareas` (Spec 38) es CLAVE_TAREAS: sin ella, /api/tareas responde 401.
 function crearApp({
   supabase,
   reloj = () => new Date(),
@@ -27,6 +29,7 @@ function crearApp({
   correo = null,
   correosAdmin = [],
   correoSeguridad = null,
+  claveTareas,
   rutasExtra,
 } = {}) {
   const app = express();
@@ -38,6 +41,7 @@ function crearApp({
   app.locals.correosAdmin = correosAdmin;
   app.locals.correoSeguridad = correoSeguridad;
   app.locals.correosEnCurso = new Set();
+  app.locals.claveTareas = claveTareas;
 
   app.use(express.json());
 
@@ -59,6 +63,7 @@ function crearApp({
   api.use("/admin", rutasAdminCatalogo());
   api.use(rutasCatalogo());
   api.use("/reservas", rutasReservas());
+  api.use("/tareas", rutasTareas());
   if (rutasExtra) api.use(rutasExtra);
   api.use(rutaNoEncontrada);
 

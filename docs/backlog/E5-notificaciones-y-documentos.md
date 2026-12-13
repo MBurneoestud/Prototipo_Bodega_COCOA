@@ -101,7 +101,7 @@ Como estudiante, quiero un recordatorio unos 10 min antes de mi reserva y un avi
 - **CA-5.4.1 · Recordatorio (RN-37, S40)**
   DADO una reserva aprobada de Ana con la Sony FS5 #2 y 2 ítems más, del `jue 3 dic · 09:00`,
   CUANDO la tarea programada corre por primera vez cuando faltan 10 min o menos para el inicio (entre las 08:50 y las 08:55),
-  ENTONCES Ana recibe el correo «Tu reserva empieza a las 09:00»: «Tu reserva de la Sony FS5 #2 y 2 ítems más empieza hoy a las 09:00. Retírala en la bodega.».
+  ENTONCES Ana recibe el correo «Tu reserva empieza a las 09:00»: «Tu reserva de Sony FS5 #2 y 2 ítems más empieza hoy a las 09:00. Retírala en la bodega.».
 - **CA-5.4.2 · Solo una vez**
   DADO un recordatorio ya enviado,
   CUANDO la tarea vuelve a correr, o corren dos a la vez,
@@ -113,7 +113,7 @@ Como estudiante, quiero un recordatorio unos 10 min antes de mi reserva y un avi
 - **CA-5.4.4 · Aviso de retraso (RN-38)**
   DADO una reserva retirada que vence el `jue 3 dic · 13:00` y no está marcada como devuelta,
   CUANDO la tarea corre a las 13:30 o después,
-  ENTONCES Ana recibe el correo «Tu reserva venció a las 13:00»: «Tu reserva de la Sony FS5 #2 y 2 ítems más venció hoy a las 13:00. Devuélvela en la bodega lo antes posible.». Sale una sola vez, y no sale si la reserva se marcó como devuelta antes.
+  ENTONCES Ana recibe el correo «Tu reserva venció a las 13:00»: «Tu reserva de Sony FS5 #2 y 2 ítems más venció hoy a las 13:00. Devuélvela en la bodega lo antes posible.». Sale una sola vez, y no sale si la reserva se marcó como devuelta antes.
 - **CA-5.4.5 · Corre aunque nadie use la app (S65)**
   DADO la API dormida en Render, sin peticiones desde hace horas,
   CUANDO llega la hora de un recordatorio o de un aviso,

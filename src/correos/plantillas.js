@@ -173,9 +173,42 @@ function rechazadaEstudiante({ reserva }) {
   };
 }
 
+// «hoy» si `iso` cae el mismo día que `ahora` en Ecuador; si no, «el jueves 3
+// de diciembre» (Spec 38: un aviso cerca de la medianoche).
+function cuando(iso, ahora) {
+  const a = enEcuador(iso);
+  const b = enEcuador(ahora);
+  const mismoDia = a.anio === b.anio && a.mes === b.mes && a.dia === b.dia;
+  return mismoDia ? "hoy" : `el ${fechaLarga(iso)}`;
+}
+
+// Al estudiante, unos 10 min antes del inicio (Spec 38; CA-5.4.1, RN-37).
+function recordatorioEstudiante({ reserva, ahora }) {
+  return {
+    asunto: `Tu reserva empieza a las ${hora(reserva.inicio)}`,
+    texto:
+      `Tu reserva de ${loReservado(reserva.items)} empieza ` +
+      `${cuando(reserva.inicio, ahora)} a las ${hora(reserva.inicio)}. ` +
+      "Retírala en la bodega.",
+  };
+}
+
+// Al estudiante, 30 min o más después del vencimiento (Spec 38; CA-5.4.4, RN-38).
+function retrasoEstudiante({ reserva, ahora }) {
+  return {
+    asunto: `Tu reserva venció a las ${hora(reserva.fin)}`,
+    texto:
+      `Tu reserva de ${loReservado(reserva.items)} venció ` +
+      `${cuando(reserva.fin, ahora)} a las ${hora(reserva.fin)}. ` +
+      "Devuélvela en la bodega lo antes posible.",
+  };
+}
+
 module.exports = {
   nuevaSolicitud,
   aprobadaEstudiante,
   aprobadaAdmin,
   rechazadaEstudiante,
+  recordatorioEstudiante,
+  retrasoEstudiante,
 };

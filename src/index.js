@@ -49,6 +49,8 @@ const app = crearApp({
   correo,
   correosAdmin: configCorreo?.correosAdmin ?? [],
   correoSeguridad: configCorreo?.correoSeguridad ?? null,
+  // Spec 38: la clave con la que pg_cron llama a /api/tareas/avisos.
+  claveTareas: process.env.CLAVE_TAREAS,
 });
 app.listen(puerto, () => {
   console.log(`API de la bodega COCOA escuchando en el puerto ${puerto}`);

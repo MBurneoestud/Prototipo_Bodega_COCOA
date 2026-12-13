@@ -55,7 +55,19 @@ async function reintentarPendientes(locals) {
       p_limite: POR_VUELTA,
     });
     if (r.error) throw r.error;
-    for (const fila of r.data ?? []) await reenviar(locals, fila);
+    const ahora = reloj().getTime();
+    for (const fila of r.data ?? []) {
+      // Spec 38 (CA-5.4.6): el que ya venció se borra sin enviarlo.
+      if (fila.vence_en && Date.parse(fila.vence_en) <= ahora) {
+        const b = await supabase
+          .from("correos_pendientes")
+          .delete()
+          .eq("id", fila.id);
+        if (b.error) throw b.error;
+        continue;
+      }
+      await reenviar(locals, fila);
+    }
   } catch (error) {
     console.error(
       `No se pudieron reintentar los correos (${codigoDe(error)}).`,

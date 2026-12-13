@@ -65,6 +65,26 @@ describe("nombrarCorreo", () => {
       },
       { que: "Rechazo para Carla Mena", para: "Carla Mena (estudiante)" },
     ],
+    // Spec 38
+    [
+      {
+        tipo: "recordatorio",
+        destino: "estudiante",
+        estudianteNombre: "Carla Mena",
+      },
+      { que: "Recordatorio para Carla Mena", para: "Carla Mena (estudiante)" },
+    ],
+    [
+      {
+        tipo: "retraso",
+        destino: "estudiante",
+        estudianteNombre: "Carla Mena",
+      },
+      {
+        que: "Aviso de retraso para Carla Mena",
+        para: "Carla Mena (estudiante)",
+      },
+    ],
   ];
   for (const [entrada, esperado] of casos) {
     test(`${entrada.tipo} · ${entrada.destino}`, () => {
