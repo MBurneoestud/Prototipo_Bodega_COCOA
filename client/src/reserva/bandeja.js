@@ -83,13 +83,16 @@ export function textoChoque(conflicto) {
   return textoCon("solicitudes.choque", { etiqueta, nombre });
 }
 
-// «4.º semestre», o «Reserva de profesor» donde no hay estudiante (Spec 29).
+// «4.º semestre · score 80» (Spec 36, DD-33), o «Reserva de profesor» donde no
+// hay estudiante (Spec 29).
 export function textoSemestre(reserva) {
   if (reserva.profesor) return texto("solicitudes.reservaProfesor");
   const semestre = reserva.estudiante?.semestre;
-  return semestre == null
-    ? ""
-    : textoCon("solicitudes.semestre", { n: semestre });
+  const score = reserva.estudiante?.score;
+  if (semestre == null) return "";
+  return score == null
+    ? textoCon("solicitudes.semestre", { n: semestre })
+    : textoCon("solicitudes.semestreYScore", { n: semestre, score });
 }
 
 // RN-18, S35: con un choque no se ofrece «Aprobar».

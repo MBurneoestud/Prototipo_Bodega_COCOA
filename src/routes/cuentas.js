@@ -13,6 +13,7 @@ const {
   validarIncidencia,
   MENSAJES_INCIDENCIA,
 } = require("../dominio/incidencias");
+const { calcularScore } = require("../dominio/score");
 const { etiquetasDeItems } = require("../dominio/bandeja");
 const { datosDe } = require("./catalogo");
 const { leerNombres } = require("./adminReservas");
@@ -398,6 +399,10 @@ function rutasCuentas() {
       bloqueadoHasta: cuenta.bloqueadoHasta ?? null,
       reservas,
       incidencias,
+      // Spec 36 (DD-33): se calcula con las mismas incidencias; no se guarda.
+      score: calcularScore(
+        incidencias.map((i) => ({ ...i, anulaId: i.anula?.id ?? null })),
+      ),
     });
   });
 

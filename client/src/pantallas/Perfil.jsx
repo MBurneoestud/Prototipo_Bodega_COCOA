@@ -20,6 +20,7 @@ import {
   lineaReserva,
   tituloIncidencia,
 } from "../cuentas/incidencias.js";
+import { textosScore } from "../reserva/score.js";
 import { CarreraCuenta, EtiquetaEstado } from "./Cuentas.jsx";
 import {
   BarraPanel,
@@ -205,7 +206,7 @@ function Semestre({ perfil, alGuardar }) {
     <section className="perfil__semestre" aria-labelledby="titulo-semestre">
       {exito && <MensajeExito>{exito}</MensajeExito>}
       <h2 className="titulo-seccion" id="titulo-semestre">
-        {texto("perfil.semestre")}
+        {texto("score.titulo")}
       </h2>
       <div className="recuadro-semestre">
         {editando ? (
@@ -268,8 +269,22 @@ function Semestre({ perfil, alGuardar }) {
             )}
           </>
         )}
+        {perfil.score && <Score score={perfil.score} />}
       </div>
     </section>
+  );
+}
+
+// Spec 36 (DD-33): debajo de una línea divisoria, el score y de dónde sale.
+// Sin colores, iconos ni rangos.
+function Score({ score }) {
+  const t = textosScore(score);
+  return (
+    <div className="recuadro-semestre__score">
+      <p className="recuadro-semestre__numero">{t.score}</p>
+      {t.restan && <p className="recuadro-semestre__restan">{t.restan}</p>}
+      {t.noRestan && <p className="recuadro-semestre__fecha">{t.noRestan}</p>}
+    </div>
   );
 }
 

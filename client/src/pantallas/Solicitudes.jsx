@@ -605,6 +605,24 @@ function Acciones({ tipo, reserva, ...envio }) {
   );
 }
 
+// Spec 36 (DD-33): el nombre del estudiante enlaza a su perfil. La reserva de
+// un profesor (DD-26) se nombra con su nota, sin enlace.
+function NombreSolicitud({ reserva, className }) {
+  const id = reserva.estudiante?.id;
+  if (reserva.profesor || !id) {
+    return <span className={className}>{nombreCompleto(reserva)}</span>;
+  }
+  return (
+    <a
+      className={`enlace ${className}`}
+      href={`/admin/cuentas/${encodeURIComponent(id)}`}
+      onClick={alHacerClic}
+    >
+      {nombreCompleto(reserva)}
+    </a>
+  );
+}
+
 function TarjetaSolicitud({ tipo, reserva, nueva, ...acciones }) {
   return (
     <li
@@ -617,9 +635,10 @@ function TarjetaSolicitud({ tipo, reserva, nueva, ...acciones }) {
         .join(" ")}
     >
       <p className="tarjeta-solicitud__fila">
-        <span className="tarjeta-solicitud__nombre">
-          {nombreCompleto(reserva)}
-        </span>
+        <NombreSolicitud
+          reserva={reserva}
+          className="tarjeta-solicitud__nombre"
+        />
         <span className="tarjeta-solicitud__semestre">
           {textoSemestre(reserva)}
         </span>
@@ -687,9 +706,10 @@ function TablaSolicitudes({ tipo, reservas, resaltar, ...acciones }) {
             }
           >
             <td>
-              <span className="tabla-solicitudes__nombre">
-                {nombreCompleto(reserva)}
-              </span>
+              <NombreSolicitud
+                reserva={reserva}
+                className="tabla-solicitudes__nombre"
+              />
               <span className="tabla-solicitudes__semestre">
                 {textoSemestre(reserva)}
               </span>

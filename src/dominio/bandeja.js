@@ -231,6 +231,8 @@ function armarReserva({
     estudiante: profesor
       ? null
       : {
+          // Spec 36: el nombre enlaza al perfil (/admin/cuentas/:id).
+          id: fila.estudiante_id,
           nombre: estudiante?.nombre ?? null,
           correo: estudiante?.correo ?? null,
           semestre: estudiante?.semestre ?? null,

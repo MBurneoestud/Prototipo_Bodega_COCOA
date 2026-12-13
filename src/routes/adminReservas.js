@@ -11,6 +11,7 @@ const {
 } = require("./catalogo");
 const { armarCatalogo, soloEspacios } = require("../dominio/catalogo");
 const { validarRango } = require("../dominio/horario");
+const { calcularScore } = require("../dominio/score");
 const {
   validarItems,
   revisarItems,
@@ -404,6 +405,43 @@ async function completar(supabase, filas, { ahora, conChoques }) {
     reserva.modificada = ultimaModificacion(suyosEventos);
     return { reserva, items: suyos, etiquetas, eventos: suyosEventos, piezas };
   });
+}
+
+// Spec 36 (CA-4.8.6, DD-33): el score de cada estudiante de la bandeja, con
+// una sola lectura de incidencias. Las reservas de profesor no llevan score.
+async function conScore(supabase, reservas) {
+  const ids = sinRepetir(
+    reservas.filter((r) => r.estudiante?.id).map((r) => r.estudiante.id),
+  );
+  if (ids.length === 0) return reservas;
+  const filas = datosDe(
+    await supabase
+      .from("incidencias")
+      .select("id, perfil_id, tipo, fecha, anula_id")
+      .in("perfil_id", ids),
+    "las incidencias de los estudiantes",
+  );
+  const anuladas = new Set(filas.map((f) => f.anula_id).filter(Boolean));
+  const score = new Map(
+    ids.map((id) => [
+      id,
+      calcularScore(
+        filas
+          .filter((f) => f.perfil_id === id)
+          .map((f) => ({
+            id: f.id,
+            tipo: f.tipo,
+            fecha: f.fecha,
+            anulaId: f.anula_id,
+            anuladaPor: anuladas.has(f.id) ? {} : null,
+          })),
+      ).score,
+    ]),
+  );
+  for (const r of reservas) {
+    if (r.estudiante?.id) r.estudiante.score = score.get(r.estudiante.id);
+  }
+  return reservas;
 }
 
 async function leerFila(supabase, id) {
@@ -980,7 +1018,7 @@ function rutasAdminReservas() {
       return completas.map((c) => c.reserva);
     };
     const [reservas, paraContar, sinEnviar] = await Promise.all([
-      leerLista(),
+      leerLista().then((rs) => conScore(supabase, rs)),
       // Solo lo que hace falta para los contadores.
       supabase
         .from("reservas")
