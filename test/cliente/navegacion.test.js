@@ -136,6 +136,18 @@ describe("resolverRuta", () => {
     });
   });
 
+  test("Spec 35: el admin abre «Registrar incidencia»; un estudiante ve «sin acceso»", () => {
+    const id = "11111111-1111-4111-8111-111111111111";
+    assert.deepEqual(resolverRuta(`/admin/cuentas/${id}/incidencia`, ADMIN), {
+      pantalla: "incidencia",
+      id,
+    });
+    assert.deepEqual(
+      resolverRuta(`/admin/cuentas/${id}/incidencia`, ESTUDIANTE),
+      { pantalla: "sinAcceso" },
+    );
+  });
+
   test("Spec 30: el admin abre el perfil de una cuenta sin romper bloquear ni baja", () => {
     const id = "11111111-1111-4111-8111-111111111111";
     assert.deepEqual(resolverRuta(`/admin/cuentas/${id}`, ADMIN), {

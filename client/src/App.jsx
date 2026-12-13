@@ -31,6 +31,7 @@ import { MisReservas } from "./pantallas/MisReservas.jsx";
 import { Politicas } from "./pantallas/Politicas.jsx";
 import { Cuentas } from "./pantallas/Cuentas.jsx";
 import { Perfil } from "./pantallas/Perfil.jsx";
+import { RegistrarIncidencia } from "./pantallas/admin/RegistrarIncidencia.jsx";
 import { Correos } from "./pantallas/admin/Correos.jsx";
 import { CrearClave } from "./pantallas/CrearClave.jsx";
 import { Recuperar } from "./pantallas/Recuperar.jsx";
@@ -95,6 +96,9 @@ export default function App() {
   // pestaña Kits (Spec 22), o a un espacio o a la pestaña Espacios (Spec 23):
   // { exito, error, quitados, resaltar }.
   const [avisoProducto, setAvisoProducto] = useState(null);
+  // Mensaje con el que se vuelve al perfil al registrar una incidencia
+  // (Spec 35): { mensaje, resaltar }.
+  const [avisoPerfil, setAvisoPerfil] = useState(null);
   // Sube cada vez que vence el carrito, para volver a montar la pantalla.
   const [vencimientos, setVencimientos] = useState(0);
 
@@ -179,6 +183,7 @@ export default function App() {
     setAvisoCuentas(null);
     setAvisoSolicitudes(null);
     setAvisoProducto(null);
+    setAvisoPerfil(null);
     setSesion(null);
     navegar(destino, { reemplazar: true });
   }, []);
@@ -200,6 +205,12 @@ export default function App() {
     navegar(ruta);
   }, []);
   const leerAvisoProducto = useCallback(() => setAvisoProducto(null), []);
+
+  const volverAPerfil = useCallback((id, aviso) => {
+    setAvisoPerfil(aviso);
+    navegar(`/admin/cuentas/${encodeURIComponent(id)}`);
+  }, []);
+  const leerAvisoPerfil = useCallback(() => setAvisoPerfil(null), []);
 
   const alContinuarAviso = useCallback(async () => {
     try {
@@ -286,7 +297,22 @@ export default function App() {
       case "cuentas":
         return <Cuentas aviso={avisoCuentas} alLeerAviso={leerAvisoCuentas} />;
       case "perfil":
-        return <Perfil key={resultado.id} id={resultado.id} />;
+        return (
+          <Perfil
+            key={resultado.id}
+            id={resultado.id}
+            aviso={avisoPerfil}
+            alLeerAviso={leerAvisoPerfil}
+          />
+        );
+      case "incidencia":
+        return (
+          <RegistrarIncidencia
+            key={resultado.id}
+            id={resultado.id}
+            alTerminar={volverAPerfil}
+          />
+        );
       case "correos":
         return <Correos />;
       case "bloquear":

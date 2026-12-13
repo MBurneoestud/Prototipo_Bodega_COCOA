@@ -2970,6 +2970,114 @@ fieldset.campo > legend {
   white-space: nowrap;
 }
 
+/* ---------------------------------------------------------- incidencias del estudiante (Spec 35, DD-32) */
+/* «Incidencias (n)» con «Registrar incidencia» a la derecha. */
+.perfil__cabecera-seccion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--espacio-2) var(--espacio-3);
+  margin: var(--espacio-5) 0 var(--espacio-4);
+}
+
+.perfil__cabecera-seccion .titulo-seccion {
+  margin: 0;
+}
+
+/* Texto de 16 px, como en el wireframe, para caber junto al título a 390 px. */
+.perfil__cabecera-seccion .boton {
+  width: auto;
+  padding-inline: var(--espacio-3);
+  font-size: var(--texto-base);
+}
+
+.incidencias {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.incidencia {
+  padding: var(--espacio-3);
+  border: 1px solid var(--color-superficie);
+  border-radius: var(--radio-tarjeta);
+  font-size: var(--texto-minimo);
+}
+
+.incidencia p {
+  margin: var(--espacio-1) 0 0;
+  overflow-wrap: anywhere;
+}
+
+/* La recién registrada: borde de 2 px hasta la siguiente acción. */
+.incidencia--nueva {
+  border: 2px solid var(--color-acento);
+}
+
+.incidencia .incidencia__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-2);
+  margin: 0;
+}
+
+.incidencia__tipo {
+  font-size: var(--texto-base);
+  font-weight: 700;
+}
+
+.incidencia__fecha {
+  margin-left: auto;
+  color: var(--color-texto-secundario);
+}
+
+/* «Anulada»: píldora con borde gris, sin color de estado. */
+.incidencia__anulada {
+  padding: 0 var(--espacio-3);
+  border: 1px solid var(--color-texto-secundario);
+  border-radius: var(--radio-pildora);
+}
+
+.incidencia__autor {
+  color: var(--color-texto-secundario);
+}
+
+.incidencia__anulo {
+  font-weight: 600;
+}
+
+/* «Tipo»: cuatro opciones de radio de 48 px, una debajo de otra; la elegida
+   con borde de 2 px. */
+.opciones-tipo {
+  display: grid;
+  gap: var(--espacio-2);
+}
+
+.opcion-tipo {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-3);
+  min-height: 48px;
+  padding: 0 var(--espacio-4);
+  border: 1px solid var(--color-texto-secundario);
+  border-radius: var(--radio-control);
+  cursor: pointer;
+}
+
+.opcion-tipo--elegida {
+  border: 2px solid var(--color-acento);
+  font-weight: 700;
+}
+
+.opcion-tipo input:focus-visible {
+  outline: var(--foco);
+}
+
 /* La tabla (.tabla-unidades) solo aparece desde 1024 px. Desde 1024 px: datos y semestre en 400 px a la izquierda, reservas en tabla
    a la derecha, dentro de 1200 px (DD-11, DD-18). */
 @media (min-width: 1024px) {
@@ -2986,6 +3094,15 @@ fieldset.campo > legend {
 
   .perfil__reservas > .titulo-seccion:first-child {
     margin-top: 0;
+  }
+
+  /* Spec 35: las incidencias van arriba de las reservas, en la columna derecha. */
+  .perfil__derecha > .perfil__incidencias > .perfil__cabecera-seccion {
+    margin-top: 0;
+  }
+
+  .perfil__derecha > .perfil__reservas > .titulo-seccion:first-child {
+    margin-top: var(--espacio-6);
   }
 }
 

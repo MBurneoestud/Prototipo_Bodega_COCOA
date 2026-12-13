@@ -73,7 +73,7 @@ function perfilesIniciales() {
 // tabla `perfiles` en memoria con select / update y los filtros eq, is y like.
 function crearSupabaseFalso({ cambios = {} } = {}) {
   const tabla = perfilesIniciales().map((f) => ({ ...f, ...cambios[f.id] }));
-  const llamadas = { borrar: [], deletes: 0, updates: [] };
+  const llamadas = { borrar: [], deletes: 0, updates: [], rpc: [] };
 
   function consulta(nombre) {
     // Spec 28 (CA-28.6): la lista lee la carrera; aquí ninguna cuenta la tiene,
@@ -171,6 +171,17 @@ function crearSupabaseFalso({ cambios = {} } = {}) {
       },
     },
     from: consulta,
+    // Como bloquear_cuenta de 019 (Spec 35): bloquea si no está dada de baja.
+    async rpc(nombre, args) {
+      assert.equal(nombre, "bloquear_cuenta");
+      llamadas.rpc.push(args);
+      const f = tabla.find(
+        (x) => x.id === args.p_perfil_id && x.dado_de_baja_en == null,
+      );
+      if (!f) return { data: { ok: false, motivo: "de_baja" }, error: null };
+      f.bloqueado_hasta = args.p_hasta;
+      return { data: { ok: true, cuenta: { ...f } }, error: null };
+    },
   };
   const fila = (id) => tabla.find((f) => f.id === id);
   return { supabase, tabla, fila, llamadas };
@@ -227,6 +238,10 @@ describe("CA-06.1: bloquear con fecha de fin", () => {
       bloqueadoHasta: "2026-12-18",
     });
     assert.equal(doble.fila(ID_ANA).bloqueado_hasta, "2026-12-18");
+    // CA-35.3: bloquea con bloquear_cuenta, que registra la incidencia.
+    assert.deepEqual(doble.llamadas.rpc, [
+      { p_perfil_id: ID_ANA, p_hasta: "2026-12-18", p_por: ID_ADMIN },
+    ]);
 
     reloj.ahora = VIE_18_16H;
     const vie = await pedir("GET", "/sesion", "token-ana");
@@ -258,6 +273,18 @@ describe("CA-06.1: bloquear con fecha de fin", () => {
     assert.equal(ana.bloqueadoHasta, "2026-12-18");
     assert.equal(cuentaDe(lista.cuerpo, ID_LUIS).estado, "activa");
     assert.equal(cuentaDe(lista.cuerpo, ID_ADMIN), undefined);
+  });
+
+  test("CA-35.3: si se dio de baja antes de bloquear, bloquear_cuenta responde de_baja → 409", async () => {
+    const doble = crearSupabaseFalso();
+    doble.supabase.rpc = async () => ({
+      data: { ok: false, motivo: "de_baja" },
+      error: null,
+    });
+    const { pedir } = await levantar(doble, UNO_DIC);
+    const r = await bloquear(pedir, ID_ANA, "2026-12-18");
+    assert.equal(r.status, 409);
+    assert.equal(r.cuerpo.error, MSG.yaDeBaja);
   });
 
   test("bloquear una cuenta ya bloqueada cambia la fecha de fin", async () => {
@@ -446,10 +473,14 @@ describe("CA-06.6: cuenta dada de baja e ids que no son de un estudiante", () =>
     }
   }
 
+  // Bloquear pasa por bloquear_cuenta, que hace la misma comprobación en la base
+  // de datos (Spec 35; verificación 35.6_07).
   test("el update solo toca filas sin baja (no pisa una baja hecha a la vez)", async () => {
-    const doble = crearSupabaseFalso();
+    const doble = crearSupabaseFalso({
+      cambios: { [ID_ANA]: { bloqueado_hasta: "2026-12-18" } },
+    });
     const { pedir } = await levantar(doble, UNO_DIC);
-    await bloquear(pedir, ID_ANA, "2026-12-18");
+    await desbloquear(pedir, ID_ANA);
     assert.deepEqual(doble.llamadas.updates[0].filtros, [
       ["eq", "id", ID_ANA],
       ["is", "dado_de_baja_en", null],

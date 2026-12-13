@@ -89,6 +89,13 @@ export const guardarSemestre = (token, id, semestre) =>
     cuerpo: { semestre },
   });
 
+// Registrar una incidencia (Spec 35): { tipo, fecha, reservaId, anulaId, nota }.
+export const registrarIncidencia = (token, id, incidencia) =>
+  pedir(rutaCuenta(id, "incidencias"), token, {
+    method: "POST",
+    cuerpo: incidencia,
+  });
+
 // Horario, feriados y fin de semestre (Spec 08).
 export const pedirHorario = (token) => pedir("/api/horario", token);
 

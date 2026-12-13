@@ -68,6 +68,10 @@
 // El ida y vuelta a las políticas (Spec 33), desde /revisar con el carrito en
 // --local: --rellenar "Nota para la bodega (opcional)=…"
 // --clic "Ver políticas de la bodega" --clic "Volver a tu reserva".
+// Un radio de un fieldset se elige igual, por su nombre: en «Registrar
+// incidencia» (Spec 35), --clic "Daño" --rellenar "Reserva (opcional)=vie 4 dic · 14:00 – 17:00".
+// Las capturas de esa spec se sacan todas con
+// node docs/specs/35-incidencias/simulaciones/capturar.js.
 //
 // --reloj <ISO 8601> fija la hora del navegador (page.clock), por ejemplo
 // --reloj 2026-12-01T10:00:00-05:00, para que «hoy» y los límites de

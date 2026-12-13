@@ -12,6 +12,14 @@ import {
   textoAhora,
   textoGuardado,
 } from "../cuentas/perfil.js";
+import {
+  fechaIncidencia,
+  lineaAnula,
+  lineaAnulada,
+  lineaAutor,
+  lineaReserva,
+  tituloIncidencia,
+} from "../cuentas/incidencias.js";
 import { CarreraCuenta, EtiquetaEstado } from "./Cuentas.jsx";
 import {
   BarraPanel,
@@ -24,10 +32,17 @@ import {
 // Perfil del estudiante (Spec 30; HU-4.6; DD-27, S23; wireframes de
 // docs/specs/30-perfil-estudiante/wireframes/): datos, el semestre que el admin
 // corrige en el mismo recuadro y todas las reservas. Sin acciones de la cuenta.
-export function Perfil({ id }) {
+// Spec 35 (HU-4.7; DD-32): el historial de incidencias, entre el semestre y las
+// reservas. `aviso` ({ mensaje, resaltar }) llega al volver de registrar una.
+export function Perfil({ id, aviso = null, alLeerAviso = () => {} }) {
   // undefined = cargando; null = no se pudo cargar; objeto = perfil.
   const [perfil, setPerfil] = useState(undefined);
   const [errorCarga, setErrorCarga] = useState(null);
+  // El aviso se guarda al montar: la nueva queda resaltada mientras se esté aquí.
+  const [registrada] = useState(aviso);
+  useEffect(() => {
+    if (aviso) alLeerAviso();
+  }, [aviso, alLeerAviso]);
 
   useEffect(() => {
     let vigente = true;
@@ -102,12 +117,16 @@ export function Perfil({ id }) {
                   <EtiquetaEstado cuenta={perfil} />
                 </p>
               </section>
+              {registrada && <MensajeExito>{registrada.mensaje}</MensajeExito>}
               <Semestre
                 perfil={perfil}
                 alGuardar={(cambio) => setPerfil((p) => ({ ...p, ...cambio }))}
               />
             </div>
-            <Reservas perfil={perfil} />
+            <div className="perfil__derecha">
+              <Incidencias perfil={perfil} nueva={registrada?.resaltar} />
+              <Reservas perfil={perfil} />
+            </div>
           </div>
         )}
       </main>
@@ -250,6 +269,65 @@ function Semestre({ perfil, alGuardar }) {
           </>
         )}
       </div>
+    </section>
+  );
+}
+
+// «Incidencias (n)» (CA-4.7.5): todas, de la más reciente a la más antigua,
+// como las ordena la API. Sin «Editar» ni «Borrar»: una anulada queda en su
+// lugar con «Anulada» (CA-4.7.6). La recién registrada, con borde de 2 px.
+function Incidencias({ perfil, nueva }) {
+  const { incidencias } = perfil;
+  return (
+    <section
+      className="perfil__incidencias"
+      aria-labelledby="titulo-incidencias"
+    >
+      <div className="perfil__cabecera-seccion">
+        <h2 className="titulo-seccion" id="titulo-incidencias">
+          {textoCon("incidencias.titulo", { n: incidencias.length })}
+        </h2>
+        <a
+          className="boton boton--secundario boton-ancla"
+          href={`/admin/cuentas/${encodeURIComponent(perfil.id)}/incidencia`}
+          onClick={alHacerClic}
+        >
+          {texto("incidencias.registrar")}
+        </a>
+      </div>
+      {incidencias.length === 0 ? (
+        <p className="lista-vacia">
+          {textoCon("incidencias.ninguna", { nombre: perfil.nombre })}
+        </p>
+      ) : (
+        <ul className="incidencias">
+          {incidencias.map((i) => (
+            <li
+              key={i.id}
+              className={
+                i.id === nueva ? "incidencia incidencia--nueva" : "incidencia"
+              }
+            >
+              <p className="incidencia__cabecera">
+                <span className="incidencia__tipo">{tituloIncidencia(i)}</span>
+                {i.anuladaPor && (
+                  <span className="incidencia__anulada">
+                    {texto("incidencias.anulada")}
+                  </span>
+                )}
+                <span className="incidencia__fecha">{fechaIncidencia(i)}</span>
+              </p>
+              {i.anula && <p>{lineaAnula(i)}</p>}
+              {i.reserva && <p>{lineaReserva(i.reserva)}</p>}
+              {i.nota && <p className="incidencia__nota">{i.nota}</p>}
+              <p className="incidencia__autor">{lineaAutor(i)}</p>
+              {i.anuladaPor && (
+                <p className="incidencia__anulo">{lineaAnulada(i)}</p>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
