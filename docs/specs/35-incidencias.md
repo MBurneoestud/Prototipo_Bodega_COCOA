@@ -116,7 +116,12 @@
 
   `get_advisors` (security): ningún aviso nuevo. Siguen los de antes (DT-13, DT-14 y la protección de claves filtradas de Auth).
 - **CA-35.7:** capturas en `docs/specs/35-incidencias/capturas/`, con `simulaciones/generar.js` y `simulaciones/capturar.js` (`--simular`, reloj en el jue 10 dic): `perfil-movil`, `perfil-escritorio`, `sin-incidencias-movil`, `registrar-movil`, `registrar-escritorio`, `error-movil`, `registrada-movil`, `otra-movil` (con «Anula (opcional)») y, en inglés, `en-perfil-movil`, `en-registrar-movil`, `en-error-movil`. La estructura, el orden y los textos coinciden con los wireframes. Diferencias que quedan: la fecha del formulario se ve como `10/12/2026` (campo de fecha del navegador, DT-107) y, en escritorio, el título «Incidencias (5)» queda alineado con «← Cuentas» y no con el nombre.
-- **CA-35.8:** no se hizo (ver «Pendientes»).
+- **CA-35.8 (12 dic 2026, 19:38 en Ecuador):** con la API local conectada a Supabase y la cuenta de admin del equipo (`CAPTURA_ADMIN_*`), sobre la reserva de prueba 29 de Ana Pérez (cuenta de prueba, mié 2 dic · 09:00 – 13:00, que estaba «aprobada»):
+  - `POST /api/admin/reservas/29/retirada` → 200 y `POST /api/admin/reservas/29/devuelta` → 200. El trigger agregó la **incidencia 25**: `entrega_tardia`, 11 días, fecha 2026-12-12, reserva 29;
+  - `POST /api/admin/cuentas/<Ana Pérez>/incidencias` con `{ tipo: "dano", fecha: "2026-12-12", reservaId: 29, nota: "Prueba Spec 35 (CA-35.8): devolvió el equipo con un golpe." }` → 201, **incidencia 26**;
+  - `GET /api/admin/cuentas/<Ana Pérez>` trae las dos (26 y luego 25), y el perfil las muestra: `capturas/punta-a-punta-movil.png`.
+
+  **Filas de prueba que quedan** (la app no las borra; solo `postgres` desde el SQL Editor, primero las que tienen `anula_id`): `incidencias` 25 y 26, y la reserva 29, que pasó de «aprobada» a «devuelta» con dos filas nuevas en `reserva_eventos`. En las dos, la línea gris dice «Registrada por un admin» y «Se registró al marcar «Devuelta»», sin nombre, porque el admin no tiene perfil (DT-106).
 
 ### Fuera de alcance
 
@@ -135,7 +140,12 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 
 - **`registrada_por` apunta a `auth.users`, no a `perfiles`** (desviación de la regla de la base de datos): las cuentas de admin no tienen fila en `perfiles` (comprobado en Supabase: 1 admin en Auth, 0 con perfil, 18 cambios de reserva hechos por él). Con la llave a `perfiles`, el trigger habría hecho fallar «No retirada» y «Devuelta». Por lo mismo, el perfil no nombra al admin: dice «Registrada por un admin» o solo cómo se registró (DD-32 actualizada en el PRD). DT-106.
 - **El trigger se salta las reservas de un profesor** (`estudiante_id` nulo, migración 017): no tienen a quién registrarle la incidencia (verificación 35.6_05). La spec no lo decía.
-- **CA-35.8 (de punta a punta):** no se corrió. Registrar un daño y marcar «Devuelta» tarde una reserva de prueba deja filas en `incidencias` que no se pueden borrar desde la app. Queda para el recorrido manual con la cuenta de admin del equipo, anotando aquí los ids de las filas de prueba.
+- **Revisión adversarial (intento 1), hallazgos de severidad media y baja:**
+  - **[media] `supabase/demo/deshacer_demo.sql`:** `incidencias.reserva_id` y `incidencias.perfil_id` no se borran en cascada. Si en la demo se marca «No retirada» o «Devuelta» tarde una reserva preparada, o se bloquea a un estudiante de demo, el `delete` de reservas o perfiles falla y el script se revierte entero. Arreglo: borrar antes las incidencias de esas reservas y perfiles (como `postgres`, primero las que tienen `anula_id`). Lo mismo con la reserva 29 de CA-35.8 si un script la borra.
+  - **[media] `src/routes/cuentas.js`:** `registradaPor` sale de `perfiles`, y las cuentas de admin no tienen fila ahí. En producción siempre es `null` y la pantalla dice «Registrada por un admin» (confirmado en CA-35.8), así que CA-35.4 («con el nombre de quien las registró») solo se cumple con el doble. Arreglo: leer el nombre desde Auth (`auth.admin.getUserById`) o crear el perfil de cada admin; si no, que el equipo acepte la desviación en el PR. DT-106.
+  - **[baja] `src/dominio/incidencias.js`:** `leerId` acepta enteros fuera del rango de `bigint` («99999999999999999999»): Postgres falla y la API responde 500 en vez de 400. Arreglo: `NaN` si `!Number.isSafeInteger(Number(valor))`, con su test.
+  - **[baja] `client/src/pantallas/Perfil.jsx`:** el borde de 2 px y el mensaje de éxito de la incidencia nueva no se quitan «hasta la siguiente acción»: siguen después de editar el semestre. Arreglo: limpiar `registrada` al abrir «Editar semestre».
+  - **[baja] `client/src/App.css`:** en `registrada-movil.png`, el mensaje de éxito queda pegado a la etiqueta «Bloqueada hasta el vie 1 ene». Arreglo: margen superior al mensaje en la columna izquierda del perfil.
 - Las incidencias anteriores a esta spec no se reconstruyeron, y corregir una incidencia solo se hace anulándola (S62). DT-105.
 - La fecha del formulario usa el campo de fecha del navegador, y las notas no se traducen. DT-107.
 - El score (HU-4.8) y las incidencias en la bandeja de Solicitudes siguen fuera (Spec 36; DT-10).
