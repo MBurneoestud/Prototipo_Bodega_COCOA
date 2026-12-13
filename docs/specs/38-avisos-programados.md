@@ -29,7 +29,7 @@
   - llama a `tomar_avisos(ahora)` y responde 200 `{ recordatorios, retrasos }` con los conteos, sin esperar los correos;
   - lee esas reservas con `leerReserva` y envía con `avisar`. El tipo es `recordatorio` o `retraso` y el destino, `estudiante`. Un recordatorio que falla va a la cola con `vence_en` igual al inicio de la reserva;
   - llama también a `reintentarPendientes`, para que la cola de la Spec 27 avance aunque no haya tráfico.
-- **DEBE** agregar a `src/correos/plantillas.js` `recordatorioEstudiante` y `retrasoEstudiante`, con los asuntos y textos exactos de CA-5.4.1 y CA-5.4.4: «Tu reserva de la Sony FS5 #2 y 2 ítems más…», con `loReservado`, y hora de Ecuador en 24 h (`hora`). Si la reserva empieza otro día que el de envío, «hoy» se cambia por la fecha larga.
+- **DEBE** agregar a `src/correos/plantillas.js` `recordatorioEstudiante` y `retrasoEstudiante`, con los asuntos y textos exactos de CA-5.4.1 y CA-5.4.4: «Tu reserva de Sony FS5 #2 y 2 ítems más…», con `loReservado`, y hora de Ecuador en 24 h (`hora`). Si la reserva empieza otro día que el de envío, «hoy» se cambia por la fecha larga.
 - **DEBE** hacer que `reintentarPendientes` borre sin enviar los correos con `vence_en <= ahora`.
 - **DEBE** agregar `CLAVE_TAREAS` a `.env.example`, sin valor, y a la sección «Despliegue» de `README.md` (se crea si no existe; hoy los pasos están en `docs/specs/14-desplegar-render.md`) los pasos: crear la clave, ponerla en Render y en Vault con la URL de la API.
 - **NO DEBE** escribir en la consola la clave, los destinatarios ni los textos.
@@ -54,12 +54,13 @@
 | CA-38.5 (en vivo) | Después del despliegue, `cron.job_run_details` y los registros de Render muestran una llamada cada 5 min con 200 |
 | Todos | `npm test` en verde |
 
-**Resultados (12 dic 2026).** La migración `020_avisos_programados` se aplicó con `apply_migration`. La verificación, en una transacción con `rollback`, usa nueve reservas de prueba del jue 3 dic, y todos sus casos dieron `ok = true`:
+**Resultados (12 dic 2026).** La migración `020_avisos_programados` se aplicó con `apply_migration`. La verificación, en una transacción con `rollback`, usa diez reservas de prueba del jue 3 dic, y todos sus casos dieron `ok = true`:
 
 | Clave | Esperado | Obtenido |
 | --- | --- | --- |
 | 38.1_08:45 | 0 | 0 |
 | 38.1_08:52 | recordatorio:recordatorio | recordatorio:recordatorio |
+| 38.1_modificada (aprobada días antes, editada a las 08:55) | 08:52:recordatorio | 08:52:recordatorio |
 | 38.2_repetida (segunda llamada a las 08:52 y la de las 08:57) | 0 | 0 |
 | 38.2_marca (`recordatorio_en`) | 2026-12-03 13:52:00+00 | 2026-12-03 13:52:00+00 |
 | 38.3_ninguna (pendiente, rechazada, cancelada, retirada, aprobada a las 08:55, de profesor) | 0 | 0 |
@@ -91,3 +92,11 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 - Lo que esta spec deja fuera (el aviso al admin, repetirlo, desactivarlos, otro canal, que el cliente valide S65) y las reservas de profesor, que no reciben avisos: DT-110.
 - Los avisos solo llegan a la cuenta dueña de Resend mientras el SMTP no tenga dominio (DT-29).
 - Además de lo que pide la spec, el panel «Correos sin enviar» nombra los dos tipos nuevos («Recordatorio para…», «Aviso de retraso para…», en español y en inglés), porque si no los mostraba como «Reserva aprobada de…».
+- **Revisión adversarial, intento 1.** Se corrigieron dos hallazgos:
+  - Una reserva aprobada que el admin editaba en los 10 min previos perdía el recordatorio. Ahora `tomar_avisos` ignora los eventos aprobada → aprobada; se volvió a aplicar la migración y se agregó el caso a la verificación.
+  - El texto sin artículo (DD-06) ya está en CA-5.4.1, CA-5.4.4 y el PRD.
+
+  Quedan pendientes (DT-112):
+  - [media] `tomar_avisos` marca la reserva antes de armar el correo. Si `leerReserva` falla o la API se reinicia entre medias, el aviso no se encola y no vuelve a salir.
+  - [baja] Un aviso de retraso o un recordatorio en la cola se reintenta aunque la reserva ya esté devuelta o cancelada.
+  - [baja] `render.yaml` no declara `CLAVE_TAREAS` con `sync: false`, así que un Blueprint nuevo no la pide.

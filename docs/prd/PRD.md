@@ -332,7 +332,7 @@ Decisión del equipo del 1 dic 2026 (S31). Lo que sale **no se elimina del alcan
 **Otros ajustes del 2 dic**
 
 - **Idioma:** la interfaz sigue teniendo sus textos en español y en inglés (RN-42), como en E1. El contenido del catálogo (`name_en`, `description_en`, S50) y los correos van solo en español hasta el alcance 32.
-- **Correo de aprobación (DD-06):** el texto va sin artículo antes del ítem («Tu reserva de Oculus quest #2 y 2 ítems más está aprobada…»), porque el sistema no sabe si el nombre del ítem es masculino o femenino.
+- **Correo de aprobación (DD-06):** el texto va sin artículo antes del ítem («Tu reserva de Oculus quest #2 y 2 ítems más está aprobada…»), porque el sistema no sabe si el nombre del ítem es masculino o femenino. Lo mismo vale para el recordatorio y el aviso de retraso (HU-5.4, Spec 38): «Tu reserva de Sony FS5 #2 y 2 ítems más empieza hoy a las 09:00…».
 
 ---
 

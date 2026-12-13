@@ -57,6 +57,8 @@ begin
            from public.reserva_eventos e
           where e.reserva_id = r.id
             and e.estado_nuevo = 'aprobada'
+            -- Una modificación de una ya aprobada (014) no es aprobarla tarde.
+            and e.estado_anterior is distinct from 'aprobada'
             and e.hecho_en > r.inicio - interval '10 minutes'
        )
        for update of r skip locked

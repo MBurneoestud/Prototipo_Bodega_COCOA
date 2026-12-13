@@ -31,6 +31,7 @@ with est as (
       ('cancelada',    'cancelada', '2026-12-03 09:00-05', '2026-12-03 13:00-05'),
       ('retirada9',    'retirada',  '2026-12-03 09:00-05', '2026-12-03 18:00-05'),
       ('tarde',        'aprobada',  '2026-12-03 09:00-05', '2026-12-03 13:00-05'),
+      ('modificada',   'aprobada',  '2026-12-03 09:00-05', '2026-12-03 13:00-05'),
       ('profesor',     'aprobada',  '2026-12-03 09:00-05', '2026-12-03 13:00-05'),
       ('retraso',      'retirada',  '2026-12-02 09:00-05', '2026-12-03 13:00-05'),
       ('devuelta',     'devuelta',  '2026-12-02 09:00-05', '2026-12-03 13:00-05')
@@ -44,6 +45,12 @@ select replace(n.nota, 'Prueba Spec 38 · ', ''), n.id from nuevas n;
 -- La «tarde» se aprobó a las 08:55, cuando faltaban 5 min (CA-5.4.3).
 insert into public.reserva_eventos (reserva_id, estado_anterior, estado_nuevo, hecho_en)
 select id, 'pendiente', 'aprobada', '2026-12-03 08:55-05' from r where nombre = 'tarde';
+-- La «modificada» se aprobó días antes y el admin la editó a las 08:55
+-- (modificar_reserva, 014: aprobada → aprobada). Sí lleva recordatorio.
+insert into public.reserva_eventos (reserva_id, estado_anterior, estado_nuevo, hecho_en)
+select id, 'pendiente', 'aprobada', '2026-11-30 10:00-05'::timestamptz from r where nombre = 'modificada'
+union all
+select id, 'aprobada', 'aprobada', '2026-12-03 08:55-05'::timestamptz from r where nombre = 'modificada';
 
 -- Cada llamada guarda lo que devolvió, solo de las reservas de prueba.
 insert into t select '08:45', a.reserva_id, a.tipo
@@ -67,9 +74,15 @@ insert into v select '38.1_08:45', '0', count(*)::text from t where momento = '0
 -- 02 · CA-38.1: a las 08:52, solo la aprobada «recordatorio».
 insert into v select '38.1_08:52', 'recordatorio:recordatorio',
   string_agg(r.nombre || ':' || t.tipo, ',') from t join r on r.id = t.reserva_id
- where momento = '08:52';
+ where momento = '08:52' and r.nombre <> 'modificada';
+-- 02b · CA-38.1: la aprobada antes y modificada a las 08:55 recibe su
+-- recordatorio, una sola vez (editarla no es aprobarla tarde).
+insert into v select '38.1_modificada', '08:52:recordatorio',
+  string_agg(t.momento || ':' || t.tipo, ',') from t join r on r.id = t.reserva_id
+ where r.nombre = 'modificada';
 -- 03 · CA-38.2: la segunda llamada y la de las 08:57 no la devuelven.
-insert into v select '38.2_repetida', '0', count(*)::text from t where momento in ('08:52 bis', '08:57');
+insert into v select '38.2_repetida', '0', count(*)::text from t join r on r.id = t.reserva_id
+ where momento in ('08:52 bis', '08:57') and r.nombre <> 'modificada';
 -- 04 · CA-38.2: queda marcada una vez, con la hora de la primera llamada.
 insert into v select '38.2_marca', '2026-12-03 13:52:00+00',
   recordatorio_en::text from public.reservas where id = (select id from r where nombre = 'recordatorio');
