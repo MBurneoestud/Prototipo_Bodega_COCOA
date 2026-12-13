@@ -203,3 +203,105 @@ test("ningún correo dice «confirmada» (DESIGN.md, Tono de voz)", () => {
     assert.ok(!/confirmad/i.test(`${asunto}\n${texto}`));
   }
 });
+
+// ------------------------------------------------------------ Spec 38
+// Recordatorio y aviso de retraso (CA-38.1, CA-38.4, CA-38.7). Sin artículo
+// antes del ítem, como el de la aprobación (PRD, «Correo de aprobación»).
+const {
+  recordatorioEstudiante,
+  retrasoEstudiante,
+} = require("../../src/correos/plantillas");
+
+const FS5 = {
+  id: 128,
+  inicio: "2026-12-03T14:00:00.000Z", // jue 3 dic, 09:00 en Ecuador
+  fin: "2026-12-03T18:00:00.000Z", // jue 3 dic, 13:00 en Ecuador
+  estudiante: ESTUDIANTE,
+  items: [
+    { tipo: "unidad", etiqueta: "Sony FS5 #2", cantidad: 1 },
+    { tipo: "unidad", etiqueta: "Trípode Manfrotto MVH500A #1", cantidad: 1 },
+    { tipo: "cantidad", etiqueta: "3 × Avenger Steel Baby Stand", cantidad: 3 },
+  ],
+};
+
+describe("recordatorioEstudiante (CA-38.1)", () => {
+  test("a las 08:52 del mismo día: «hoy a las 09:00»", () => {
+    assert.deepEqual(
+      recordatorioEstudiante({
+        reserva: FS5,
+        ahora: new Date("2026-12-03T13:52:00Z"),
+      }),
+      {
+        asunto: "Tu reserva empieza a las 09:00",
+        texto:
+          "Tu reserva de Sony FS5 #2 y 2 ítems más empieza hoy a las 09:00. Retírala en la bodega.",
+      },
+    );
+  });
+
+  test("si empieza otro día que el del envío, con la fecha larga", () => {
+    const medianoche = {
+      ...FS5,
+      inicio: "2026-12-04T05:05:00.000Z", // vie 4 dic, 00:05 en Ecuador
+      items: FS5.items.slice(0, 1),
+    };
+    assert.equal(
+      recordatorioEstudiante({
+        reserva: medianoche,
+        ahora: new Date("2026-12-04T04:57:00Z"), // jue 3 dic, 23:57
+      }).texto,
+      "Tu reserva de Sony FS5 #2 empieza el viernes 4 de diciembre a las 00:05. Retírala en la bodega.",
+    );
+  });
+});
+
+describe("retrasoEstudiante (CA-38.4)", () => {
+  test("a las 13:32 del mismo día: «venció hoy a las 13:00»", () => {
+    assert.deepEqual(
+      retrasoEstudiante({
+        reserva: FS5,
+        ahora: new Date("2026-12-03T18:32:00Z"),
+      }),
+      {
+        asunto: "Tu reserva venció a las 13:00",
+        texto:
+          "Tu reserva de Sony FS5 #2 y 2 ítems más venció hoy a las 13:00. Devuélvela en la bodega lo antes posible.",
+      },
+    );
+  });
+
+  test("al día siguiente, con la fecha larga", () => {
+    const tarde = { ...FS5, fin: "2026-12-04T04:45:00.000Z" }; // jue 3 dic, 23:45
+    assert.equal(
+      retrasoEstudiante({
+        reserva: tarde,
+        ahora: new Date("2026-12-04T05:15:00Z"), // vie 4 dic, 00:15
+      }).texto,
+      "Tu reserva de Sony FS5 #2 y 2 ítems más venció el jueves 3 de diciembre a las 23:45. Devuélvela en la bodega lo antes posible.",
+    );
+  });
+});
+
+describe("avisos con el servidor en UTC (CA-38.7)", () => {
+  test("una reserva de las 09:00 de Ecuador dice 09:00, no 14:00", () => {
+    const antes = process.env.TZ;
+    process.env.TZ = "UTC";
+    try {
+      const r = recordatorioEstudiante({
+        reserva: FS5,
+        ahora: new Date("2026-12-03T13:52:00Z"),
+      });
+      assert.match(r.asunto, /09:00/);
+      assert.doesNotMatch(r.texto, /14:00/);
+      const t = retrasoEstudiante({
+        reserva: FS5,
+        ahora: new Date("2026-12-03T18:32:00Z"),
+      });
+      assert.match(t.texto, /hoy a las 13:00/);
+      assert.doesNotMatch(t.texto, /18:00/);
+    } finally {
+      if (antes === undefined) delete process.env.TZ;
+      else process.env.TZ = antes;
+    }
+  });
+});

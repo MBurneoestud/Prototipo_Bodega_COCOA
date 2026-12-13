@@ -63,6 +63,19 @@ describe("Spec 27 · correos sin enviar en inglés", () => {
         { tipo: "rechazo", destino: "estudiante", estudianteNombre: "" },
         ["Rejection for a student", "a student"],
       ],
+      // Spec 38
+      [
+        {
+          tipo: "recordatorio",
+          destino: "estudiante",
+          estudianteNombre: "Carla Mena",
+        },
+        ["Reminder for Carla Mena", "Carla Mena (student)"],
+      ],
+      [
+        { tipo: "retraso", destino: "estudiante", estudianteNombre: "" },
+        ["Late notice for a student", "a student"],
+      ],
     ];
     for (const [correo, [que, para]] of casos) {
       assert.deepEqual(correos.nombrarCorreo(correo), { que, para });

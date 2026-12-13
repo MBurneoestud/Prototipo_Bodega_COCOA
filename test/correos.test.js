@@ -85,7 +85,11 @@ function tablasBase() {
 // Doble de Supabase: Auth, tablas en memoria (select, insert, update y delete
 // con eq e is) y las RPC que usan POST /api/reservas, la bandeja del admin y
 // los reintentos (Spec 27). `fallaCola` hace fallar el insert en la cola.
-function crearSupabaseFalso({ cambio = null, fallaCola = false } = {}) {
+function crearSupabaseFalso({
+  cambio = null,
+  fallaCola = false,
+  avisos = [],
+} = {}) {
   const tablas = tablasBase();
   let siguienteId = 50;
   let siguienteCorreo = 1;
@@ -172,6 +176,8 @@ function crearSupabaseFalso({ cambio = null, fallaCola = false } = {}) {
       }
       return { data: vencidos.map((f) => ({ ...f })), error: null };
     }
+    // Spec 38: lo que toca avisar, configurado por el test.
+    if (nombre === "tomar_avisos") return { data: avisos, error: null };
     if (nombre === "ocupacion") return { data: [], error: null };
     if (nombre === "conflictos_reserva") return { data: [], error: null };
     if (nombre === "crear_reserva") {
@@ -257,7 +263,12 @@ const servidores = [];
 after(() => servidores.forEach((s) => s.close()));
 
 // `reloj` (Spec 27) es un objeto { ahora } que el test puede adelantar.
-async function levantar({ supabase, correo, reloj = { ahora: AHORA } }) {
+async function levantar({
+  supabase,
+  correo,
+  reloj = { ahora: AHORA },
+  claveTareas,
+}) {
   const app = crearApp({
     supabase,
     correo,
@@ -265,14 +276,15 @@ async function levantar({ supabase, correo, reloj = { ahora: AHORA } }) {
     correoSeguridad: SEGURIDAD,
     reloj: () => reloj.ahora,
     urlCliente: URL_CLIENTE,
+    claveTareas,
   });
   const servidor = app.listen(0);
   servidores.push(servidor);
   await new Promise((r) => servidor.once("listening", r));
   const base = `http://127.0.0.1:${servidor.address().port}/api`;
   return {
-    async pedir(metodo, ruta, { token, cuerpo } = {}) {
-      const headers = { authorization: `Bearer ${token}` };
+    async pedir(metodo, ruta, { token, cuerpo, cabeceras = {} } = {}) {
+      const headers = { authorization: `Bearer ${token}`, ...cabeceras };
       if (cuerpo) headers["content-type"] = "application/json";
       const r = await fetch(`${base}${ruta}`, {
         method: metodo,
@@ -686,6 +698,150 @@ describe("Spec 27 · correos que fallan", () => {
     supabase.rpc = () => assert.fail("no debía reintentar");
     const api = await levantar({ supabase, correo: null });
     assert.equal((await api.pedir("GET", "/salud")).status, 200);
+  });
+});
+
+// ------------------------------------------------------------ Spec 38
+// Recordatorio y aviso de retraso por POST /api/tareas/avisos (CA-38.1,
+// CA-38.4 a CA-38.6). La reserva 41 empieza el jue 3 dic a las 09:00.
+const CLAVE_TAREAS = "clave-de-prueba-0123456789abcdef";
+const INICIO_41 = new Date(ec("2026-12-03T09:00")).toISOString();
+const tarea = (api) =>
+  api.pedir("POST", "/tareas/avisos", {
+    cabeceras: { "x-clave-tarea": CLAVE_TAREAS },
+  });
+
+describe("Spec 38 · recordatorio y aviso de retraso", () => {
+  test("CA-38.1: a las 08:52, el recordatorio sale a Ana con el texto de CA-5.4.1", async () => {
+    const supabase = crearSupabaseFalso({
+      avisos: [{ reserva_id: 41, tipo: "recordatorio" }],
+    });
+    const correo = crearCorreoFalso();
+    const api = await levantar({
+      supabase,
+      correo,
+      reloj: { ahora: new Date("2026-12-03T13:52:00Z") },
+      claveTareas: CLAVE_TAREAS,
+    });
+    const r = await tarea(api);
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.cuerpo, { recordatorios: 1, retrasos: 0 });
+    assert.deepEqual(
+      correo.enviados.map(({ para, asunto, texto }) => ({
+        para,
+        asunto,
+        texto,
+      })),
+      [
+        {
+          para: "ana.perez@estud.usfq.edu.ec",
+          asunto: "Tu reserva empieza a las 09:00",
+          texto:
+            "Tu reserva de Oculus quest #2 y 2 ítems más empieza hoy a las 09:00. Retírala en la bodega.",
+        },
+      ],
+    );
+    assert.equal(correo.enviados[0].destino, "estudiante");
+  });
+
+  test("CA-38.4: el aviso de retraso sale a Ana", async () => {
+    const supabase = crearSupabaseFalso({
+      avisos: [{ reserva_id: 41, tipo: "retraso" }],
+    });
+    const correo = crearCorreoFalso();
+    const api = await levantar({
+      supabase,
+      correo,
+      reloj: { ahora: new Date("2026-12-04T22:32:00Z") }, // vie 4 dic, 17:32
+      claveTareas: CLAVE_TAREAS,
+    });
+    const r = await tarea(api);
+    assert.deepEqual(r.cuerpo, { recordatorios: 0, retrasos: 1 });
+    assert.equal(correo.enviados.length, 1);
+    assert.equal(correo.enviados[0].asunto, "Tu reserva venció a las 17:00");
+    assert.equal(
+      correo.enviados[0].texto,
+      "Tu reserva de Oculus quest #2 y 2 ítems más venció hoy a las 17:00. Devuélvela en la bodega lo antes posible.",
+    );
+  });
+
+  test("CA-38.6: con el correo caído, el retraso queda en la cola, sin vencimiento", async () => {
+    const supabase = crearSupabaseFalso({
+      avisos: [{ reserva_id: 41, tipo: "retraso" }],
+    });
+    const api = await levantar({
+      supabase,
+      correo: crearCorreoFalso({ falla: "rechaza" }),
+      reloj: { ahora: new Date("2026-12-04T22:32:00Z") },
+      claveTareas: CLAVE_TAREAS,
+    });
+    const errores = await enSilencio(() => tarea(api));
+    const [fila, ...resto] = supabase.tablas.correos_pendientes;
+    assert.equal(resto.length, 0);
+    assert.equal(fila.tipo, "retraso");
+    assert.equal(fila.destino, "estudiante");
+    assert.equal(fila.reserva_id, 41);
+    assert.equal(fila.vence_en, null);
+    // Sin datos personales en la consola.
+    for (const e of errores) {
+      for (const dato of ["Ana", "ana.perez", CLAVE_TAREAS]) {
+        assert.ok(!e.includes(dato), e);
+      }
+    }
+  });
+
+  test("CA-38.6: el recordatorio que falla vence al inicio y, pasado el inicio, se borra sin enviarse", async () => {
+    const supabase = crearSupabaseFalso({
+      avisos: [{ reserva_id: 41, tipo: "recordatorio" }],
+    });
+    const correo = crearCorreoFalso({ falla: "rechaza" });
+    const reloj = { ahora: new Date("2026-12-03T13:52:00Z") };
+    const api = await levantar({
+      supabase,
+      correo,
+      reloj,
+      claveTareas: CLAVE_TAREAS,
+    });
+    await enSilencio(() => tarea(api));
+    const [fila] = supabase.tablas.correos_pendientes;
+    assert.equal(fila.tipo, "recordatorio");
+    assert.equal(fila.vence_en, INICIO_41);
+    assert.equal(correo.intentos, 1);
+
+    // El reintento a 1 min (08:53) todavía sirve: se intenta.
+    reloj.ahora = new Date("2026-12-03T13:53:00Z");
+    await enSilencio(() => api.pedir("GET", "/salud"));
+    assert.equal(correo.intentos, 2);
+    assert.equal(supabase.tablas.correos_pendientes.length, 1);
+
+    // El de 5 min después cae a las 08:58; el de 30 min, después del inicio.
+    reloj.ahora = new Date("2026-12-03T13:58:00Z");
+    await enSilencio(() => api.pedir("GET", "/salud"));
+    assert.equal(correo.intentos, 3);
+    correo.falla = null;
+    reloj.ahora = new Date("2026-12-03T14:28:00Z"); // 09:28
+    await api.pedir("GET", "/salud");
+    assert.equal(correo.intentos, 3, "no debía enviarse");
+    assert.equal(supabase.tablas.correos_pendientes.length, 0);
+  });
+
+  test("CA-38.5: la tarea también hace avanzar la cola de la Spec 27", async () => {
+    const supabase = crearSupabaseFalso();
+    const correo = crearCorreoFalso({ falla: "rechaza" });
+    const reloj = { ahora: AHORA };
+    const api = await levantar({
+      supabase,
+      correo,
+      reloj,
+      claveTareas: CLAVE_TAREAS,
+    });
+    await enSilencio(() => enviarSolicitud(api));
+    assert.equal(supabase.tablas.correos_pendientes.length, 1);
+    correo.falla = null;
+    reloj.ahora = mas(1);
+    const r = await tarea(api);
+    assert.deepEqual(r.cuerpo, { recordatorios: 0, retrasos: 0 });
+    assert.equal(supabase.tablas.correos_pendientes.length, 0);
   });
 });
 

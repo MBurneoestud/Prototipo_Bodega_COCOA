@@ -9,6 +9,8 @@ import { formatoMomento } from "./fechas.js";
 function claveQue({ tipo, destino }) {
   if (tipo === "nueva solicitud") return "correos.que.nuevaSolicitud";
   if (tipo === "rechazo") return "correos.que.rechazo";
+  if (tipo === "recordatorio") return "correos.que.recordatorio"; // Spec 38
+  if (tipo === "retraso") return "correos.que.retraso";
   return destino === "estudiante"
     ? "correos.que.aprobacion"
     : "correos.que.aprobada";

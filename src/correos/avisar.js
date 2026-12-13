@@ -1,7 +1,7 @@
 // Envía correos en segundo plano, sin frenar la respuesta de la ruta (CA-5.1.2).
 //   avisar(locals, tipo, armar)
 // `armar` (puede ser async) devuelve la lista de mensajes
-// { para, asunto, texto, destino, reservaId, estudianteNombre }.
+// { para, asunto, texto, destino, reservaId, estudianteNombre, venceEn? }.
 // Cada mensaje se envía por separado: si uno falla, los demás salen igual.
 // Un fallo se escribe en la consola con el tipo de correo y el código del
 // error, nunca con destinatarios, nombres ni el texto (sin datos personales).
@@ -30,6 +30,8 @@ function filaPendiente(tipo, mensaje, error, ahora) {
     ultimo_intento: ahora.toISOString(),
     siguiente_intento: siguienteIntento(1, ahora).toISOString(),
     ultimo_error: codigoDe(error),
+    // Spec 38: un recordatorio no sirve después del inicio de su reserva.
+    vence_en: mensaje.venceEn ?? null,
   };
 }
 
