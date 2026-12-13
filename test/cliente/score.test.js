@@ -108,6 +108,30 @@ describe("textosScore (CA-36.5)", () => {
   });
 });
 
+describe("conservarScore: tras aprobar o marcar retirada (CA-36.6)", () => {
+  test("la reserva que devuelve la acción conserva el score de la tarjeta", async () => {
+    const { conservarScore } = await importar("reserva", "bandeja.js");
+    const anterior = {
+      id: 41,
+      estudiante: { id: "a", semestre: 3, score: 80 },
+    };
+    const nueva = {
+      id: 41,
+      estado: "aprobada",
+      estudiante: { id: "a", semestre: 3 },
+    };
+    const r = conservarScore(nueva, anterior);
+    assert.equal(r.estudiante.score, 80);
+    assert.equal(r.estado, "aprobada");
+    assert.equal(textoSemestre(r), "3.º semestre · score 80");
+    // No toca la de un profesor ni la que ya trae su score.
+    const profesor = { profesor: true, estudiante: null };
+    assert.equal(conservarScore(profesor, profesor), profesor);
+    const conScore = { estudiante: { id: "a", semestre: 3, score: 55 } };
+    assert.equal(conservarScore(conScore, anterior).estudiante.score, 55);
+  });
+});
+
 describe("textoSemestre con score (CA-36.6)", () => {
   test("«3.º semestre · score 80»; el profesor sigue sin score", () => {
     assert.equal(

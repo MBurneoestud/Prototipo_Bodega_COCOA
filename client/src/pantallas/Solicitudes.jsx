@@ -11,6 +11,7 @@ import { textoAvisoCorreos } from "../reserva/correos.js";
 import { RUTA_NUEVA, empezarReservaAdmin } from "../reserva/reservaAdmin.js";
 import {
   aplicarCambio,
+  conservarScore,
   nombreCompleto,
   mensajeExito,
   sePuedeAprobar,
@@ -122,9 +123,12 @@ export function Solicitudes({ aviso = null, alLeerAviso } = {}) {
     }
     setEnviando(null);
     if (r?.status === 200) {
-      const nueva = r.cuerpo?.reserva ?? reserva;
+      const nueva = conservarScore(r.cuerpo?.reserva ?? reserva, reserva);
       setDatos((d) => (d ? aplicarCambio(d, accion, nueva, new Date()) : d));
       setExito(mensajeExito(accion, reserva));
+      // Spec 36: «No retirada» y una «Devuelta» tarde crean incidencias que
+      // cambian el score de las otras tarjetas del estudiante.
+      cargar();
       return;
     }
     // 409 (choque o transición no válida), 404 o sin conexión: el mensaje de

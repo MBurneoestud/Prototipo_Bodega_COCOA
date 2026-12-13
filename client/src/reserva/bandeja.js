@@ -95,6 +95,16 @@ export function textoSemestre(reserva) {
     : textoCon("solicitudes.semestreYScore", { n: semestre, score });
 }
 
+// Spec 36: la reserva que devuelve una acción (aprobar, retirada…) no trae el
+// score; conserva el de la tarjeta hasta que la bandeja se recarga.
+export function conservarScore(nueva, anterior) {
+  const score = anterior?.estudiante?.score;
+  if (!nueva?.estudiante || nueva.estudiante.score != null || score == null) {
+    return nueva;
+  }
+  return { ...nueva, estudiante: { ...nueva.estudiante, score } };
+}
+
 // RN-18, S35: con un choque no se ofrece «Aprobar».
 export const sePuedeAprobar = (reserva) =>
   !reserva.conflictos || reserva.conflictos.length === 0;
