@@ -67,12 +67,14 @@ describe("etiquetasDeItems", () => {
 describe("armarReserva", () => {
   const fila = {
     id: 41,
+    estudiante_id: "id-bruno",
     estado: "pendiente",
     inicio: "2026-12-03T14:00:00+00:00",
     fin: "2026-12-03T18:00:00+00:00",
     nota: "Para el corto de Cine II",
   };
   const estudiante = {
+    id: "id-bruno",
     nombre: "Bruno Andrade",
     correo: "bruno.andrade@estud.usfq.edu.ec",
     semestre: 4,
@@ -150,6 +152,7 @@ describe("armarReserva", () => {
       ahora: new Date("2026-12-01T15:00:00Z"),
     });
     assert.deepEqual(reserva.estudiante, {
+      id: "id-bruno",
       nombre: null,
       correo: null,
       semestre: null,

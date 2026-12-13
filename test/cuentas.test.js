@@ -1110,6 +1110,7 @@ describe("GET /api/admin/cuentas/:id (Spec 30)", () => {
         },
       ],
       incidencias: [],
+      score: { score: 100, restan: [], noRestan: [] },
     });
   });
 
@@ -1410,6 +1411,45 @@ describe("Incidencias en el perfil (Spec 35)", () => {
     const r = await pedirPerfil(base, "GET", ID_CARLA, "token-admin");
     assert.equal(r.status, 200);
     assert.deepEqual(r.cuerpo.incidencias, []);
+  });
+});
+
+describe("Score en el perfil (Spec 36)", () => {
+  test("CA-36.5: el score es el de calcularScore con las incidencias que devuelve", async () => {
+    const base = await levantarPerfil(
+      crearDoblePerfil({ incidencias: incidenciasDeAna() }),
+    );
+    const r = await pedirPerfil(base, "GET", ID_ANA, "token-admin");
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.cuerpo.score, {
+      score: 80,
+      restan: [
+        { tipo: "entrega_tardia", cantidad: 1, puntos: 10 },
+        { tipo: "no_retiro", cantidad: 1, puntos: 10 },
+      ],
+      noRestan: [
+        { motivo: "bloqueo_por_retraso", tipo: "bloqueo", cantidad: 1 },
+        { motivo: "anulada", tipo: "dano", cantidad: 1 },
+        { motivo: "otra", tipo: "otra", cantidad: 1 },
+      ],
+    });
+  });
+
+  test("CA-36.5: sin incidencias, 100", async () => {
+    const base = await levantarPerfil(
+      crearDoblePerfil({ incidencias: incidenciasDeAna() }),
+    );
+    const r = await pedirPerfil(base, "GET", ID_CARLA, "token-admin");
+    assert.deepEqual(r.cuerpo.score, { score: 100, restan: [], noRestan: [] });
+  });
+
+  test("CA-36.7: un estudiante recibe 403 y no ve el score", async () => {
+    const base = await levantarPerfil(
+      crearDoblePerfil({ incidencias: incidenciasDeAna() }),
+    );
+    const r = await pedirPerfil(base, "GET", ID_ANA, "token-ana");
+    assert.equal(r.status, 403);
+    assert.equal(r.cuerpo.score, undefined);
   });
 });
 

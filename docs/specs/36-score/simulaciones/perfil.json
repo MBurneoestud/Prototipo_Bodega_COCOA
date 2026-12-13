@@ -1,0 +1,174 @@
+[
+  {
+    "url": "**/api/admin/cuentas/11111111-1111-4111-8111-111111111111",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "correo": "ana.torres@estud.usfq.edu.ec",
+      "nombre": "Ana Torres",
+      "semestre": 3,
+      "semestreActualizadoEn": "2026-08-10T14:00:00Z",
+      "carrera": "cine",
+      "nivel": 2,
+      "estado": "bloqueada",
+      "bloqueadoHasta": "2027-01-01",
+      "reservas": [
+        {
+          "id": 44,
+          "estado": "devuelta",
+          "inicio": "2026-12-04T19:00:00.000Z",
+          "fin": "2026-12-04T22:00:00.000Z",
+          "items": [
+            "Grabadora portátil Tascam DR-05 #1"
+          ]
+        },
+        {
+          "id": 38,
+          "estado": "devuelta",
+          "inicio": "2026-12-03T15:00:00.000Z",
+          "fin": "2026-12-03T18:00:00.000Z",
+          "items": [
+            "Trípode Manfrotto MVH502A #1"
+          ]
+        },
+        {
+          "id": 36,
+          "estado": "devuelta",
+          "inicio": "2026-12-01T14:00:00.000Z",
+          "fin": "2026-12-02T22:00:00.000Z",
+          "items": [
+            "Trípode Manfrotto MVH502A #1"
+          ]
+        },
+        {
+          "id": 33,
+          "estado": "no retirada",
+          "inicio": "2026-11-30T14:00:00.000Z",
+          "fin": "2026-11-30T16:00:00.000Z",
+          "items": [
+            "Grabadora portátil Tascam DR-05 #1"
+          ]
+        }
+      ],
+      "incidencias": [
+        {
+          "reserva": null,
+          "nota": "El plato del trípode ya venía flojo y estaba anotado.",
+          "diasRetraso": null,
+          "bloqueadoHasta": null,
+          "anula": {
+            "id": 74,
+            "tipo": "dano",
+            "fecha": "2026-12-09"
+          },
+          "anuladaPor": null,
+          "id": 75,
+          "tipo": "otra",
+          "fecha": "2026-12-10",
+          "registradaPor": "Santiago",
+          "registradaEn": "2026-12-10T14:00:00Z"
+        },
+        {
+          "reserva": {
+            "id": 38,
+            "inicio": "2026-12-03T15:00:00.000Z",
+            "fin": "2026-12-03T18:00:00.000Z"
+          },
+          "nota": "Devolvió el trípode Manfrotto con el plato roto.",
+          "diasRetraso": null,
+          "bloqueadoHasta": null,
+          "anula": null,
+          "anuladaPor": {
+            "id": 75,
+            "fecha": "2026-12-10"
+          },
+          "id": 74,
+          "tipo": "dano",
+          "fecha": "2026-12-09",
+          "registradaPor": "Luis Daniel",
+          "registradaEn": "2026-12-09T18:00:00Z"
+        },
+        {
+          "reserva": null,
+          "nota": null,
+          "diasRetraso": null,
+          "bloqueadoHasta": "2027-01-01",
+          "anula": null,
+          "anuladaPor": null,
+          "id": 73,
+          "tipo": "bloqueo",
+          "fecha": "2026-12-04",
+          "registradaPor": "Santiago",
+          "registradaEn": "2026-12-04T16:05:00Z"
+        },
+        {
+          "reserva": {
+            "id": 36,
+            "inicio": "2026-12-01T14:00:00.000Z",
+            "fin": "2026-12-02T22:00:00.000Z"
+          },
+          "nota": null,
+          "diasRetraso": 2,
+          "bloqueadoHasta": null,
+          "anula": null,
+          "anuladaPor": null,
+          "id": 72,
+          "tipo": "entrega_tardia",
+          "fecha": "2026-12-04",
+          "registradaPor": "Santiago",
+          "registradaEn": "2026-12-04T16:00:00Z"
+        },
+        {
+          "reserva": {
+            "id": 33,
+            "inicio": "2026-11-30T14:00:00.000Z",
+            "fin": "2026-11-30T16:00:00.000Z"
+          },
+          "nota": null,
+          "diasRetraso": null,
+          "bloqueadoHasta": null,
+          "anula": null,
+          "anuladaPor": null,
+          "id": 71,
+          "tipo": "no_retiro",
+          "fecha": "2026-11-30",
+          "registradaPor": "Luis Daniel",
+          "registradaEn": "2026-11-30T16:40:00Z"
+        }
+      ],
+      "score": {
+        "score": 80,
+        "restan": [
+          {
+            "tipo": "entrega_tardia",
+            "cantidad": 1,
+            "puntos": 10
+          },
+          {
+            "tipo": "no_retiro",
+            "cantidad": 1,
+            "puntos": 10
+          }
+        ],
+        "noRestan": [
+          {
+            "motivo": "bloqueo_por_retraso",
+            "tipo": "bloqueo",
+            "cantidad": 1
+          },
+          {
+            "motivo": "anulada",
+            "tipo": "dano",
+            "cantidad": 1
+          },
+          {
+            "motivo": "otra",
+            "tipo": "otra",
+            "cantidad": 1
+          }
+        ]
+      }
+    }
+  }
+]

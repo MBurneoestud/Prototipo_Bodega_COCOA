@@ -122,6 +122,8 @@ function tablasBase() {
     assets: [],
     // Spec 27: la cola de correos; los de siguiente_intento nulo van al panel.
     correos_pendientes: [],
+    // Spec 36: el score de la bandeja sale de aquí.
+    incidencias: [],
   };
 }
 
@@ -360,9 +362,12 @@ describe("GET /api/admin/reservas?estado=pendiente", () => {
       profesor: false,
       nombre: "Bruno Andrade",
       estudiante: {
+        // Spec 36: el id (enlace al perfil) y el score.
+        id: "id-bruno",
         nombre: "Bruno Andrade",
         correo: "bruno.andrade@estud.usfq.edu.ec",
         semestre: 4,
+        score: 100,
       },
       items: [
         { tipo: "unidad", etiqueta: "Oculus quest #2", cantidad: 1 },
@@ -2294,6 +2299,7 @@ describe("POST /api/admin/reservas (Spec 29)", () => {
     assert.equal(r.cuerpo.reserva.estado, "aprobada");
     assert.equal(r.cuerpo.reserva.profesor, false);
     assert.deepEqual(r.cuerpo.reserva.estudiante, {
+      id: ANA_TORRES,
       nombre: "Ana Torres",
       correo: "ana.torres@estud.usfq.edu.ec",
       semestre: 3,
@@ -2332,5 +2338,158 @@ describe("POST /api/admin/reservas (Spec 29)", () => {
       "token-ana",
     );
     assert.equal(d.status, 403);
+  });
+});
+
+// ------------------------------------------------------------ Spec 36
+// El score junto al semestre en la bandeja (CA-36.6, CA-36.7).
+
+function tablasConScore() {
+  const tablas = tablasBase();
+  const inc = (id, perfil_id, tipo, fecha, extra = {}) => ({
+    id,
+    perfil_id,
+    tipo,
+    fecha,
+    anula_id: null,
+    ...extra,
+  });
+  tablas.incidencias = [
+    // Ana, como en los wireframes: 80.
+    inc(1, "id-ana", "no_retiro", "2026-11-20"),
+    inc(2, "id-ana", "entrega_tardia", "2026-12-04"),
+    inc(3, "id-ana", "bloqueo", "2026-12-04"),
+    inc(4, "id-ana", "dano", "2026-12-09"),
+    inc(5, "id-ana", "otra", "2026-12-10", { anula_id: 4 }),
+    // Bruno: restan 135, así que 0.
+    inc(6, "id-bruno", "dano", "2026-10-01"),
+    inc(7, "id-bruno", "dano", "2026-10-02"),
+    inc(8, "id-bruno", "extravio", "2026-10-03"),
+    inc(9, "id-bruno", "multa", "2026-10-04"),
+    inc(10, "id-bruno", "no_retiro", "2026-10-05"),
+    inc(11, "id-bruno", "no_retiro", "2026-10-06"),
+    inc(12, "id-bruno", "entrega_tardia", "2026-10-20"),
+    inc(13, "id-bruno", "bloqueo", "2026-11-20"),
+  ];
+  tablas.reservas.push(
+    {
+      id: 44,
+      estudiante_id: "id-ana",
+      estado: "pendiente",
+      inicio: ec("2026-12-08T09:00"),
+      fin: ec("2026-12-08T11:00"),
+      nota: null,
+    },
+    {
+      id: 45,
+      estudiante_id: null,
+      creada_por: "id-admin",
+      estado: "pendiente",
+      inicio: ec("2026-12-09T09:00"),
+      fin: ec("2026-12-09T11:00"),
+      nota: "Prof. López · Cine II",
+    },
+  );
+  tablas.reserva_items.push(
+    { id: 106, reserva_id: 44, tipo: "unidad", asset_id: 302, cantidad: 1 },
+    { id: 107, reserva_id: 45, tipo: "espacio", space_id: 2, cantidad: 1 },
+  );
+  return tablas;
+}
+
+describe("Score en la bandeja (Spec 36)", () => {
+  test("CA-36.6: Ana y Bruno traen su id y su score; el profesor no; una sola lectura de incidencias", async () => {
+    const supabase = crearSupabaseFalso({ tablas: tablasConScore() });
+    const r = await bandeja(supabase);
+    assert.equal(r.status, 200);
+    const porId = new Map(r.cuerpo.reservas.map((x) => [x.id, x]));
+    assert.deepEqual(porId.get(44).estudiante, {
+      id: "id-ana",
+      nombre: "Ana Pérez",
+      correo: "ana.perez@estud.usfq.edu.ec",
+      semestre: 5,
+      score: 80,
+    });
+    assert.equal(porId.get(41).estudiante.id, "id-bruno");
+    assert.equal(porId.get(41).estudiante.score, 0);
+    assert.equal(porId.get(43).estudiante.score, 0);
+    // Carla no tiene incidencias.
+    assert.equal(porId.get(42).estudiante.score, 100);
+    assert.equal(porId.get(45).profesor, true);
+    assert.equal(porId.get(45).estudiante, null);
+    assert.equal(JSON.stringify(porId.get(45)).includes("score"), false);
+
+    const lecturas = supabase.llamadas.tablas.filter(
+      (t) => t.nombre === "incidencias",
+    );
+    assert.equal(lecturas.length, 1);
+  });
+
+  test("CA-36.6: también en aprobadas y canceladas", async () => {
+    const tablas = tablasConScore();
+    tablas.reservas.push({
+      id: 46,
+      estudiante_id: "id-ana",
+      estado: "cancelada",
+      inicio: ec("2026-12-10T09:00"),
+      fin: ec("2026-12-10T11:00"),
+      nota: null,
+    });
+    tablas.reserva_eventos.push(
+      {
+        id: 460,
+        reserva_id: 46,
+        estado_anterior: "pendiente",
+        estado_nuevo: "aprobada",
+        hecho_por: "id-admin",
+        hecho_en: "2026-11-30T15:00:00Z",
+        cambios: null,
+      },
+      {
+        id: 461,
+        reserva_id: 46,
+        estado_anterior: "aprobada",
+        estado_nuevo: "cancelada",
+        hecho_por: "id-ana",
+        hecho_en: "2026-11-30T16:00:00Z",
+        cambios: null,
+      },
+    );
+    for (const estado of ["aprobada", "cancelada"]) {
+      const r = await pedir(
+        crearSupabaseFalso({ tablas: structuredClone(tablas) }),
+        "GET",
+        `/admin/reservas?estado=${estado}`,
+      );
+      assert.equal(r.status, 200, estado);
+      const ana = r.cuerpo.reservas.filter(
+        (x) => x.estudiante?.id === "id-ana",
+      );
+      assert.ok(ana.length > 0, estado);
+      for (const x of ana) assert.equal(x.estudiante.score, 80, estado);
+    }
+  });
+
+  test("CA-36.6: sin reservas de estudiante, no lee incidencias", async () => {
+    const tablas = tablasConScore();
+    tablas.reservas = tablas.reservas.filter((x) => x.estudiante_id === null);
+    const supabase = crearSupabaseFalso({ tablas });
+    const r = await bandeja(supabase);
+    assert.equal(r.status, 200);
+    assert.equal(
+      supabase.llamadas.tablas.filter((t) => t.nombre === "incidencias").length,
+      0,
+    );
+  });
+
+  test("CA-36.7: un estudiante recibe 403 y nada lee incidencias", async () => {
+    const supabase = crearSupabaseFalso({ tablas: tablasConScore() });
+    const r = await bandeja(supabase, "token-ana");
+    assert.equal(r.status, 403);
+    assert.equal(r.cuerpo.reservas, undefined);
+    assert.equal(
+      supabase.llamadas.tablas.filter((t) => t.nombre === "incidencias").length,
+      0,
+    );
   });
 });

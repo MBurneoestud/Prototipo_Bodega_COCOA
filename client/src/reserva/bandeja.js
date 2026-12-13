@@ -83,13 +83,26 @@ export function textoChoque(conflicto) {
   return textoCon("solicitudes.choque", { etiqueta, nombre });
 }
 
-// «4.º semestre», o «Reserva de profesor» donde no hay estudiante (Spec 29).
+// «4.º semestre · score 80» (Spec 36, DD-33), o «Reserva de profesor» donde no
+// hay estudiante (Spec 29).
 export function textoSemestre(reserva) {
   if (reserva.profesor) return texto("solicitudes.reservaProfesor");
   const semestre = reserva.estudiante?.semestre;
-  return semestre == null
-    ? ""
-    : textoCon("solicitudes.semestre", { n: semestre });
+  const score = reserva.estudiante?.score;
+  if (semestre == null) return "";
+  return score == null
+    ? textoCon("solicitudes.semestre", { n: semestre })
+    : textoCon("solicitudes.semestreYScore", { n: semestre, score });
+}
+
+// Spec 36: la reserva que devuelve una acción (aprobar, retirada…) no trae el
+// score; conserva el de la tarjeta hasta que la bandeja se recarga.
+export function conservarScore(nueva, anterior) {
+  const score = anterior?.estudiante?.score;
+  if (!nueva?.estudiante || nueva.estudiante.score != null || score == null) {
+    return nueva;
+  }
+  return { ...nueva, estudiante: { ...nueva.estudiante, score } };
 }
 
 // RN-18, S35: con un choque no se ofrece «Aprobar».

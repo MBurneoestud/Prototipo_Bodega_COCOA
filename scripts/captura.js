@@ -71,7 +71,10 @@
 // Un radio de un fieldset se elige igual, por su nombre: en «Registrar
 // incidencia» (Spec 35), --clic "Daño" --rellenar "Reserva (opcional)=vie 4 dic · 14:00 – 17:00".
 // Las capturas de esa spec se sacan todas con
-// node docs/specs/35-incidencias/simulaciones/capturar.js.
+// node docs/specs/35-incidencias/simulaciones/capturar.js. Las de la Spec 36
+// (score en el perfil y en Solicitudes), con generar.js y capturar.js de
+// docs/specs/36-score/simulaciones/. Solicitudes pide los cuatro estados de la
+// bandeja: simula «**/api/admin/reservas?estado=…» para cada uno.
 //
 // --reloj <ISO 8601> fija la hora del navegador (page.clock), por ejemplo
 // --reloj 2026-12-01T10:00:00-05:00, para que «hoy» y los límites de
