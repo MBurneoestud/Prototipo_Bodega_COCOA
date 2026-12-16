@@ -1145,4 +1145,41 @@ export default {
   "importar.bajasHechas": "{n} units retired",
   "importar.bajasHechas.uno": "1 unit retired",
   "importar.decimal": ".",
+
+  // Usage report (Spec 40; HU-5.6; DD-35).
+  "reporte.enlace": "Usage report",
+  "reporte.titulo.pantalla": "Usage report",
+  "reporte.volver": "← Catalog",
+  "reporte.subtitulo": "Bookings picked up or returned, by pick-up date.",
+  "reporte.desde": "From",
+  "reporte.hasta": "To",
+  "reporte.ver": "See report",
+  "reporte.armando": "Building the report…",
+  "reporte.titulo": "Top {n} most rented",
+  "reporte.tituloUno": "Most rented",
+  "reporte.rango":
+    "From {mesDesde} {diaDesde} to {mesHasta} {diaHasta}, {anioHasta}",
+  "reporte.rangoAnios":
+    "From {mesDesde} {diaDesde}, {anioDesde} to {mesHasta} {diaHasta}, {anioHasta}",
+  "reporte.reservas": "{n} reservations",
+  "reporte.reserva": "1 reservation",
+  "reporte.vacio": "No bookings were picked up between those dates.",
+  "reporte.descargar": "Download Excel",
+  "reporte.descargando": "Downloading…",
+  "reporte.notaExcel":
+    "The Excel file has every item, also the ones nobody rented.",
+  "reporte.notaExcelVacio":
+    "You can still download the Excel file, with everything at 0.",
+  "reporte.errorDescarga":
+    "The Excel file could not be downloaded. Check your connection and try again.",
+  "reporte.col.puesto": "Rank",
+  "reporte.col.item": "Item",
+  "reporte.col.tipo": "Type",
+  "reporte.col.categoria": "Category",
+  "reporte.col.reservas": "Reservations",
+  "reporte.tipo.producto": "Product",
+  "reporte.tipo.kit": "Kit",
+  "reporte.tipo.espacio": "Space",
+  "reporte.error.vacia": "Pick a date.",
+  "reporte.error.orden": "The «From» date has to be before «To».",
 };

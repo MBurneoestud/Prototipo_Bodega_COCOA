@@ -319,3 +319,31 @@ export const importarCatalogo = (token, archivo) =>
     archivo,
     tipo: TIPO_XLSX,
   });
+
+// Reporte de uso (Spec 40): solo el admin.
+const consultaReporte = ({ desde, hasta }) =>
+  new URLSearchParams({ desde, hasta }).toString();
+
+export const pedirReporte = (token, fechas) =>
+  pedir(`/api/admin/reporte?${consultaReporte(fechas)}`, token);
+
+// El Excel baja con fetch y el token, no con un enlace. Devuelve
+// { status, archivo, nombre } o, si no es un 200, { status, cuerpo }.
+export async function descargarReporte(token, fechas, idioma) {
+  const respuesta = await fetch(
+    `/api/admin/reporte/excel?${consultaReporte(fechas)}&idioma=${idioma}`,
+    { headers: { Authorization: `Bearer ${token}` } },
+  );
+  if (respuesta.ok) {
+    return {
+      status: respuesta.status,
+      archivo: await respuesta.blob(),
+      cabecera: respuesta.headers.get("Content-Disposition"),
+    };
+  }
+  const json = await respuesta.json().catch(() => null);
+  if (debeCerrarSesion(respuesta.status, json) && avisarSesionPerdida) {
+    await avisarSesionPerdida(json?.error ?? null);
+  }
+  return { status: respuesta.status, cuerpo: json };
+}

@@ -75,6 +75,10 @@
 // (score en el perfil y en Solicitudes), con generar.js y capturar.js de
 // docs/specs/36-score/simulaciones/. Solicitudes pide los cuatro estados de la
 // bandeja: simula «**/api/admin/reservas?estado=…» para cada uno.
+// Las de «Reporte de uso» (Spec 40), con
+// node docs/specs/40-reporte-uso/simulaciones/capturar.js: «armando» responde
+// dos veces rápido (`veces: 2`, StrictMode pide el reporte dos veces al abrir)
+// y deja colgada la de «Ver reporte».
 //
 // --reloj <ISO 8601> fija la hora del navegador (page.clock), por ejemplo
 // --reloj 2026-12-01T10:00:00-05:00, para que «hoy» y los límites de

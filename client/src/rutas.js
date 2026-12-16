@@ -73,6 +73,8 @@ export function resolverRuta(ruta, sesion) {
     if (ruta === "/admin/catalogo/importar") {
       return { pantalla: "importarCatalogo" };
     }
+    // Reporte de uso (Spec 40), antes que /admin/catalogo/:id.
+    if (ruta === "/admin/catalogo/reporte") return { pantalla: "reporteUso" };
     const producto = PRODUCTO.exec(ruta);
     if (producto) {
       return {

@@ -166,7 +166,17 @@ export function CatalogoAdmin({ pestana, aviso = null, alLeerAviso }) {
     <>
       <BarraPanel activa="catalogo" />
       <main className="contenido contenido--ancho catalogo-admin">
-        <h1 className="titulo-pantalla">{texto("catalogoAdmin.titulo")}</h1>
+        {/* Spec 40 (DD-35): «Reporte de uso», a la derecha del título. */}
+        <div className="titulo-con-accion">
+          <h1 className="titulo-pantalla">{texto("catalogoAdmin.titulo")}</h1>
+          <a
+            className="enlace"
+            href="/admin/catalogo/reporte"
+            onClick={alHacerClic}
+          >
+            {texto("reporte.enlace")}
+          </a>
+        </div>
         {exito && exitoArriba && <MensajeExito>{exito}</MensajeExito>}
         <div className="catalogo-admin__acciones">
           <a
