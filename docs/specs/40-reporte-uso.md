@@ -78,7 +78,7 @@
   - Las capturas de `docs/specs/40-reporte-uso/capturas/` se sacaron con `node docs/specs/40-reporte-uso/simulaciones/capturar.js`: `catalogo-movil`, `reporte-movil`, `reporte-escritorio`, `armando-movil`, `sin-reservas-movil` y `error-fechas-movil`, y en inglés `en-reporte-movil`, `en-reporte-escritorio` y `en-sin-reservas-movil`. La estructura, el orden y los textos coinciden con los wireframes.
   - Diferencias: el campo de fecha es el del navegador («10/06/2026», no «10 jun 2026»), y el Catálogo ya tiene «Buscar en el catálogo» (Spec 32), que el wireframe no dibuja.
   - Descarga real, con la API sobre Supabase y la cuenta de admin del equipo (`real-reporte-movil.png`): bajó `reporte-de-uso-2026-06-16-a-2026-12-16.xlsx`, con la hoja «Reporte de uso», la fila de títulos en negrita y 594 ítems. Solo uno tiene reservas, «Auray DUSM-1», porque en esas fechas hay una sola reserva devuelta (se comprobó con una consulta de lectura).
-- `npm test`: 1193 de 1193.
+- `npm test`: 1195 de 1195.
 
 ### Fuera de alcance
 
@@ -100,6 +100,12 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 - **Revisión adversarial, intento 1.**
   - Se corrigió el hallazgo de severidad alta: Supabase corta cada lectura en 1000 filas sin avisar, y `assets` ya tiene 965. `leerReporte` ahora lee por páginas de 1000, ordenadas por `id`, y busca los ítems con los ids de reserva en lotes de 200, para no alargar la URL. Lo cubre el test «lee por páginas y en lotes» de `test/admin-reporte.test.js`, con un doble que corta en 1000 filas y 1100 reservas.
   - El de severidad baja también quedó resuelto: se quitó `Access-Control-Expose-Headers`, que no hace falta con rutas relativas.
+- **Revisión adversarial, intento 2.**
+  - Se corrigió el hallazgo de severidad alta: los dos mensajes de fechas de la API (en español) se muestran en el idioma de la pantalla con `errorFecha` (`client/src/catalogo/reporte.js`), como `errorSemestre` del perfil. En inglés son «Pick a date.» y «The «From» date has to be before «To».», y están en DESIGN.md. Lo cubren `test/cliente/reporte.test.js` y `reporteIngles.test.js`, y la captura `en-error-fechas-movil.png`.
+  - Quedan tres hallazgos sin resolver:
+    - (media) Ningún test comprueba que `resolverRuta` lleve `/admin/catalogo/reporte` a `reporteUso` antes que `/admin/catalogo/:id`, ni que un estudiante no llegue ahí. La API ya responde 403 al estudiante (CA-40.5).
+    - (baja) El test de CA-40.1 usa el estado `no_retirada`, cuando el nombre real es `no retirada` (RN-16). Igual queda fuera, porque solo cuentan `retirada` y `devuelta`.
+    - (baja) Los mensajes de las dos fechas van juntos, en todo el ancho, debajo de la fila de fechas. Si solo «Hasta» está vacía, su «Elige una fecha.» no queda debajo de ese campo, y con las dos vacías el mensaje sale dos veces.
 - Además de lo que pide la spec:
   - `armarReporte` también devuelve `id`, `nombreEn` y `categoriaEn`. Así, en inglés, la pantalla y el Excel muestran el nombre y la categoría en inglés cuando los tienen (RN-42, S50); sin ellos, los de español.
   - Con un solo ítem con reservas, el título dice «El más rentado» («Most rented»), no «Los 1 más rentados». El rango con dos años lleva el año en las dos fechas («Del 1 dic 2025 al 31 ene 2026»).

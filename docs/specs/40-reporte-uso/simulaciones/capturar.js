@@ -122,7 +122,7 @@ const casos = [
     fechas("2026-12-15"),
   ],
 ];
-const ingles = ["reporte-movil", "reporte-escritorio", "sin-reservas-movil"];
+const ingles = ["reporte-movil", "reporte-escritorio", "sin-reservas-movil", "error-fechas-movil"];
 
 const solo = process.argv[2];
 for (const [nombre, ancho, url, sim, pasos] of casos) {

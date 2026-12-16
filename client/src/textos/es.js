@@ -1177,4 +1177,6 @@ export default {
   "reporte.tipo.producto": "Producto",
   "reporte.tipo.kit": "Kit",
   "reporte.tipo.espacio": "Espacio",
+  "reporte.error.vacia": "Elige una fecha.",
+  "reporte.error.orden": "La fecha «Desde» tiene que ser anterior a «Hasta».",
 };

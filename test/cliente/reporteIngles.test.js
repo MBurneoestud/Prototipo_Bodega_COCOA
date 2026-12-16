@@ -28,6 +28,15 @@ before(async () => {
 });
 
 describe("Spec 40 · reporte en inglés", () => {
+  test("los errores de fechas de la API salen en inglés (RN-42)", () => {
+    assert.equal(m.errorFecha("Elige una fecha."), "Pick a date.");
+    assert.equal(
+      m.errorFecha("La fecha «Desde» tiene que ser anterior a «Hasta»."),
+      "The «From» date has to be before «To».",
+    );
+    assert.equal(m.errorFecha("Otro mensaje."), "Otro mensaje.");
+  });
+
   test("ningún texto de la pantalla queda en español", () => {
     assert.equal(textos.idioma, "en");
     assert.ok(claves.length > 20);

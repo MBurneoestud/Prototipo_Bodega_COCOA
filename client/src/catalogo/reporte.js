@@ -56,6 +56,15 @@ export const celdaCategoria = (f) =>
 
 export const textoTipo = (f) => texto(`reporte.tipo.${f.tipo}`);
 
+// Los mensajes de fechas de la API (en español) en el idioma de la pantalla
+// (RN-42); uno que no se conoce pasa igual.
+const ERRORES = {
+  "Elige una fecha.": "reporte.error.vacia",
+  "La fecha «Desde» tiene que ser anterior a «Hasta».": "reporte.error.orden",
+};
+export const errorFecha = (mensaje) =>
+  ERRORES[mensaje] ? texto(ERRORES[mensaje]) : mensaje;
+
 // El nombre del archivo que manda la API en Content-Disposition.
 export function nombreArchivo(cabecera, { desde, hasta }) {
   const m = /filename="([^"]+)"/.exec(cabecera ?? "");

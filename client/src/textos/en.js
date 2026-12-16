@@ -1180,4 +1180,6 @@ export default {
   "reporte.tipo.producto": "Product",
   "reporte.tipo.kit": "Kit",
   "reporte.tipo.espacio": "Space",
+  "reporte.error.vacia": "Pick a date.",
+  "reporte.error.orden": "The «From» date has to be before «To».",
 };

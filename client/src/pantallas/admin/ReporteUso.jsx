@@ -7,6 +7,7 @@ import { tokenActual } from "../../sesion/token.js";
 import {
   categoriaItem,
   celdaCategoria,
+  errorFecha,
   nombreArchivo,
   nombreItem,
   primeros,
@@ -168,7 +169,7 @@ export function ReporteUso() {
                     role="alert"
                   >
                     <IconoError className="campo__icono" />
-                    <span>{errores[campo]}</span>
+                    <span>{errorFecha(errores[campo])}</span>
                   </p>
                 ),
             )}

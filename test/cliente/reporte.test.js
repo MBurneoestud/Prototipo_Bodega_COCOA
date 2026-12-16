@@ -33,6 +33,14 @@ const fila = (puesto, nombre, reservas, extra = {}) => ({
 });
 
 describe("Spec 40 · reporte en español", () => {
+  test("los errores de fechas de la API quedan igual en español", () => {
+    assert.equal(m.errorFecha("Elige una fecha."), "Elige una fecha.");
+    assert.equal(
+      m.errorFecha("La fecha «Desde» tiene que ser anterior a «Hasta»."),
+      "La fecha «Desde» tiene que ser anterior a «Hasta».",
+    );
+  });
+
   test("CA-5.6.1: los últimos 6 meses, también con meses más cortos", () => {
     assert.equal(m.seisMesesAntes("2026-12-10"), "2026-06-10");
     assert.equal(m.seisMesesAntes("2026-03-10"), "2025-09-10");
