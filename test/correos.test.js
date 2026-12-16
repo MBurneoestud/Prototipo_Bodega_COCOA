@@ -93,6 +93,7 @@ function crearSupabaseFalso({
   cambio = null,
   fallaCola = false,
   avisos = [],
+  fallaResumen = false,
 } = {}) {
   const tablas = tablasBase();
   const llamadasResumen = [];
@@ -187,6 +188,9 @@ function crearSupabaseFalso({
     if (nombre === "tomar_resumen") {
       const config = tablas.configuracion_bodega[0];
       llamadasResumen.push(args.p_hoy);
+      if (fallaResumen) {
+        return { data: null, error: { code: "PGRST202", message: "no" } };
+      }
       if (config.ultimo_resumen === args.p_hoy)
         return { data: false, error: null };
       config.ultimo_resumen = args.p_hoy;
@@ -1131,5 +1135,43 @@ describe("Spec 39: resumen diario al admin", () => {
     await api.pedir("GET", "/salud");
     assert.equal(correo.intentos, intentos, "no debía enviarse");
     assert.equal(supabase.tablas.correos_pendientes.length, 0);
+  });
+});
+
+// Revisión adversarial de la Spec 39: si el resumen falla, los avisos de la
+// Spec 38 ya marcados salen igual.
+describe("Spec 39: un resumen que falla no frena los avisos", () => {
+  test("con tomar_resumen en error: 200, resumen false y el recordatorio sale", async () => {
+    const supabase = crearSupabaseFalso({
+      avisos: [{ reserva_id: 41, tipo: "recordatorio" }],
+      fallaResumen: true,
+    });
+    supabase.tablas.configuracion_bodega[0].ultimo_resumen = null;
+    const correo = crearCorreoFalso();
+    const api = await levantar({
+      supabase,
+      correo,
+      reloj: { ahora: new Date("2026-12-03T13:52:00Z") }, // jue 3 dic, 08:52
+      claveTareas: CLAVE_TAREAS,
+    });
+    let r;
+    const errores = await enSilencio(async () => {
+      r = await tarea(api);
+    });
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.cuerpo, {
+      recordatorios: 1,
+      retrasos: 0,
+      resumen: false,
+    });
+    assert.deepEqual(supabase.llamadasResumen, ["2026-12-03"]);
+    assert.deepEqual(
+      correo.enviados.map((m) => m.asunto),
+      ["Tu reserva empieza a las 09:00"],
+    );
+    assert.ok(
+      errores.some((e) => e.includes("resumen") && e.includes("PGRST202")),
+      errores.join("\n"),
+    );
   });
 });

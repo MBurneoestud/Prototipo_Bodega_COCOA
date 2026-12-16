@@ -7,7 +7,7 @@
 const crypto = require("node:crypto");
 const express = require("express");
 const { ErrorApi } = require("../errores");
-const { avisar } = require("../correos/avisar");
+const { avisar, codigoDe } = require("../correos/avisar");
 const { reintentarPendientes } = require("../correos/reintentar");
 const {
   recordatorioEstudiante,
@@ -154,16 +154,23 @@ async function leerResumen(supabase, ahora) {
 
 // Un resumen al día que la bodega abre, desde las 07:30 (CA-5.5.1, CA-5.5.5).
 // Sin correo configurado no se toma el día: se perdería sin enviarse.
+// Si falla, responde false: los avisos de la Spec 38 ya marcados tienen que
+// salir igual. A la consola solo va el código del error.
 async function tomarResumen(locals, ahora) {
   if (!locals.correo) return false;
-  if (!tocaResumen(ahora, await leerDiasAbiertos(locals.supabase)))
+  try {
+    if (!tocaResumen(ahora, await leerDiasAbiertos(locals.supabase))) {
+      return false;
+    }
+    const { data, error } = await locals.supabase.rpc("tomar_resumen", {
+      p_hoy: hoyEnEcuador(ahora),
+    });
+    if (error) throw error;
+    return data === true;
+  } catch (error) {
+    console.error(`No se pudo tomar el resumen del día (${codigoDe(error)}).`);
     return false;
-  const hoy = hoyEnEcuador(ahora);
-  const tomado = datosDe(
-    await locals.supabase.rpc("tomar_resumen", { p_hoy: hoy }),
-    "el resumen del día",
-  );
-  return tomado === true;
+  }
 }
 
 // A los admins; si falla, la cola lo descarta después de las 17:20 (CA-5.5.6).

@@ -98,6 +98,9 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 - El resumen solo llega a la cuenta dueña de Resend mientras el SMTP no tenga dominio (DT-29), y sale cuando la tarea de la Spec 38 tenga sus secretos en Vault y Render (DT-111).
 - `tomar_resumen` marca el día antes de leer el resumen: si la lectura falla, ese día no sale (DT-114, como DT-112 con los avisos).
 - Si el resumen falla cuatro veces antes de las 17:20, «Correos sin enviar» lo nombra «Reserva aprobada de un estudiante»: DESIGN.md no tiene texto para el tipo `resumen`, y agregarlo es una decisión de diseño fuera de esta spec (DT-114).
+- **Revisión adversarial, intento 1.**
+  - Se corrigió el hallazgo de severidad alta: si `leerDiasAbiertos` o `tomar_resumen` fallaban (por ejemplo, con el código desplegado antes de la 023), la tarea respondía 500 y perdía los recordatorios y avisos de retraso ya marcados por `tomar_avisos`. Ahora `tomarResumen` registra solo el código del error y responde `resumen: false`, y los avisos salen igual. Lo cubre el test «con tomar_resumen en error» de `test/correos.test.js`.
+  - Quedan dos de severidad media. Los tests de la ruta no cubren los filtros de «Retiros de hoy» y «Devoluciones de hoy» de `leerResumen` (aprobada que empieza hoy, aprobada o retirada que termina hoy, el orden por hora y la exclusión de otros días), ni la etiqueta de una estación en mantenimiento: `resumenDiario` sí se prueba con esas secciones, pero con listas ya armadas. El otro es el nombre del tipo `resumen` en «Correos sin enviar» (DT-114, arriba).
 - Además de lo que pide la spec:
   - la regla «Usa `rango`» se cumple con `rangoCorto`, que usa `rango` cuando la reserva dura más de un día y, si no, escribe el día una sola vez, como pide CA-5.5.2 («vie 4 dic · 09:00 – 13:00»);
   - sin correo configurado (`locals.correo`), la tarea no toma el resumen del día, para que no se marque como enviado sin enviarse;
