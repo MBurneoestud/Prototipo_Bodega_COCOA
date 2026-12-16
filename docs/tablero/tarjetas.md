@@ -1653,7 +1653,7 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 `supabase/migrations/011_espacios.sql` · `supabase/verificaciones/011_espacios.sql` · `src/dominio/espacios.js` · `src/dominio/catalogo.js` · `src/dominio/reservas.js` · `src/dominio/bandeja.js` · `src/dominio/solicitud.js` · `src/routes/adminCatalogo.js` · `src/routes/catalogo.js` · `src/routes/adminReservas.js` · `test/admin-espacios.test.js` · `test/dominio/espacios.test.js` · `test/catalogo.test.js` · `test/reservas.test.js` · `client/src/pantallas/admin/` (`CatalogoAdmin.jsx`, `FormularioEspacio.jsx`, `Espacio.jsx`, `Unidad.jsx`) · la tarjeta de espacio y el carrito del catálogo del estudiante · `client/src/rutas.js` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
 
 ## Spec 24 · Configurar el horario, los feriados y los horarios especiales
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-2.6 · Configurar horarios y feriados (CA-2.6.1 a CA-2.6.6). **Reglas:** RN-08, RN-09, RN-10, RN-11, RN-14, RN-42. **Supuestos:** S8, S21, S36, S37, S51, S54, S57. **Decisiones:** DD-05, DD-10, DD-11, DD-18, DD-20, DD-21. Paga DT-03 y DT-04.
 - **Objetivo:** que el admin configure desde el panel el horario general, el fin del semestre, los feriados y un horario especial por producto o por espacio (por ejemplo, un espacio que abre los sábados). El servidor valida cada ítem con su horario, y el estudiante ve qué días solo abren espacios.
@@ -1767,7 +1767,7 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 `supabase/migrations/013_horarios.sql` · `supabase/verificaciones/013_horarios.sql` · `src/dominio/` (`horario`, `catalogo`, `solicitud`) · `src/routes/` (`catalogo`, `reservas`, `adminHorario`, `adminCatalogo`) · `src/app.js` · `test/` · `client/src/pantallas/` · `client/src/reserva/fechas.js` · `client/src/rutas.js` · `client/src/textos/` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
 
 ## Spec 25 · Bloqueo cruzado entre kits, unidades, espacios y estaciones
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-3.2 · Ver lo disponible en mis fechas (CA-3.2.5 y CA-3.2.6; el resto lo cubre la Spec 08). **Reglas:** RN-13, RN-17, RN-18, RN-27, RN-28, RN-31, RN-33. **Supuestos:** S1, S2, S17, S35, S51. **Decisiones:** DD-09, DD-16, DD-17, DD-20, DD-22. Paga DT-05, DT-53 y la parte de DT-52 sobre el bloqueo cruzado.
 - **Objetivo:** que nada se preste dos veces aunque se pida de dos formas:
@@ -1902,7 +1902,7 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 `supabase/migrations/014_bloqueo_cruzado.sql` · `supabase/verificaciones/014_bloqueo_cruzado.sql` · `src/dominio/catalogo.js` · `src/dominio/solicitud.js` · `src/dominio/bandeja.js` · `src/dominio/reservas.js` · `src/routes/catalogo.js` · `src/routes/reservas.js` · `src/routes/adminReservas.js` · `test/catalogo.test.js` · `test/reservas.test.js` · `test/admin-reservas.test.js` · `test/dominio/` (`catalogo`, `solicitud`, `bandeja`, `reservas`, `estaciones`) · `client/src/pantallas/Catalogo.jsx` · `client/src/pantallas/Solicitudes.jsx` · `client/src/pantallas/EditarReserva.jsx` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
 
 ## Spec 26 · Vencer el carrito a la hora y avisar al cambiar las fechas
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-3.3 · Armar el carrito (CA-3.3.6 y CA-3.3.7; el resto lo cubre la Spec 09). **Reglas:** RN-12, RN-13, RN-42. **Supuestos:** S1, S5, S17. **Decisiones:** DD-05, DD-09, DD-23. Paga DT-06.
 - **Objetivo:**
@@ -1989,7 +1989,7 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 `client/src/reserva/almacen.js` · `client/src/reserva/carrito.js` · `client/src/pantallas/Fechas.jsx` · `client/src/pantallas/Catalogo.jsx` · `client/src/pantallas/BarraCarrito.jsx` · `client/src/pantallas/Revisar.jsx` · `client/src/App.jsx` (volver a la app) · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `test/cliente/carrito.test.js` · `test/cliente/vencimiento.test.js` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
 
 ## Spec 27 · Reintentar los correos que fallan y mostrarlos en el panel
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-5.1 · Avisar al admin de una nueva solicitud (CA-5.1.3; CA-5.1.1 y CA-5.1.2 los cubre la Spec 11). **Reglas:** RN-21, RN-35, RN-36, RN-42. **Supuestos:** S12, S30, S47, S54. **Decisiones:** DD-05, DD-10, DD-11, DD-24. Paga DT-08.
 - **Objetivo:** que ningún correo de la API se pierda en silencio:
@@ -2108,7 +2108,7 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 `supabase/migrations/015_correos_pendientes.sql` · `supabase/verificaciones/015_correos_pendientes.sql` · `src/correos/avisar.js` · `src/correos/reintentar.js` · `src/correos/pendientes.js` (`siguienteIntento`, `nombrarCorreo`) · `src/routes/reservas.js` · `src/routes/adminReservas.js` · `src/routes/adminCorreos.js` · `src/app.js` · `src/index.js` · `test/correos.test.js` · `test/admin-correos.test.js` · `test/correos/` · `client/src/pantallas/Solicitudes.jsx` · `client/src/pantallas/admin/Correos.jsx` · `client/src/rutas.js` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
 
 ## Spec 28 · Registrar la carrera y el nivel del estudiante
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-1.6 · Registrar la carrera y el nivel del estudiante (CA-1.6.1 a CA-1.6.5). **Reglas:** RN-02, RN-42, RN-47. **Supuestos:** S54, S56. **Decisiones:** DD-05, DD-11, DD-13, DD-25. Pedido del cliente en la demo del 2 dic (D2).
 - **Objetivo:** que el admin registre, al crear la cuenta de un estudiante, su carrera y, solo si es de Cine, su nivel de conocimiento (1 a 3), y que los vea en Cuentas. El estudiante nunca los ve.
@@ -2203,7 +2203,7 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 `supabase/migrations/016_carrera_nivel.sql` · `supabase/verificaciones/016_carrera_nivel.sql` · `src/dominio/cuentas.js` · `src/routes/cuentas.js` · `test/cuentas.test.js` · `test/dominio/cuentas.test.js` · `client/src/pantallas/Cuentas.jsx` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
 
 ## Spec 29 · Reservar para un profesor o un estudiante desde el panel
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-4.5 · Reservar para un profesor o un estudiante (CA-4.5.1 a CA-4.5.7). **Reglas:** RN-08 a RN-10, RN-16, RN-18, RN-22, RN-32, RN-49. **Supuestos:** S20, S35, S54. **Decisiones:** DD-05, DD-13, DD-14, DD-17, DD-26. Pedido del cliente en la demo del 2 dic (D7). Paga la parte de DT-55 sobre la reserva del admin.
 - **Objetivo:** que el admin cree desde el panel una reserva ya `aprobada`, a nombre de un profesor (sin cuenta, con una nota con el profesor y la clase) o de un estudiante con cuenta activa. Rigen el horario y los choques de siempre, pero el admin puede incluir los espacios «Solo profesores y admin». El estudiante ve la suya en «Mis reservas» como cualquier otra.
@@ -2308,7 +2308,7 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 `supabase/migrations/017_reserva_admin.sql` · `supabase/verificaciones/017_reserva_admin.sql` · `src/dominio/solicitud.js` · `src/dominio/catalogo.js` · `src/routes/adminReservas.js` · `test/` · `client/src/App.jsx` · `client/src/rutas.js` · `client/src/pantallas/` (`Fechas`, `Catalogo`, `BarraCarrito`, `Revisar`, `ParaQuien`, `Solicitudes`, `EditarReserva`, `Cuentas`) · `client/src/reserva/` · `client/src/textos/` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
 
 ## Spec 30 · Ver el perfil del estudiante y mantener su semestre al día
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-4.6 · Ver el perfil del estudiante (CA-4.6.1 a CA-4.6.3, criterios parciales). **Reglas:** RN-40, RN-42. **Supuestos:** S6, S23, S54. **Decisiones:** DD-05, DD-11, DD-18, DD-25, DD-27. Avance 3: Should.
 - **Objetivo:** que el admin abra desde Cuentas el perfil de un estudiante, vea sus datos, su semestre con la fecha de su última actualización y todas sus reservas, y corrija el semestre ahí mismo. El estudiante no tiene acceso a nada de esto.
@@ -2386,7 +2386,7 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 `src/routes/cuentas.js` · `test/cuentas.test.js` · `client/src/rutas.js` · `client/src/App.jsx` · `client/src/pantallas/Cuentas.jsx` · `client/src/pantallas/Perfil.jsx` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
 
 ## Spec 31 · Buscar en el catálogo del estudiante
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-3.8 · Buscar en el catálogo (CA-3.8.1 a CA-3.8.4). **Reglas:** RN-28, RN-42. **Supuestos:** S17, S50, S51, S59. **Decisiones:** DD-05, DD-08, DD-11, DD-12, DD-28. Idea del equipo, no del cliente (D9): el cliente la valida.
 - **Objetivo:** que el estudiante encuentre un producto, un kit o un espacio por su nombre, en todas las pestañas a la vez, sin salir de sus fechas ni perder su carrito.
@@ -2457,7 +2457,7 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 `client/src/catalogo/busqueda.js` · `test/cliente/busqueda.test.js` · `client/src/pantallas/Catalogo.jsx` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
 
 ## Spec 32 · Buscar en Solicitudes, en el catálogo del panel y en Cuentas
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-4.10 · Buscar en el panel (CA-4.10.1 a CA-4.10.4). **Reglas:** RN-27, RN-42. **Supuestos:** S60. **Decisiones:** DD-05, DD-11, DD-18, DD-20, DD-22, DD-26, DD-28, DD-29. Idea del equipo, no del cliente (D10): el cliente la valida.
 - **Objetivo:** que el admin encuentre una reserva, un producto, una unidad o un estudiante escribiendo parte de su nombre (o «#3», para las unidades), sin recorrer las listas, y actúe sobre el resultado como siempre.
@@ -2545,7 +2545,7 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 `src/dominio/busqueda.js` · `src/routes/adminCatalogo.js` · `test/dominio/busqueda.test.js` · `test/admin-catalogo.test.js` · `test/cliente/busqueda.test.js` · `client/src/catalogo/busqueda.js` · `client/src/sesion/api.js` · `client/src/pantallas/Solicitudes.jsx` · `client/src/pantallas/Cuentas.jsx` · `client/src/pantallas/admin/CatalogoAdmin.jsx` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
 
 ## Spec 33 · Leer las políticas de la bodega antes de enviar
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-3.7 · Leer las políticas de la bodega (CA-3.7.1 y CA-3.7.2). **Reglas:** RN-07, RN-08, RN-10, RN-11, RN-22, RN-23, RN-42. **Supuestos:** S36. **Decisiones:** DD-05, DD-11, DD-15, DD-21, DD-30. Avance 3: Should.
 - **Objetivo:** que el estudiante lea, desde «Revisar y enviar», las políticas básicas de la bodega y vuelva a su reserva tal como la dejó.
@@ -2610,7 +2610,7 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 `client/src/rutas.js` · `client/src/App.jsx` · `client/src/pantallas/Politicas.jsx` · `client/src/pantallas/Revisar.jsx` · `client/src/reserva/almacen.js` · `client/src/reserva/politicas.js` · `test/cliente/carrito.test.js` · `test/cliente/politicas.test.js` · `test/cliente/navegacion.test.js` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
 
 ## Spec 34 · Importar el catálogo desde el Excel
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-2.7 · Importar el catálogo desde el Excel (CA-2.7.1 a CA-2.7.6, criterios parciales). **Reglas:** RN-27, RN-30, RN-32, RN-34, RN-42. **Supuestos:** S3, S46, S48, S49, S54. **Decisiones:** DD-05, DD-09, DD-11, DD-17, DD-18, DD-19, DD-31. Cumple el criterio de éxito 10.
 - **Objetivo:** que el admin suba el Excel del catálogo, vea qué va a cambiar y lo aplique de una vez, sin SQL, sin perder ids, reservas ni historial.
@@ -2711,7 +2711,7 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 `supabase/migrations/018_importar_catalogo.sql` · `supabase/verificaciones/018_importar_catalogo.sql` · `src/dominio/importacion.js` · `src/routes/adminImportacion.js` · `src/app.js` · `package.json` · `scripts/catalogo-ejemplo.js` · `docs/specs/34-importar-catalogo/catalogo-ejemplo.xlsx` · `test/dominio/importacion.test.js` · `test/admin-importacion.test.js` · `test/datos/` · `client/src/rutas.js` · `client/src/App.jsx` · `client/src/sesion/api.js` · `client/src/pantallas/admin/CatalogoAdmin.jsx` · `client/src/pantallas/admin/ImportarCatalogo.jsx` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
 
 ## Spec 35 · Registrar y ver las incidencias del estudiante
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-4.7 · Registrar incidencias (CA-4.7.1 a CA-4.7.7). **Reglas:** RN-06, RN-07, RN-23, RN-40, RN-42. **Supuestos:** S4, S36, S54, S62 (el cliente lo valida). **Decisiones:** DD-05, DD-11, DD-27, DD-32.
 - **Objetivo:** que el admin vea en el perfil de cada estudiante su historial de incidencias, registre a mano daños, extravíos, multas y otras, y que los bloqueos, los no retiros y las entregas tardías se registren solos. Nada se edita ni se borra: una incidencia se anula con una «Otra».
@@ -2819,7 +2819,7 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 `supabase/migrations/019_incidencias.sql` · `supabase/verificaciones/019_incidencias.sql` · `src/dominio/incidencias.js` · `src/routes/cuentas.js` · `test/dominio/incidencias.test.js` · `test/cuentas.test.js` · `client/src/rutas.js` · `client/src/App.jsx` · `client/src/sesion/api.js` · `client/src/pantallas/Perfil.jsx` · `client/src/pantallas/admin/RegistrarIncidencia.jsx` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
 
 ## Spec 36 · Ver el score del estudiante en el perfil y en Solicitudes
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-4.8 · Ver el score del estudiante (CA-4.8.1 a CA-4.8.7). **Reglas:** RN-40, RN-42. **Supuestos:** S4, S22, S62, S63 (el cliente valida la fórmula). **Decisiones:** DD-11, DD-26, DD-27, DD-32, DD-33.
 - **Objetivo:** que el admin vea de un vistazo un score de 0 a 100 de cada estudiante, con de dónde sale, en su perfil y junto a cada solicitud, sin revisar todo su historial.
@@ -2892,87 +2892,8 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 
 `src/dominio/score.js` · `src/dominio/bandeja.js` · `src/routes/cuentas.js` · `src/routes/adminReservas.js` · `test/dominio/score.test.js` · `test/cliente/score.test.js` · `test/cuentas.test.js` · `test/admin-reservas.test.js` · `client/src/reserva/score.js` · `client/src/pantallas/Perfil.jsx` · `client/src/pantallas/Solicitudes.jsx` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
 
-## Spec 37 · Enviar el PDF y el Excel de la reserva a seguridad
-Lista: Por hacer
-
-- **Historia:** HU-5.3 · Enviar la reserva aprobada a seguridad (CA-5.3.1 a CA-5.3.7). **Reglas:** RN-36, RN-42. **Supuestos:** S7, S39, S64 (el cliente valida la propuesta). **Decisiones:** DD-06, DD-24, DD-26, DD-34.
-- **Objetivo:** que seguridad reciba cada reserva aprobada en PDF y en Excel, y sepa cuándo cambia o se cancela, para dejar de imprimir papel.
-- **Depende de:**
-  - la Spec 11: los correos de la aprobación;
-  - la Spec 20: modificar los ítems de una reserva;
-  - la Spec 12: la cancelación del estudiante;
-  - la Spec 27: el registro de los correos que no salieron (DD-24);
-  - la Spec 29: las reservas para un profesor (DD-26).
-  Si la 27 o la 29 todavía no están en `main`, esta spec espera.
-- **Pantallas:** wireframes aprobados del PDF y del Excel en `docs/specs/37-pdf-seguridad/wireframes/`. Su README tiene los estados y las decisiones, y son la referencia de estructura, orden y textos.
-- **Sin migración:** quién aprobó y quién modificó ya están en `reserva_eventos` (`hecho_por`), y `leerDetalle` los trae con su nombre.
-- **Dependencias nuevas:** `pdfkit` (el PDF) y `exceljs` (el `.xlsx`). Un CSV no cumple RN-36, y armar un PDF o un `.xlsx` a mano no es razonable.
-
-### Reglas
-
-**Dominio (`src/dominio/documento.js`, funciones puras)**
-
-- **DEBE** exportar `datosDocumento(reserva, { generadoEn, reemplazaA })`, que devuelve lo que lleva el PDF, ya en texto y en el orden de los wireframes:
-  - el número y el título «Reserva aprobada n.º 128»;
-  - quién: «Estudiante» con nombre y correo, o «Profesor» con «Prof. López · Cine II» y «Reserva hecha por el admin» (DD-26);
-  - el retiro y la devolución en fecha larga y 24 h, en hora de Ecuador;
-  - los ítems como `[{ item, numeroOCantidad }]`: `#2` para una unidad, `3` para una cantidad;
-  - `aprobo` y, si la reserva se modificó después de aprobarse, `modifico`. La aprobación de una reserva del admin dice «Santiago · al crearla, …»;
-  - `reemplaza` («Reemplaza al PDF del mar 1 dic · 14:20.») solo si llega `reemplazaA`;
-  - el pie: «Generado el …».
-- **DEBE** exportar `filasExcel(reserva)`: una fila por ítem, con las columnas Reserva, Estudiante, Correo, Retiro, Devolución, Ítem, Número o cantidad y Aprobó. Retiro y Devolución van como `Date`.
-- **DEBE** usar los formatos de fecha de `src/correos/plantillas.js` (`fechaLarga`, `fechaCortaConHora`), sin copiarlos.
-
-**API**
-
-- **DEBE** crear `src/correos/adjuntos.js` con `crearPdf(datos)` y `crearExcel(filas)`, que devuelven un `Buffer`:
-  - el PDF es una página A4 con la fuente Helvetica de `pdfkit`, sin imágenes ni colores;
-  - el Excel tiene una hoja «Reserva 128», la fila de títulos en negrita y el formato `dd/mm/aaaa hh:mm` en las fechas, en hora de Ecuador.
-- **DEBE** aceptar en `correo.enviar` un campo opcional `adjuntos: [{ nombre, contenido }]`, que pasa a `attachments` de nodemailer.
-- **DEBE** agregar los dos adjuntos, `reserva-<número>.pdf` y `reserva-<número>.xlsx`, a los correos de la aprobación que van a los admins y a seguridad (Spec 11). Se arman dentro de `avisar`, después de responder; el correo del estudiante no cambia.
-- **DEBE** enviar al modificar los ítems de una reserva **aprobada** (`PUT /api/admin/reservas/:id/items`):
-  - al estudiante, un correo con la reserva actualizada;
-  - a seguridad y a los admins, «Reserva modificada · …» con el PDF y el Excel nuevos. El PDF lleva `reemplaza` con la fecha de la aprobación o de la última modificación.
-  Modificar una reserva pendiente no envía correos.
-- **DEBE** enviar, cuando el estudiante cancela una reserva **aprobada** (`POST /api/reservas/:id/cancelar`), un correo de texto «Reserva cancelada · …» a seguridad y a los admins, con el estudiante, las fechas y los ítems, sin adjuntos. Cancelar una pendiente no avisa a seguridad.
-- **DEBE** tratar un error al armar el PDF o el Excel como un correo que no salió (DD-24): la aprobación, la modificación o la cancelación ya respondió `ok`.
-- **NO DEBE** escribir en la consola ni en el registro de correos datos del estudiante ni el contenido de los adjuntos.
-- **NO DEBE** traducir el PDF ni el Excel: van solo en español (S64). Los correos al estudiante siguen en el idioma de siempre.
-
-### Criterios de aceptación
-
-- **CA-37.1 (CA-5.3.1):** DADO una reserva de Ana con la Sony FS5 #2 y 2 ítems más, CUANDO el admin la aprueba, ENTONCES los correos a seguridad y a los admins llevan `reserva-128.pdf` y `reserva-128.xlsx`, y el del estudiante no lleva adjuntos.
-- **CA-37.2 (CA-5.3.2):** DADO esa reserva y una de un profesor, CUANDO se llama `datosDocumento`, ENTONCES devuelve los textos y el orden de `pdf-aprobada.svg` y de `pdf-profesor.svg`. `crearPdf` devuelve un `Buffer` que empieza por `%PDF` y tiene una sola página.
-- **CA-37.3 (CA-5.3.3):** DADO esa reserva, CUANDO se llama `filasExcel` y se lee de vuelta con `exceljs` lo que da `crearExcel`, ENTONCES hay una hoja «Reserva 128» con los títulos y 3 filas, y Retiro y Devolución son fechas.
-- **CA-37.4 (CA-5.3.4):** DADO una reserva aprobada, CUANDO el admin cambia sus ítems, ENTONCES el estudiante recibe la reserva actualizada, y seguridad y los admins «Reserva modificada» con los dos adjuntos, con la línea «Reemplaza al PDF del …» en el PDF. Con la reserva pendiente, no sale ningún correo.
-- **CA-37.5 (CA-5.3.5):** DADO una reserva aprobada, CUANDO el estudiante la cancela, ENTONCES seguridad y los admins reciben «Reserva cancelada» sin adjuntos. Con una pendiente, no sale ninguno.
-- **CA-37.6 (CA-5.3.6):** DADO `crearPdf` que lanza un error, o el transporte caído, CUANDO el admin aprueba, ENTONCES la respuesta es `ok`, la reserva queda aprobada y el correo queda registrado como no enviado (DD-24), sin datos personales en la consola.
-- **CA-37.7 (CA-5.3.7):** DADO una reserva del `jue 3 dic · 09:00 – 13:00`, CUANDO se arman el PDF, el Excel y los correos, ENTONCES el PDF y los correos dicen «jueves 3 de diciembre · 09:00», y el Excel `03/12/2026 09:00`, aunque el servidor no esté en hora de Ecuador.
-
-### Verificación
-
-| Criterio | Cómo se comprueba |
-| --- | --- |
-| CA-37.2, CA-37.3, CA-37.7 | Tests en `test/dominio/documento.test.js` y `test/correos/adjuntos.test.js` (con `TZ=UTC`) |
-| CA-37.1, CA-37.4 a CA-37.6 | Tests en `test/admin-reservas.test.js` y `test/mis-reservas.test.js`, con el doble del transporte que guarda los `attachments` |
-| CA-37.2, CA-37.3 (aspecto) | `node scripts/muestras-seguridad.js` escribe un PDF y un Excel de ejemplo en `docs/specs/37-pdf-seguridad/muestras/`, que se comparan con los wireframes; y un envío real a la cuenta de seguridad de prueba |
-| Todos | `npm test` en verde |
-
-### Fuera de alcance
-
-Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
-
-- Que el admin configure la dirección de seguridad (S7): sigue en `CORREO_SEGURIDAD`.
-- El aviso a seguridad cuando el admin cancela, porque el admin todavía no puede cancelar reservas. Cuando pueda, usa el mismo correo.
-- La integración con el sistema de seguridad (11 nov): por ahora, solo correo.
-- Que el cliente valide el contenido del PDF y del Excel (S64).
-
-### Archivos
-
-`package.json` (`pdfkit`, `exceljs`) · `src/dominio/documento.js` · `src/correos/adjuntos.js` · `src/correos/plantillas.js` · `src/correos/avisar.js` · `src/correo.js` · `src/routes/adminReservas.js` · `src/routes/reservas.js` · `scripts/muestras-seguridad.js` · `test/dominio/documento.test.js` · `test/correos/adjuntos.test.js` · `test/correos/plantillas.test.js` · `test/admin-reservas.test.js` · `test/mis-reservas.test.js` · `docs/deuda-tecnica.md`
-
 ## Spec 38 · Recordatorio antes de la reserva y aviso de retraso
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-5.4 · Recordatorio y aviso de retraso (CA-5.4.1 a CA-5.4.7). **Reglas:** RN-37, RN-38. **Supuestos:** S30, S36, S40, S65 (el cliente valida la propuesta). **Decisiones:** DD-24.
 - **Objetivo:** que el estudiante retire a tiempo y devuelva a tiempo, con un correo 10 min antes del inicio y otro 30 min después del vencimiento, aunque nadie esté usando la app.
@@ -3248,3 +3169,82 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 ### Archivos
 
 `client/src/App.css` · `scripts/captura.js` · `test/captura.test.js` · `docs/deuda-tecnica.md`
+
+## Spec 37 · Enviar el PDF y el Excel de la reserva a seguridad
+Lista: Por hacer
+
+- **Historia:** HU-5.3 · Enviar la reserva aprobada a seguridad (CA-5.3.1 a CA-5.3.7). **Reglas:** RN-36, RN-42. **Supuestos:** S7, S39, S64 (el cliente valida la propuesta). **Decisiones:** DD-06, DD-24, DD-26, DD-34.
+- **Objetivo:** que seguridad reciba cada reserva aprobada en PDF y en Excel, y sepa cuándo cambia o se cancela, para dejar de imprimir papel.
+- **Depende de:**
+  - la Spec 11: los correos de la aprobación;
+  - la Spec 20: modificar los ítems de una reserva;
+  - la Spec 12: la cancelación del estudiante;
+  - la Spec 27: el registro de los correos que no salieron (DD-24);
+  - la Spec 29: las reservas para un profesor (DD-26).
+  Si la 27 o la 29 todavía no están en `main`, esta spec espera.
+- **Pantallas:** wireframes aprobados del PDF y del Excel en `docs/specs/37-pdf-seguridad/wireframes/`. Su README tiene los estados y las decisiones, y son la referencia de estructura, orden y textos.
+- **Sin migración:** quién aprobó y quién modificó ya están en `reserva_eventos` (`hecho_por`), y `leerDetalle` los trae con su nombre.
+- **Dependencias nuevas:** `pdfkit` (el PDF) y `exceljs` (el `.xlsx`). Un CSV no cumple RN-36, y armar un PDF o un `.xlsx` a mano no es razonable.
+
+### Reglas
+
+**Dominio (`src/dominio/documento.js`, funciones puras)**
+
+- **DEBE** exportar `datosDocumento(reserva, { generadoEn, reemplazaA })`, que devuelve lo que lleva el PDF, ya en texto y en el orden de los wireframes:
+  - el número y el título «Reserva aprobada n.º 128»;
+  - quién: «Estudiante» con nombre y correo, o «Profesor» con «Prof. López · Cine II» y «Reserva hecha por el admin» (DD-26);
+  - el retiro y la devolución en fecha larga y 24 h, en hora de Ecuador;
+  - los ítems como `[{ item, numeroOCantidad }]`: `#2` para una unidad, `3` para una cantidad;
+  - `aprobo` y, si la reserva se modificó después de aprobarse, `modifico`. La aprobación de una reserva del admin dice «Santiago · al crearla, …»;
+  - `reemplaza` («Reemplaza al PDF del mar 1 dic · 14:20.») solo si llega `reemplazaA`;
+  - el pie: «Generado el …».
+- **DEBE** exportar `filasExcel(reserva)`: una fila por ítem, con las columnas Reserva, Estudiante, Correo, Retiro, Devolución, Ítem, Número o cantidad y Aprobó. Retiro y Devolución van como `Date`.
+- **DEBE** usar los formatos de fecha de `src/correos/plantillas.js` (`fechaLarga`, `fechaCortaConHora`), sin copiarlos.
+
+**API**
+
+- **DEBE** crear `src/correos/adjuntos.js` con `crearPdf(datos)` y `crearExcel(filas)`, que devuelven un `Buffer`:
+  - el PDF es una página A4 con la fuente Helvetica de `pdfkit`, sin imágenes ni colores;
+  - el Excel tiene una hoja «Reserva 128», la fila de títulos en negrita y el formato `dd/mm/aaaa hh:mm` en las fechas, en hora de Ecuador.
+- **DEBE** aceptar en `correo.enviar` un campo opcional `adjuntos: [{ nombre, contenido }]`, que pasa a `attachments` de nodemailer.
+- **DEBE** agregar los dos adjuntos, `reserva-<número>.pdf` y `reserva-<número>.xlsx`, a los correos de la aprobación que van a los admins y a seguridad (Spec 11). Se arman dentro de `avisar`, después de responder; el correo del estudiante no cambia.
+- **DEBE** enviar al modificar los ítems de una reserva **aprobada** (`PUT /api/admin/reservas/:id/items`):
+  - al estudiante, un correo con la reserva actualizada;
+  - a seguridad y a los admins, «Reserva modificada · …» con el PDF y el Excel nuevos. El PDF lleva `reemplaza` con la fecha de la aprobación o de la última modificación.
+  Modificar una reserva pendiente no envía correos.
+- **DEBE** enviar, cuando el estudiante cancela una reserva **aprobada** (`POST /api/reservas/:id/cancelar`), un correo de texto «Reserva cancelada · …» a seguridad y a los admins, con el estudiante, las fechas y los ítems, sin adjuntos. Cancelar una pendiente no avisa a seguridad.
+- **DEBE** tratar un error al armar el PDF o el Excel como un correo que no salió (DD-24): la aprobación, la modificación o la cancelación ya respondió `ok`.
+- **NO DEBE** escribir en la consola ni en el registro de correos datos del estudiante ni el contenido de los adjuntos.
+- **NO DEBE** traducir el PDF ni el Excel: van solo en español (S64). Los correos al estudiante siguen en el idioma de siempre.
+
+### Criterios de aceptación
+
+- **CA-37.1 (CA-5.3.1):** DADO una reserva de Ana con la Sony FS5 #2 y 2 ítems más, CUANDO el admin la aprueba, ENTONCES los correos a seguridad y a los admins llevan `reserva-128.pdf` y `reserva-128.xlsx`, y el del estudiante no lleva adjuntos.
+- **CA-37.2 (CA-5.3.2):** DADO esa reserva y una de un profesor, CUANDO se llama `datosDocumento`, ENTONCES devuelve los textos y el orden de `pdf-aprobada.svg` y de `pdf-profesor.svg`. `crearPdf` devuelve un `Buffer` que empieza por `%PDF` y tiene una sola página.
+- **CA-37.3 (CA-5.3.3):** DADO esa reserva, CUANDO se llama `filasExcel` y se lee de vuelta con `exceljs` lo que da `crearExcel`, ENTONCES hay una hoja «Reserva 128» con los títulos y 3 filas, y Retiro y Devolución son fechas.
+- **CA-37.4 (CA-5.3.4):** DADO una reserva aprobada, CUANDO el admin cambia sus ítems, ENTONCES el estudiante recibe la reserva actualizada, y seguridad y los admins «Reserva modificada» con los dos adjuntos, con la línea «Reemplaza al PDF del …» en el PDF. Con la reserva pendiente, no sale ningún correo.
+- **CA-37.5 (CA-5.3.5):** DADO una reserva aprobada, CUANDO el estudiante la cancela, ENTONCES seguridad y los admins reciben «Reserva cancelada» sin adjuntos. Con una pendiente, no sale ninguno.
+- **CA-37.6 (CA-5.3.6):** DADO `crearPdf` que lanza un error, o el transporte caído, CUANDO el admin aprueba, ENTONCES la respuesta es `ok`, la reserva queda aprobada y el correo queda registrado como no enviado (DD-24), sin datos personales en la consola.
+- **CA-37.7 (CA-5.3.7):** DADO una reserva del `jue 3 dic · 09:00 – 13:00`, CUANDO se arman el PDF, el Excel y los correos, ENTONCES el PDF y los correos dicen «jueves 3 de diciembre · 09:00», y el Excel `03/12/2026 09:00`, aunque el servidor no esté en hora de Ecuador.
+
+### Verificación
+
+| Criterio | Cómo se comprueba |
+| --- | --- |
+| CA-37.2, CA-37.3, CA-37.7 | Tests en `test/dominio/documento.test.js` y `test/correos/adjuntos.test.js` (con `TZ=UTC`) |
+| CA-37.1, CA-37.4 a CA-37.6 | Tests en `test/admin-reservas.test.js` y `test/mis-reservas.test.js`, con el doble del transporte que guarda los `attachments` |
+| CA-37.2, CA-37.3 (aspecto) | `node scripts/muestras-seguridad.js` escribe un PDF y un Excel de ejemplo en `docs/specs/37-pdf-seguridad/muestras/`, que se comparan con los wireframes; y un envío real a la cuenta de seguridad de prueba |
+| Todos | `npm test` en verde |
+
+### Fuera de alcance
+
+Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
+
+- Que el admin configure la dirección de seguridad (S7): sigue en `CORREO_SEGURIDAD`.
+- El aviso a seguridad cuando el admin cancela, porque el admin todavía no puede cancelar reservas. Cuando pueda, usa el mismo correo.
+- La integración con el sistema de seguridad (11 nov): por ahora, solo correo.
+- Que el cliente valide el contenido del PDF y del Excel (S64).
+
+### Archivos
+
+`package.json` (`pdfkit`, `exceljs`) · `src/dominio/documento.js` · `src/correos/adjuntos.js` · `src/correos/plantillas.js` · `src/correos/avisar.js` · `src/correo.js` · `src/routes/adminReservas.js` · `src/routes/reservas.js` · `scripts/muestras-seguridad.js` · `test/dominio/documento.test.js` · `test/correos/adjuntos.test.js` · `test/correos/plantillas.test.js` · `test/admin-reservas.test.js` · `test/mis-reservas.test.js` · `docs/deuda-tecnica.md`
