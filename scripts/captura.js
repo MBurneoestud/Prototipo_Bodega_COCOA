@@ -80,6 +80,10 @@
 // dos veces rápido (`veces: 2`, StrictMode pide el reporte dos veces al abrir)
 // y deja colgada la de «Ver reporte».
 //
+// --sin-desplazamiento (sin valor, Spec 41) compara, antes de la captura,
+// document.documentElement.scrollWidth con --ancho: si la página es más ancha,
+// escribe los dos números y termina con código 1, sin guardar la captura.
+//
 // --reloj <ISO 8601> fija la hora del navegador (page.clock), por ejemplo
 // --reloj 2026-12-01T10:00:00-05:00, para que «hoy» y los límites de
 // cancelación salgan como en los wireframes (Spec 12).
@@ -87,6 +91,7 @@
 require("dotenv").config({ quiet: true });
 const fs = require("node:fs");
 const { chromium } = require("playwright");
+const { revisarDesplazamiento } = require("./desplazamiento");
 
 const args = process.argv.slice(2);
 const opciones = {
@@ -106,6 +111,9 @@ for (let i = 0; i < args.length; i += 2) {
   const [clave, valor] = [args[i], args[i + 1]];
   if (clave === "--recargar") {
     opciones.pasos.push({ tipo: "recargar" });
+    i -= 1; // no lleva valor
+  } else if (clave === "--sin-desplazamiento") {
+    opciones.sinDesplazamiento = true;
     i -= 1; // no lleva valor
   } else if (clave === "--url") opciones.url = valor;
   else if (clave === "--sesion") opciones.sesion = valor;
@@ -269,6 +277,16 @@ async function entrarComo(pagina, rol) {
       }
     }
     await pagina.waitForTimeout(300);
+  }
+  if (opciones.sinDesplazamiento) {
+    const ancho = await pagina.evaluate(
+      () => document.documentElement.scrollWidth,
+    );
+    const error = revisarDesplazamiento(ancho, opciones.ancho);
+    if (error) {
+      await navegador.close();
+      throw new Error(error); // sin guardar la captura; termina con código 1
+    }
   }
   await pagina.screenshot({ path: opciones.salida, fullPage: true });
   await navegador.close();

@@ -2867,14 +2867,24 @@ fieldset.campo > legend {
 }
 
 /* Cuentas, en el celular: «Bloquear» y «Generar reserva» en una línea, y
-   «Dar de baja» en la siguiente. */
+   «Dar de baja» en la siguiente. Spec 41 (DD-13): si los dos botones no
+   caben, «Generar reserva» pasa debajo y los dos ocupan todo el ancho; sin
+   @media, porque se apilan cuando no caben. */
 .tarjeta-cuenta .acciones-cuenta {
   flex-wrap: wrap;
+  justify-content: flex-start;
 }
 
-.tarjeta-cuenta .acciones-cuenta__boton {
+/* «Quitar bloqueo», el único botón de una cuenta bloqueada, no crece: queda
+   con su ancho de siempre (.acciones-cuenta__boton). */
+.tarjeta-cuenta .acciones-cuenta__boton:not(:only-of-type) {
   flex: 1 1 140px;
   min-width: 0;
+}
+
+/* «Dar de baja», siempre en su propia línea, a la izquierda. */
+.tarjeta-cuenta .acciones-cuenta__enlace {
+  flex-basis: 100%;
 }
 
 /* «Cancelar» de la reserva del admin, separado del primario. */
