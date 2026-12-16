@@ -64,12 +64,23 @@ function etiquetaUnidad(u, producto, espacio) {
 
 // Etiqueta de cada fila de reserva_items, con los nombres del catálogo
 // ({ productos, unidades, kits, espacios }, como arreglos de filas).
-function etiquetasDeItems(items, { productos, unidades, kits, espacios }) {
+// Spec 42: con `idioma` «en», productos y espacios usan su `name_en` si lo
+// tienen; el kit conserva su nombre propio (RN-31). Sin opción, español:
+// Solicitudes y los correos no cambian.
+function etiquetasDeItems(
+  items,
+  { productos, unidades, kits, espacios },
+  { idioma = "es" } = {},
+) {
   const porId = (filas) => new Map((filas ?? []).map((f) => [f.id, f]));
-  const producto = porId(productos);
+  const enIdioma = (filas) =>
+    idioma === "en"
+      ? (filas ?? []).map((f) => ({ ...f, name: f.name_en || f.name }))
+      : filas;
+  const producto = porId(enIdioma(productos));
   const unidad = porId(unidades);
   const kit = porId(kits);
-  const espacio = porId(espacios);
+  const espacio = porId(enIdioma(espacios));
 
   return items.map((item) => {
     if (item.tipo === "unidad") {

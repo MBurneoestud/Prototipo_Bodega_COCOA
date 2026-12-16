@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import { texto, textoCon } from "../textos/index.js";
+import { cambiarIdioma, idioma, texto, textoCon } from "../textos/index.js";
 import { alHacerClic } from "../navegacion.js";
 import { fechaCorta } from "../formato.js";
 
@@ -93,10 +93,31 @@ function BotonSalir() {
   );
 }
 
+// Enlace de idioma (Spec 42, S68): nombra el otro idioma en ese idioma, con su
+// `lang`. Es una acción, como «Salir»: guarda el idioma y recarga la misma
+// ruta; las fechas y el carrito viven en el navegador y se conservan.
+function EnlaceIdioma() {
+  const otro = idioma === "en" ? "es" : "en";
+  return (
+    <button
+      className="barra__idioma"
+      type="button"
+      lang={otro}
+      onClick={() => {
+        cambiarIdioma(otro);
+        globalThis.location.reload();
+      }}
+    >
+      {texto("barra.otroIdioma")}
+    </button>
+  );
+}
+
 // Barra negra con el logo reducido. «Mis reservas» solo para el estudiante
 // que ya puede usar el catálogo. `activa`: en «Mis reservas» el enlace va en
 // negrita y subrayado, como los del panel (DD-10; Spec 12). `salir`: con
-// sesión iniciada, «Salir» al final de la barra (DD-15; Spec 18).
+// sesión iniciada, «Salir» al final de la barra (DD-15; Spec 18). El enlace de
+// idioma va siempre, justo antes de «Salir» (S68).
 export function BarraSuperior({
   misReservas = false,
   activa = false,
@@ -105,25 +126,24 @@ export function BarraSuperior({
   return (
     <header className="barra-superior">
       <p className="barra-superior__nombre">{texto("barra.logo")}</p>
-      {(misReservas || salir) && (
-        <nav className="barra-superior__enlaces">
-          {misReservas && (
-            <a
-              className={
-                activa
-                  ? "barra-superior__enlace barra-superior__enlace--activo"
-                  : "barra-superior__enlace"
-              }
-              href="/mis-reservas"
-              aria-current={activa ? "page" : undefined}
-              onClick={alHacerClic}
-            >
-              {texto("barra.misReservas")}
-            </a>
-          )}
-          {salir && <BotonSalir />}
-        </nav>
-      )}
+      <nav className="barra-superior__enlaces">
+        {misReservas && (
+          <a
+            className={
+              activa
+                ? "barra-superior__enlace barra-superior__enlace--activo"
+                : "barra-superior__enlace"
+            }
+            href="/mis-reservas"
+            aria-current={activa ? "page" : undefined}
+            onClick={alHacerClic}
+          >
+            {texto("barra.misReservas")}
+          </a>
+        )}
+        <EnlaceIdioma />
+        {salir && <BotonSalir />}
+      </nav>
     </header>
   );
 }
@@ -131,8 +151,8 @@ export function BarraSuperior({
 // Barra del panel de la bodega (DD-10, DD-18, DD-21): logo y los enlaces
 // «Solicitudes», «Catálogo», «Cuentas» y «Horario», con el activo en negrita y subrayado.
 // En escritorio, además, «Panel de la bodega» y la fecha de hoy en Ecuador.
-// «Salir» va al final (DD-15). En el celular, dos filas: arriba el logo y
-// «Salir»; abajo los tres enlaces (lo ordena el CSS).
+// El enlace de idioma y «Salir» van al final (DD-15, S68). En el celular, dos
+// filas: arriba el logo, el idioma y «Salir»; abajo los enlaces (lo ordena el CSS).
 export function BarraPanel({ activa }) {
   const enlaces = [
     {
@@ -167,6 +187,7 @@ export function BarraPanel({ activa }) {
         ))}
       </nav>
       <p className="barra-panel__fecha">{fechaCorta(new Date())}</p>
+      <EnlaceIdioma />
       <BotonSalir />
     </header>
   );

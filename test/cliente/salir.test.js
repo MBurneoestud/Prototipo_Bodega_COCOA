@@ -71,6 +71,16 @@ describe("CA-18.1 · salir", () => {
     assert.deepEqual(resultado, { destino: "/entrar" });
   });
 
+  test("CA-42.6: conserva cocoa.idioma", async () => {
+    const almacen = crearAlmacen({
+      "cocoa.reserva": reservaGuardada,
+      "cocoa.idioma": "en",
+    });
+    await salir({ auth: crearAuth(), almacen });
+    assert.equal(almacen.getItem("cocoa.reserva"), null);
+    assert.equal(almacen.getItem("cocoa.idioma"), "en");
+  });
+
   test("borra lo guardado antes de cerrar la sesión", async () => {
     const almacen = crearAlmacen({ "cocoa.reserva": reservaGuardada });
     let guardadoAlCerrar;

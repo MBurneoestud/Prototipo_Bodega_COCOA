@@ -432,3 +432,54 @@ describe("CA-03.9: aviso de privacidad", () => {
     assert.equal((await r.json()).avisoPrivacidadPendiente, false);
   });
 });
+
+describe("Spec 42 · mensajes de la sesión en inglés (CA-42.13)", () => {
+  const enIngles = (token) => ({
+    headers: { Authorization: `Bearer ${token}`, "X-Idioma": "en" },
+  });
+
+  test("una cuenta bloqueada responde en inglés, con la fecha en inglés y el mismo código", async () => {
+    const { supabase } = crearSupabaseFalso({
+      perfiles: {
+        "id-ana": {
+          id: "id-ana",
+          bloqueado_hasta: "2026-12-18",
+          aviso_privacidad_visto_en: "2026-11-30T15:00:00Z",
+        },
+      },
+    });
+    const base = await levantar({
+      supabase,
+      reloj: () => new Date("2026-12-17T15:00:00Z"),
+    });
+    const r = await fetch(`${base}/api/sesion`, enIngles("token-ana"));
+    assert.equal(r.status, 403);
+    assert.deepEqual(await r.json(), {
+      error:
+        "Your account is blocked until Friday, December 18. If you think this is a mistake, talk to the equipment room.",
+      codigo: "cuenta_bloqueada",
+    });
+  });
+
+  test("sin token, el 401 sale en inglés; sin X-Idioma, en español", async () => {
+    const { supabase } = crearSupabaseFalso();
+    const base = await levantar({ supabase });
+    const en = await fetch(`${base}/api/sesion`, {
+      headers: { "X-Idioma": "en" },
+    });
+    assert.equal(en.status, 401);
+    assert.equal((await en.json()).error, "Your session ended. Sign in again.");
+    const es = await fetch(`${base}/api/sesion`, {
+      headers: { "Accept-Language": "en" },
+    });
+    assert.equal((await es.json()).error, MSG.sesion);
+  });
+
+  test("los mensajes en es y en tienen las mismas claves", () => {
+    const { MENSAJES } = require("../src/sesion");
+    assert.deepEqual(
+      Object.keys(MENSAJES.en).sort(),
+      Object.keys(MENSAJES.es).sort(),
+    );
+  });
+});

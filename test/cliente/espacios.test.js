@@ -100,13 +100,18 @@ describe("itemDeEspacio y la etiqueta del carrito", () => {
     assert.equal(carrito.etiqueta(item), "Laboratorio MS-204 · estación 2");
   });
 
-  test("el espacio completo va como espacio, con su nombre", () => {
+  test("el espacio completo va como espacio, con su nombre (y nombreEn, Spec 42)", () => {
     const item = e.itemDeEspacio(lab, "completo");
     assert.deepEqual(item, {
       tipo: "espacio",
       id: 4,
       nombre: "Laboratorio MS-204",
+      nombreEn: null,
     });
+    assert.equal(
+      e.itemDeEspacio({ ...lab, nombreEn: "MS-204 Lab" }, "completo").nombreEn,
+      "MS-204 Lab",
+    );
     assert.equal(carrito.etiqueta(item), "Laboratorio MS-204");
   });
 });

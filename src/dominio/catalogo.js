@@ -107,7 +107,8 @@ function contenidoConLibres(items, { productos, unidades, ocupado }) {
     const libres = fijas
       ? lista.filter((it) => libre(unidad.get(it.asset_id))).length
       : libresDe(clave);
-    return { ...lineas[i], libres };
+    // Spec 42: el nombre en inglés del producto, para el kit en inglés (S50).
+    return { ...lineas[i], productoEn: lista[0].product_en ?? null, libres };
   });
 }
 
@@ -195,7 +196,9 @@ function armarCatalogo({
     const comun = {
       id: p.id,
       nombre: p.name,
+      nombreEn: p.name_en ?? null,
       descripcion: p.description ?? null,
+      descripcionEn: p.description_en ?? null,
       fotos: fotosDe(p),
       ...deHorario,
     };
@@ -230,6 +233,7 @@ function armarCatalogo({
       id: k.id,
       nombre: k.name,
       descripcion: k.description ?? null,
+      descripcionEn: k.description_en ?? null,
       foto: k.image_url ?? null,
       contenido,
       // «en uso» (el mismo kit en otra reserva) manda sobre «faltan piezas» (S1).
@@ -252,6 +256,7 @@ function armarCatalogo({
       nombre: e.name,
       nombreEn: e.name_en ?? null,
       descripcion: e.description ?? null,
+      descripcionEn: e.description_en ?? null,
       foto: e.image_url ?? null,
       estaciones: lista,
       // S2: una estación ocupada ocupa el espacio completo.

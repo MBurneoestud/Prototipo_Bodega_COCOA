@@ -149,8 +149,13 @@ describe("armarCatalogo: kits con piezas (CA-25.1, CA-25.3)", () => {
   test("cada línea de «Incluye» trae sus libres; con todo libre, «disponible»", () => {
     const k = kit(armarCatalogo(datos()), 1);
     assert.deepEqual(k.contenido, [
-      { producto: "Sony PXW-Z90V", cantidad: 1, libres: 1 },
-      { producto: "Trípode Manfrotto MVH500A", cantidad: 1, libres: 2 },
+      { producto: "Sony PXW-Z90V", productoEn: null, cantidad: 1, libres: 1 },
+      {
+        producto: "Trípode Manfrotto MVH500A",
+        productoEn: null,
+        cantidad: 1,
+        libres: 2,
+      },
     ]);
     assert.equal(k.estado, "disponible");
   });
@@ -191,7 +196,12 @@ describe("armarCatalogo: kits con piezas (CA-25.1, CA-25.3)", () => {
     ];
     const k = kit(armarCatalogo(d), 5);
     assert.deepEqual(k.contenido, [
-      { producto: "Avenger Steel Baby Stand", cantidad: 3, libres: 2 },
+      {
+        producto: "Avenger Steel Baby Stand",
+        productoEn: null,
+        cantidad: 3,
+        libres: 2,
+      },
     ]);
     assert.equal(k.estado, "faltan piezas");
   });

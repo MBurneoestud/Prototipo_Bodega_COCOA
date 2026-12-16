@@ -58,7 +58,12 @@ export function botonEspacio(espacio, elegido, carrito) {
 // Lo que va al carrito: el espacio completo, o la estación como unidad.
 export function itemDeEspacio(espacio, elegido) {
   if (elegido === "completo") {
-    return { tipo: "espacio", id: espacio.id, nombre: espacio.nombre };
+    return {
+      tipo: "espacio",
+      id: espacio.id,
+      nombre: espacio.nombre,
+      nombreEn: espacio.nombreEn ?? null, // Spec 42
+    };
   }
   const estacion = espacio.estaciones.find((s) => s.id === elegido);
   return {

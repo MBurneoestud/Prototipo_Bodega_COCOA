@@ -13,40 +13,81 @@ const HORARIO_GENERAL = Object.freeze({
   franjaMin: 30,
 });
 
+// En el idioma de la petición (Spec 42); sin idioma, español.
 const MENSAJES = {
-  fechaNoValida: "Elige una fecha y hora válidas.",
-  franja: "Elige una hora en punto o y media.",
-  horario: (desde, hasta) => `La bodega atiende de ${desde} a ${hasta}.`,
-  finDeSemana: "La bodega no atiende los fines de semana.",
-  feriado: "La bodega no atiende ese día porque es feriado.",
-  orden: "La devolución tiene que ser después del retiro.",
-  pasado: "Elige un retiro que todavía no haya pasado.",
-  finSemestre: (fechaLarga) => `Puedes reservar hasta el ${fechaLarga}.`,
+  es: {
+    fechaNoValida: "Elige una fecha y hora válidas.",
+    franja: "Elige una hora en punto o y media.",
+    horario: (desde, hasta) => `La bodega atiende de ${desde} a ${hasta}.`,
+    finDeSemana: "La bodega no atiende los fines de semana.",
+    feriado: "La bodega no atiende ese día porque es feriado.",
+    orden: "La devolución tiene que ser después del retiro.",
+    pasado: "Elige un retiro que todavía no haya pasado.",
+    finSemestre: (fechaLarga) => `Puedes reservar hasta el ${fechaLarga}.`,
+  },
+  en: {
+    fechaNoValida: "Choose a valid date and time.",
+    franja: "Choose a time on the hour or half hour.",
+    horario: (desde, hasta) =>
+      `The equipment room is open from ${desde} to ${hasta}.`,
+    finDeSemana: "The equipment room is closed on weekends.",
+    feriado: "The equipment room is closed that day for a holiday.",
+    orden: "The return has to be after the pick-up.",
+    pasado: "Choose a pick-up that hasn’t passed yet.",
+    finSemestre: (fechaLarga) => `You can book until ${fechaLarga}.`,
+  },
 };
 
-const DIAS_LARGOS = [
-  "lunes",
-  "martes",
-  "miércoles",
-  "jueves",
-  "viernes",
-  "sábado",
-  "domingo",
-];
-const MESES = [
-  "enero",
-  "febrero",
-  "marzo",
-  "abril",
-  "mayo",
-  "junio",
-  "julio",
-  "agosto",
-  "septiembre",
-  "octubre",
-  "noviembre",
-  "diciembre",
-];
+const DIAS_LARGOS = {
+  es: [
+    "lunes",
+    "martes",
+    "miércoles",
+    "jueves",
+    "viernes",
+    "sábado",
+    "domingo",
+  ],
+  en: [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday",
+  ],
+};
+const MESES = {
+  es: [
+    "enero",
+    "febrero",
+    "marzo",
+    "abril",
+    "mayo",
+    "junio",
+    "julio",
+    "agosto",
+    "septiembre",
+    "octubre",
+    "noviembre",
+    "diciembre",
+  ],
+  en: [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ],
+};
 const DIA_SEMANA = { Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6, Sun: 7 };
 
 // ISO 8601 con fecha, hora y zona obligatoria (Z o ±hh:mm).
@@ -121,12 +162,16 @@ function aMinutos(hhmm) {
   return h * 60 + m;
 }
 
-// «viernes 18 de diciembre» a partir de "2026-12-18" (fecha larga de DESIGN.md).
-function fechaLarga(aaaammdd) {
+// «viernes 18 de diciembre» a partir de "2026-12-18" (fecha larga de DESIGN.md);
+// en inglés, «Friday, December 18» (Spec 42).
+function fechaLarga(aaaammdd, idioma = "es") {
   const [anio, mes, dia] = aaaammdd.split("-").map(Number);
   const diaSemana =
     (new Date(Date.UTC(anio, mes - 1, dia)).getUTCDay() + 6) % 7;
-  return `${DIAS_LARGOS[diaSemana]} ${dia} de ${MESES[mes - 1]}`;
+  if (idioma === "en") {
+    return `${DIAS_LARGOS.en[diaSemana]}, ${MESES.en[mes - 1]} ${dia}`;
+  }
+  return `${DIAS_LARGOS.es[diaSemana]} ${dia} de ${MESES.es[mes - 1]}`;
 }
 
 // ---------------------------------------------------------------- tramos (Spec 24)
@@ -299,10 +344,15 @@ function textoHorario(tramos, idioma = "es") {
   );
 }
 
-function validarCampo(campo, texto, horario, especiales, feriados, errores) {
+function validarCampo(
+  campo,
+  texto,
+  { horario, especiales, feriados, mensajes },
+  errores,
+) {
   const leido = leerInstante(texto);
   if (!leido) {
-    errores.push({ campo, mensaje: MENSAJES.fechaNoValida });
+    errores.push({ campo, mensaje: mensajes.fechaNoValida });
     return null;
   }
   const ec = partesEcuador(leido.instante);
@@ -314,7 +364,7 @@ function validarCampo(campo, texto, horario, especiales, feriados, errores) {
     ec.segundo !== 0 ||
     leido.fraccionNoCero
   ) {
-    errores.push({ campo, mensaje: MENSAJES.franja });
+    errores.push({ campo, mensaje: mensajes.franja });
   }
   if (
     !abreEspecial &&
@@ -323,14 +373,14 @@ function validarCampo(campo, texto, horario, especiales, feriados, errores) {
   ) {
     errores.push({
       campo,
-      mensaje: MENSAJES.horario(horario.desde, horario.hasta),
+      mensaje: mensajes.horario(horario.desde, horario.hasta),
     });
   }
   if (!abreEspecial && !horario.dias.includes(ec.diaSemana)) {
-    errores.push({ campo, mensaje: MENSAJES.finDeSemana });
+    errores.push({ campo, mensaje: mensajes.finDeSemana });
   }
   if (feriados.includes(ec.fecha)) {
-    errores.push({ campo, mensaje: MENSAJES.feriado });
+    errores.push({ campo, mensaje: mensajes.feriado });
   }
   return { instante: leido.instante, fecha: ec.fecha };
 }
@@ -338,35 +388,31 @@ function validarCampo(campo, texto, horario, especiales, feriados, errores) {
 /**
  * Valida el horario de una reserva.
  * @param {{ inicio: string, fin: string }} rango ISO 8601 con zona.
- * @param {{ ahora: Date, horario?: object, especiales?: object[], feriados?: string[], finSemestre?: string }} contexto
+ * @param {{ ahora: Date, horario?: object, especiales?: object[], feriados?: string[], finSemestre?: string, idioma?: "es" | "en" }} contexto
  *   `horario` es el general (de la base de datos); `especiales`, los tramos que abren lo que el general cierra.
+ *   `idioma` (Spec 42): el de los mensajes; sin él, español.
  * @returns {{ campo: "inicio" | "fin" | "rango", mensaje: string }[]} vacía si es válido.
  */
 function validarRango(rango, contexto = {}) {
   const { inicio, fin } = rango ?? {};
-  const horario = contexto.horario ?? HORARIO_GENERAL;
-  const especiales = Array.isArray(contexto.especiales)
-    ? contexto.especiales
-    : [];
-  const feriados = Array.isArray(contexto.feriados) ? contexto.feriados : [];
+  const idioma = contexto.idioma === "en" ? "en" : "es";
+  const reglas = {
+    horario: contexto.horario ?? HORARIO_GENERAL,
+    especiales: Array.isArray(contexto.especiales) ? contexto.especiales : [],
+    feriados: Array.isArray(contexto.feriados) ? contexto.feriados : [],
+    mensajes: MENSAJES[idioma],
+  };
   const errores = [];
 
-  const ini = validarCampo(
-    "inicio",
-    inicio,
-    horario,
-    especiales,
-    feriados,
-    errores,
-  );
-  const fn = validarCampo("fin", fin, horario, especiales, feriados, errores);
+  const ini = validarCampo("inicio", inicio, reglas, errores);
+  const fn = validarCampo("fin", fin, reglas, errores);
 
   if (ini && fn && fn.instante <= ini.instante) {
-    errores.push({ campo: "rango", mensaje: MENSAJES.orden });
+    errores.push({ campo: "rango", mensaje: reglas.mensajes.orden });
   }
   const ahora = contexto.ahora;
   if (ini && ahora instanceof Date && ini.instante < ahora.valueOf()) {
-    errores.push({ campo: "rango", mensaje: MENSAJES.pasado });
+    errores.push({ campo: "rango", mensaje: reglas.mensajes.pasado });
   }
   const finSemestre = contexto.finSemestre;
   if (
@@ -377,7 +423,7 @@ function validarRango(rango, contexto = {}) {
   ) {
     errores.push({
       campo: "rango",
-      mensaje: MENSAJES.finSemestre(fechaLarga(finSemestre)),
+      mensaje: reglas.mensajes.finSemestre(fechaLarga(finSemestre, idioma)),
     });
   }
   return errores;
@@ -393,4 +439,5 @@ module.exports = {
   textoHorario,
   tocaResumen,
   RESUMEN_HASTA,
+  MENSAJES,
 };

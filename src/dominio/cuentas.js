@@ -52,7 +52,10 @@ function bloqueoVigente(bloqueadoHasta, ahora) {
   return hoy <= bloqueadoHasta;
 }
 
-function mensajeBloqueo(bloqueadoHasta) {
+function mensajeBloqueo(bloqueadoHasta, idioma = "es") {
+  if (idioma === "en") {
+    return `Your account is blocked until ${fechaLarga(bloqueadoHasta, "en")}. If you think this is a mistake, talk to the equipment room.`;
+  }
   return `Tu cuenta está bloqueada hasta el ${fechaLarga(bloqueadoHasta)}. Si crees que es un error, habla con la bodega.`;
 }
 

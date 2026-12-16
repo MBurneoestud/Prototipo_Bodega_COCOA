@@ -644,3 +644,109 @@ describe("POST /api/reservas · estaciones (Spec 23, CA-23.5)", () => {
     assert.equal(llamadasA(doble, "crear_reserva").length, 0);
   });
 });
+
+describe("Spec 42 · enviar una solicitud en inglés (CA-42.13)", () => {
+  async function enviarEn(base, cuerpo) {
+    const r = await fetch(`${base}/api/reservas`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: "Bearer token-ana",
+        "X-Idioma": "en",
+      },
+      body: JSON.stringify(cuerpo),
+    });
+    return { status: r.status, cuerpo: await r.json().catch(() => null) };
+  }
+  const conNombreEn = () => {
+    const doble = crearSupabaseFalso({
+      ocupacion: [
+        {
+          tipo: "unidad",
+          asset_id: 182,
+          product_id: null,
+          kit_id: null,
+          space_id: null,
+          cantidad: 1,
+          reserva_id: 90,
+          reserva_inicio: "2026-12-03T15:00:00+00:00",
+          reserva_fin: "2026-12-04T18:00:00+00:00",
+        },
+      ],
+    });
+    doble.tablas.v_catalogo_estudiante[0].name_en = "Oculus Quest headset";
+    return doble;
+  };
+
+  test("un ítem que ya no está libre: 409 en inglés, con su nombre en inglés y fechas en inglés", async () => {
+    const doble = conNombreEn();
+    const base = await levantar(doble);
+    const r = await enviarEn(base, solicitud());
+    assert.equal(r.status, 409);
+    const mensaje =
+      "The Oculus Quest headset #2 is no longer free from Thu Dec 3 · 10:00 to Fri Dec 4 · 13:00. Choose another unit or change the dates.";
+    assert.equal(r.cuerpo.error, mensaje);
+    assert.deepEqual(r.cuerpo.detalles, { "unidad-182": mensaje });
+    assert.equal(llamadasA(doble, "crear_reserva").length, 0);
+  });
+
+  test("en español, el mismo caso da el mensaje de hoy", async () => {
+    const base = await levantar(conNombreEn());
+    const r = await enviar(base, solicitud());
+    assert.equal(
+      r.cuerpo.error,
+      "La Oculus quest #2 ya no está libre del jue 3 dic · 10:00 al vie 4 dic · 13:00. Elige otra unidad o cambia las fechas.",
+    );
+  });
+
+  test("un cuerpo no válido: 400 con cada mensaje de campo en inglés", async () => {
+    const base = await levantar(crearSupabaseFalso());
+    const r = await enviarEn(
+      base,
+      solicitud({ items: [], clave: "x", fin: ec("2026-12-21T17:00") }),
+    );
+    assert.equal(r.status, 400);
+    assert.deepEqual(r.cuerpo, {
+      error: "Check your booking.",
+      detalles: {
+        rango: "You can book until Friday, December 18.",
+        items: "Add at least one item to your booking.",
+        clave: "Open “Review and send” again and try again.",
+      },
+    });
+  });
+
+  test("201: la respuesta trae los nombres en inglés; el kit, su nombre propio", async () => {
+    const doble = crearSupabaseFalso();
+    doble.tablas.v_catalogo_estudiante[0].name_en = "Oculus Quest headset";
+    const base = await levantar(doble);
+    const r = await enviarEn(base, solicitud());
+    assert.equal(r.status, 201);
+    assert.deepEqual(
+      r.cuerpo.reserva.items.map((i) => i.etiqueta),
+      ["Oculus Quest headset #2", "KIT Sony PXW-Z90V #1", "Estudio Podcast"],
+    );
+  });
+
+  test("los mensajes en es y en tienen las mismas claves", () => {
+    const { MENSAJES, MENSAJES_MIAS } = require("../src/routes/reservas");
+    const solicitudes = require("../src/dominio/solicitud");
+    const horario = require("../src/dominio/horario");
+    const catalogo = require("../src/routes/catalogo");
+    const errores = require("../src/errores");
+    for (const grupo of [
+      MENSAJES,
+      MENSAJES_MIAS,
+      solicitudes.MENSAJES_IDIOMA,
+      solicitudes.AVISOS,
+      horario.MENSAJES,
+      catalogo.MENSAJES,
+      errores.MENSAJES,
+    ]) {
+      assert.deepEqual(
+        Object.keys(grupo.en).sort(),
+        Object.keys(grupo.es).sort(),
+      );
+    }
+  });
+});

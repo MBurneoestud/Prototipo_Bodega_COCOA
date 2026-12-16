@@ -7,6 +7,10 @@
 // y lleva a /entrar con el mensaje de la API.
 
 import { debeCerrarSesion } from "./respuestaApi.js";
+import { idioma } from "../textos/index.js";
+
+// Spec 42: la API responde sus mensajes en el idioma de la pantalla.
+const IDIOMA = { "X-Idioma": idioma };
 
 let avisarSesionPerdida = null;
 
@@ -21,7 +25,7 @@ export function alPerderSesion(funcion) {
 
 // `archivo` (Spec 34): un File que se manda tal cual, con su tipo.
 async function pedir(ruta, token, { cuerpo, archivo, tipo, ...opciones } = {}) {
-  const headers = { Authorization: `Bearer ${token}` };
+  const headers = { ...IDIOMA, Authorization: `Bearer ${token}` };
   if (cuerpo !== undefined) headers["Content-Type"] = "application/json";
   if (archivo !== undefined) headers["Content-Type"] = tipo;
   const respuesta = await fetch(ruta, {
@@ -47,7 +51,7 @@ export const pedirSesion = (token) => pedir("/api/sesion", token);
 export async function pedirRecuperacion(correo) {
   const respuesta = await fetch("/api/sesion/recuperar", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { ...IDIOMA, "Content-Type": "application/json" },
     body: JSON.stringify({ correo }),
   });
   const json = await respuesta.json().catch(() => null);
@@ -332,7 +336,7 @@ export const pedirReporte = (token, fechas) =>
 export async function descargarReporte(token, fechas, idioma) {
   const respuesta = await fetch(
     `/api/admin/reporte/excel?${consultaReporte(fechas)}&idioma=${idioma}`,
-    { headers: { Authorization: `Bearer ${token}` } },
+    { headers: { ...IDIOMA, Authorization: `Bearer ${token}` } },
   );
   if (respuesta.ok) {
     return {

@@ -7,6 +7,8 @@ export default {
   "barra.logo": "COCOA · USFQ",
   "barra.misReservas": "Mis reservas",
   "barra.salir": "Salir",
+  // S68: nombra el otro idioma en ese idioma (va con lang="en").
+  "barra.otroIdioma": "English",
 
   "sesion.cargando": "Cargando tu sesión…",
 

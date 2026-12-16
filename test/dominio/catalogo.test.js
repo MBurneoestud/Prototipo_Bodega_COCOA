@@ -156,7 +156,9 @@ describe("armarCatalogo", () => {
     assert.deepEqual(oculus, {
       id: 18,
       nombre: "Oculus quest",
+      nombreEn: null,
       descripcion: "Viene con visor",
+      descripcionEn: null,
       fotos: ["https://f/oculus-1.jpg", "https://f/oculus-2.jpg"],
       tipo: "unidad",
       unidades: [
@@ -218,7 +220,9 @@ describe("armarCatalogo", () => {
     assert.deepEqual(armarCatalogo(datos).luces[0], {
       id: 5,
       nombre: "Avenger Steel Baby Stand",
+      nombreEn: null,
       descripcion: null,
+      descripcionEn: null,
       fotos: ["https://f/avenger.jpg"],
       tipo: "cantidad",
       libres: 13,
@@ -263,10 +267,11 @@ describe("armarCatalogo", () => {
       id: 3,
       nombre: "KIT ikan Onyx-Periodismo",
       descripcion: null,
+      descripcionEn: null,
       foto: null,
       contenido: [
-        { producto: "ikan NP-F750", cantidad: 6, libres: 6 },
-        { producto: "Onyx Half x 1", cantidad: 3, libres: 3 },
+        { producto: "ikan NP-F750", productoEn: null, cantidad: 6, libres: 6 },
+        { producto: "Onyx Half x 1", productoEn: null, cantidad: 3, libres: 3 },
       ],
       estado: "disponible",
     });
@@ -283,6 +288,7 @@ describe("armarCatalogo", () => {
         nombre: "Estudio Podcast",
         nombreEn: null,
         descripcion: null,
+        descripcionEn: null,
         foto: null,
         estaciones: [],
         estado: "en uso",
@@ -292,6 +298,7 @@ describe("armarCatalogo", () => {
         nombre: "Sala de sonido",
         nombreEn: null,
         descripcion: null,
+        descripcionEn: null,
         foto: null,
         estaciones: [],
         estado: "mantenimiento",

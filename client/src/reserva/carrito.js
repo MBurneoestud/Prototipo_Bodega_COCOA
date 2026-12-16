@@ -16,6 +16,8 @@ export function esItemValido(item) {
     TIPOS.has(item.tipo) &&
     Number.isSafeInteger(item.id) &&
     typeof item.nombre === "string" &&
+    // Spec 42: un carrito guardado antes no tiene `nombreEn`.
+    (item.nombreEn == null || typeof item.nombreEn === "string") &&
     (item.tipo !== "unidad" || typeof item.etiqueta === "string") &&
     (item.tipo !== "cantidad" ||
       (Number.isSafeInteger(item.cantidad) && item.cantidad >= 1)),
@@ -58,16 +60,22 @@ export function resumenCarrito(items) {
 
 // «Oculus quest #2», «3 × Avenger Steel Baby Stand», «Estudio Podcast».
 // Una estación (Spec 23, `estacion`: su número): «Laboratorio MS-204 · estación 2».
+// El nombre, en el idioma de la pantalla si tiene `nombreEn` (Spec 42); el
+// kit conserva su nombre propio (RN-31).
 export function etiqueta(item) {
+  const nombre =
+    item.tipo === "kit"
+      ? item.nombre
+      : nombreEnIdioma(item.nombre, item.nombreEn);
   if (item.tipo === "unidad" && Number.isSafeInteger(item.estacion)) {
     return textoCon("catalogo.etiquetaEstacion", {
-      espacio: nombreEnIdioma(item.nombre, item.nombreEn),
+      espacio: nombre,
       n: item.estacion,
     });
   }
-  if (item.tipo === "unidad") return `${item.nombre} ${item.etiqueta}`;
-  if (item.tipo === "cantidad") return `${item.cantidad} × ${item.nombre}`;
-  return item.nombre;
+  if (item.tipo === "unidad") return `${nombre} ${item.etiqueta}`;
+  if (item.tipo === "cantidad") return `${item.cantidad} × ${nombre}`;
+  return nombre;
 }
 
 // «6 ítems · mismas fechas» o, con líneas que ya no están libres (Spec 26),

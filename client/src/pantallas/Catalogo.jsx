@@ -1,5 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { idioma, nombreEnIdioma, texto, textoCon } from "../textos/index.js";
+import {
+  descripcionEnIdioma,
+  idioma,
+  nombreEnIdioma,
+  texto,
+  textoCon,
+} from "../textos/index.js";
 import {
   PESTANAS,
   buscarEnCatalogo,
@@ -151,7 +157,7 @@ function TarjetaFuera({ nombre, fotos, item, rotulo }) {
       <Fotos nombre={nombre} fotos={fotos} />
       <Encabezado
         nombre={nombre}
-        descripcion={item.descripcion}
+        descripcion={descripcionEnIdioma(item.descripcion, item.descripcionEn)}
         horario={item.horario}
         fuera
         rotulo={rotulo}
@@ -220,12 +226,17 @@ function TarjetaUnidad({ producto, carrito, alAgregar, alQuitar, rotulo }) {
           }),
           deshabilitado: false,
         };
+  // Spec 42 (S50): nombre y descripción en el idioma de la pantalla.
+  const nombre = nombreEnIdioma(producto.nombre, producto.nombreEn);
   return (
     <article className="tarjeta">
-      <Fotos nombre={producto.nombre} fotos={producto.fotos} />
+      <Fotos nombre={nombre} fotos={producto.fotos} />
       <Encabezado
-        nombre={producto.nombre}
-        descripcion={producto.descripcion}
+        nombre={nombre}
+        descripcion={descripcionEnIdioma(
+          producto.descripcion,
+          producto.descripcionEn,
+        )}
         horario={producto.horario}
         rotulo={rotulo}
       />
@@ -258,6 +269,7 @@ function TarjetaUnidad({ producto, carrito, alAgregar, alQuitar, rotulo }) {
             tipo: "unidad",
             id: unidad.id,
             nombre: producto.nombre,
+            nombreEn: producto.nombreEn ?? null,
             etiqueta: unidad.etiqueta,
           })
         }
@@ -290,12 +302,16 @@ function TarjetaCantidad({ producto, carrito, alAgregar, alQuitar, rotulo }) {
           etiqueta: textoCon("catalogo.boton.cantidad", { n: elegido }),
           deshabilitado: false,
         };
+  const nombre = nombreEnIdioma(producto.nombre, producto.nombreEn);
   return (
     <article className="tarjeta">
-      <Fotos nombre={producto.nombre} fotos={producto.fotos} />
+      <Fotos nombre={nombre} fotos={producto.fotos} />
       <Encabezado
-        nombre={producto.nombre}
-        descripcion={producto.descripcion}
+        nombre={nombre}
+        descripcion={descripcionEnIdioma(
+          producto.descripcion,
+          producto.descripcionEn,
+        )}
         horario={producto.horario}
         rotulo={rotulo}
       />
@@ -339,6 +355,7 @@ function TarjetaCantidad({ producto, carrito, alAgregar, alQuitar, rotulo }) {
               tipo: "cantidad",
               id: producto.id,
               nombre: producto.nombre,
+              nombreEn: producto.nombreEn ?? null,
               cantidad: elegido,
             },
             { maximo: producto.libres },
@@ -370,9 +387,10 @@ function TarjetaKit({ kit, carrito, alAgregar, alQuitar, rotulo }) {
   return (
     <article className="tarjeta">
       <Fotos nombre={kit.nombre} fotos={kit.foto ? [kit.foto] : []} />
+      {/* El nombre del kit es propio (RN-31); su descripción y sus piezas se traducen (S50). */}
       <Encabezado
         nombre={kit.nombre}
-        descripcion={kit.descripcion}
+        descripcion={descripcionEnIdioma(kit.descripcion, kit.descripcionEn)}
         estado={kit.estado}
         rotulo={rotulo}
       />
@@ -382,7 +400,10 @@ function TarjetaKit({ kit, carrito, alAgregar, alQuitar, rotulo }) {
           const nota = notaLinea(linea);
           return (
             <li key={linea.producto}>
-              {textoCon("catalogo.lineaKit", linea)}
+              {textoCon("catalogo.lineaKit", {
+                ...linea,
+                producto: nombreEnIdioma(linea.producto, linea.productoEn),
+              })}
               {nota && <span className="tarjeta__falta">! {nota}</span>}
             </li>
           );
@@ -413,7 +434,10 @@ function TarjetaEspacio({ espacio, carrito, alAgregar, alQuitar, rotulo }) {
       <Fotos nombre={nombre} fotos={espacio.foto ? [espacio.foto] : []} />
       <Encabezado
         nombre={nombre}
-        descripcion={espacio.descripcion}
+        descripcion={descripcionEnIdioma(
+          espacio.descripcion,
+          espacio.descripcionEn,
+        )}
         estado={
           !conEstaciones || todoOcupado(espacio) ? espacio.estado : undefined
         }
@@ -468,6 +492,7 @@ function TarjetaEspacio({ espacio, carrito, alAgregar, alQuitar, rotulo }) {
               tipo: "espacio",
               id: espacio.id,
               nombre: espacio.nombre,
+              nombreEn: espacio.nombreEn ?? null,
             })
           }
         />
@@ -483,9 +508,7 @@ function Tarjeta({ pestana, item, ...resto }) {
       <TarjetaFuera
         item={item}
         rotulo={resto.rotulo}
-        nombre={
-          espacio ? nombreEnIdioma(item.nombre, item.nombreEn) : item.nombre
-        }
+        nombre={nombreEnIdioma(item.nombre, item.nombreEn)}
         fotos={item.fotos ?? (item.foto ? [item.foto] : [])}
       />
     );
