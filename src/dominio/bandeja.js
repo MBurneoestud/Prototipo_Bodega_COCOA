@@ -633,6 +633,8 @@ function itemsParaEditar(items, nombres) {
 }
 
 module.exports = {
+  etiquetaUnidad,
+  estaAtrasada,
   anotarOcupacion,
   itemsParaEditar,
   RESPALDO,

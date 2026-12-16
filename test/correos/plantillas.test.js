@@ -305,3 +305,153 @@ describe("avisos con el servidor en UTC (CA-38.7)", () => {
     }
   });
 });
+
+// ---------------------------------------------------------------- Spec 39
+const { resumenDiario } = require("../../src/correos/plantillas");
+
+// Reservas en el formato de la bandeja (completar): nombre, inicio, fin, items.
+const r = (nombre, inicio, fin, etiquetas) => ({
+  nombre,
+  inicio,
+  fin,
+  items: etiquetas.map((etiqueta) => ({ etiqueta })),
+});
+const FS5_Y = (n) => [
+  "Sony FS5 #2",
+  ...Array.from({ length: n }, (_, i) => `Ítem ${i}`),
+];
+const HOY = new Date("2026-12-03T12:32:00Z"); // jue 3 dic, 07:32 en Ecuador
+
+const COMPLETO = {
+  hoy: HOY,
+  pendientes: [
+    // vie 4 dic, 09:00 – 13:00
+    r(
+      "Bruno Andrade",
+      "2026-12-04T14:00:00Z",
+      "2026-12-04T18:00:00Z",
+      FS5_Y(1),
+    ),
+    // vie 4 dic, 09:00 – lun 7 dic, 17:00
+    r("Diego Ruiz", "2026-12-04T14:00:00Z", "2026-12-07T22:00:00Z", [
+      "Canon C70 #1",
+    ]),
+  ],
+  retiros: [
+    r("Ana Torres", "2026-12-03T14:00:00Z", "2026-12-03T18:00:00Z", FS5_Y(2)),
+    r("Eva Lara", "2026-12-03T15:00:00Z", "2026-12-04T15:00:00Z", [
+      "Zoom H6 #1",
+    ]),
+    r("Clase de cine", "2026-12-03T16:00:00Z", "2026-12-03T19:00:00Z", [
+      "Estudio de TV",
+    ]),
+  ],
+  devoluciones: [
+    r("Ana Torres", "2026-12-03T14:00:00Z", "2026-12-03T18:00:00Z", FS5_Y(2)),
+    r("Fer Mora", "2026-12-02T14:00:00Z", "2026-12-03T20:00:00Z", [
+      "Zoom H6 #2",
+    ]),
+  ],
+  atrasadas: [
+    r("Carla Mena", "2026-12-01T14:00:00Z", "2026-12-02T22:00:00Z", [
+      "Grabadora portátil Tascam DR-05 #1",
+    ]),
+  ],
+  mantenimiento: ["Sony PXW-Z90V #3", "Estudio Podcast"],
+  urlCliente: URL_CLIENTE,
+};
+
+describe("resumenDiario (CA-39.2 a CA-39.4)", () => {
+  test("asunto con el día de hoy en Ecuador", () => {
+    assert.equal(
+      resumenDiario(COMPLETO).asunto,
+      "Resumen de la bodega · jue 3 dic",
+    );
+  });
+
+  test("CA-39.2: las cinco secciones en orden, con su número y sus líneas", () => {
+    assert.equal(
+      resumenDiario(COMPLETO).texto,
+      [
+        "Por aprobar (2)",
+        "- Bruno Andrade · vie 4 dic · 09:00 – 13:00 · Sony FS5 #2 y 1 ítem más",
+        "- Diego Ruiz · vie 4 dic · 09:00 – lun 7 dic · 17:00 · Canon C70 #1",
+        "",
+        "Retiros de hoy (3)",
+        "- 09:00 · Ana Torres · Sony FS5 #2 y 2 ítems más",
+        "- 10:00 · Eva Lara · Zoom H6 #1",
+        "- 11:00 · Clase de cine · Estudio de TV",
+        "",
+        "Devoluciones de hoy (2)",
+        "- 13:00 · Ana Torres · Sony FS5 #2 y 2 ítems más",
+        "- 15:00 · Fer Mora · Zoom H6 #2",
+        "",
+        "Atrasadas (1)",
+        "- Carla Mena · venció el mié 2 dic · 17:00 · Grabadora portátil Tascam DR-05 #1",
+        "",
+        "En mantenimiento (2)",
+        "- Sony PXW-Z90V #3",
+        "- Estudio Podcast",
+        "Siguen en mantenimiento hasta que los marques como disponibles.",
+        "",
+        `Revisa las solicitudes en el panel: ${URL_CLIENTE}/admin/solicitudes`,
+      ].join("\n"),
+    );
+  });
+
+  test("CA-39.2: sin pendientes no hay sección «Por aprobar»", () => {
+    const { texto } = resumenDiario({ ...COMPLETO, pendientes: [] });
+    assert.ok(!texto.includes("Por aprobar"));
+    assert.ok(texto.startsWith("Retiros de hoy (3)"));
+  });
+
+  test("CA-39.3: solo mantenimiento lleva la frase del recordatorio", () => {
+    const { texto } = resumenDiario({
+      hoy: HOY,
+      pendientes: [],
+      retiros: [],
+      devoluciones: [],
+      atrasadas: [],
+      mantenimiento: ["Sony PXW-Z90V #3"],
+      urlCliente: URL_CLIENTE,
+    });
+    assert.equal(
+      texto,
+      [
+        "En mantenimiento (1)",
+        "- Sony PXW-Z90V #3",
+        "Siguen en mantenimiento hasta que los marques como disponibles.",
+        "",
+        `Revisa las solicitudes en el panel: ${URL_CLIENTE}/admin/solicitudes`,
+      ].join("\n"),
+    );
+  });
+
+  test("CA-39.4: un día sin nada lo dice, con el enlace", () => {
+    const { texto } = resumenDiario({ hoy: HOY, urlCliente: URL_CLIENTE });
+    assert.equal(
+      texto,
+      [
+        "Hoy no hay reservas ni unidades en mantenimiento.",
+        "",
+        `Revisa las solicitudes en el panel: ${URL_CLIENTE}/admin/solicitudes`,
+      ].join("\n"),
+    );
+  });
+
+  test("CA-39.7: con el servidor en UTC, las horas siguen en Ecuador", () => {
+    const antes = process.env.TZ;
+    process.env.TZ = "UTC";
+    try {
+      const { asunto, texto } = resumenDiario({
+        ...COMPLETO,
+        hoy: new Date("2026-12-04T02:00:00Z"), // jue 3 dic, 21:00 en Ecuador
+      });
+      assert.equal(asunto, "Resumen de la bodega · jue 3 dic");
+      assert.ok(texto.includes("- 09:00 · Ana Torres"));
+    } finally {
+      if (antes === undefined) delete process.env.TZ;
+      else process.env.TZ = antes;
+    }
+  });
+});

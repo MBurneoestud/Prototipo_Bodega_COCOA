@@ -61,7 +61,12 @@ describe("POST /api/tareas/avisos (CA-38.5)", () => {
     ]);
     const r = await pedir({ supabase, claveTareas: CLAVE, cabecera: CLAVE });
     assert.equal(r.status, 200);
-    assert.deepEqual(r.cuerpo, { recordatorios: 1, retrasos: 2 });
+    // Sin correo configurado no se toma el resumen (Spec 39).
+    assert.deepEqual(r.cuerpo, {
+      recordatorios: 1,
+      retrasos: 2,
+      resumen: false,
+    });
     assert.deepEqual(supabase.llamadas, [
       { nombre: "tomar_avisos", args: { p_ahora: AHORA.toISOString() } },
     ]);
