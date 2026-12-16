@@ -3208,3 +3208,147 @@ fieldset.campo > legend {
   flex-direction: column;
   gap: var(--espacio-4);
 }
+
+/* ------------------------------------------------- Reporte de uso (Spec 40, DD-35) */
+/* «Reporte de uso» a la derecha del título del catálogo, con zona táctil de 44 px. */
+.catalogo-admin .titulo-con-accion .enlace {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  flex: none;
+}
+
+/* Celular: fechas, lista y debajo el Excel. Desde 1024 px: fechas y Excel a
+   la izquierda en 400 px, la tabla a la derecha (DD-11). */
+.reporte__cuerpo {
+  display: grid;
+  grid-template-areas: "form" "resultado" "descarga";
+  gap: var(--espacio-5);
+}
+
+.reporte__form {
+  grid-area: form;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-3);
+}
+
+.reporte__fechas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espacio-3);
+}
+
+.reporte__fechas .campo {
+  margin: 0;
+}
+
+.reporte__form .campo__error {
+  margin: 0;
+}
+
+.reporte__descarga {
+  grid-area: descarga;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.reporte__descarga .campo__ayuda {
+  margin: 0;
+}
+
+.reporte__resultado {
+  grid-area: resultado;
+  min-width: 0;
+}
+
+.reporte__resultado:empty {
+  display: none;
+}
+
+.reporte__titulo {
+  margin: 0 0 var(--espacio-1);
+}
+
+.reporte__resultado .subtitulo {
+  margin-bottom: var(--espacio-4);
+}
+
+.reporte__vacio {
+  margin: 0;
+  padding: var(--espacio-4);
+  background: var(--color-superficie);
+  border-radius: var(--radio-tarjeta);
+  color: var(--color-texto-secundario);
+}
+
+.reporte__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.reporte__item {
+  display: grid;
+  grid-template-columns: 2em minmax(0, 1fr) auto;
+  gap: var(--espacio-2);
+  align-items: baseline;
+  padding: var(--espacio-3) 0;
+  border-bottom: 1px solid var(--color-superficie);
+}
+
+.reporte__puesto {
+  font-weight: 700;
+}
+
+.reporte__nombre {
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+
+.reporte__categoria {
+  color: var(--color-texto-secundario);
+  font-size: var(--texto-minimo);
+}
+
+.reporte__reservas {
+  white-space: nowrap;
+}
+
+.reporte__numero {
+  text-align: right;
+}
+
+.tabla-solicitudes th.reporte__numero {
+  text-align: right;
+}
+
+@media (min-width: 1024px) {
+  .reporte__cuerpo {
+    grid-template-columns: 400px minmax(0, 1fr);
+    grid-template-areas: "form resultado" "descarga resultado";
+    grid-template-rows: auto 1fr;
+    column-gap: var(--espacio-7);
+    align-items: start;
+  }
+
+  .reporte__lista {
+    display: none;
+  }
+
+  .reporte__tabla {
+    display: table;
+  }
+}
+
+/* «Puesto» y «Reservas» angostas: el nombre del ítem tiene el espacio. */
+.reporte__tabla td:first-child,
+.reporte__tabla th:first-child {
+  width: 5em;
+}
+
+.reporte__tabla .reporte__numero {
+  width: 7em;
+}

@@ -40,6 +40,7 @@ import { Bloquear } from "./pantallas/Bloquear.jsx";
 import { ConfirmarBaja } from "./pantallas/ConfirmarBaja.jsx";
 import { CatalogoAdmin } from "./pantallas/admin/CatalogoAdmin.jsx";
 import { ImportarCatalogo } from "./pantallas/admin/ImportarCatalogo.jsx";
+import { ReporteUso } from "./pantallas/admin/ReporteUso.jsx";
 import { FormularioProducto } from "./pantallas/admin/FormularioProducto.jsx";
 import { Producto } from "./pantallas/admin/Producto.jsx";
 import { Unidad } from "./pantallas/admin/Unidad.jsx";
@@ -347,6 +348,8 @@ export default function App() {
             }
           />
         );
+      case "reporteUso":
+        return <ReporteUso />;
       case "nuevoKit":
         return <FormularioKit key="nuevo-kit" alTerminar={irAProducto} />;
       case "editarKit":

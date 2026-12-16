@@ -1,0 +1,260 @@
+[
+  {
+    "url": "**/api/admin/reporte?**",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "desde": "2026-08-17",
+      "hasta": "2026-12-10",
+      "items": [
+        {
+          "puesto": 1,
+          "id": 1,
+          "tipo": "producto",
+          "nombre": "Sony PXW-Z90V",
+          "nombreEn": null,
+          "categoria": "Cámaras",
+          "categoriaEn": "Cameras",
+          "reservas": 14
+        },
+        {
+          "puesto": 2,
+          "id": 2,
+          "tipo": "producto",
+          "nombre": "Trípode Manfrotto MVH500A",
+          "nombreEn": null,
+          "categoria": "Trípodes",
+          "categoriaEn": "Tripods",
+          "reservas": 12
+        },
+        {
+          "puesto": 3,
+          "id": 3,
+          "tipo": "producto",
+          "nombre": "Sony Lavalier UWP-D11",
+          "nombreEn": null,
+          "categoria": "Microfonía y Accesorios",
+          "categoriaEn": null,
+          "reservas": 11
+        },
+        {
+          "puesto": 4,
+          "id": 4,
+          "tipo": "producto",
+          "nombre": "Grabadora portátil Tascam DR-05",
+          "nombreEn": null,
+          "categoria": "Grabadoras y Mezcladoras",
+          "categoriaEn": null,
+          "reservas": 9
+        },
+        {
+          "puesto": 5,
+          "id": 5,
+          "tipo": "kit",
+          "nombre": "KIT Sony PXW-Z90V #1",
+          "categoria": null,
+          "reservas": 8
+        },
+        {
+          "puesto": 6,
+          "id": 6,
+          "tipo": "espacio",
+          "nombre": "Estudio Podcast",
+          "nombreEn": "Podcast Studio",
+          "categoria": null,
+          "reservas": 7
+        },
+        {
+          "puesto": 7,
+          "id": 7,
+          "tipo": "producto",
+          "nombre": "Oculus quest",
+          "nombreEn": null,
+          "categoria": "Interactividad",
+          "categoriaEn": null,
+          "reservas": 6
+        },
+        {
+          "puesto": 8,
+          "id": 8,
+          "tipo": "producto",
+          "nombre": "Avenger Steel Baby Stand",
+          "nombreEn": null,
+          "categoria": "Grip",
+          "categoriaEn": null,
+          "reservas": 5
+        },
+        {
+          "puesto": 9,
+          "id": 9,
+          "tipo": "producto",
+          "nombre": "Insta360 X3 360° Camera",
+          "nombreEn": null,
+          "categoria": "Cámaras",
+          "categoriaEn": "Cameras",
+          "reservas": 5
+        },
+        {
+          "puesto": 10,
+          "id": 10,
+          "tipo": "producto",
+          "nombre": "Tascam DR-40",
+          "nombreEn": null,
+          "categoria": "Grabadoras y Mezcladoras",
+          "categoriaEn": null,
+          "reservas": 4
+        },
+        {
+          "puesto": 11,
+          "id": 11,
+          "tipo": "producto",
+          "nombre": "Zoom H6",
+          "nombreEn": null,
+          "categoria": "Grabadoras y Mezcladoras",
+          "categoriaEn": null,
+          "reservas": 3
+        },
+        {
+          "puesto": 12,
+          "id": 12,
+          "tipo": "producto",
+          "nombre": "Aputure 300D",
+          "nombreEn": null,
+          "categoria": "Luces",
+          "categoriaEn": null,
+          "reservas": 0
+        }
+      ]
+    },
+    "retraso": 60000
+  },
+  {
+    "url": "**/api/admin/reporte?**",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "desde": "2026-06-10",
+      "hasta": "2026-12-10",
+      "items": [
+        {
+          "puesto": 1,
+          "id": 1,
+          "tipo": "producto",
+          "nombre": "Sony PXW-Z90V",
+          "nombreEn": null,
+          "categoria": "Cámaras",
+          "categoriaEn": "Cameras",
+          "reservas": 14
+        },
+        {
+          "puesto": 2,
+          "id": 2,
+          "tipo": "producto",
+          "nombre": "Trípode Manfrotto MVH500A",
+          "nombreEn": null,
+          "categoria": "Trípodes",
+          "categoriaEn": "Tripods",
+          "reservas": 12
+        },
+        {
+          "puesto": 3,
+          "id": 3,
+          "tipo": "producto",
+          "nombre": "Sony Lavalier UWP-D11",
+          "nombreEn": null,
+          "categoria": "Microfonía y Accesorios",
+          "categoriaEn": null,
+          "reservas": 11
+        },
+        {
+          "puesto": 4,
+          "id": 4,
+          "tipo": "producto",
+          "nombre": "Grabadora portátil Tascam DR-05",
+          "nombreEn": null,
+          "categoria": "Grabadoras y Mezcladoras",
+          "categoriaEn": null,
+          "reservas": 9
+        },
+        {
+          "puesto": 5,
+          "id": 5,
+          "tipo": "kit",
+          "nombre": "KIT Sony PXW-Z90V #1",
+          "categoria": null,
+          "reservas": 8
+        },
+        {
+          "puesto": 6,
+          "id": 6,
+          "tipo": "espacio",
+          "nombre": "Estudio Podcast",
+          "nombreEn": "Podcast Studio",
+          "categoria": null,
+          "reservas": 7
+        },
+        {
+          "puesto": 7,
+          "id": 7,
+          "tipo": "producto",
+          "nombre": "Oculus quest",
+          "nombreEn": null,
+          "categoria": "Interactividad",
+          "categoriaEn": null,
+          "reservas": 6
+        },
+        {
+          "puesto": 8,
+          "id": 8,
+          "tipo": "producto",
+          "nombre": "Avenger Steel Baby Stand",
+          "nombreEn": null,
+          "categoria": "Grip",
+          "categoriaEn": null,
+          "reservas": 5
+        },
+        {
+          "puesto": 9,
+          "id": 9,
+          "tipo": "producto",
+          "nombre": "Insta360 X3 360° Camera",
+          "nombreEn": null,
+          "categoria": "Cámaras",
+          "categoriaEn": "Cameras",
+          "reservas": 5
+        },
+        {
+          "puesto": 10,
+          "id": 10,
+          "tipo": "producto",
+          "nombre": "Tascam DR-40",
+          "nombreEn": null,
+          "categoria": "Grabadoras y Mezcladoras",
+          "categoriaEn": null,
+          "reservas": 4
+        },
+        {
+          "puesto": 11,
+          "id": 11,
+          "tipo": "producto",
+          "nombre": "Zoom H6",
+          "nombreEn": null,
+          "categoria": "Grabadoras y Mezcladoras",
+          "categoriaEn": null,
+          "reservas": 3
+        },
+        {
+          "puesto": 12,
+          "id": 12,
+          "tipo": "producto",
+          "nombre": "Aputure 300D",
+          "nombreEn": null,
+          "categoria": "Luces",
+          "categoriaEn": null,
+          "reservas": 0
+        }
+      ]
+    },
+    "veces": 2
+  }
+]

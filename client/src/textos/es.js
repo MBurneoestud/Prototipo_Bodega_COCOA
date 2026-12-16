@@ -1143,4 +1143,38 @@ export default {
   "importar.bajasHechas": "{n} unidades dadas de baja",
   "importar.bajasHechas.uno": "1 unidad dada de baja",
   "importar.decimal": ",",
+
+  // Reporte de uso (Spec 40; HU-5.6; DD-35).
+  "reporte.enlace": "Reporte de uso",
+  "reporte.titulo.pantalla": "Reporte de uso",
+  "reporte.volver": "← Catálogo",
+  "reporte.subtitulo": "Reservas retiradas o devueltas, por fecha de retiro.",
+  "reporte.desde": "Desde",
+  "reporte.hasta": "Hasta",
+  "reporte.ver": "Ver reporte",
+  "reporte.armando": "Armando el reporte…",
+  "reporte.titulo": "Los {n} más rentados",
+  "reporte.tituloUno": "El más rentado",
+  "reporte.rango":
+    "Del {diaDesde} {mesDesde} al {diaHasta} {mesHasta} {anioHasta}",
+  "reporte.rangoAnios":
+    "Del {diaDesde} {mesDesde} {anioDesde} al {diaHasta} {mesHasta} {anioHasta}",
+  "reporte.reservas": "{n} reservas",
+  "reporte.reserva": "1 reserva",
+  "reporte.vacio": "No hay reservas retiradas entre esas fechas.",
+  "reporte.descargar": "Descargar Excel",
+  "reporte.descargando": "Descargando…",
+  "reporte.notaExcel":
+    "El Excel trae todos los ítems, también los que no se rentaron.",
+  "reporte.notaExcelVacio": "El Excel se descarga igual, con todos en 0.",
+  "reporte.errorDescarga":
+    "No se pudo descargar el Excel. Revisa tu conexión y vuelve a intentarlo.",
+  "reporte.col.puesto": "Puesto",
+  "reporte.col.item": "Ítem",
+  "reporte.col.tipo": "Tipo",
+  "reporte.col.categoria": "Categoría",
+  "reporte.col.reservas": "Reservas",
+  "reporte.tipo.producto": "Producto",
+  "reporte.tipo.kit": "Kit",
+  "reporte.tipo.espacio": "Espacio",
 };
