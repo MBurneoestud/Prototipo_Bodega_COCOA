@@ -129,6 +129,7 @@ Del recorte del primer avance ([PRD §7](prd/PRD.md#recorte-del-primer-avance-2-
 
 | Id | Atajo de hoy | Riesgo | Se paga con |
 | --- | --- | --- | --- |
+| DT-117 | Solo Cuentas se revisó a 320 px (Spec 41, DD-13). Las demás pantallas del panel (Solicitudes, Catálogo, Horario, Reporte de uso…) no se capturaron a ese ancho ni con `--sin-desplazamiento`. | En un celular angosto otra pantalla del panel puede desplazarse de lado. | Una spec que capture el panel a 320 px con `--sin-desplazamiento` |
 | DT-34 | La barra muestra «Bodega COCOA» en texto en lugar del logo reducido en negativo (Spec 01). | No cumple el alcance 31 (diseño COCOA con su logo). | Archivo del logo, del cliente |
 | DT-35 | Los títulos usan Arial Black en lugar de NEXA, que tiene licencia (DESIGN.md, «Tipografía»). | Diferencia visual con el manual de marca. | Archivos de NEXA en `fonts/` |
 | DT-36 | El texto del aviso de privacidad es provisional (S28, Spec 03). | Puede no cumplir la ley de protección de datos. | Validación del cliente |
