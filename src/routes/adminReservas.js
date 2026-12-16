@@ -50,8 +50,39 @@ const { avisar } = require("../correos/avisar");
 const {
   aprobadaEstudiante,
   aprobadaAdmin,
+  modificadaAdmin,
+  modificadaEstudiante,
   rechazadaEstudiante,
 } = require("../correos/plantillas");
+const { adjuntosReserva } = require("../correos/adjuntos");
+const { documentoAnterior } = require("../dominio/documento");
+
+// Spec 37 (RN-36, S39): los correos a los admins y a seguridad de una reserva
+// aprobada, con el PDF y el Excel. `leida` es lo que da leerReserva; los
+// adjuntos se arman al enviar, dentro de `avisar` (CA-37.6).
+function aAdminsYSeguridad(
+  locals,
+  leida,
+  plantilla,
+  { reemplazaA = null } = {},
+) {
+  const { correosAdmin, correoSeguridad, reloj } = locals;
+  const reserva = leida.reserva;
+  const comun = {
+    reservaId: reserva.id,
+    estudianteNombre: reserva.nombre ?? null,
+    ...plantilla({ reserva }),
+    adjuntos: () =>
+      adjuntosReserva(
+        { ...reserva, eventos: leida.eventos },
+        { generadoEn: reloj().toISOString(), reemplazaA },
+      ),
+  };
+  return [
+    { para: correosAdmin, destino: "admins", ...comun },
+    { para: correoSeguridad, destino: "seguridad", ...comun },
+  ];
+}
 
 // Bandeja del admin: /api/admin/reservas (Spec 10; HU-4.1, HU-4.3. Spec 13; HU-4.4).
 //   GET  /?estado=pendiente   pendientes por inicio, con sus choques (S35)
@@ -616,7 +647,6 @@ function cambiarEstado(nuevo) {
     if (nuevo !== "aprobada" && nuevo !== "rechazada") return;
 
     // Correos en segundo plano, solo tras un `ok` (Spec 11; RN-36, RN-21).
-    const { correosAdmin, correoSeguridad } = req.app.locals;
     const reserva = leida.reserva;
     const tipo = nuevo === "aprobada" ? "aprobación" : "rechazo";
     avisar(req.app.locals, tipo, () => {
@@ -636,15 +666,14 @@ function cambiarEstado(nuevo) {
           },
         ];
       }
-      const alAdmin = aprobadaAdmin({ reserva });
+      // Spec 37 (CA-37.1): el del estudiante sigue sin adjuntos.
       return [
         {
           para: alEstudiante,
           ...datos("estudiante"),
           ...aprobadaEstudiante({ reserva }),
         },
-        { para: correosAdmin, ...datos("admins"), ...alAdmin },
-        { para: correoSeguridad, ...datos("seguridad"), ...alAdmin },
+        ...aAdminsYSeguridad(req.app.locals, leida, aprobadaAdmin),
       ];
     });
   };
@@ -746,6 +775,31 @@ async function modificarItems(req, res) {
   const reserva = await leerDetalle(supabase, id, reloj());
   if (!reserva) throw new ErrorApi(404, MENSAJES.noExiste);
   res.json({ reserva });
+
+  // Spec 37 (CA-37.4, S39): solo una aprobada que cambió avisa; una
+  // pendiente, o guardar sin cambios (`sin_cambios`, migración 014), no.
+  if (resultado.sin_cambios || reserva.estado !== "aprobada") return;
+  avisar(req.app.locals, "modificación", async () => {
+    const leida = await leerReserva(supabase, id, reloj());
+    if (leida?.reserva.estado !== "aprobada") return [];
+    const r = leida.reserva;
+    return [
+      ...(r.estudiante
+        ? [
+            {
+              para: r.estudiante.correo,
+              destino: "estudiante",
+              reservaId: r.id,
+              estudianteNombre: r.estudiante.nombre ?? null,
+              ...modificadaEstudiante({ reserva: r }),
+            },
+          ]
+        : []),
+      ...aAdminsYSeguridad(req.app.locals, leida, modificadaAdmin, {
+        reemplazaA: documentoAnterior(leida.eventos),
+      }),
+    ];
+  });
 }
 
 // ------------------------------------------------------------ Spec 29
@@ -967,16 +1021,21 @@ async function crearReservaAdmin(req, res) {
   if (resultado.repetida) return res.status(200).json({ reserva });
   res.status(201).json({ reserva });
 
-  // Solo la de un estudiante avisa, y solo a él (Spec 11; CA-29.1, CA-29.7).
-  if (reserva.profesor) return;
+  // Nace aprobada: seguridad y los admins reciben el PDF y el Excel (Spec 37,
+  // RN-36), y el estudiante, si la hay, su aprobación (CA-29.7).
   avisar(req.app.locals, "aprobación", () => [
-    {
-      para: reserva.estudiante.correo,
-      destino: "estudiante",
-      reservaId: reserva.id,
-      estudianteNombre: reserva.estudiante.nombre ?? null,
-      ...aprobadaEstudiante({ reserva }),
-    },
+    ...(reserva.profesor
+      ? []
+      : [
+          {
+            para: reserva.estudiante.correo,
+            destino: "estudiante",
+            reservaId: reserva.id,
+            estudianteNombre: reserva.estudiante.nombre ?? null,
+            ...aprobadaEstudiante({ reserva }),
+          },
+        ]),
+    ...aAdminsYSeguridad(req.app.locals, leida, aprobadaAdmin),
   ]);
 }
 

@@ -2021,7 +2021,7 @@ const crearLlamadas = (supabase) =>
   supabase.llamadas.rpc.filter((c) => c.nombre === "crear_reserva_admin");
 
 describe("POST /api/admin/reservas (Spec 29)", () => {
-  test("CA-29.1: la de un profesor queda aprobada, sin estudiante y sin correos", async () => {
+  test("CA-29.1: la de un profesor queda aprobada, sin estudiante; solo seguridad y los admins reciben el PDF (Spec 37)", async () => {
     const supabase = crearSupabaseFalso({ tablas: tablasNueva() });
     const r = await pedirConCorreo(
       supabase,
@@ -2046,7 +2046,34 @@ describe("POST /api/admin/reservas (Spec 29)", () => {
       p_items: [{ tipo: "unidad", id: 302, cantidad: 1 }],
       p_clave: CLAVE_ADMIN,
     });
-    assert.equal(r.enviados.length, 0);
+    // Spec 37 (RN-36): nace aprobada, así que seguridad y los admins reciben
+    // el PDF y el Excel; ningún estudiante recibe nada.
+    assert.deepEqual(
+      r.enviados.map((m) => [
+        m.para,
+        m.asunto,
+        m.adjuntos.map((a) => a.nombre),
+      ]),
+      [
+        [
+          ["santiago@usfq.edu.ec"],
+          "Reserva aprobada · Prof. López · Cine II · jue 3 dic · 10:00 – jue 3 dic · 13:00",
+          [
+            `reserva-${r.cuerpo.reserva.id}.pdf`,
+            `reserva-${r.cuerpo.reserva.id}.xlsx`,
+          ],
+        ],
+        [
+          "seguridad@usfq.edu.ec",
+          "Reserva aprobada · Prof. López · Cine II · jue 3 dic · 10:00 – jue 3 dic · 13:00",
+          [
+            `reserva-${r.cuerpo.reserva.id}.pdf`,
+            `reserva-${r.cuerpo.reserva.id}.xlsx`,
+          ],
+        ],
+      ],
+    );
+    assert.ok(r.enviados[0].texto.includes("Profesor: Prof. López · Cine II"));
 
     // La bandeja la trae aprobada, con la nota como nombre.
     const aprobadas = await pedir(
@@ -2305,9 +2332,15 @@ describe("POST /api/admin/reservas (Spec 29)", () => {
       semestre: 3,
     });
     assert.equal(crearLlamadas(supabase)[0].args.p_estudiante, ANA_TORRES);
+    // Spec 37: también seguridad y los admins, con el PDF y el Excel; el de
+    // Ana, sin adjuntos.
     assert.deepEqual(
-      r.enviados.map((m) => [m.para, m.asunto]),
-      [["ana.torres@estud.usfq.edu.ec", "Tu reserva está aprobada"]],
+      r.enviados.map((m) => [m.para, m.asunto.split(" · ")[0], !!m.adjuntos]),
+      [
+        ["ana.torres@estud.usfq.edu.ec", "Tu reserva está aprobada", false],
+        [["santiago@usfq.edu.ec"], "Reserva aprobada", true],
+        ["seguridad@usfq.edu.ec", "Reserva aprobada", true],
+      ],
     );
 
     const otra = await pedirConCorreo(
@@ -2491,5 +2524,89 @@ describe("Score en la bandeja (Spec 36)", () => {
       supabase.llamadas.tablas.filter((t) => t.nombre === "incidencias").length,
       0,
     );
+  });
+});
+
+describe("Spec 37: correos al modificar una reserva aprobada (CA-37.4)", () => {
+  test("CA-37.4: Carla recibe la reserva actualizada; seguridad y los admins, «Reserva modificada» con el PDF y el Excel", async () => {
+    const tablas = tablasEdicion();
+    tablas.reserva_eventos.push({
+      id: 1,
+      reserva_id: 44,
+      estado_anterior: "pendiente",
+      estado_nuevo: "aprobada",
+      hecho_por: "id-admin",
+      hecho_en: ec("2026-12-01T14:20"),
+      cambios: null,
+    });
+    const supabase = crearSupabaseFalso({ tablas });
+    const r = await pedirConCorreo(
+      supabase,
+      "PUT",
+      "/admin/reservas/44/items",
+      {
+        items: [
+          { tipo: "unidad", id: 302 },
+          { tipo: "unidad", id: 314 },
+        ],
+      },
+    );
+    assert.equal(r.status, 200);
+    assert.deepEqual(
+      r.enviados.map((m) => [m.destino, m.asunto.split(" · ")[0]]),
+      [
+        ["estudiante", "Tu reserva cambió"],
+        ["admins", "Reserva modificada"],
+        ["seguridad", "Reserva modificada"],
+      ],
+    );
+    const [alumna, ...otros] = r.enviados;
+    assert.equal(alumna.adjuntos, undefined);
+    assert.ok(alumna.texto.includes("- Tascam DR-40 #4"), alumna.texto);
+    for (const m of otros) {
+      assert.deepEqual(
+        m.adjuntos.map((a) => a.nombre),
+        ["reserva-44.pdf", "reserva-44.xlsx"],
+      );
+      assert.equal(m.adjuntos[0].contenido.subarray(0, 4).toString(), "%PDF");
+      assert.ok(m.texto.includes("reemplazan a los anteriores"));
+    }
+  });
+
+  test("CA-37.4: guardar una aprobada sin cambios no envía ningún correo", async () => {
+    const supabase = crearSupabaseFalso({
+      tablas: tablasEdicion(),
+      modificar: { ok: true, sin_cambios: true },
+    });
+    const r = await pedirConCorreo(
+      supabase,
+      "PUT",
+      "/admin/reservas/44/items",
+      {
+        items: [
+          { tipo: "unidad", id: 302 },
+          { tipo: "cantidad", id: 5, cantidad: 2 },
+          { tipo: "espacio", id: 2 },
+        ],
+      },
+    );
+    assert.equal(r.status, 200);
+    assert.equal(r.cuerpo.reserva.estado, "aprobada");
+    assert.equal(r.enviados.length, 0);
+  });
+
+  test("CA-37.4: modificar una pendiente no envía ningún correo", async () => {
+    const supabase = crearSupabaseFalso({ tablas: tablasEdicion() });
+    const r = await pedirConCorreo(
+      supabase,
+      "PUT",
+      "/admin/reservas/41/items",
+      {
+        items: [{ tipo: "unidad", id: 183 }],
+      },
+    );
+    assert.equal(r.status, 200);
+    assert.equal(r.cuerpo.reserva.estado, "pendiente");
+    assert.equal(r.enviados.length, 0);
   });
 });

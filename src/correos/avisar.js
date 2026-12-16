@@ -1,7 +1,9 @@
 // Envía correos en segundo plano, sin frenar la respuesta de la ruta (CA-5.1.2).
 //   avisar(locals, tipo, armar)
 // `armar` (puede ser async) devuelve la lista de mensajes
-// { para, asunto, texto, destino, reservaId, estudianteNombre, venceEn? }.
+// { para, asunto, texto, destino, reservaId, estudianteNombre, venceEn?,
+//   adjuntos? }. La cola no guarda los adjuntos: al reintentar se vuelven a
+// armar desde la reserva (src/correos/reintentar.js, Spec 37).
 // Cada mensaje se envía por separado: si uno falla, los demás salen igual.
 // Un fallo se escribe en la consola con el tipo de correo y el código del
 // error, nunca con destinatarios, nombres ni el texto (sin datos personales).
@@ -61,8 +63,12 @@ function avisar(locals, tipo, armar) {
     const mensajes = (await armar()).filter((m) =>
       Array.isArray(m.para) ? m.para.length > 0 : Boolean(m.para),
     );
+    // Spec 37: `adjuntos` es una función que los arma; si falla, ese correo
+    // no salió y va a la cola como los demás (CA-37.6, DD-24).
     const resultados = await Promise.allSettled(
-      mensajes.map(async (m) => correo.enviar(m)),
+      mensajes.map(async (m) =>
+        correo.enviar(m.adjuntos ? { ...m, adjuntos: await m.adjuntos() } : m),
+      ),
     );
     const fallidos = resultados
       .map((r, i) => ({
