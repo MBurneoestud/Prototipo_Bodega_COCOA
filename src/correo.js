@@ -1,16 +1,25 @@
 // Envío de correos de la API (Spec 11). El transporte (nodemailer en
 // src/index.js, un doble en los tests) se inyecta para no depender de la red.
 //   crearCorreo({ transporte, remitente }).enviar({ para, asunto, texto })
-// `para` es una dirección o una lista de direcciones.
+// `para` es una dirección o una lista de direcciones. Spec 37: `adjuntos`
+// opcional, [{ nombre, contenido }], va a `attachments` de nodemailer.
 
 function crearCorreo({ transporte, remitente }) {
   return {
-    async enviar({ para, asunto, texto }) {
+    async enviar({ para, asunto, texto, adjuntos }) {
       await transporte.sendMail({
         from: remitente,
         to: Array.isArray(para) ? para.join(", ") : para,
         subject: asunto,
         text: texto,
+        ...(adjuntos?.length
+          ? {
+              attachments: adjuntos.map((a) => ({
+                filename: a.nombre,
+                content: a.contenido,
+              })),
+            }
+          : {}),
       });
     },
   };

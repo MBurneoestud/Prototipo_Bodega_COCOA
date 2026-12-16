@@ -11,6 +11,13 @@ function claveQue({ tipo, destino }) {
   if (tipo === "rechazo") return "correos.que.rechazo";
   if (tipo === "recordatorio") return "correos.que.recordatorio"; // Spec 38
   if (tipo === "retraso") return "correos.que.retraso";
+  // Spec 37
+  if (tipo === "modificación") {
+    return destino === "estudiante"
+      ? "correos.que.cambio"
+      : "correos.que.modificada";
+  }
+  if (tipo === "cancelación") return "correos.que.cancelada";
   return destino === "estudiante"
     ? "correos.que.aprobacion"
     : "correos.que.aprobada";

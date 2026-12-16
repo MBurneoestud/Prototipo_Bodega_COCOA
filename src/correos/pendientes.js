@@ -24,9 +24,15 @@ function nombrarCorreo({ tipo, destino, estudianteNombre }) {
           ? `Recordatorio para ${quien}`
           : tipo === "retraso"
             ? `Aviso de retraso para ${quien}`
-            : destino === "estudiante"
-              ? `Aprobación para ${quien}`
-              : `Reserva aprobada de ${quien}`;
+            : tipo === "modificación" // Spec 37
+              ? destino === "estudiante"
+                ? `Cambio de reserva para ${quien}`
+                : `Reserva modificada de ${quien}`
+              : tipo === "cancelación"
+                ? `Reserva cancelada de ${quien}`
+                : destino === "estudiante"
+                  ? `Aprobación para ${quien}`
+                  : `Reserva aprobada de ${quien}`;
   const para =
     destino === "admins"
       ? "los admins"

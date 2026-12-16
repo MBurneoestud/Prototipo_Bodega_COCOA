@@ -85,6 +85,34 @@ describe("nombrarCorreo", () => {
         para: "Carla Mena (estudiante)",
       },
     ],
+    // Spec 37
+    [
+      {
+        tipo: "modificación",
+        destino: "estudiante",
+        estudianteNombre: "Carla Mena",
+      },
+      {
+        que: "Cambio de reserva para Carla Mena",
+        para: "Carla Mena (estudiante)",
+      },
+    ],
+    [
+      {
+        tipo: "modificación",
+        destino: "seguridad",
+        estudianteNombre: "Carla Mena",
+      },
+      { que: "Reserva modificada de Carla Mena", para: "seguridad" },
+    ],
+    [
+      {
+        tipo: "cancelación",
+        destino: "admins",
+        estudianteNombre: "Carla Mena",
+      },
+      { que: "Reserva cancelada de Carla Mena", para: "los admins" },
+    ],
   ];
   for (const [entrada, esperado] of casos) {
     test(`${entrada.tipo} · ${entrada.destino}`, () => {

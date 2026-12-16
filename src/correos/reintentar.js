@@ -5,9 +5,40 @@
 
 const { siguienteIntento } = require("./pendientes");
 const { codigoDe } = require("./avisar");
+const { adjuntosReserva } = require("./adjuntos");
+const { documentoAnterior } = require("../dominio/documento");
 
 const POR_VUELTA = 10;
 const CADA_MS = 60_000;
+
+// Spec 37: la aprobación y la modificación a los admins y a seguridad llevan
+// el PDF y el Excel. La cola no los guarda: se vuelven a armar desde la
+// reserva, y solo si sigue aprobada, para no mandar un PDF que ya no vale.
+const CON_ADJUNTOS = new Set(["aprobación", "modificación"]);
+
+async function adjuntosDe(locals, fila) {
+  if (!CON_ADJUNTOS.has(fila.tipo) || fila.destino === "estudiante") return;
+  // Se carga aquí: adminReservas usa avisar, que este archivo también usa.
+  const { leerReserva } = require("../routes/adminReservas");
+  const leida = await leerReserva(
+    locals.supabase,
+    fila.reserva_id,
+    locals.reloj(),
+  );
+  if (leida?.reserva.estado !== "aprobada") {
+    const error = new Error("La reserva ya no está aprobada");
+    error.code = "RESERVA_NO_APROBADA";
+    throw error;
+  }
+  return adjuntosReserva(
+    { ...leida.reserva, eventos: leida.eventos },
+    {
+      generadoEn: locals.reloj().toISOString(),
+      reemplazaA:
+        fila.tipo === "modificación" ? documentoAnterior(leida.eventos) : null,
+    },
+  );
+}
 
 // Envía uno de la cola. Si sale, borra la fila; si falla, suma un intento.
 // Devuelve { enviado, intentos }. Lo usa también «Reintentar» del panel.
@@ -15,10 +46,12 @@ async function reenviar(locals, fila) {
   const { correo, supabase, reloj } = locals;
   const ahora = reloj();
   try {
+    const adjuntos = await adjuntosDe(locals, fila);
     await correo.enviar({
       para: fila.para,
       asunto: fila.asunto,
       texto: fila.texto,
+      ...(adjuntos ? { adjuntos } : {}),
     });
   } catch (error) {
     const intentos = fila.intentos + 1;

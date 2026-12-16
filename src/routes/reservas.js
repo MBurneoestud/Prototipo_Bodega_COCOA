@@ -4,7 +4,7 @@ const { requerirSesion } = require("../sesion");
 const { validarSolicitud, revisarItems } = require("../dominio/solicitud");
 const { leerCalendario, leerCatalogo, datosDe } = require("./catalogo");
 const { avisar } = require("../correos/avisar");
-const { nuevaSolicitud } = require("../correos/plantillas");
+const { nuevaSolicitud, canceladaAdmin } = require("../correos/plantillas");
 const {
   limiteCancelacion,
   puedeCancelar,
@@ -12,13 +12,14 @@ const {
   transicionValida,
 } = require("../dominio/reservas");
 const { idValido, etiquetasDeItems } = require("../dominio/bandeja");
-const { leerNombres } = require("./adminReservas");
+const { leerNombres, leerReserva } = require("./adminReservas");
 
 // «Mis reservas» y cancelar (Spec 12; HU-3.5, HU-3.6; RN-16, RN-22, S10).
 //   GET  /api/reservas                solo las del estudiante de la sesión
 //   POST /api/reservas/:id/cancelar   hasta 1 h antes del inicio
 // La API usa la clave secreta, así que cada consulta filtra por
-// `estudiante_id` (CA-3.5.2). Cancelar no envía correo (alcance 25: después).
+// `estudiante_id` (CA-3.5.2). Cancelar una aprobada avisa a seguridad y a los
+// admins (Spec 37); una pendiente, a nadie.
 
 const MENSAJES_MIAS = {
   admin: "Solo los estudiantes tienen reservas.",
@@ -222,6 +223,25 @@ function rutasReservas() {
         reloj(),
       );
       res.json({ reserva });
+
+      // Spec 37 (CA-37.5, S39): seguridad y los admins se enteran de que una
+      // aprobada se canceló, sin adjuntos. Una pendiente no avisa.
+      if (fila.estado !== "aprobada") return;
+      const { correosAdmin, correoSeguridad } = req.app.locals;
+      avisar(req.app.locals, "cancelación", async () => {
+        const leida = await leerReserva(supabase, id, reloj());
+        if (!leida) return [];
+        const r = leida.reserva;
+        const comun = {
+          reservaId: r.id,
+          estudianteNombre: r.estudiante?.nombre ?? null,
+          ...canceladaAdmin({ reserva: r }),
+        };
+        return [
+          { para: correosAdmin, destino: "admins", ...comun },
+          { para: correoSeguridad, destino: "seguridad", ...comun },
+        ];
+      });
     },
   );
 

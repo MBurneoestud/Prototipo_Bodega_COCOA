@@ -146,20 +146,75 @@ function aprobadaEstudiante({ reserva }) {
   };
 }
 
-// Al admin y a seguridad, al aprobar (RN-36; sin PDF ni Excel, recorte del 2 dic).
+// Quién: el estudiante o, en la reserva de un profesor, su nota (DD-26).
+const datosDeQuien = (reserva) =>
+  reserva.profesor
+    ? `Profesor: ${reserva.nombre ?? "—"}\nReserva hecha por el admin`
+    : datosEstudiante(reserva.estudiante);
+
+// Lo que llevan los correos a los admins y a seguridad (Spec 37).
+const cuerpoAdmin = (primera, reserva, cierre) =>
+  [
+    primera,
+    "",
+    datosDeQuien(reserva),
+    "",
+    `Fechas: ${rango(reserva)}`,
+    "",
+    "Ítems:",
+    lineasItems(reserva.items),
+    ...(cierre ? ["", cierre] : []),
+  ].join("\n");
+
+// Al admin y a seguridad, al aprobar (RN-36), con el PDF y el Excel (Spec 37).
 function aprobadaAdmin({ reserva }) {
   return {
-    asunto: `Reserva aprobada · ${nombreDe(reserva)} · ${rango(reserva)}`,
-    texto: [
+    asunto: `Reserva aprobada · ${quien(reserva)} · ${rango(reserva)}`,
+    texto: cuerpoAdmin(
       "Se aprobó esta reserva.",
+      reserva,
+      "Van adjuntos el PDF y el Excel de la reserva.",
+    ),
+  };
+}
+
+// Spec 37 (CA-5.3.4, S39): al admin y a seguridad, al cambiar los ítems de
+// una reserva aprobada, con el PDF y el Excel nuevos.
+function modificadaAdmin({ reserva }) {
+  return {
+    asunto: `Reserva modificada · ${quien(reserva)} · ${rango(reserva)}`,
+    texto: cuerpoAdmin(
+      "Se modificó esta reserva aprobada.",
+      reserva,
+      "El PDF y el Excel adjuntos reemplazan a los anteriores.",
+    ),
+  };
+}
+
+// Spec 37 (CA-5.3.4): al estudiante, la reserva actualizada.
+function modificadaEstudiante({ reserva }) {
+  return {
+    asunto: "Tu reserva cambió",
+    texto: [
+      `La bodega cambió los ítems de tu reserva. Retírala el ` +
+        `${fechaLarga(reserva.inicio)} desde las ${hora(reserva.inicio)}.`,
       "",
-      datosEstudiante(reserva.estudiante),
-      "",
-      `Fechas: ${rango(reserva)}`,
-      "",
-      "Ítems:",
       lineasItems(reserva.items),
+      "",
+      `Devuélvela el ${fechaLarga(reserva.fin)} hasta las ${hora(reserva.fin)}.`,
     ].join("\n"),
+  };
+}
+
+// Spec 37 (CA-5.3.5, S39): al admin y a seguridad, cuando el estudiante
+// cancela una reserva aprobada. Sin adjuntos.
+function canceladaAdmin({ reserva }) {
+  return {
+    asunto: `Reserva cancelada · ${quien(reserva)} · ${rango(reserva)}`,
+    texto: cuerpoAdmin(
+      "Se canceló esta reserva aprobada. Ya no hay que entregarla.",
+      reserva,
+    ),
   };
 }
 
@@ -286,10 +341,17 @@ function resumenDiario({
 }
 
 module.exports = {
+  // Spec 37: los formatos de fecha del PDF y del Excel.
+  enEcuador,
+  fechaLarga,
+  fechaCortaConHora,
   resumenDiario,
   nuevaSolicitud,
   aprobadaEstudiante,
   aprobadaAdmin,
+  modificadaAdmin,
+  modificadaEstudiante,
+  canceladaAdmin,
   rechazadaEstudiante,
   recordatorioEstudiante,
   retrasoEstudiante,

@@ -154,6 +154,81 @@ describe("aprobadaAdmin (RN-36)", () => {
       assert.ok(texto.includes(parte), `falta «${parte}»`);
     }
   });
+
+  test("Spec 37: dice que van adjuntos; la de un profesor, con su nota (DD-26)", () => {
+    assert.ok(
+      aprobadaAdmin({ reserva: RESERVA }).texto.endsWith(
+        "Van adjuntos el PDF y el Excel de la reserva.",
+      ),
+    );
+    const { asunto, texto } = aprobadaAdmin({
+      reserva: {
+        ...RESERVA,
+        profesor: true,
+        nombre: "Prof. López · Cine II",
+        estudiante: null,
+      },
+    });
+    assert.ok(asunto.startsWith("Reserva aprobada · Prof. López · Cine II · "));
+    assert.ok(
+      texto.includes(
+        "Profesor: Prof. López · Cine II\nReserva hecha por el admin",
+      ),
+    );
+  });
+});
+
+describe("Spec 37: reserva modificada y cancelada (CA-37.4, CA-37.5, CA-37.7)", () => {
+  const {
+    modificadaAdmin,
+    modificadaEstudiante,
+    canceladaAdmin,
+  } = require("../../src/correos/plantillas");
+
+  test("modificadaEstudiante: la reserva actualizada, en fecha larga y 24 h", () => {
+    const { asunto, texto } = modificadaEstudiante({ reserva: RESERVA });
+    assert.equal(asunto, "Tu reserva cambió");
+    assert.equal(
+      texto,
+      [
+        "La bodega cambió los ítems de tu reserva. Retírala el jueves 3 de diciembre desde las 09:00.",
+        "",
+        "- Oculus quest #2",
+        "- KIT Sony PXW-Z90V #1",
+        "- Estudio Podcast",
+        "",
+        "Devuélvela el viernes 4 de diciembre hasta las 17:00.",
+      ].join("\n"),
+    );
+  });
+
+  test("modificadaAdmin: «Reserva modificada», que reemplaza a los anteriores", () => {
+    const { asunto, texto } = modificadaAdmin({ reserva: RESERVA });
+    assert.equal(
+      asunto,
+      "Reserva modificada · Ana Pérez · jue 3 dic · 09:00 – vie 4 dic · 17:00",
+    );
+    assert.ok(texto.startsWith("Se modificó esta reserva aprobada."));
+    assert.ok(
+      texto.endsWith("El PDF y el Excel adjuntos reemplazan a los anteriores."),
+    );
+  });
+
+  test("canceladaAdmin: «Reserva cancelada», con el estudiante, las fechas y los ítems", () => {
+    const { asunto, texto } = canceladaAdmin({ reserva: RESERVA });
+    assert.equal(
+      asunto,
+      "Reserva cancelada · Ana Pérez · jue 3 dic · 09:00 – vie 4 dic · 17:00",
+    );
+    for (const parte of [
+      "Se canceló esta reserva aprobada.",
+      "Estudiante: Ana Pérez",
+      "Fechas: jue 3 dic · 09:00 – vie 4 dic · 17:00",
+      "- Estudio Podcast",
+    ]) {
+      assert.ok(texto.includes(parte), `falta «${parte}»`);
+    }
+  });
 });
 
 describe("rechazadaEstudiante (CA-5.2.2, RN-21)", () => {

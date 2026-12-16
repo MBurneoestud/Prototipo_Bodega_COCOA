@@ -231,7 +231,10 @@ function crearSupabaseFalso({
     if (cambio) return { data: cambio, error: null };
     const fila = tablas.reservas.find((r) => r.id === args.p_reserva_id);
     if (!fila) return { data: { ok: false, motivo: "no_existe" }, error: null };
-    if (fila.estado !== "pendiente") {
+    // Spec 37: el estudiante también cancela una aprobada.
+    const cancelaAprobada =
+      fila.estado === "aprobada" && args.p_nuevo === "cancelada";
+    if (fila.estado !== "pendiente" && !cancelaAprobada) {
       return { data: { ok: false, motivo: "transicion" }, error: null };
     }
     fila.estado = args.p_nuevo;
@@ -899,6 +902,24 @@ describe("crearCorreo", () => {
       },
     ]);
   });
+
+  test("Spec 37: los adjuntos pasan a `attachments` de nodemailer", async () => {
+    const llamadas = [];
+    const correo = crearCorreo({
+      transporte: { sendMail: async (o) => llamadas.push(o) },
+      remitente: "bodega@example.com",
+    });
+    const pdf = Buffer.from("%PDF-1.3");
+    await correo.enviar({
+      para: "seguridad@usfq.edu.ec",
+      asunto: "A",
+      texto: "T",
+      adjuntos: [{ nombre: "reserva-128.pdf", contenido: pdf }],
+    });
+    assert.deepEqual(llamadas[0].attachments, [
+      { filename: "reserva-128.pdf", content: pdf },
+    ]);
+  });
 });
 
 describe("leerConfigCorreo", () => {
@@ -1173,5 +1194,164 @@ describe("Spec 39: un resumen que falla no frena los avisos", () => {
       errores.some((e) => e.includes("resumen") && e.includes("PGRST202")),
       errores.join("\n"),
     );
+  });
+});
+describe("Spec 37: el PDF y el Excel para seguridad", () => {
+  const nombres = (m) => m.adjuntos?.map((a) => a.nombre);
+  const aprobar = (api) =>
+    api.pedir("POST", "/admin/reservas/41/aprobar", { token: "token-admin" });
+
+  test("CA-37.1: al aprobar, seguridad y los admins reciben reserva-41.pdf y .xlsx; Ana, sin adjuntos", async () => {
+    const correo = crearCorreoFalso();
+    const api = await levantar({ supabase: crearSupabaseFalso(), correo });
+    assert.equal((await aprobar(api)).status, 200);
+    const por = (destino) => correo.enviados.find((m) => m.destino === destino);
+    assert.equal(por("estudiante").adjuntos, undefined);
+    for (const destino of ["admins", "seguridad"]) {
+      assert.deepEqual(nombres(por(destino)), [
+        "reserva-41.pdf",
+        "reserva-41.xlsx",
+      ]);
+      const [pdf, xlsx] = por(destino).adjuntos.map((a) => a.contenido);
+      assert.equal(pdf.subarray(0, 4).toString(), "%PDF");
+      assert.equal(xlsx.subarray(0, 2).toString(), "PK");
+    }
+  });
+
+  test("CA-37.6: si crearPdf falla, aprueba igual y los dos correos con adjuntos quedan en la cola, sin datos personales", async (t) => {
+    const adjuntos = require("../src/correos/adjuntos");
+    t.mock.method(adjuntos, "crearPdf", async () => {
+      throw new Error("pdfkit roto: Ana Pérez");
+    });
+    const supabase = crearSupabaseFalso();
+    const correo = crearCorreoFalso();
+    const api = await levantar({ supabase, correo });
+    let r;
+    const errores = await enSilencio(async () => {
+      r = await aprobar(api);
+    });
+    assert.equal(r.status, 200);
+    assert.equal(r.cuerpo.reserva.estado, "aprobada");
+    assert.equal(supabase.tablas.reservas[0].estado, "aprobada");
+    // El del estudiante salió; los otros dos, a la cola (DD-24).
+    assert.deepEqual(
+      correo.enviados.map((m) => m.destino),
+      ["estudiante"],
+    );
+    assert.deepEqual(
+      supabase.tablas.correos_pendientes.map((f) => [f.tipo, f.destino]),
+      [
+        ["aprobación", "admins"],
+        ["aprobación", "seguridad"],
+      ],
+    );
+    assert.ok(errores.length > 0);
+    for (const e of errores) {
+      for (const dato of ["Ana", "ana.perez", "pdfkit"]) {
+        assert.ok(!e.includes(dato), e);
+      }
+    }
+  });
+
+  test("CA-37.6: con el transporte caído, aprueba igual; al reintentar, el correo a seguridad vuelve a llevar los adjuntos", async () => {
+    const supabase = crearSupabaseFalso();
+    const correo = crearCorreoFalso({ falla: "rechaza" });
+    const reloj = { ahora: AHORA };
+    const api = await levantar({ supabase, correo, reloj });
+    let r;
+    await enSilencio(async () => {
+      r = await aprobar(api);
+    });
+    assert.equal(r.status, 200);
+    assert.equal(supabase.tablas.correos_pendientes.length, 3);
+    // La cola no guarda los adjuntos.
+    for (const f of supabase.tablas.correos_pendientes) {
+      assert.equal(f.adjuntos, undefined);
+    }
+
+    correo.falla = null;
+    reloj.ahora = mas(1);
+    await api.pedir("GET", "/salud");
+    assert.equal(supabase.tablas.correos_pendientes.length, 0);
+    const aSeguridad = correo.enviados.find((m) => m.para[0] === SEGURIDAD);
+    assert.deepEqual(nombres(aSeguridad), [
+      "reserva-41.pdf",
+      "reserva-41.xlsx",
+    ]);
+    const alEstudiante = correo.enviados.find(
+      (m) => m.para[0] === "ana.perez@estud.usfq.edu.ec",
+    );
+    assert.equal(alEstudiante.adjuntos, undefined);
+  });
+
+  test("CA-37.6: si la reserva ya no está aprobada, el reintento no manda un PDF viejo", async () => {
+    const supabase = crearSupabaseFalso();
+    const correo = crearCorreoFalso({ falla: "rechaza" });
+    const reloj = { ahora: AHORA };
+    const api = await levantar({ supabase, correo, reloj });
+    await enSilencio(() => aprobar(api));
+    supabase.tablas.reservas[0].estado = "cancelada";
+
+    correo.falla = null;
+    reloj.ahora = mas(1);
+    await enSilencio(() => api.pedir("GET", "/salud"));
+    // Solo sale el del estudiante; los otros suman un intento.
+    assert.deepEqual(
+      correo.enviados.map((m) => m.para[0]),
+      ["ana.perez@estud.usfq.edu.ec"],
+    );
+    assert.deepEqual(
+      supabase.tablas.correos_pendientes.map((f) => [
+        f.destino,
+        f.intentos,
+        f.ultimo_error,
+      ]),
+      [
+        ["admins", 2, "RESERVA_NO_APROBADA"],
+        ["seguridad", 2, "RESERVA_NO_APROBADA"],
+      ],
+    );
+  });
+
+  test("CA-37.5: Ana cancela una aprobada: seguridad y los admins reciben «Reserva cancelada», sin adjuntos", async () => {
+    const supabase = crearSupabaseFalso();
+    supabase.tablas.reservas[0].estado = "aprobada";
+    const correo = crearCorreoFalso();
+    const api = await levantar({ supabase, correo });
+    const r = await api.pedir("POST", "/reservas/41/cancelar", {
+      token: "token-ana",
+    });
+    assert.equal(r.status, 200);
+    assert.deepEqual(
+      correo.enviados.map((m) => [m.para, m.destino, m.adjuntos]),
+      [
+        [ADMINS, "admins", undefined],
+        [SEGURIDAD, "seguridad", undefined],
+      ],
+    );
+    const [m] = correo.enviados;
+    assert.equal(
+      m.asunto,
+      "Reserva cancelada · Ana Pérez · jue 3 dic · 09:00 – vie 4 dic · 17:00",
+    );
+    // CA-37.7: fechas en hora de Ecuador, con los ítems.
+    for (const parte of [
+      "Estudiante: Ana Pérez",
+      "ana.perez@estud.usfq.edu.ec",
+      "Fechas: jue 3 dic · 09:00 – vie 4 dic · 17:00",
+      "- Oculus quest #2",
+    ]) {
+      assert.ok(m.texto.includes(parte), `falta «${parte}»`);
+    }
+  });
+
+  test("CA-37.5: cancelar una pendiente no avisa a nadie", async () => {
+    const correo = crearCorreoFalso();
+    const api = await levantar({ supabase: crearSupabaseFalso(), correo });
+    const r = await api.pedir("POST", "/reservas/41/cancelar", {
+      token: "token-ana",
+    });
+    assert.equal(r.status, 200);
+    assert.equal(correo.enviados.length, 0);
   });
 });
