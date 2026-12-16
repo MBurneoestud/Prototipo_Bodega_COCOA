@@ -107,3 +107,10 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 - «Aprobó» y «Modificó» dicen «Alguien de la bodega» en lugar del nombre del admin, porque los admins no tienen perfil (DT-106, DT-118).
 - Fuera de alcance, en DT-118: la dirección de seguridad la configura el admin (S7), el aviso cuando el admin cancele, la integración con el sistema de seguridad y la validación del cliente (S64).
 - Un reintento de una reserva que ya no está aprobada falla hasta el cuarto intento en lugar de descartarse solo (DT-119).
+
+De la revisión adversarial (intento 1). La alta, guardar una aprobada sin cambios enviaba «Reserva modificada», quedó corregida: `modificarItems` no avisa si `modificar_reserva` responde `sin_cambios`, con su test. Quedan:
+- (media) El reintento manda el `asunto` y el `texto` guardados en la cola con adjuntos rearmados del estado actual: si la aprobación a seguridad falla y después se modifica la reserva, el cuerpo lleva los ítems viejos y el PDF los nuevos, sin «Reemplaza», y puede llegar después de «Reserva modificada». Arreglo: rearmar también el asunto y el texto, o descartar los pendientes anteriores de esa reserva al modificarla o cancelarla.
+- (media) El test de la ruta de CA-37.4 no comprueba que el PDF enviado lleve «Reemplaza al PDF del …»: solo lo prueba el dominio. Arreglo: espiar `adjuntos.crearPdf` y afirmar `datos.reemplaza`, en el envío y en el reintento.
+- (media) Los textos nuevos del panel («Cambio de reserva para …», «Reserva modificada de …», «Reserva cancelada de …», en español y en inglés) y los asuntos de los correos nuevos no están en DESIGN.md ni registrados en el PRD.
+- (baja) El aviso de cancelación decide con el estado leído antes del RPC: si el admin aprueba entre la lectura y la cancelación, seguridad recibe el PDF y nunca la cancelación. Arreglo: que `cambiar_estado_reserva` devuelva el estado anterior, o mirar el último evento.
+- (baja) CA-37.7 dice que los correos muestran «jueves 3 de diciembre · 09:00», pero los de seguridad y los admins usan la forma corta de la Spec 11 («jue 3 dic · 09:00»). Hay que corregir la redacción del criterio.

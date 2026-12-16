@@ -2573,6 +2573,28 @@ describe("Spec 37: correos al modificar una reserva aprobada (CA-37.4)", () => {
     }
   });
 
+  test("CA-37.4: guardar una aprobada sin cambios no envía ningún correo", async () => {
+    const supabase = crearSupabaseFalso({
+      tablas: tablasEdicion(),
+      modificar: { ok: true, sin_cambios: true },
+    });
+    const r = await pedirConCorreo(
+      supabase,
+      "PUT",
+      "/admin/reservas/44/items",
+      {
+        items: [
+          { tipo: "unidad", id: 302 },
+          { tipo: "cantidad", id: 5, cantidad: 2 },
+          { tipo: "espacio", id: 2 },
+        ],
+      },
+    );
+    assert.equal(r.status, 200);
+    assert.equal(r.cuerpo.reserva.estado, "aprobada");
+    assert.equal(r.enviados.length, 0);
+  });
+
   test("CA-37.4: modificar una pendiente no envía ningún correo", async () => {
     const supabase = crearSupabaseFalso({ tablas: tablasEdicion() });
     const r = await pedirConCorreo(

@@ -776,8 +776,9 @@ async function modificarItems(req, res) {
   if (!reserva) throw new ErrorApi(404, MENSAJES.noExiste);
   res.json({ reserva });
 
-  // Spec 37 (CA-37.4, S39): solo una aprobada avisa; una pendiente, no.
-  if (reserva.estado !== "aprobada") return;
+  // Spec 37 (CA-37.4, S39): solo una aprobada que cambió avisa; una
+  // pendiente, o guardar sin cambios (`sin_cambios`, migración 014), no.
+  if (resultado.sin_cambios || reserva.estado !== "aprobada") return;
   avisar(req.app.locals, "modificación", async () => {
     const leida = await leerReserva(supabase, id, reloj());
     if (leida?.reserva.estado !== "aprobada") return [];
