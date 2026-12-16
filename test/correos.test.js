@@ -32,7 +32,11 @@ function tablasBase() {
       },
     ],
     feriados: [{ fecha: "2026-12-25" }],
-    configuracion_bodega: [{ id: 1, fin_semestre: "2026-12-18" }],
+    // Spec 39: el resumen del jue 3 dic ya salió, para que no se mezcle con los
+    // otros correos; los tests del resumen lo ponen en null.
+    configuracion_bodega: [
+      { id: 1, fin_semestre: "2026-12-18", ultimo_resumen: "2026-12-03" },
+    ],
     horarios_especiales: [],
     v_catalogo_estudiante: [
       { id: 18, name: "Oculus quest", tipo: "unidad", cantidad_total: 0 },
@@ -89,8 +93,10 @@ function crearSupabaseFalso({
   cambio = null,
   fallaCola = false,
   avisos = [],
+  fallaResumen = false,
 } = {}) {
   const tablas = tablasBase();
+  const llamadasResumen = [];
   let siguienteId = 50;
   let siguienteCorreo = 1;
 
@@ -178,6 +184,18 @@ function crearSupabaseFalso({
     }
     // Spec 38: lo que toca avisar, configurado por el test.
     if (nombre === "tomar_avisos") return { data: avisos, error: null };
+    // Spec 39: como la 023, un solo true por día.
+    if (nombre === "tomar_resumen") {
+      const config = tablas.configuracion_bodega[0];
+      llamadasResumen.push(args.p_hoy);
+      if (fallaResumen) {
+        return { data: null, error: { code: "PGRST202", message: "no" } };
+      }
+      if (config.ultimo_resumen === args.p_hoy)
+        return { data: false, error: null };
+      config.ultimo_resumen = args.p_hoy;
+      return { data: true, error: null };
+    }
     if (nombre === "ocupacion") return { data: [], error: null };
     if (nombre === "conflictos_reserva") return { data: [], error: null };
     if (nombre === "crear_reserva") {
@@ -230,6 +248,7 @@ function crearSupabaseFalso({
       },
     },
     tablas,
+    llamadasResumen,
     from,
     rpc,
   };
@@ -725,7 +744,11 @@ describe("Spec 38 · recordatorio y aviso de retraso", () => {
     });
     const r = await tarea(api);
     assert.equal(r.status, 200);
-    assert.deepEqual(r.cuerpo, { recordatorios: 1, retrasos: 0 });
+    assert.deepEqual(r.cuerpo, {
+      recordatorios: 1,
+      retrasos: 0,
+      resumen: false,
+    });
     assert.deepEqual(
       correo.enviados.map(({ para, asunto, texto }) => ({
         para,
@@ -756,7 +779,11 @@ describe("Spec 38 · recordatorio y aviso de retraso", () => {
       claveTareas: CLAVE_TAREAS,
     });
     const r = await tarea(api);
-    assert.deepEqual(r.cuerpo, { recordatorios: 0, retrasos: 1 });
+    assert.deepEqual(r.cuerpo, {
+      recordatorios: 0,
+      retrasos: 1,
+      resumen: false,
+    });
     assert.equal(correo.enviados.length, 1);
     assert.equal(correo.enviados[0].asunto, "Tu reserva venció a las 17:00");
     assert.equal(
@@ -827,6 +854,8 @@ describe("Spec 38 · recordatorio y aviso de retraso", () => {
 
   test("CA-38.5: la tarea también hace avanzar la cola de la Spec 27", async () => {
     const supabase = crearSupabaseFalso();
+    // Spec 39: el resumen del mar 1 dic ya salió; aquí solo cuenta la cola.
+    supabase.tablas.configuracion_bodega[0].ultimo_resumen = "2026-12-01";
     const correo = crearCorreoFalso({ falla: "rechaza" });
     const reloj = { ahora: AHORA };
     const api = await levantar({
@@ -840,7 +869,11 @@ describe("Spec 38 · recordatorio y aviso de retraso", () => {
     correo.falla = null;
     reloj.ahora = mas(1);
     const r = await tarea(api);
-    assert.deepEqual(r.cuerpo, { recordatorios: 0, retrasos: 0 });
+    assert.deepEqual(r.cuerpo, {
+      recordatorios: 0,
+      retrasos: 0,
+      resumen: false,
+    });
     assert.equal(supabase.tablas.correos_pendientes.length, 0);
   });
 });
@@ -894,5 +927,251 @@ describe("leerConfigCorreo", () => {
     const { faltantes, config } = leerConfigCorreo(resto);
     assert.deepEqual(faltantes, ["SMTP_CLAVE", "CORREO_SEGURIDAD"]);
     assert.equal(config, null);
+  });
+});
+
+// ---------------------------------------------------------------- Spec 39
+// El resumen diario sale con la misma tarea de la Spec 38 (CA-39.1 a CA-39.6).
+describe("Spec 39: resumen diario al admin", () => {
+  const JUE_0732 = new Date("2026-12-03T12:32:00Z"); // jue 3 dic, 07:32 en Ecuador
+  const resumenes = (correo) =>
+    correo.enviados.filter((m) => m.asunto.startsWith("Resumen de la bodega"));
+
+  // Nada enviado todavía hoy, la Sony PXW-Z90V #3 y el Estudio Podcast en
+  // mantenimiento, y la reserva 41 (pendiente) de siempre.
+  function supabaseResumen() {
+    const s = crearSupabaseFalso();
+    Object.assign(s.tablas.configuracion_bodega[0], {
+      ultimo_resumen: null,
+      dias: [1, 2, 3, 4, 5],
+    });
+    s.tablas.products.push({ id: 26, name: "Sony PXW-Z90V" });
+    s.tablas.assets.push({
+      id: 300,
+      product_id: 26,
+      unit_number: 3,
+      space_id: null,
+      status: "mantenimiento",
+    });
+    s.tablas.spaces[0].status = "mantenimiento";
+    return s;
+  }
+
+  test("CA-39.1: a las 07:25 no; a las 07:32 sale uno solo a los dos admins, aunque lleguen dos llamadas; a las 07:37 no", async () => {
+    const supabase = supabaseResumen();
+    const correo = crearCorreoFalso();
+    const reloj = { ahora: new Date("2026-12-03T12:25:00Z") };
+    const api = await levantar({
+      supabase,
+      correo,
+      reloj,
+      claveTareas: CLAVE_TAREAS,
+    });
+
+    let r = await tarea(api);
+    assert.deepEqual(r.cuerpo, {
+      recordatorios: 0,
+      retrasos: 0,
+      resumen: false,
+    });
+    assert.deepEqual(supabase.llamadasResumen, [], "no debía tomar el resumen");
+
+    reloj.ahora = JUE_0732;
+    const dos = await Promise.all([tarea(api), tarea(api)]);
+    assert.deepEqual(dos.map((x) => x.cuerpo.resumen).sort(), [false, true]);
+    assert.deepEqual(supabase.llamadasResumen, ["2026-12-03", "2026-12-03"]);
+
+    reloj.ahora = new Date("2026-12-03T12:37:00Z");
+    r = await tarea(api);
+    assert.equal(r.cuerpo.resumen, false);
+
+    const [unico, ...resto] = resumenes(correo);
+    assert.equal(resto.length, 0);
+    assert.deepEqual(unico.para, ADMINS);
+    assert.equal(unico.destino, "admins");
+    assert.equal(unico.asunto, "Resumen de la bodega · jue 3 dic");
+  });
+
+  test("CA-39.2: las líneas salen de la bandeja, y el estudiante y seguridad no lo reciben", async () => {
+    const supabase = supabaseResumen();
+    const correo = crearCorreoFalso();
+    const api = await levantar({
+      supabase,
+      correo,
+      reloj: { ahora: JUE_0732 },
+      claveTareas: CLAVE_TAREAS,
+    });
+    await tarea(api);
+    const [m] = resumenes(correo);
+    assert.equal(
+      m.texto,
+      [
+        "Por aprobar (1)",
+        "- Ana Pérez · jue 3 dic · 09:00 – vie 4 dic · 17:00 · Oculus quest #2 y 2 ítems más",
+        "",
+        "En mantenimiento (2)",
+        "- Sony PXW-Z90V #3",
+        "- Estudio Podcast",
+        "Siguen en mantenimiento hasta que los marques como disponibles.",
+        "",
+        `Revisa las solicitudes en el panel: ${URL_CLIENTE}/admin/solicitudes`,
+      ].join("\n"),
+    );
+    const destinatarios = correo.enviados.flatMap((x) => [x.para].flat());
+    assert.ok(!destinatarios.includes(SEGURIDAD));
+    assert.ok(!destinatarios.includes("ana.perez@estud.usfq.edu.ec"));
+  });
+
+  test("CA-39.3: el mantenimiento sale dos días seguidos y deja de salir cuando vuelve a disponible", async () => {
+    const supabase = supabaseResumen();
+    const correo = crearCorreoFalso();
+    const reloj = { ahora: JUE_0732 };
+    const api = await levantar({
+      supabase,
+      correo,
+      reloj,
+      claveTareas: CLAVE_TAREAS,
+    });
+
+    await tarea(api);
+    reloj.ahora = new Date("2026-12-04T12:32:00Z"); // vie 4 dic
+    await tarea(api);
+    supabase.tablas.assets[0].status = "disponible";
+    supabase.tablas.spaces[0].status = "disponible";
+    reloj.ahora = new Date("2026-12-07T12:32:00Z"); // lun 7 dic
+    await tarea(api);
+
+    const [jue, vie, lun] = resumenes(correo);
+    for (const m of [jue, vie]) {
+      assert.ok(
+        m.texto.includes(
+          "En mantenimiento (2)\n- Sony PXW-Z90V #3\n- Estudio Podcast",
+        ),
+        m.texto,
+      );
+    }
+    assert.equal(vie.asunto, "Resumen de la bodega · vie 4 dic");
+    assert.ok(!lun.texto.includes("En mantenimiento"), lun.texto);
+  });
+
+  test("CA-39.5: el sábado no sale; el lunes trae la pendiente y la atrasada del fin de semana", async () => {
+    const supabase = supabaseResumen();
+    supabase.tablas.assets.length = 0;
+    supabase.tablas.spaces[0].status = "disponible";
+    supabase.tablas.reservas.push({
+      id: 42,
+      estudiante_id: "id-ana",
+      estado: "retirada",
+      inicio: ec("2026-12-04T09:00"),
+      fin: ec("2026-12-04T17:00"),
+      nota: null,
+    });
+    supabase.tablas.reserva_items.push({
+      id: 104,
+      reserva_id: 42,
+      tipo: "unidad",
+      asset_id: 182,
+      cantidad: 1,
+    });
+    const correo = crearCorreoFalso();
+    const reloj = { ahora: new Date("2026-12-05T12:32:00Z") }; // sáb 5 dic, 07:32
+    const api = await levantar({
+      supabase,
+      correo,
+      reloj,
+      claveTareas: CLAVE_TAREAS,
+    });
+
+    const r = await tarea(api);
+    assert.equal(r.cuerpo.resumen, false);
+    assert.deepEqual(supabase.llamadasResumen, []);
+
+    reloj.ahora = new Date("2026-12-07T12:32:00Z"); // lun 7 dic, 07:32
+    await tarea(api);
+    const [lun, ...resto] = resumenes(correo);
+    assert.equal(resto.length, 0);
+    assert.equal(
+      lun.texto,
+      [
+        "Por aprobar (1)",
+        "- Ana Pérez · jue 3 dic · 09:00 – vie 4 dic · 17:00 · Oculus quest #2 y 2 ítems más",
+        "",
+        "Atrasadas (1)",
+        "- Ana Pérez · venció el vie 4 dic · 17:00 · Oculus quest #2",
+        "",
+        `Revisa las solicitudes en el panel: ${URL_CLIENTE}/admin/solicitudes`,
+      ].join("\n"),
+    );
+  });
+
+  test("CA-39.6: con el correo caído queda en la cola hasta las 17:20 y después se borra sin enviarse", async () => {
+    const supabase = supabaseResumen();
+    const correo = crearCorreoFalso({ falla: "rechaza" });
+    const reloj = { ahora: JUE_0732 };
+    const api = await levantar({
+      supabase,
+      correo,
+      reloj,
+      claveTareas: CLAVE_TAREAS,
+    });
+
+    const errores = await enSilencio(() => tarea(api));
+    const [fila, ...resto] = supabase.tablas.correos_pendientes;
+    assert.equal(resto.length, 0);
+    assert.equal(fila.tipo, "resumen");
+    assert.equal(fila.destino, "admins");
+    assert.deepEqual(fila.para, ADMINS);
+    assert.equal(fila.reserva_id, null);
+    assert.equal(fila.vence_en, "2026-12-03T22:20:00.000Z"); // 17:20 en Ecuador
+    for (const e of errores) {
+      for (const dato of ["santiago", "maria", "Ana", CLAVE_TAREAS]) {
+        assert.ok(!e.includes(dato), e);
+      }
+    }
+
+    const intentos = correo.intentos;
+    correo.falla = null;
+    reloj.ahora = new Date("2026-12-03T22:21:00Z"); // 17:21
+    await api.pedir("GET", "/salud");
+    assert.equal(correo.intentos, intentos, "no debía enviarse");
+    assert.equal(supabase.tablas.correos_pendientes.length, 0);
+  });
+});
+
+// Revisión adversarial de la Spec 39: si el resumen falla, los avisos de la
+// Spec 38 ya marcados salen igual.
+describe("Spec 39: un resumen que falla no frena los avisos", () => {
+  test("con tomar_resumen en error: 200, resumen false y el recordatorio sale", async () => {
+    const supabase = crearSupabaseFalso({
+      avisos: [{ reserva_id: 41, tipo: "recordatorio" }],
+      fallaResumen: true,
+    });
+    supabase.tablas.configuracion_bodega[0].ultimo_resumen = null;
+    const correo = crearCorreoFalso();
+    const api = await levantar({
+      supabase,
+      correo,
+      reloj: { ahora: new Date("2026-12-03T13:52:00Z") }, // jue 3 dic, 08:52
+      claveTareas: CLAVE_TAREAS,
+    });
+    let r;
+    const errores = await enSilencio(async () => {
+      r = await tarea(api);
+    });
+    assert.equal(r.status, 200);
+    assert.deepEqual(r.cuerpo, {
+      recordatorios: 1,
+      retrasos: 0,
+      resumen: false,
+    });
+    assert.deepEqual(supabase.llamadasResumen, ["2026-12-03"]);
+    assert.deepEqual(
+      correo.enviados.map((m) => m.asunto),
+      ["Tu reserva empieza a las 09:00"],
+    );
+    assert.ok(
+      errores.some((e) => e.includes("resumen") && e.includes("PGRST202")),
+      errores.join("\n"),
+    );
   });
 });

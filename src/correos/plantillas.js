@@ -204,7 +204,89 @@ function retrasoEstudiante({ reserva, ahora }) {
   };
 }
 
+// ---------------------------------------------------------------- Spec 39
+
+// «jue 3 dic»
+function fechaCorta(iso) {
+  const f = enEcuador(iso);
+  return `${DIAS_CORTOS[f.diaSemana]} ${f.dia} ${MESES_CORTOS[f.mes - 1]}`;
+}
+
+// Como `rango`, pero el mismo día va una sola vez: «vie 4 dic · 09:00 – 13:00».
+const rangoCorto = (reserva) =>
+  fechaCorta(reserva.inicio) === fechaCorta(reserva.fin)
+    ? `${fechaCortaConHora(reserva.inicio)} – ${hora(reserva.fin)}`
+    : rango(reserva);
+
+// El nombre de la bandeja: el del estudiante o, de un profesor, su nota (Spec 29).
+const quien = (reserva) => reserva.nombre ?? nombreDe(reserva);
+
+function seccion(titulo, lineas, cierre) {
+  if (!lineas?.length) return null;
+  return [
+    `${titulo} (${lineas.length})`,
+    ...lineas.map((l) => `- ${l}`),
+    ...(cierre ? [cierre] : []),
+  ].join("\n");
+}
+
+// A los admins, una vez al día que la bodega abre (CA-5.5.1 a CA-5.5.4, S66).
+// Las reservas vienen en el formato de la bandeja; `mantenimiento`, como
+// etiquetas («Sony PXW-Z90V #3», «Estudio Podcast»).
+function resumenDiario({
+  hoy,
+  pendientes = [],
+  retiros = [],
+  devoluciones = [],
+  atrasadas = [],
+  mantenimiento = [],
+  urlCliente,
+}) {
+  const secciones = [
+    seccion(
+      "Por aprobar",
+      pendientes.map(
+        (r) => `${quien(r)} · ${rangoCorto(r)} · ${loReservado(r.items)}`,
+      ),
+    ),
+    seccion(
+      "Retiros de hoy",
+      retiros.map(
+        (r) => `${hora(r.inicio)} · ${quien(r)} · ${loReservado(r.items)}`,
+      ),
+    ),
+    seccion(
+      "Devoluciones de hoy",
+      devoluciones.map(
+        (r) => `${hora(r.fin)} · ${quien(r)} · ${loReservado(r.items)}`,
+      ),
+    ),
+    seccion(
+      "Atrasadas",
+      atrasadas.map(
+        (r) =>
+          `${quien(r)} · venció el ${fechaCortaConHora(r.fin)} · ${loReservado(r.items)}`,
+      ),
+    ),
+    seccion(
+      "En mantenimiento",
+      mantenimiento,
+      "Siguen en mantenimiento hasta que los marques como disponibles.",
+    ),
+  ].filter(Boolean);
+  return {
+    asunto: `Resumen de la bodega · ${fechaCorta(hoy)}`,
+    texto: [
+      ...(secciones.length
+        ? secciones
+        : ["Hoy no hay reservas ni unidades en mantenimiento."]),
+      `Revisa las solicitudes en el panel: ${urlCliente}/admin/solicitudes`,
+    ].join("\n\n"),
+  };
+}
+
 module.exports = {
+  resumenDiario,
   nuevaSolicitud,
   aprobadaEstudiante,
   aprobadaAdmin,

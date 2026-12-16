@@ -238,6 +238,22 @@ function abreEn(tramos, instante, feriados = []) {
   return abreTramos(tramos, ec);
 }
 
+// Spec 39 (CA-5.5.1, CA-5.5.5, S66): el resumen diario sale de 07:30 a 17:20,
+// en hora de Ecuador, los días del horario general que no son feriado. Los
+// horarios especiales no cuentan.
+const RESUMEN_DESDE = "07:30";
+const RESUMEN_HASTA = "17:20";
+
+function tocaResumen(ahora, { dias, feriados } = {}) {
+  const ms = new Date(ahora).valueOf();
+  if (Number.isNaN(ms)) return false;
+  return abreEn(
+    [{ dias: dias ?? [], desde: RESUMEN_DESDE, hasta: RESUMEN_HASTA }],
+    ms,
+    feriados,
+  );
+}
+
 // «lun, mié y vie» / «Mon, Wed and Fri».
 function lista(partes, idioma) {
   if (partes.length <= 1) return partes.join("");
@@ -375,4 +391,6 @@ module.exports = {
   validarHorarioEspecial,
   abreEn,
   textoHorario,
+  tocaResumen,
+  RESUMEN_HASTA,
 };

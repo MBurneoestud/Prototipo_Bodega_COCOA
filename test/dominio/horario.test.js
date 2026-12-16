@@ -245,3 +245,55 @@ describe("validarRango", () => {
     ]);
   });
 });
+
+// ---------------------------------------------------------------- Spec 39
+describe("tocaResumen (Spec 39)", () => {
+  const { tocaResumen } = require("../../src/dominio/horario");
+  const calendario = { dias: [1, 2, 3, 4, 5], feriados: ["2026-12-25"] };
+  // jue 3 dic 2026, en hora de Ecuador (UTC−5).
+  const ec = (hhmm, fecha = "2026-12-03") =>
+    new Date(`${fecha}T${hhmm}:00-05:00`);
+
+  test("CA-39.1: desde las 07:30 y hasta las 17:20 de un día que abre", () => {
+    assert.equal(tocaResumen(ec("07:25"), calendario), false);
+    assert.equal(tocaResumen(ec("07:29"), calendario), false);
+    assert.equal(tocaResumen(ec("07:30"), calendario), true);
+    assert.equal(tocaResumen(ec("07:32"), calendario), true);
+    assert.equal(tocaResumen(ec("17:20"), calendario), true);
+    assert.equal(tocaResumen(ec("17:21"), calendario), false);
+  });
+
+  test("CA-39.5: sábado, domingo y feriado, no", () => {
+    assert.equal(tocaResumen(ec("07:32", "2026-12-05"), calendario), false);
+    assert.equal(tocaResumen(ec("07:32", "2026-12-06"), calendario), false);
+    assert.equal(tocaResumen(ec("07:32", "2026-12-25"), calendario), false);
+    assert.equal(tocaResumen(ec("07:32", "2026-12-07"), calendario), true);
+  });
+
+  test("CA-39.5: los días salen del horario general de la base de datos", () => {
+    const conSabado = { dias: [1, 2, 3, 4, 5, 6], feriados: [] };
+    assert.equal(tocaResumen(ec("07:32", "2026-12-05"), conSabado), true);
+  });
+
+  test("CA-39.7: la hora es la de Ecuador aunque el servidor esté en UTC", () => {
+    assert.equal(
+      tocaResumen(new Date("2026-12-03T12:32:00Z"), calendario),
+      true,
+    );
+    // 02:00 UTC del viernes = 21:00 del jueves en Ecuador: fuera de hora.
+    assert.equal(
+      tocaResumen(new Date("2026-12-04T02:00:00Z"), calendario),
+      false,
+    );
+    // 12:32 UTC del sábado = 07:32 del sábado en Ecuador.
+    assert.equal(
+      tocaResumen(new Date("2026-12-05T12:32:00Z"), calendario),
+      false,
+    );
+  });
+
+  test("sin calendario o con una fecha no válida, no", () => {
+    assert.equal(tocaResumen(ec("07:32"), {}), false);
+    assert.equal(tocaResumen(new Date("x"), calendario), false);
+  });
+});
