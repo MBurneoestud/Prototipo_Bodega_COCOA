@@ -35,6 +35,16 @@ Sistema web propio para que los estudiantes de la USFQ reserven equipos y espaci
 
 **Cuentas:** no hay registro público. Las cuentas de estudiante (`@estud.usfq.edu.ec`) las crea el admin desde «Cuentas». La primera cuenta admin (`@usfq.edu.ec`) se crea a mano en Supabase: Authentication → Add user, con clave y «Auto confirm».
 
+## Presupuesto para producción
+
+Costo anual mínimo estimado si el sistema pasa a producción. Supone que el mantenimiento lo asume un desarrollador que la USFQ ya tiene contratado y que la USFQ da un subdominio de `usfq.edu.ec`. Los supuestos y el detalle están en el [PRD, sección 9](docs/prd/PRD.md#presupuesto-para-producción).
+
+| Escenario | USD/año | Con Resend Pro (+240) | Cambios en el código |
+|---|---|---|---|
+| A. Render pagado (Supabase Pro y Render Starter) | ≈ 384 | ≈ 624 | Ninguno |
+| B. Servidores de la USFQ (Supabase Pro) | ≈ 300 | ≈ 540 | Ninguno |
+| C. API en Supabase Edge Functions (Supabase Pro y hosting estático gratis) | ≈ 300 | ≈ 540 | Reescribir la API |
+
 ## Documentos
 
 - [PRD](docs/prd/PRD.md), [DESIGN.md](DESIGN.md) y [brand board](docs/diseno/brand-board-cocoa.pdf).
