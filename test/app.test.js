@@ -123,6 +123,69 @@ describe("app de la API", () => {
     });
   });
 
+  test("CA-42.14: sin X-Idioma y con Accept-Language en inglés, el 404 sale en español", async () => {
+    for (const headers of [
+      { "Accept-Language": "en-US,en;q=0.9" },
+      { "X-Idioma": "fr" },
+      { "X-Idioma": "EN" },
+    ]) {
+      const respuesta = await fetch(`${base}/api/no-existe`, { headers });
+      assert.deepEqual(await respuesta.json(), {
+        error: "No encontramos esa ruta.",
+      });
+    }
+  });
+
+  test("CA-42.13: con X-Idioma: en, los mensajes generales salen en inglés", async () => {
+    const en = { "X-Idioma": "en" };
+    const noExiste = await fetch(`${base}/api/no-existe`, { headers: en });
+    assert.equal(noExiste.status, 404);
+    assert.deepEqual(await noExiste.json(), {
+      error: "We couldn’t find that route.",
+    });
+
+    const interno = await fetch(`${base}/api/prueba/error-interno`, {
+      headers: en,
+    });
+    assert.equal(interno.status, 500);
+    assert.deepEqual(await interno.json(), {
+      error: "Something went wrong. Try again in a few minutes.",
+    });
+
+    const json = await fetch(`${base}/api/prueba/eco`, {
+      method: "POST",
+      headers: { ...en, "Content-Type": "application/json" },
+      body: '{"a":',
+    });
+    assert.equal(json.status, 400);
+    assert.deepEqual(await json.json(), {
+      error: "The request body isn’t valid JSON.",
+    });
+  });
+
+  test("CA-42.14: req.idioma es «en» solo con X-Idioma: en", async () => {
+    const app = crearApp({
+      supabase: doble,
+      rutasExtra: express
+        .Router()
+        .get("/idioma", (req, res) => res.json({ idioma: req.idioma })),
+    });
+    const srv = await new Promise((r) => {
+      const s = app.listen(0, () => r(s));
+    });
+    try {
+      const url = `http://127.0.0.1:${srv.address().port}/api/idioma`;
+      const pedir = async (headers) =>
+        (await (await fetch(url, { headers })).json()).idioma;
+      assert.equal(await pedir({ "X-Idioma": "en" }), "en");
+      assert.equal(await pedir({ "X-Idioma": "es" }), "es");
+      assert.equal(await pedir({}), "es");
+      assert.equal(await pedir({ "Accept-Language": "en" }), "es");
+    } finally {
+      srv.close();
+    }
+  });
+
   test("un JSON válido llega a la ruta", async () => {
     const respuesta = await fetch(`${base}/api/prueba/eco`, {
       method: "POST",

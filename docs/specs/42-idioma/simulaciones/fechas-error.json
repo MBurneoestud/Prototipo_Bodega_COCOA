@@ -1,0 +1,13 @@
+[
+  {
+    "url": "**/api/catalogo?**",
+    "metodo": "GET",
+    "status": 400,
+    "cuerpo": {
+      "error": "Check your dates.",
+      "detalles": {
+        "rango": "You can book until Friday, December 18."
+      }
+    }
+  }
+]

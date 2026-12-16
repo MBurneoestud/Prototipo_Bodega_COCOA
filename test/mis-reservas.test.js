@@ -172,7 +172,7 @@ async function pedir(
   supabase,
   metodo,
   ruta,
-  { token = "token-ana", ahora = AHORA } = {},
+  { token = "token-ana", ahora = AHORA, idioma } = {},
 ) {
   const app = crearApp({ supabase, reloj: () => ahora });
   const servidor = app.listen(0);
@@ -180,6 +180,7 @@ async function pedir(
   await new Promise((r) => servidor.once("listening", r));
   const headers = {};
   if (token) headers.authorization = `Bearer ${token}`;
+  if (idioma) headers["X-Idioma"] = idioma;
   const r = await fetch(
     `http://127.0.0.1:${servidor.address().port}/api${ruta}`,
     { method: metodo, headers },
@@ -483,5 +484,85 @@ describe("Spec 29: la reserva que el admin creó para Ana (CA-29.7)", () => {
     });
     assert.equal(tarde.status, 409);
     assert.equal(tarde.cuerpo.error, MSG.limite);
+  });
+});
+
+describe("Spec 42 · Mis reservas en inglés (CA-42.11, CA-42.13)", () => {
+  // La Oculus con name_en; el Estudio Podcast con una estación (completo).
+  function conTraducciones() {
+    const supabase = crearSupabaseFalso();
+    supabase.tablas.products[0].name_en = "Oculus Quest headset";
+    supabase.tablas.v_unidades_estudiante.push({
+      id: 900,
+      product_id: 31,
+      unit_number: 1,
+      space_id: 2,
+    });
+    return supabase;
+  }
+
+  test("en inglés: la unidad con su nombre en inglés, el kit con el suyo y el espacio con su nombre y «(completo)»", async () => {
+    const r = await pedir(conTraducciones(), "GET", "/reservas", {
+      idioma: "en",
+    });
+    assert.equal(r.status, 200);
+    assert.deepEqual(
+      r.cuerpo.reservas[0].items.map((i) => i.etiqueta),
+      [
+        "Oculus Quest headset #2",
+        "KIT Sony PXW-Z90V #1",
+        "Estudio Podcast (completo)",
+      ],
+    );
+  });
+
+  test("en español, todo sale como hoy", async () => {
+    const r = await pedir(conTraducciones(), "GET", "/reservas");
+    assert.deepEqual(
+      r.cuerpo.reservas[0].items.map((i) => i.etiqueta),
+      ["Oculus quest #2", "KIT Sony PXW-Z90V #1", "Estudio Podcast (completo)"],
+    );
+  });
+
+  test("cancelar una que ya no se puede cancelar responde en inglés", async () => {
+    const tarde = await cancelar(crearSupabaseFalso(), 41, {
+      ahora: new Date(ec("2026-12-03T08:01")),
+      idioma: "en",
+    });
+    assert.equal(tarde.status, 409);
+    assert.equal(
+      tarde.cuerpo.error,
+      "You can no longer cancel this booking from the system. Talk to the equipment room.",
+    );
+    const rechazada = await cancelar(crearSupabaseFalso(), 30, {
+      idioma: "en",
+    });
+    assert.equal(rechazada.status, 409);
+    assert.equal(
+      rechazada.cuerpo.error,
+      "This booking can no longer be cancelled.",
+    );
+  });
+
+  test("etiquetasDeItems sin la opción da las mismas etiquetas que hoy", () => {
+    const { etiquetasDeItems } = require("../src/dominio/bandeja");
+    const nombres = {
+      productos: [{ id: 18, name: "Oculus quest", name_en: "Oculus headset" }],
+      unidades: [{ id: 182, product_id: 18, unit_number: 2 }],
+      kits: [],
+      espacios: [{ id: 2, name: "Estudio Podcast", name_en: "Podcast Studio" }],
+    };
+    const items = [
+      { tipo: "unidad", asset_id: 182 },
+      { tipo: "espacio", space_id: 2 },
+    ];
+    assert.deepEqual(etiquetasDeItems(items, nombres), [
+      "Oculus quest #2",
+      "Estudio Podcast",
+    ]);
+    assert.deepEqual(etiquetasDeItems(items, nombres, { idioma: "en" }), [
+      "Oculus headset #2",
+      "Podcast Studio",
+    ]);
   });
 });

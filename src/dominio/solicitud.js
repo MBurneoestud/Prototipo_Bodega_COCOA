@@ -41,6 +41,25 @@ const MENSAJES = {
   soloProfesores: "Ese espacio no se puede reservar desde tu cuenta.",
 };
 
+// Spec 42: los mismos mensajes en el idioma de la petición; sin idioma, español.
+const MENSAJES_IDIOMA = {
+  es: MENSAJES,
+  en: {
+    sinItems: "Add at least one item to your booking.",
+    demasiados: "You can request up to 50 items in a booking.",
+    item: "Check the items in your booking.",
+    repetido: "Each unit, kit or space goes only once in your booking.",
+    cantidad: "Choose a quantity of 1 or more.",
+    notaLarga: "The note can have up to 500 characters.",
+    notaTexto: "Write the note as text.",
+    clave: "Open “Review and send” again and try again.",
+    noExiste:
+      "That item is no longer in the catalog. Remove it from your booking.",
+    soloProfesores: "That space can’t be booked from your account.",
+  },
+};
+const mensajesEn = (idioma) => MENSAJES_IDIOMA[idioma] ?? MENSAJES;
+
 const TIPOS = new Set(["unidad", "cantidad", "kit", "espacio"]);
 const MAX_ITEMS = 50;
 const MAX_NOTA = 500;
@@ -49,11 +68,12 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const esIdValido = (v) => Number.isSafeInteger(v) && v > 0;
 const claveItem = (item) => `${item.tipo}-${item.id}`;
 
-function validarItems(items) {
+function validarItems(items, idioma) {
+  const m = mensajesEn(idioma);
   if (!Array.isArray(items) || items.length === 0) {
-    return { error: MENSAJES.sinItems };
+    return { error: m.sinItems };
   }
-  if (items.length > MAX_ITEMS) return { error: MENSAJES.demasiados };
+  if (items.length > MAX_ITEMS) return { error: m.demasiados };
 
   const vistos = new Set();
   const limpios = [];
@@ -64,32 +84,33 @@ function validarItems(items) {
       !TIPOS.has(item.tipo) ||
       !esIdValido(item.id)
     ) {
-      return { error: MENSAJES.item };
+      return { error: m.item };
     }
     let cantidad = 1;
     if (item.tipo === "cantidad") {
       if (!Number.isSafeInteger(item.cantidad) || item.cantidad < 1) {
-        return { error: MENSAJES.cantidad };
+        return { error: m.cantidad };
       }
       cantidad = item.cantidad;
     } else if (item.cantidad !== undefined && item.cantidad !== 1) {
-      return { error: MENSAJES.item };
+      return { error: m.item };
     }
     // RN-13: la misma unidad, producto, kit o espacio, una sola vez.
-    if (vistos.has(claveItem(item))) return { error: MENSAJES.repetido };
+    if (vistos.has(claveItem(item))) return { error: m.repetido };
     vistos.add(claveItem(item));
     limpios.push({ tipo: item.tipo, id: item.id, cantidad });
   }
   return { items: limpios };
 }
 
-function validarNota(nota) {
+function validarNota(nota, idioma) {
+  const m = mensajesEn(idioma);
   if (nota === undefined || nota === null) return { nota: null };
-  if (typeof nota !== "string") return { error: MENSAJES.notaTexto };
+  if (typeof nota !== "string") return { error: m.notaTexto };
   const limpia = nota.trim();
   if (limpia === "") return { nota: null };
   // Caracteres, no unidades de UTF-16: igual que char_length en la base.
-  if ([...limpia].length > MAX_NOTA) return { error: MENSAJES.notaLarga };
+  if ([...limpia].length > MAX_NOTA) return { error: m.notaLarga };
   return { nota: limpia };
 }
 
@@ -108,12 +129,13 @@ function validarSolicitud(cuerpo, contexto) {
   )) {
     detalles[campo] ??= mensaje;
   }
-  const items = validarItems(c.items);
+  const idioma = contexto?.idioma;
+  const items = validarItems(c.items, idioma);
   if (items.error) detalles.items = items.error;
-  const nota = validarNota(c.nota);
+  const nota = validarNota(c.nota, idioma);
   if (nota.error) detalles.nota = nota.error;
   if (typeof c.clave !== "string" || !UUID.test(c.clave)) {
-    detalles.clave = MENSAJES.clave;
+    detalles.clave = mensajesEn(idioma).clave;
   }
 
   if (Object.keys(detalles).length > 0) return { detalles, datos: null };
@@ -229,7 +251,24 @@ const formatoEcuador = new Intl.DateTimeFormat("en-CA", {
   hourCycle: "h23",
 });
 
-function partesEcuador(iso) {
+// Spec 42: la fecha corta en inglés, «Thu Dec 3».
+const DIAS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const MESES_EN = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
+function partesEcuador(iso, idioma = "es") {
   const p = {};
   for (const { type, value } of formatoEcuador.formatToParts(new Date(iso))) {
     p[type] = value;
@@ -239,18 +278,86 @@ function partesEcuador(iso) {
   return {
     fecha: `${p.year}-${p.month}-${p.day}`,
     hora: `${p.hour}:${p.minute}`,
-    corta: `${DIAS[diaSemana]} ${d} ${MESES[m - 1]}`,
+    corta:
+      idioma === "en"
+        ? `${DIAS_EN[diaSemana]} ${MESES_EN[m - 1]} ${d}`
+        : `${DIAS[diaSemana]} ${d} ${MESES[m - 1]}`,
   };
 }
 
-// «de 10:00 a 13:00» o «del jue 3 dic · 10:00 al vie 4 dic · 13:00».
-function cuando(inicio, fin) {
-  const a = partesEcuador(inicio);
-  const b = partesEcuador(fin);
+// «de 10:00 a 13:00» o «del jue 3 dic · 10:00 al vie 4 dic · 13:00»;
+// en inglés, «from 10:00 to 13:00» o «from Thu Dec 3 · 10:00 to Fri Dec 4 · 13:00».
+function cuando(inicio, fin, idioma = "es") {
+  const a = partesEcuador(inicio, idioma);
+  const b = partesEcuador(fin, idioma);
+  if (idioma === "en") {
+    return a.fecha === b.fecha
+      ? `from ${a.hora} to ${b.hora}`
+      : `from ${a.corta} · ${a.hora} to ${b.corta} · ${b.hora}`;
+  }
   return a.fecha === b.fecha
     ? `de ${a.hora} a ${b.hora}`
     : `del ${a.corta} · ${a.hora} al ${b.corta} · ${b.hora}`;
 }
+
+// Mensajes de revisarItems (Spec 42). `cuando` ya viene en el idioma.
+const AVISOS = {
+  es: {
+    horarioEspecial: (nombre, horario) =>
+      `${nombre} se retira y devuelve ${horario}. Cambia las fechas o quítala de la reserva.`,
+    fueraDeHorario: (nombre) =>
+      `${nombre} no se retira ni se devuelve en esas fechas.`,
+    // «La Oculus quest #2…»; una estación va sin artículo.
+    sujetoUnidad: (etiqueta, esEstacion) =>
+      esEstacion ? etiqueta : `La ${etiqueta}`,
+    unidadMantenimiento: (sujeto) =>
+      `${sujeto} está en mantenimiento. Elige otra unidad.`,
+    unidadOcupada: (sujeto, cuando) =>
+      `${sujeto} ya no está libre ${cuando}. Elige otra unidad o cambia las fechas.`,
+    estacionConEspacio: (sujeto, cuando, espacio) =>
+      `${sujeto} ya no está libre ${cuando}: ${nombreCorto(espacio)} está reservado completo. Elige otra estación o cambia las fechas.`,
+    quedan: (libres, nombre) =>
+      `Solo quedan ${libres} ${nombre} libres en tus fechas.`,
+    noQuedan: (nombre) => `Ya no quedan ${nombre} libres en tus fechas.`,
+    kitOcupado: (kit, cuando) =>
+      `${kit} ya no está libre ${cuando}. Elige otro kit o cambia las fechas.`,
+    kitSinPieza: (kit, pieza) =>
+      `Al ${kit} le falta un ${pieza} libre en tus fechas. Elige otro kit o cambia las fechas.`,
+    espacioMantenimiento: (espacio) =>
+      `${espacio} está en mantenimiento. Elige otro espacio.`,
+    espacioOcupado: (espacio, cuando) =>
+      `${espacio} ya no está libre ${cuando}. Elige otro espacio o cambia las fechas.`,
+    espacioConEstacion: (espacio, cuando) =>
+      `${espacio} completo ya no está libre ${cuando}: una de sus estaciones está reservada. Elige una estación libre o cambia las fechas.`,
+  },
+  en: {
+    horarioEspecial: (nombre, horario) =>
+      `${nombre} can only be picked up and returned ${horario}. Change the dates or remove it from the booking.`,
+    fueraDeHorario: (nombre) =>
+      `${nombre} can’t be picked up or returned on those dates.`,
+    sujetoUnidad: (etiqueta, esEstacion) =>
+      esEstacion ? etiqueta : `The ${etiqueta}`,
+    unidadMantenimiento: (sujeto) =>
+      `${sujeto} is under maintenance. Choose another unit.`,
+    unidadOcupada: (sujeto, cuando) =>
+      `${sujeto} is no longer free ${cuando}. Choose another unit or change the dates.`,
+    estacionConEspacio: (sujeto, cuando, espacio) =>
+      `${sujeto} is no longer free ${cuando}: ${espacio} is booked as a whole space. Choose another station or change the dates.`,
+    quedan: (libres, nombre) =>
+      `Only ${libres} ${nombre} left free on your dates.`,
+    noQuedan: (nombre) => `There are no ${nombre} left free on your dates.`,
+    kitOcupado: (kit, cuando) =>
+      `${kit} is no longer free ${cuando}. Choose another kit or change the dates.`,
+    kitSinPieza: (kit, pieza) =>
+      `${kit} is missing a free ${pieza} on your dates. Choose another kit or change the dates.`,
+    espacioMantenimiento: (espacio) =>
+      `${espacio} is under maintenance. Choose another space.`,
+    espacioOcupado: (espacio, cuando) =>
+      `${espacio} is no longer free ${cuando}. Choose another space or change the dates.`,
+    espacioConEstacion: (espacio, cuando) =>
+      `${espacio} (whole space) is no longer free ${cuando}: one of its stations is booked. Choose a free station or change the dates.`,
+  },
+};
 
 // La reserva que ocupa el ítem y empieza antes.
 const primera = (filas) =>
@@ -276,12 +383,21 @@ function revisarItems({
   rango,
   // Spec 29 (CA-4.5.3): el admin incluye los espacios «Solo profesores y admin».
   permitirSoloProfesores = false,
+  // Spec 42: idioma de los mensajes. Las etiquetas siguen en español: van a
+  // la reserva, a los correos y al panel.
+  idioma = "es",
 }) {
+  const en = idioma === "en";
+  const m = mensajesEn(idioma);
+  const t = en ? AVISOS.en : AVISOS.es;
+  // Nombre del catálogo para el mensaje: en inglés, el `name_en` si lo tiene (S50).
+  const nombre = (fila) => (en && fila.name_en ? fila.name_en : fila.name);
+  const rangoDe = (r) => cuando(r.reserva_inicio, r.reserva_fin, idioma);
   // Spec 24 (CA-2.6.4): cada ítem con su horario especial o con el general.
   // Sin `rango` no se revisa el horario.
   const tramosDe = (campo, id) =>
-    (especiales ?? []).filter((t) => t[campo] === id);
-  const fueraDeHorario = (tramos, nombre) => {
+    (especiales ?? []).filter((tr) => tr[campo] === id);
+  const fueraDeHorario = (tramos, nombreItem) => {
     if (!rango) return null;
     const usa = tramos.length > 0 ? tramos : [horario];
     if (
@@ -291,8 +407,8 @@ function revisarItems({
       return null;
     }
     return tramos.length > 0
-      ? `${nombre} se retira y devuelve ${textoHorario(tramos)}. Cambia las fechas o quítala de la reserva.`
-      : `${nombre} no se retira ni se devuelve en esas fechas.`;
+      ? t.horarioEspecial(nombreItem, textoHorario(tramos, idioma))
+      : t.fueraDeHorario(nombreItem);
   };
   const productoPorId = new Map((productos ?? []).map((p) => [p.id, p]));
   const unidadPorId = new Map((unidades ?? []).map((u) => [u.id, u]));
@@ -306,10 +422,15 @@ function revisarItems({
   const invalidos = {};
   const conflictos = {};
   const etiquetas = [];
+  // Spec 42: las mismas etiquetas con los nombres en el idioma de la petición,
+  // para la respuesta al estudiante. Las marcas «(completo)» y «· estación N»
+  // las traduce el cliente (Spec 25).
+  const etiquetasIdioma = [];
 
   for (const item of items) {
     const clave = claveItem(item);
     let etiqueta = null;
+    let etiquetaIdioma = null;
 
     if (item.tipo === "unidad") {
       const u = unidadPorId.get(item.id);
@@ -317,9 +438,9 @@ function revisarItems({
       // Una estación (Spec 23) sigue las reglas de su espacio (RN-32).
       const e = u?.space_id == null ? null : espacioPorId.get(u.space_id);
       if (!u || !p || (u.space_id != null && (!e || e.status === "baja"))) {
-        invalidos[clave] = MENSAJES.noExiste;
+        invalidos[clave] = m.noExiste;
       } else if (e?.solo_profesores_admin && !permitirSoloProfesores) {
-        invalidos[clave] = MENSAJES.soloProfesores;
+        invalidos[clave] = m.soloProfesores;
       } else {
         etiqueta = etiquetaItem({
           tipo: "unidad",
@@ -327,8 +448,19 @@ function revisarItems({
           numero: u.unit_number,
           espacio: e?.name,
         });
-        // «La Oculus quest #2…»; una estación va sin artículo.
-        const sujeto = e ? etiqueta : `La ${etiqueta}`;
+        etiquetaIdioma = etiquetaItem({
+          tipo: "unidad",
+          nombre: nombre(p),
+          numero: u.unit_number,
+          espacio: e && nombre(e),
+        });
+        // La etiqueta del mensaje, en el idioma de la petición.
+        const enMensaje = !en
+          ? etiqueta
+          : e
+            ? `${nombre(e)} · station ${u.unit_number}`
+            : `${nombre(p)} #${u.unit_number}`;
+        const sujeto = t.sujetoUnidad(enMensaje, Boolean(e));
         const ocupada = filas.filter(
           (f) => f.tipo === "unidad" && f.asset_id === item.id,
         );
@@ -339,55 +471,60 @@ function revisarItems({
         // Una estación sigue el horario de su espacio.
         const fuera = fueraDeHorario(
           e ? tramosDe("space_id", e.id) : tramosDe("product_id", p.id),
-          etiqueta,
+          enMensaje,
         );
         if (fuera) {
           invalidos[clave] = fuera;
         } else if (u.status === "mantenimiento") {
-          conflictos[clave] =
-            `${sujeto} está en mantenimiento. Elige otra unidad.`;
+          conflictos[clave] = t.unidadMantenimiento(sujeto);
         } else if (ocupada.length > 0) {
-          const r = primera(ocupada);
-          conflictos[clave] =
-            `${sujeto} ya no está libre ${cuando(r.reserva_inicio, r.reserva_fin)}. ` +
-            "Elige otra unidad o cambia las fechas.";
+          conflictos[clave] = t.unidadOcupada(
+            sujeto,
+            rangoDe(primera(ocupada)),
+          );
         } else if (espacioOcupado.length > 0) {
-          const r = primera(espacioOcupado);
-          conflictos[clave] =
-            `${sujeto} ya no está libre ${cuando(r.reserva_inicio, r.reserva_fin)}: ` +
-            `${nombreCorto(e.name)} está reservado completo. Elige otra estación o cambia las fechas.`;
+          conflictos[clave] = t.estacionConEspacio(
+            sujeto,
+            rangoDe(primera(espacioOcupado)),
+            en ? nombre(e) : e.name,
+          );
         }
       }
     } else if (item.tipo === "cantidad") {
       const p = productoPorId.get(item.id);
       if (!p || p.tipo !== "cantidad") {
-        invalidos[clave] = MENSAJES.noExiste;
+        invalidos[clave] = m.noExiste;
       } else {
         etiqueta = etiquetaItem({
           tipo: "cantidad",
           nombre: p.name,
           cantidad: item.cantidad,
         });
+        etiquetaIdioma = etiquetaItem({
+          tipo: "cantidad",
+          nombre: nombre(p),
+          cantidad: item.cantidad,
+        });
         const ocupado = filas
           .filter((f) => f.tipo === "cantidad" && f.product_id === item.id)
           .reduce((suma, f) => suma + Number(f.cantidad ?? 0), 0);
         const libres = Math.max(0, Number(p.cantidad_total ?? 0) - ocupado);
-        const fuera = fueraDeHorario(tramosDe("product_id", p.id), p.name);
+        const fuera = fueraDeHorario(tramosDe("product_id", p.id), nombre(p));
         if (fuera) {
           invalidos[clave] = fuera;
         } else if (item.cantidad > libres) {
           conflictos[clave] =
-            libres > 0
-              ? `Solo quedan ${libres} ${p.name} libres en tus fechas.`
-              : `Ya no quedan ${p.name} libres en tus fechas.`;
+            libres > 0 ? t.quedan(libres, nombre(p)) : t.noQuedan(nombre(p));
         }
       }
     } else if (item.tipo === "kit") {
       const k = kitPorId.get(item.id);
       if (!k) {
-        invalidos[clave] = MENSAJES.noExiste;
+        invalidos[clave] = m.noExiste;
       } else {
+        // El nombre del kit es propio: no se traduce (RN-31).
         etiqueta = k.name;
+        etiquetaIdioma = k.name;
         const mismoKit = filas.filter(
           (f) => f.tipo === "kit" && f.kit_id === item.id,
         );
@@ -399,28 +536,31 @@ function revisarItems({
         if (fuera) {
           invalidos[clave] = fuera;
         } else if (mismoKit.length > 0) {
-          const r = primera(mismoKit);
-          conflictos[clave] =
-            `${k.name} ya no está libre ${cuando(r.reserva_inicio, r.reserva_fin)}. ` +
-            "Elige otro kit o cambia las fechas.";
+          conflictos[clave] = t.kitOcupado(k.name, rangoDe(primera(mismoKit)));
         } else if (falta) {
-          conflictos[clave] =
-            `Al ${k.name} le falta un ${falta.producto} libre en tus fechas. ` +
-            "Elige otro kit o cambia las fechas.";
+          conflictos[clave] = t.kitSinPieza(
+            k.name,
+            en && falta.productoEn ? falta.productoEn : falta.producto,
+          );
         }
       }
     } else {
       const e = espacioPorId.get(item.id);
       if (!e || e.status === "baja") {
-        invalidos[clave] = MENSAJES.noExiste;
+        invalidos[clave] = m.noExiste;
       } else if (e.solo_profesores_admin && !permitirSoloProfesores) {
-        invalidos[clave] = MENSAJES.soloProfesores; // CA-2.4.3
+        invalidos[clave] = m.soloProfesores; // CA-2.4.3
       } else {
         // v_unidades_estudiante no trae las de baja (CA-25.8).
         const conEstaciones = (unidades ?? []).some((u) => u.space_id === e.id);
         etiqueta = etiquetaItem({
           tipo: "espacio",
           nombre: e.name,
+          conEstaciones,
+        });
+        etiquetaIdioma = etiquetaItem({
+          tipo: "espacio",
+          nombre: nombre(e),
           conEstaciones,
         });
         const mismoEspacio = filas.filter(
@@ -430,30 +570,29 @@ function revisarItems({
         const estacionOcupada = filas.filter(
           (f) => f.tipo === "unidad" && espacioDe(f) === e.id,
         );
-        const fuera = fueraDeHorario(tramosDe("space_id", e.id), e.name);
+        const fuera = fueraDeHorario(tramosDe("space_id", e.id), nombre(e));
         if (fuera) {
           invalidos[clave] = fuera;
         } else if (e.status === "mantenimiento") {
-          conflictos[clave] =
-            `${e.name} está en mantenimiento. Elige otro espacio.`;
+          conflictos[clave] = t.espacioMantenimiento(nombre(e));
         } else if (mismoEspacio.length > 0) {
-          const r = primera(mismoEspacio);
-          conflictos[clave] =
-            `${e.name} ya no está libre ${cuando(r.reserva_inicio, r.reserva_fin)}. ` +
-            "Elige otro espacio o cambia las fechas.";
+          conflictos[clave] = t.espacioOcupado(
+            nombre(e),
+            rangoDe(primera(mismoEspacio)),
+          );
         } else if (estacionOcupada.length > 0) {
-          const r = primera(estacionOcupada);
-          conflictos[clave] =
-            `${e.name} completo ya no está libre ${cuando(r.reserva_inicio, r.reserva_fin)}: ` +
-            "una de sus estaciones está reservada. Elige una estación libre o cambia las fechas.";
+          conflictos[clave] = t.espacioConEstacion(
+            nombre(e),
+            rangoDe(primera(estacionOcupada)),
+          );
         }
       }
     }
     etiquetas.push(etiqueta);
+    etiquetasIdioma.push(etiquetaIdioma);
   }
-  return { invalidos, conflictos, etiquetas };
+  return { invalidos, conflictos, etiquetas, etiquetasIdioma };
 }
-
 module.exports = {
   validarSolicitud,
   validarReservaAdmin,
@@ -464,4 +603,6 @@ module.exports = {
   revisarItems,
   partesEcuador,
   MENSAJES,
+  MENSAJES_IDIOMA,
+  AVISOS,
 };

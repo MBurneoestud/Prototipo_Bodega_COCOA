@@ -40,9 +40,11 @@
   gap: var(--espacio-4);
 }
 
-/* «Salir» (DD-15, Spec 18): un botón con el aspecto de los enlaces de la
-   barra (texto subrayado, sin caja), zona táctil de 44 px, siempre último. */
-.barra__salir {
+/* «Salir» (DD-15, Spec 18) y el enlace de idioma (S68, Spec 42): botones con
+   el aspecto de los enlaces de la barra (texto subrayado, sin caja), zona
+   táctil de 44 px. «Salir» va siempre último. */
+.barra__salir,
+.barra__idioma {
   background: none;
   border: 0;
   padding: 0;
@@ -56,7 +58,8 @@
   cursor: pointer;
 }
 
-.barra__salir:focus-visible {
+.barra__salir:focus-visible,
+.barra__idioma:focus-visible {
   outline: var(--foco);
   outline-color: var(--color-fondo);
 }
@@ -1958,15 +1961,19 @@
 }
 
 /* ---------------------------------------------------------- barra del panel en dos filas (DD-18, Spec 21) */
-/* Celular: arriba el logo y «Salir»; abajo «Solicitudes», «Catálogo» y «Cuentas». */
+/* Celular: arriba el logo, el idioma y «Salir» (S68); abajo los cuatro enlaces. */
 .barra-panel {
   flex-wrap: wrap;
   row-gap: 0;
 }
 
-.barra-panel .barra__salir {
+.barra-panel .barra__idioma {
   order: 1;
   margin-left: auto;
+}
+
+.barra-panel .barra__salir {
+  order: 1;
 }
 
 .barra-panel .barra-panel__enlaces {
@@ -1981,7 +1988,8 @@
     flex-wrap: nowrap;
   }
 
-  .barra-panel .barra__salir {
+  .barra-panel .barra__salir,
+  .barra-panel .barra__idioma {
     order: 0;
     margin-left: 0;
   }

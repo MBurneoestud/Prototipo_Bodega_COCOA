@@ -495,7 +495,7 @@ describe("GET /api/catalogo · piezas de los kits (Spec 25, CA-25.1, CA-25.3)", 
     const base = await levantar(crearSupabaseFalso({ tablas: conSony2() }));
     const r = await pedir(base, rutaCatalogo(INICIO, FIN));
     assert.deepEqual(kit1(r).contenido, [
-      { producto: "Sony PXW-Z90V", cantidad: 1, libres: 1 },
+      { producto: "Sony PXW-Z90V", productoEn: null, cantidad: 1, libres: 1 },
     ]);
     assert.equal(kit1(r).estado, "disponible");
   });
@@ -623,5 +623,134 @@ describe("GET /api/catalogo · espacios y estaciones (Spec 23)", () => {
     assert.ok(
       r.cuerpo.pestanas.espacios.some((e) => e.nombre === "Laboratorio MS-204"),
     );
+  });
+});
+
+describe("Spec 42 · catálogo en inglés", () => {
+  async function pedirEn(base, ruta, idioma) {
+    const headers = { authorization: "Bearer token-ana" };
+    if (idioma) headers["X-Idioma"] = idioma;
+    const r = await fetch(`${base}${ruta}`, { headers });
+    return { status: r.status, cuerpo: await r.json().catch(() => null) };
+  }
+
+  function conTraducciones() {
+    const tablas = tablasBase();
+    const oculus = tablas.v_catalogo_estudiante.find((p) => p.id === 18);
+    oculus.name_en = "Oculus Quest headset";
+    oculus.description_en = "Comes with a headset";
+    tablas.v_kits[0].description_en = "Sony camera kit";
+    tablas.v_kits[0].items = [
+      {
+        product_id: 24,
+        product: "Sony PXW-Z90V",
+        product_en: "Sony PXW-Z90V camera",
+        quantity: 1,
+      },
+    ];
+    tablas.spaces[1].description = "Sala con micrófonos";
+    tablas.spaces[1].description_en = "Room with microphones";
+    return tablas;
+  }
+
+  test("CA-42.7: pide name_en y description_en y los manda como nombreEn y descripcionEn, null si faltan", async () => {
+    const doble = crearSupabaseFalso({ tablas: conTraducciones() });
+    const base = await levantar(doble);
+    const r = await pedirEn(base, rutaCatalogo(INICIO, FIN));
+    assert.equal(r.status, 200);
+    const todos = Object.values(r.cuerpo.pestanas).flat();
+    const oculus = todos.find((p) => p.id === 18 && p.unidades);
+    assert.equal(oculus.nombreEn, "Oculus Quest headset");
+    assert.equal(oculus.descripcionEn, "Comes with a headset");
+    const stand = todos.find((p) => p.id === 5);
+    assert.equal(stand.nombreEn, null);
+    assert.equal(stand.descripcionEn, null);
+    const podcast = r.cuerpo.pestanas.espacios.find((e) => e.id === 2);
+    assert.equal(podcast.descripcionEn, "Room with microphones");
+
+    const columnas = (nombre) =>
+      doble.llamadas.tablas.find((t) => t.nombre === nombre && t.columnas)
+        .columnas;
+    const productos = doble.llamadas.tablas.filter(
+      (t) => t.nombre === "v_catalogo_estudiante",
+    );
+    assert.ok(
+      productos.some((t) => /name_en.*description_en/.test(t.columnas)),
+    );
+    assert.match(columnas("v_kits"), /description_en/);
+    assert.ok(
+      doble.llamadas.tablas.some(
+        (t) => t.nombre === "spaces" && /description_en/.test(t.columnas ?? ""),
+      ),
+    );
+  });
+
+  test("CA-42.12: el kit manda descripcionEn y productoEn en cada línea; sin traducción, null", async () => {
+    const base = await levantar(
+      crearSupabaseFalso({ tablas: conTraducciones() }),
+    );
+    const r = await pedirEn(base, rutaCatalogo(INICIO, FIN));
+    const [kit1, kit2] = r.cuerpo.pestanas.kits;
+    assert.equal(kit1.nombre, "KIT Sony PXW-Z90V #1");
+    assert.equal(kit1.descripcionEn, "Sony camera kit");
+    assert.equal(kit1.contenido[0].producto, "Sony PXW-Z90V");
+    assert.equal(kit1.contenido[0].productoEn, "Sony PXW-Z90V camera");
+    assert.equal(kit2.descripcionEn, null);
+    assert.equal(kit2.contenido[0].productoEn, null);
+  });
+
+  test("CA-42.13: con X-Idioma: en, las fechas fuera del horario y del semestre responden en inglés", async () => {
+    const base = await levantar(crearSupabaseFalso());
+    const fuera = await pedirEn(
+      base,
+      rutaCatalogo(ec("2026-12-03T08:00"), FIN),
+      "en",
+    );
+    assert.equal(fuera.status, 400);
+    assert.equal(fuera.cuerpo.error, "Check your dates.");
+    assert.equal(
+      fuera.cuerpo.detalles.inicio,
+      "The equipment room is open from 08:30 to 17:00.",
+    );
+
+    const semestre = await pedirEn(
+      base,
+      rutaCatalogo(INICIO, ec("2026-12-21T17:00")),
+      "en",
+    );
+    assert.equal(
+      semestre.cuerpo.detalles.rango,
+      "You can book until Friday, December 18.",
+    );
+
+    const feriado = await pedirEn(
+      base,
+      rutaCatalogo(INICIO, ec("2026-12-25T17:00")),
+      "en",
+    );
+    assert.equal(
+      feriado.cuerpo.detalles.fin,
+      "The equipment room is closed that day for a holiday.",
+    );
+  });
+
+  test("CA-42.13: en español, los mismos casos dan los mensajes de hoy", async () => {
+    const base = await levantar(crearSupabaseFalso());
+    const r = await pedirEn(
+      base,
+      rutaCatalogo(INICIO, ec("2026-12-21T17:00")),
+      "es",
+    );
+    assert.equal(r.cuerpo.error, MSG.revisa);
+    assert.equal(r.cuerpo.detalles.rango, MSG.finSemestre);
+  });
+
+  test("CA-42.13: sin sesión, con X-Idioma: en, el 401 sale en inglés", async () => {
+    const base = await levantar(crearSupabaseFalso());
+    const r = await fetch(`${base}/api/horario`, {
+      headers: { "X-Idioma": "en" },
+    });
+    assert.equal(r.status, 401);
+    assert.equal((await r.json()).error, "Your session ended. Sign in again.");
   });
 });

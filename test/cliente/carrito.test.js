@@ -60,6 +60,28 @@ describe("carrito.js (CA-09.8)", () => {
     assert.equal(c.etiqueta(PODCAST), "Estudio Podcast");
   });
 
+  test("CA-42.10: en español, con nombreEn, la etiqueta sigue en español", () => {
+    assert.equal(
+      c.etiqueta({ ...OCULUS_2, nombreEn: "Oculus headset" }),
+      "Oculus quest #2",
+    );
+    assert.equal(
+      c.etiqueta({ ...AVENGER(2), nombreEn: "Baby stand" }),
+      "2 × Avenger Steel Baby Stand",
+    );
+    assert.equal(
+      c.etiqueta({ ...PODCAST, nombreEn: "Podcast Studio" }),
+      "Estudio Podcast",
+    );
+  });
+
+  test("CA-42.10: esItemValido acepta nombreEn como texto, null o ausente", () => {
+    assert.equal(c.esItemValido(OCULUS_2), true);
+    assert.equal(c.esItemValido({ ...OCULUS_2, nombreEn: null }), true);
+    assert.equal(c.esItemValido({ ...OCULUS_2, nombreEn: "Oculus" }), true);
+    assert.equal(c.esItemValido({ ...OCULUS_2, nombreEn: 3 }), false);
+  });
+
   test("el mismo producto por cantidad suma a su línea, hasta el máximo", () => {
     let items = c.agregarItem([], AVENGER(3), { maximo: 13 });
     items = c.agregarItem(items, AVENGER(4), { maximo: 13 });

@@ -1,5 +1,5 @@
 const express = require("express");
-const { manejarErrores, rutaNoEncontrada } = require("./errores");
+const { manejarErrores, rutaNoEncontrada, ponerIdioma } = require("./errores");
 const { rutasSesion } = require("./routes/sesion");
 const { rutasCuentas } = require("./routes/cuentas");
 const { rutasCatalogo } = require("./routes/catalogo");
@@ -44,6 +44,8 @@ function crearApp({
   app.locals.correosEnCurso = new Set();
   app.locals.claveTareas = claveTareas;
 
+  // Spec 42: antes del JSON, para que su error también salga en el idioma.
+  app.use(ponerIdioma);
   app.use(express.json());
 
   const api = express.Router();

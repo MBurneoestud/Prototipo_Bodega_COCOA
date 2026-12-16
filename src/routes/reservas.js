@@ -21,12 +21,22 @@ const { leerNombres, leerReserva } = require("./adminReservas");
 // `estudiante_id` (CA-3.5.2). Cancelar una aprobada avisa a seguridad y a los
 // admins (Spec 37); una pendiente, a nadie.
 
+// En el idioma de la petición (Spec 42).
 const MENSAJES_MIAS = {
-  admin: "Solo los estudiantes tienen reservas.",
-  noExiste: "No encontramos esa reserva.",
-  estado: "Esta reserva ya no se puede cancelar.",
-  limite:
-    "Ya no puedes cancelar esta reserva desde el sistema. Habla con la bodega.",
+  es: {
+    admin: "Solo los estudiantes tienen reservas.",
+    noExiste: "No encontramos esa reserva.",
+    estado: "Esta reserva ya no se puede cancelar.",
+    limite:
+      "Ya no puedes cancelar esta reserva desde el sistema. Habla con la bodega.",
+  },
+  en: {
+    admin: "Only students have bookings.",
+    noExiste: "We couldn’t find that booking.",
+    estado: "This booking can no longer be cancelled.",
+    limite:
+      "You can no longer cancel this booking from the system. Talk to the equipment room.",
+  },
 };
 
 const COLUMNAS_MIA = "id, estudiante_id, estado, inicio, fin, nota";
@@ -35,12 +45,13 @@ const COLUMNAS_ITEM_MIA =
 
 function soloEstudiante(req, _res, next) {
   if (req.usuario.rol !== "estudiante")
-    throw new ErrorApi(403, MENSAJES_MIAS.admin);
+    throw new ErrorApi(403, MENSAJES_MIAS[req.idioma].admin);
   next();
 }
 
-// Filas de `reservas` en el formato de «Mis reservas», con sus ítems y etiquetas.
-async function completarMias(supabase, filas, ahora) {
+// Filas de `reservas` en el formato de «Mis reservas», con sus ítems y etiquetas
+// (Spec 42: los nombres en `idioma`).
+async function completarMias(supabase, filas, ahora, idioma) {
   if (filas.length === 0) return [];
   const items = datosDe(
     await supabase
@@ -56,7 +67,7 @@ async function completarMias(supabase, filas, ahora) {
   const nombres = await leerNombres(supabase, items);
   return filas.map((fila) => {
     const suyos = items.filter((it) => it.reserva_id === fila.id);
-    const etiquetas = etiquetasDeItems(suyos, nombres);
+    const etiquetas = etiquetasDeItems(suyos, nombres, { idioma });
     return {
       id: fila.id,
       estado: fila.estado,
@@ -94,8 +105,14 @@ async function leerMia(supabase, id, estudianteId) {
 // `crear_reserva` (Spec 07), que también ataja el envío doble por la clave.
 
 const MENSAJES = {
-  revisa: "Revisa tu reserva.",
-  admin: "Solo los estudiantes envían solicitudes.",
+  es: {
+    revisa: "Revisa tu reserva.",
+    admin: "Solo los estudiantes envían solicitudes.",
+  },
+  en: {
+    revisa: "Check your booking.",
+    admin: "Only students send requests.",
+  },
 };
 
 const COLUMNAS_RESERVA = "id, estado, inicio, fin, nota";
@@ -133,7 +150,7 @@ function aReserva(fila, items, etiquetas) {
 }
 
 // La reserva que ese estudiante ya creó con esa clave (envío doble, CA-3.4.4).
-async function buscarPorClave(supabase, estudianteId, clave) {
+async function buscarPorClave(supabase, estudianteId, clave, idioma) {
   const fila = datosDe(
     await supabase
       .from("reservas")
@@ -157,8 +174,13 @@ async function buscarPorClave(supabase, estudianteId, clave) {
     cantidad: it.cantidad,
   }));
   const catalogo = await leerCatalogo(supabase);
-  const { etiquetas } = revisarItems({ items, ...catalogo, ocupacion: [] });
-  return aReserva(fila, items, etiquetas);
+  const { etiquetasIdioma } = revisarItems({
+    items,
+    ...catalogo,
+    ocupacion: [],
+    idioma,
+  });
+  return aReserva(fila, items, etiquetasIdioma);
 }
 
 function rutasReservas() {
@@ -174,7 +196,7 @@ function rutasReservas() {
         .eq("estudiante_id", req.usuario.id),
       "tus reservas",
     );
-    const reservas = await completarMias(supabase, filas, ahora);
+    const reservas = await completarMias(supabase, filas, ahora, req.idioma);
     res.json({ reservas: ordenarMisReservas(reservas, ahora) });
   });
 
@@ -185,15 +207,16 @@ function rutasReservas() {
     async (req, res) => {
       const { supabase, reloj } = req.app.locals;
       const id = idValido(req.params.id);
-      if (id === null) throw new ErrorApi(404, MENSAJES_MIAS.noExiste);
+      if (id === null)
+        throw new ErrorApi(404, MENSAJES_MIAS[req.idioma].noExiste);
 
       const fila = await leerMia(supabase, id, req.usuario.id);
-      if (!fila) throw new ErrorApi(404, MENSAJES_MIAS.noExiste);
+      if (!fila) throw new ErrorApi(404, MENSAJES_MIAS[req.idioma].noExiste);
       if (!transicionValida(fila.estado, "cancelada")) {
-        throw new ErrorApi(409, MENSAJES_MIAS.estado);
+        throw new ErrorApi(409, MENSAJES_MIAS[req.idioma].estado);
       }
       if (!puedeCancelar(fila, reloj())) {
-        throw new ErrorApi(409, MENSAJES_MIAS.limite);
+        throw new ErrorApi(409, MENSAJES_MIAS[req.idioma].limite);
       }
 
       const resultado = datosDe(
@@ -206,11 +229,11 @@ function rutasReservas() {
       );
       if (!resultado?.ok) {
         if (resultado?.motivo === "no_existe") {
-          throw new ErrorApi(404, MENSAJES_MIAS.noExiste);
+          throw new ErrorApi(404, MENSAJES_MIAS[req.idioma].noExiste);
         }
         // El admin la cambió entre la lectura y la cancelación.
         if (resultado?.motivo === "transicion") {
-          throw new ErrorApi(409, MENSAJES_MIAS.estado);
+          throw new ErrorApi(409, MENSAJES_MIAS[req.idioma].estado);
         }
         throw new Error(
           `cambiar_estado_reserva respondió algo inesperado: ${resultado?.motivo}`,
@@ -221,6 +244,7 @@ function rutasReservas() {
         supabase,
         [{ ...fila, estado: "cancelada" }],
         reloj(),
+        req.idioma,
       );
       res.json({ reserva });
 
@@ -249,16 +273,22 @@ function rutasReservas() {
     const { supabase, reloj } = req.app.locals;
     // HU-4.5 (reservar para un profesor) sale del 2 dic.
     if (req.usuario.rol !== "estudiante")
-      throw new ErrorApi(403, MENSAJES.admin);
+      throw new ErrorApi(403, MENSAJES[req.idioma].admin);
 
     const calendario = await leerCalendario(supabase);
     const { detalles, datos } = validarSolicitud(req.body, {
       ahora: reloj(),
       ...calendario,
+      idioma: req.idioma,
     });
-    if (!datos) throw new ErrorApi(400, MENSAJES.revisa, detalles);
+    if (!datos) throw new ErrorApi(400, MENSAJES[req.idioma].revisa, detalles);
 
-    const previa = await buscarPorClave(supabase, req.usuario.id, datos.clave);
+    const previa = await buscarPorClave(
+      supabase,
+      req.usuario.id,
+      datos.clave,
+      req.idioma,
+    );
     if (previa) return res.status(200).json({ reserva: previa });
 
     const [catalogo, ocupacion] = await Promise.all([
@@ -273,6 +303,7 @@ function rutasReservas() {
       especiales: calendario.especiales,
       feriados: calendario.feriados,
       rango: { inicio: datos.inicio, fin: datos.fin },
+      idioma: req.idioma,
     });
 
     const invalidos = Object.values(revision.invalidos);
@@ -295,18 +326,18 @@ function rutasReservas() {
       }),
       "la reserva nueva",
     );
-    const reserva = aReserva(
-      {
-        id,
-        estado: "pendiente",
-        inicio: datos.inicio,
-        fin: datos.fin,
-        nota: datos.nota,
-      },
-      datos.items,
-      revision.etiquetas,
-    );
-    res.status(201).json({ reserva });
+    const fila = {
+      id,
+      estado: "pendiente",
+      inicio: datos.inicio,
+      fin: datos.fin,
+      nota: datos.nota,
+    };
+    // El estudiante la ve en su idioma; el correo a los admins, en español.
+    const reserva = aReserva(fila, datos.items, revision.etiquetas);
+    res.status(201).json({
+      reserva: aReserva(fila, datos.items, revision.etiquetasIdioma),
+    });
 
     // Aviso a los admins (RN-35, CA-5.1.1), en segundo plano: si falla, la
     // reserva ya está creada (CA-5.1.2). Con una clave repetida no se llega aquí.
@@ -339,4 +370,4 @@ function rutasReservas() {
   return router;
 }
 
-module.exports = { rutasReservas };
+module.exports = { rutasReservas, MENSAJES, MENSAJES_MIAS };

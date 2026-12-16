@@ -3,8 +3,17 @@ const { requerirSesion } = require("../sesion");
 const { ErrorApi } = require("../errores");
 const { normalizarCorreo, rolPorCorreo } = require("../dominio/cuentas");
 
-const MENSAJE_CORREO_VACIO = "Escribe tu correo institucional.";
-const MENSAJE_DOMINIO = "Usa tu correo que termina en @estud.usfq.edu.ec.";
+// En el idioma de la petición (Spec 42).
+const MENSAJES = {
+  es: {
+    correoVacio: "Escribe tu correo institucional.",
+    dominio: "Usa tu correo que termina en @estud.usfq.edu.ec.",
+  },
+  en: {
+    correoVacio: "Enter your university email.",
+    dominio: "Use your email ending in @estud.usfq.edu.ec.",
+  },
+};
 
 function errorDeCorreo(mensaje) {
   return new ErrorApi(400, mensaje, { correo: mensaje });
@@ -26,8 +35,9 @@ function rutasSesion() {
   router.post("/recuperar", async (req, res) => {
     const { supabase, urlCliente } = req.app.locals;
     const correo = normalizarCorreo(req.body?.correo);
-    if (!correo) throw errorDeCorreo(MENSAJE_CORREO_VACIO);
-    if (rolPorCorreo(correo) === null) throw errorDeCorreo(MENSAJE_DOMINIO);
+    const mensajes = MENSAJES[req.idioma] ?? MENSAJES.es;
+    if (!correo) throw errorDeCorreo(mensajes.correoVacio);
+    if (rolPorCorreo(correo) === null) throw errorDeCorreo(mensajes.dominio);
 
     const { error } = await supabase.auth.resetPasswordForEmail(correo, {
       redirectTo: `${urlCliente}/nueva-clave`,
@@ -85,4 +95,4 @@ function rutasSesion() {
   return router;
 }
 
-module.exports = { rutasSesion };
+module.exports = { rutasSesion, MENSAJES };

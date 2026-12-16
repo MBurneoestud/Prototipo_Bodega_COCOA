@@ -193,3 +193,45 @@ describe("POST /api/sesion/recuperar", () => {
     assert.deepEqual(r.cuerpo, { error: MSG.inesperado });
   });
 });
+
+describe("Spec 42 · recuperar la clave en inglés (CA-42.13)", () => {
+  async function pedirEnIngles(base, cuerpo) {
+    const r = await fetch(`${base}/api/sesion/recuperar`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "X-Idioma": "en" },
+      body: JSON.stringify(cuerpo),
+    });
+    return { status: r.status, cuerpo: await r.json().catch(() => null) };
+  }
+
+  test("un correo de otro dominio responde en inglés, también en el campo", async () => {
+    const { base } = await levantar();
+    const r = await pedirEnIngles(base, { correo: "ana@gmail.com" });
+    assert.equal(r.status, 400);
+    const mensaje = "Use your email ending in @estud.usfq.edu.ec.";
+    assert.deepEqual(r.cuerpo, {
+      error: mensaje,
+      detalles: { correo: mensaje },
+    });
+  });
+
+  test("sin correo responde en inglés", async () => {
+    const { base } = await levantar();
+    const r = await pedirEnIngles(base, { correo: "" });
+    assert.equal(r.cuerpo.detalles.correo, "Enter your university email.");
+  });
+
+  test("sin X-Idioma sigue en español", async () => {
+    const { base } = await levantar();
+    const r = await pedirEnlace(base, { correo: "ana@gmail.com" });
+    assert.equal(r.cuerpo.error, MSG.dominio);
+  });
+
+  test("los mensajes en es y en tienen las mismas claves", () => {
+    const { MENSAJES } = require("../src/routes/sesion");
+    assert.deepEqual(
+      Object.keys(MENSAJES.en).sort(),
+      Object.keys(MENSAJES.es).sort(),
+    );
+  });
+});

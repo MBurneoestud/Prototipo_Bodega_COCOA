@@ -11,15 +11,20 @@ const { armarCatalogo, soloEspacios } = require("../dominio/catalogo");
 // ocupación de la función `ocupacion` (Spec 07). Las columnas se piden una por
 // una: nunca costo, serie, AIN ni notas.
 
-const MENSAJE_REVISA = "Revisa tus fechas.";
+// En el idioma de la petición (Spec 42); el admin usa el español.
+const MENSAJES = {
+  es: { revisa: "Revisa tus fechas." },
+  en: { revisa: "Check your dates." },
+};
+const MENSAJE_REVISA = MENSAJES.es.revisa;
 
 const COLUMNAS = {
   productos:
-    "id, name, description, grupo, tipo, cantidad_total, image_url, image_url_2",
+    "id, name, name_en, description, description_en, grupo, tipo, cantidad_total, image_url, image_url_2",
   unidades: "id, product_id, unit_number, etiqueta, status, space_id",
-  kits: "id, name, description, image_url, items",
+  kits: "id, name, description, description_en, image_url, items",
   espacios:
-    "id, name, name_en, description, status, solo_profesores_admin, image_path",
+    "id, name, name_en, description, description_en, status, solo_profesores_admin, image_path",
 };
 
 // Lanza un error inesperado (500) si Supabase no respondió.
@@ -144,10 +149,10 @@ function rutasCatalogo() {
     const calendario = await leerCalendario(supabase);
     const errores = validarRango(
       { inicio, fin },
-      { ahora: reloj(), ...calendario },
+      { ahora: reloj(), ...calendario, idioma: req.idioma },
     );
     if (errores.length > 0) {
-      throw new ErrorApi(400, MENSAJE_REVISA, aDetalles(errores));
+      throw new ErrorApi(400, MENSAJES[req.idioma].revisa, aDetalles(errores));
     }
 
     const rango = {
@@ -186,5 +191,6 @@ module.exports = {
   aDetalles,
   parametro,
   MENSAJE_REVISA,
+  MENSAJES,
   COLUMNAS,
 };

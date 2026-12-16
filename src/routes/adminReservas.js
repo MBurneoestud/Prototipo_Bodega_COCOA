@@ -190,11 +190,12 @@ async function leerNombres(supabase, items) {
     porIds(
       supabase,
       "products",
-      "id, name",
+      // Spec 42: name_en para «Mis reservas» en inglés.
+      "id, name, name_en",
       sinRepetir([...ids("cantidad"), ...unidades.map((u) => u.product_id)]),
       "los productos",
     ),
-    porIds(supabase, "spaces", "id, name", idsEspacio, "los espacios"),
+    porIds(supabase, "spaces", "id, name, name_en", idsEspacio, "los espacios"),
     // Spec 25 (CA-25.8): un espacio con estaciones se nombra «(completo)».
     // shortcut: cuenta las estaciones visibles para el estudiante, no todas
     // las que no están de baja; si se quiere exacto, leer `assets`.
