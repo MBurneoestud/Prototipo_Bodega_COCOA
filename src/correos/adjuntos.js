@@ -61,13 +61,33 @@ function crearPdf(d) {
     doc.y = Math.max(yFin, doc.y);
     doc.moveDown(1);
 
-    // «Ítems (n)» como tabla de dos columnas.
+    // Si no caben `alto` puntos antes del margen, sigue en otra página.
+    const limite = () => doc.page.height - MARGEN;
+    const reservar = (alto) => {
+      if (doc.y + alto <= limite()) return false;
+      doc.addPage();
+      return true;
+    };
+
+    // «Ítems (n)» como tabla de dos columnas. Cada fila se mide antes de
+    // dibujarla: el ítem y su número nunca quedan en páginas distintas, y la
+    // cabecera se repite en cada página nueva.
     etiqueta(d.tituloItems);
     const anchoNumero = 120;
+    const anchoItem = ancho - anchoNumero - 10;
     const fila = (izq, der, fuente) => {
-      const yFila = doc.y;
       doc.font(fuente).fontSize(10);
-      doc.text(izq, MARGEN, yFila, { width: ancho - anchoNumero - 10 });
+      const alto =
+        Math.max(
+          doc.heightOfString(izq, { width: anchoItem }),
+          doc.heightOfString(der, { width: anchoNumero }),
+        ) + 8;
+      if (reservar(alto) && fuente !== "Helvetica-Bold") {
+        fila("Ítem", "Número o cantidad", "Helvetica-Bold");
+        doc.font(fuente).fontSize(10);
+      }
+      const yFila = doc.y;
+      doc.text(izq, MARGEN, yFila, { width: anchoItem });
       const yIzq = doc.y;
       doc.text(der, MARGEN + ancho - anchoNumero, yFila, {
         width: anchoNumero,
@@ -86,6 +106,8 @@ function crearPdf(d) {
     for (const it of d.items) fila(it.item, it.numeroOCantidad, "Helvetica");
     doc.moveDown(1);
 
+    // Aprobó, Modificó y la firma van juntos: si no caben, a otra página.
+    reservar(d.modifico ? 150 : 115);
     etiqueta("Aprobó");
     normal(d.aprobo);
     if (d.modifico) {

@@ -76,7 +76,7 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 
 ### Resultados
 
-**Tests:** `npm test` da 1225 de 1225 en verde. Los nuevos:
+**Tests:** `npm test` da 1226 de 1226 en verde. Los nuevos:
 - `test/dominio/documento.test.js` y `test/correos/adjuntos.test.js` (con `TZ=UTC`): CA-37.2, CA-37.3 y CA-37.7. `datosDocumento` da los textos y el orden de los tres wireframes del PDF; `crearPdf` da un `%PDF` de una página; el Excel, leído de vuelta con `exceljs`, tiene la hoja «Reserva 128», títulos en negrita, 3 filas y Retiro y Devolución como fechas (`2026-12-03T09:00`, formato `dd/mm/yyyy hh:mm`).
 - `test/correos.test.js`: CA-37.1 (los adjuntos van solo a seguridad y a los admins), CA-37.5 (cancelar una aprobada avisa sin adjuntos; una pendiente, no), CA-37.6 (con `crearPdf` que lanza o con el transporte caído, la aprobación responde `ok` y los correos van a la cola, sin datos personales en la consola) y el reintento, que vuelve a armar los adjuntos o falla con `RESERVA_NO_APROBADA` si la reserva ya no está aprobada.
 - `test/admin-reservas.test.js`: CA-37.4 (modificar una aprobada: «Tu reserva cambió» al estudiante, «Reserva modificada» con los adjuntos a seguridad y a los admins; una pendiente, ningún correo).
@@ -114,3 +114,9 @@ De la revisión adversarial (intento 1). La alta, guardar una aprobada sin cambi
 - (media) Los textos nuevos del panel («Cambio de reserva para …», «Reserva modificada de …», «Reserva cancelada de …», en español y en inglés) y los asuntos de los correos nuevos no están en DESIGN.md ni registrados en el PRD.
 - (baja) El aviso de cancelación decide con el estado leído antes del RPC: si el admin aprueba entre la lectura y la cancelación, seguridad recibe el PDF y nunca la cancelación. Arreglo: que `cambiar_estado_reserva` devuelva el estado anterior, o mirar el último evento.
 - (baja) CA-37.7 dice que los correos muestran «jueves 3 de diciembre · 09:00», pero los de seguridad y los admins usan la forma corta de la Spec 11 («jue 3 dic · 09:00»). Hay que corregir la redacción del criterio.
+
+De la revisión adversarial (intento 2). La alta, una tabla que no cabía en una página separaba el ítem de su número y dejaba páginas casi vacías, quedó corregida. `crearPdf` mide cada fila antes de dibujarla, salta de página con la cabecera repetida y mantiene juntos Aprobó, Modificó y la firma. «Página n de m» numera cada página, con un test de 50 ítems y un kit de 20 piezas (3 páginas) revisado a ojo. **Una reserva que no cabe en una página A4 lleva varias:** la spec pedía una sola, y achicar la letra hasta que quepa la volvería ilegible para el guardia. Quedan:
+- (media) El reintento exige `aprobada`: si la reserva pasa a `retirada` o `devuelta` antes del reintento, seguridad nunca recibe el PDF. Arreglo: rechazar solo `cancelada` y `rechazada`.
+- (media) Sigue lo del intento 1: el reintento con asunto y texto viejos, el test de «Reemplaza» en la ruta y en el reintento de una «modificación», y los textos nuevos en DESIGN.md y el PRD.
+- (baja) Helvetica solo cubre WinAnsi: un nombre o una nota con «ć» o un emoji sale ilegible en el PDF.
+- (baja) La spec sigue diciendo «Sin migración», y su lista de Archivos no nombra la 024, `reintentar.js`, `pendientes.js`, los textos de `client/` ni las muestras.

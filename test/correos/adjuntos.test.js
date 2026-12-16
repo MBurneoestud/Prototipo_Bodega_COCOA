@@ -92,6 +92,31 @@ test("adjuntosReserva: reserva-128.pdf y reserva-128.xlsx", async () => {
   assert.ok(adjuntos.every((a) => Buffer.isBuffer(a.contenido)));
 });
 
+test("50 ítems y un kit de 20 piezas: la tabla sigue en otras páginas, sin páginas de más", async () => {
+  const items = [
+    ...Array.from({ length: 50 }, (_, i) => ({
+      tipo: "unidad",
+      etiqueta: `Cable XLR #${i + 1}`,
+      cantidad: 1,
+    })),
+    {
+      tipo: "kit",
+      etiqueta: "KIT Sony PXW-Z90V #1",
+      cantidad: 1,
+      piezas: Array.from({ length: 20 }, (_, i) => `Batería NP-F970 #${i + 1}`),
+    },
+  ];
+  const datos = datosDocumento(
+    { ...RESERVA, items },
+    { generadoEn: RESERVA.inicio },
+  );
+  assert.equal(datos.items.length, 70);
+  const pdf = await crearPdf(datos);
+  // 70 filas de ~22 pt: unas 22 en la primera página y 33 en cada siguiente.
+  // Si una fila se partiera entre páginas, saldrían más.
+  assert.equal(paginas(pdf), 3);
+});
+
 test("muchos ítems siguen en una página A4 mientras quepan, y el pie numera las páginas", async () => {
   const items = Array.from({ length: 60 }, (_, i) => ({
     tipo: "unidad",
