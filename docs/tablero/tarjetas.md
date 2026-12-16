@@ -2964,7 +2964,7 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 `supabase/migrations/020_avisos_programados.sql` · `supabase/verificaciones/020_avisos_programados.sql` · `src/routes/tareas.js` · `src/app.js` · `src/correos/plantillas.js` · `src/correos/reintentar.js` · `.env.example` · `README.md` · `test/tareas.test.js` · `test/correos.test.js` · `test/correos/plantillas.test.js` · `docs/deuda-tecnica.md`
 
 ## Spec 39 · Resumen diario al admin
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-5.5 · Resumen diario al admin (CA-5.5.1 a CA-5.5.6). **Reglas:** RN-27, RN-39. **Supuestos:** S30, S36, S40, S66 (el cliente valida la propuesta). **Decisiones:** DD-24.
 - **Objetivo:** que el admin sepa cada mañana qué tiene que aprobar, entregar y recibir, qué está atrasado y qué sigue en mantenimiento, sin entrar al sistema diez veces al día.
@@ -3042,7 +3042,7 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 `supabase/migrations/021_resumen_diario.sql` · `supabase/verificaciones/021_resumen_diario.sql` · `src/dominio/horario.js` · `src/correos/plantillas.js` · `src/routes/tareas.js` · `test/dominio/horario.test.js` · `test/correos/plantillas.test.js` · `test/tareas.test.js` · `docs/deuda-tecnica.md`
 
 ## Spec 40 · Ver y descargar el reporte de uso
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-5.6 · Reporte semestral (CA-5.6.1 a CA-5.6.8). **Reglas:** RN-40, RN-41, RN-42. **Supuestos:** S41, S51, S67 (el cliente valida la propuesta). **Decisiones:** DD-05, DD-10, DD-11, DD-18, DD-35.
 - **Objetivo:** que el admin sepa qué equipos se usan más (y cuáles no) en el semestre que elija, en pantalla y en Excel.
@@ -3122,7 +3122,7 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 `package.json` (`exceljs`, si no está) · `src/dominio/reporte.js` · `src/routes/adminReporte.js` · `src/app.js` · `test/dominio/reporte.test.js` · `test/admin-reporte.test.js` · `client/src/pantallas/admin/ReporteUso.jsx` · `client/src/pantallas/admin/CatalogoAdmin.jsx` · `client/src/App.jsx` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/App.css` · `scripts/captura.js` · `DESIGN.md` · `docs/deuda-tecnica.md`
 
 ## Spec 41 · Acciones de Cuentas en celulares angostos
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-1.7 · Acciones de Cuentas en celulares angostos (CA-1.7.1 y CA-1.7.2). **Alcance:** 5, 31. **Decisiones:** DD-13 (desde la versión 1.39 del PRD), DD-26.
 - **Objetivo:** que en un celular de 320 px el admin vea todas las acciones de cada cuenta sin desplazarse de lado (pedido del cliente en la demo del 2 dic, D6).
@@ -3171,7 +3171,7 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 `client/src/App.css` · `scripts/captura.js` · `test/captura.test.js` · `docs/deuda-tecnica.md`
 
 ## Spec 37 · Enviar el PDF y el Excel de la reserva a seguridad
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-5.3 · Enviar la reserva aprobada a seguridad (CA-5.3.1 a CA-5.3.7). **Reglas:** RN-36, RN-42. **Supuestos:** S7, S39, S64 (el cliente valida la propuesta). **Decisiones:** DD-06, DD-24, DD-26, DD-34.
 - **Objetivo:** que seguridad reciba cada reserva aprobada en PDF y en Excel, y sepa cuándo cambia o se cancela, para dejar de imprimir papel.
@@ -3248,3 +3248,281 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 ### Archivos
 
 `package.json` (`pdfkit`, `exceljs`) · `src/dominio/documento.js` · `src/correos/adjuntos.js` · `src/correos/plantillas.js` · `src/correos/avisar.js` · `src/correo.js` · `src/routes/adminReservas.js` · `src/routes/reservas.js` · `scripts/muestras-seguridad.js` · `test/dominio/documento.test.js` · `test/correos/adjuntos.test.js` · `test/correos/plantillas.test.js` · `test/admin-reservas.test.js` · `test/mis-reservas.test.js` · `docs/deuda-tecnica.md`
+
+## Spec 42 · Elegir el idioma de la página
+Lista: Por hacer
+
+- **Historia:** HU-1.8 · Elegir el idioma de la página (CA-1.8.1 a CA-1.8.8). **Alcance:** 32. **Reglas:** RN-42. **Supuestos:** S50, S61, S68.
+- **Objetivo:** que un estudiante de intercambio, o un admin, cambie la página a inglés con un enlace y que la elección se recuerde en ese navegador. Todo lo que ve el estudiante queda en inglés: la interfaz, el contenido del catálogo (también los kits) y los mensajes de error de la API. Paga la parte de DT-12 que toca al estudiante.
+- **Pantallas:** wireframes aprobados en `docs/specs/42-idioma/wireframes/`. Su README tiene los estados y las decisiones.
+- **Migración `024_v_kits_ingles.sql`:** agrega a `v_kits` la descripción en inglés del kit y el nombre en inglés de sus productos. Lo demás que pide la API ya existe (`name_en` y `description_en` de `v_catalogo_estudiante`, `products` y `spaces`, migración 001).
+
+### Reglas
+
+**Idioma (`client/src/textos/index.js`)**
+
+- **DEBE** seguir leyendo el idioma de `cocoa.idioma` en localStorage al cargar: «en» muestra inglés; cualquier otro valor, que falte o que el almacenamiento esté bloqueado, español (CA-1.8.1). No mira el idioma del navegador.
+- **DEBE** exportar `cambiarIdioma(nuevo, almacen)`, que guarda «es» o «en» en `cocoa.idioma` y no lanza si el almacenamiento está bloqueado. `almacen` se inyecta para los tests, como en `reserva/almacen.js`.
+- **DEBE** poner `document.documentElement.lang` en el idioma de la pantalla al arrancar (`client/src/main.jsx`), en vez del `lang="es"` fijo de `index.html`.
+- **NO DEBE** detectar el idioma del navegador ni guardar el idioma en la cuenta: eso se hará con la historia de los correos en inglés.
+- **DEBE** mandar el idioma de la pantalla en el encabezado `X-Idioma` («es» o «en») en todas las peticiones a la API: en `pedir` y en la de recuperar la clave (`client/src/sesion/api.js`).
+
+**Enlace de idioma (`client/src/pantallas/Comunes.jsx`)**
+
+- **DEBE** crear `EnlaceIdioma`: un botón con el aspecto de los enlaces de la barra, como `BotonSalir`, porque es una acción y no lleva a otra página. Dice «English» con `lang="en"` en la página en español y «Español» con `lang="es"` en la página en inglés (S68). Son los dos únicos textos que no salen del idioma de la pantalla: van en `es.js` y `en.js` con la misma clave, `barra.otroIdioma`. Zona táctil de 44 px.
+- **DEBE** guardar el otro idioma con `cambiarIdioma` y recargar la página en la misma ruta (`location.reload()`). Las fechas, el carrito y la nota viven en `cocoa.reserva`, y la reserva del admin en `cocoa.reservaAdmin` (sessionStorage), así que se conservan (CA-1.8.2, CA-1.8.3). Sin mensaje ni estado «Cambiando…».
+- **DEBE** ir en `BarraSuperior` siempre, con sesión o sin ella: con sesión, entre «Mis reservas» y «Salir»; sin sesión (Entrar, Recuperar, Crear tu clave, Crear una clave nueva), solo, a la derecha del logo; en el aviso de privacidad, antes de «Salir» (CA-1.8.4).
+- **DEBE** ir en `BarraPanel` entre la fecha y «Salir». En el celular, en la fila de arriba junto a «Salir»; los cuatro enlaces de la segunda fila no se mueven (CA-1.8.5).
+- **NO DEBE** cambiar de lugar «Salir», que sigue último (DD-15), ni usar valores fuera de `tokens.css` (DD-02).
+
+**Salir (`client/src/sesion/salir.js`)**
+
+- **DEBE** seguir borrando solo `cocoa.reserva`: `cocoa.idioma` se queda (CA-1.8.6, S68). Un test lo comprueba.
+
+**Migración (`supabase/migrations/024_v_kits_ingles.sql`)**
+
+- **DEBE** recrear `v_kits` con `create or replace view`, igual a la de `catalogo_completo_estudiantes/catalogo.sql` (`security_invoker = true`, mismas columnas y en el mismo orden), con dos cambios: la columna `description_en` al final, y `'product_en', p.name_en` dentro de cada elemento de `items`. Se puede volver a correr sin error.
+- **NO DEBE** cambiar los permisos de `v_kits` (006 y 021) ni crear políticas: no hay tabla nueva.
+- **DEBE** agregar la 024 a la regla de AGENTS.md que dice qué migraciones se aplican después de volver a correr `catalogo.sql` (hoy, la 001 y la 021), porque ese archivo recrea `v_kits` sin estas columnas.
+- **DEBE** agregar a `supabase/verificaciones/` la consulta que comprueba que `v_kits` tiene `description_en` y `product_en`, y que sigue siendo `security_invoker`.
+
+**Catálogo del estudiante (`src/routes/catalogo.js`, `src/dominio/catalogo.js`, `client/src/pantallas/Catalogo.jsx`)**
+
+- **DEBE** pedir también `name_en` y `description_en` de `v_catalogo_estudiante`, y `description_en` de `spaces`, y mandarlos como `nombreEn` y `descripcionEn` (null si faltan). Los productos de `v_catalogo_estudiante` siguen siendo los únicos que lee el estudiante (S51).
+- **DEBE** mostrar en inglés el nombre y la descripción de productos y espacios cuando los tienen, y si no, el español (S50, CA-1.8.7), con `nombreEnIdioma` y una función igual para la descripción. La búsqueda del catálogo (Spec 31) busca en el nombre que se ve.
+- **DEBE** pedir también `description_en` de `v_kits` y mandarlo como `descripcionEn`, y mandar en cada línea del contenido del kit el nombre del producto en inglés (`productoEn`). En inglés, el kit muestra su descripción en inglés y su contenido («1 × …») con el nombre en inglés de cada producto; lo que no tiene traducción sale en español (S50).
+- **NO DEBE** traducir el nombre de los kits, que es propio (RN-31), ni la nota del estudiante, los nombres de las cuentas o cualquier texto que escribió una persona.
+
+**Carrito (`client/src/reserva/carrito.js`, `client/src/pantallas/Catalogo.jsx`)**
+
+- **DEBE** guardar en cada ítem del carrito, al agregarlo, también `nombreEn` del producto o del espacio (null si no tiene). `esItemValido` lo acepta como texto, null o ausente: un carrito guardado antes de esta spec sigue siendo válido y sale en español.
+- **DEBE** armar en `etiqueta(item)` el nombre de unidades, ítems por cantidad y espacios con `nombreEnIdioma`, como ya hace con las estaciones. Así Revisar y enviar, la barra del carrito y los avisos de ítems que ya no están libres (Spec 26) muestran el nombre en el idioma de la pantalla, también después de cambiarlo con el carrito armado.
+- **NO DEBE** mandar `nombreEn` a `POST /api/reservas`: la solicitud sigue llevando solo `tipo`, `id` y `cantidad`.
+
+**Mis reservas (`src/routes/reservas.js`, `src/routes/adminReservas.js`, `src/dominio/bandeja.js`, `client/src/sesion/api.js`)**
+
+- **DEBE** armar en `GET /api/reservas`, con `req.idioma` en «en», las etiquetas de los ítems con `name_en` del producto y del espacio si lo tienen, y si no, con `name`. En español, todo sigue igual que hoy.
+- **DEBE** pedir también `name_en` en `leerNombres` (de `products` y de `spaces`), y pasar el idioma a `etiquetasDeItems` como una opción con valor por defecto «es», para que Solicitudes y los correos, que la usan, no cambien.
+- **NO DEBE** cambiar las marcas « (completo)» y « · estación N» que el cliente traduce con `etiquetaItem` (Spec 25): solo cambia el nombre.
+
+**Mensajes de la API que ve el estudiante (`src/app.js`, `src/errores.js`, `src/sesion.js`, `src/routes/sesion.js`, `src/routes/catalogo.js`, `src/routes/reservas.js`, `src/dominio/horario.js`, `src/dominio/solicitud.js`)**
+
+- **DEBE** agregar en `src/app.js`, antes de los routers, un middleware que ponga `req.idioma`: «en» si `X-Idioma` es «en», y «es» en cualquier otro caso. No lee `Accept-Language`, que el navegador manda en su idioma.
+- **DEBE** tener en español y en inglés cada mensaje que la API puede mandar a un estudiante o a alguien sin sesión, y responder en `req.idioma`: los de `requerirSesion` (sesión terminada, dominio, baja, bloqueo con su fecha), recuperar la clave y el aviso de privacidad, `/api/horario` y `/api/catalogo` (los de `validarRango`, incluidos «La bodega atiende de 08:00 a 17:00.» y «Puedes reservar hasta el jueves 17 de diciembre.»), `/api/reservas` (enviar, Mis reservas y cancelar, con los choques y los horarios de cada ítem) y los generales de `errores.js` (ruta no encontrada, JSON no válido, error inesperado). Eso vale para `error` y para cada mensaje de `detalles`.
+- **DEBE** escribir los textos en inglés en el tono de DESIGN.md, con fechas como «Thursday, December 17» o «Thu Dec 17» y horas en 24 h, y con los nombres de los ítems en inglés si tienen `name_en`.
+- **DEBE** guardar los mensajes de cada módulo como `{ es, en }` con las mismas claves, o como funciones que reciben el idioma, con «es» por defecto: las llamadas del admin, de los correos y de las tareas, que no pasan idioma, siguen en español.
+- **NO DEBE** cambiar los `codigo` de los 403 (`cuenta_bloqueada`, `cuenta_de_baja`, `dominio_no_permitido`) ni el status de ninguna respuesta: el cliente decide con ellos, no con el texto.
+- **NO DEBE** traducir los mensajes de las rutas del admin (`/api/admin/…`, `/api/cuentas`): siguen en español (DT-12, DT-82, DT-96, DT-103).
+
+### Criterios de aceptación
+
+- **CA-42.1 (CA-1.8.1):** DADO un navegador sin `cocoa.idioma`, con el navegador en inglés, CUANDO se abre Entrar o el catálogo, ENTONCES se ven en español, con «English» en la barra y `<html lang="es">`, como en `entrar-espanol-movil.svg` y `catalogo-espanol-movil.svg`.
+- **CA-42.2 (CA-1.8.2):** DADO un estudiante en el catálogo con fechas y 3 ítems en el carrito, CUANDO toca «English», ENTONCES la página se recarga en la misma ruta, toda en inglés (fechas «Thu Dec 17 · 09:00 – Fri Dec 18 · 17:00», en 24 h), con las mismas fechas, «3 items · same dates», «Español» en la barra y `<html lang="en">`, como en `catalogo-ingles-movil.svg`.
+- **CA-42.3 (CA-1.8.3):** DADO la página en inglés, CUANDO toca «Español», ENTONCES vuelve al español con las mismas fechas y el mismo carrito.
+- **CA-42.4 (CA-1.8.4):** DADO alguien sin sesión en Entrar, Recuperar o Crear tu clave, CUANDO toca «English», ENTONCES esa pantalla, y el catálogo después de entrar, se ven en inglés, como en `entrar-ingles-movil.svg`.
+- **CA-42.5 (CA-1.8.5):** DADO el admin en Solicitudes, CUANDO toca «English», en el celular o en la computadora, ENTONCES el panel pasa a inglés con «Español» antes de «Sign out», como en los cuatro `panel-*.svg`.
+- **CA-42.6 (CA-1.8.6):** DADO `cocoa.idioma` en «en», CUANDO el estudiante toca «Sign out» o vuelve a abrir la página, ENTONCES sigue en inglés; salir borra `cocoa.reserva`, pero no `cocoa.idioma`.
+- **CA-42.7 (CA-1.8.7, catálogo):** DADO un producto con `name_en` y `description_en` y otro sin ellos, CUANDO el catálogo se ve en inglés, ENTONCES el primero sale con su nombre y su descripción en inglés y el segundo en español; en español, los dos salen en español.
+- **CA-42.8 (CA-1.8.8):** DADO la página en inglés, CUANDO se recorren Entrar, Recuperar, el aviso de privacidad, Tus fechas, el catálogo, Revisar y enviar, Solicitud enviada, Políticas, Mis reservas, Solicitudes, Catálogo, Cuentas y Horario, ENTONCES ningún texto de la interfaz sale en español, salvo el enlace «Español», lo que escribió una persona y, solo en el panel, los mensajes de error de la API (DT-12).
+- **CA-42.9 (almacenamiento bloqueado):** DADO un navegador que bloquea localStorage, CUANDO se toca «English», ENTONCES no hay error en la consola y la página sigue en español.
+- **CA-42.10 (CA-1.8.7, carrito):** DADO un carrito con una unidad de un producto con `name_en` y un espacio sin él, armado en español, CUANDO el estudiante cambia a inglés y abre Revisar y enviar, ENTONCES la unidad sale con su nombre en inglés y su número («#2»), y el espacio con su nombre en español. Un carrito guardado antes de esta spec, sin `nombreEn`, sale en español y se puede enviar.
+- **CA-42.11 (CA-1.8.7, Mis reservas):** DADO una reserva con una unidad de un producto con `name_en`, un kit y un espacio completo con estaciones, CUANDO el estudiante abre Mis reservas en inglés, ENTONCES la unidad sale en inglés, el kit con su nombre propio y el espacio con su nombre y «(whole space)». En español, todo sale como hoy.
+- **CA-42.12 (CA-1.8.7, kits):** DADO un kit con `description_en` y un componente cuyo producto tiene `name_en`, CUANDO el estudiante lo ve en el catálogo en inglés, ENTONCES el kit sale con su nombre propio, su descripción en inglés y «1 × » con el nombre en inglés de ese producto; un kit sin `description_en` sale con su descripción en español.
+- **CA-42.13 (CA-1.8.8, errores del estudiante):** DADO la página en inglés, CUANDO el estudiante elige fechas fuera del horario o después del fin de semestre, envía una reserva con un ítem que ya no está libre, cancela una reserva que ya no se puede cancelar, entra con una cuenta bloqueada o pide recuperar la clave con un correo de otro dominio, ENTONCES cada mensaje, y cada mensaje de campo, sale en inglés, con fechas en inglés y horas en 24 h. En español, los mismos casos dan los mensajes de hoy.
+- **CA-42.14 (encabezado):** DADO una petición sin `X-Idioma`, o con un valor que no es «en», CUANDO la API responde con un error, ENTONCES el mensaje sale en español, aunque `Accept-Language` sea inglés.
+
+### Verificación
+
+| Criterio | Cómo se comprueba |
+| --- | --- |
+| CA-42.1 a CA-42.5, CA-42.8 | Capturas con `npm run captura` (`--local "cocoa.idioma=en"` para el inglés y `--simular`), en `docs/specs/42-idioma/capturas/`: los 6 estados de los wireframes, a 390 px y, el panel, también a 1280 px; y las demás pantallas de CA-42.8 en inglés |
+| CA-42.2, CA-42.3 | En el navegador: tocar el enlace con fechas y carrito, y comprobar `cocoa.reserva` antes y después |
+| CA-42.1, CA-42.9 | `test/cliente/idioma.test.js`: `cambiarIdioma` con un almacén falso, con un valor raro en `cocoa.idioma` y con el almacenamiento bloqueado |
+| CA-42.6 | `test/cliente/salir.test.js`: después de `salir`, `cocoa.idioma` sigue en el almacén |
+| CA-42.7 | `test/catalogo.test.js`: `armarCatalogo` manda `nombreEn` y `descripcionEn` de productos y espacios, y null si faltan; un test del cliente elige el texto en inglés o el español |
+| CA-42.10 | `test/cliente/carrito.test.js` (español) y un test en inglés: `etiqueta` con y sin `nombreEn`, y `esItemValido` con un ítem sin `nombreEn`; captura de Revisar y enviar en inglés |
+| CA-42.11 | `test/mis-reservas.test.js`: `GET /api/reservas` con y sin `X-Idioma: en`; `etiquetasDeItems` sin la opción da las mismas etiquetas que hoy; captura de Mis reservas en inglés |
+| CA-42.12 | Verificación de la 024 con el MCP de Supabase; `test/catalogo.test.js`: `descripcionEn` y `productoEn` de los kits; captura del catálogo en la pestaña Kits en inglés |
+| CA-42.13 | Tests de las rutas (`test/horario.test.js`, `test/reservas.test.js`, `test/mis-reservas.test.js`, `test/sesion.test.js`, `test/recuperar.test.js`) con `X-Idioma: en`: cada caso responde en inglés; un test comprueba que los mensajes en `es` y `en` de cada módulo tienen las mismas claves; capturas en inglés de Tus fechas con un error y de Revisar y enviar con un ítem que ya no está libre |
+| CA-42.14 | `test/app.test.js`: sin el encabezado y con `Accept-Language: en`, el 404 sale en español |
+| Todos | `npm test` en verde |
+
+### Fuera de alcance
+
+Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
+
+- Los correos en inglés: piden guardar el idioma en la cuenta (DT-12).
+- Los mensajes de error de las rutas del admin (DT-12, DT-82, DT-96, DT-103).
+- El nombre en inglés de los ítems en las pantallas del admin (Solicitudes, Editar la reserva, Perfil) y en los correos: siguen con el nombre en español.
+
+### Archivos
+
+`client/src/textos/index.js` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/main.jsx` · `client/src/pantallas/Comunes.jsx` · `client/src/pantallas/Catalogo.jsx` · `client/src/App.css` · `supabase/migrations/024_v_kits_ingles.sql` · `supabase/verificaciones/024_v_kits_ingles.sql` · `AGENTS.md` · `client/src/reserva/carrito.js` · `client/src/sesion/api.js` · `src/app.js` · `src/errores.js` · `src/sesion.js` · `src/routes/sesion.js` · `src/routes/catalogo.js` · `src/dominio/catalogo.js` · `src/dominio/horario.js` · `src/dominio/solicitud.js` · `src/routes/reservas.js` · `src/routes/adminReservas.js` · `src/dominio/bandeja.js` · tests de cada uno · `docs/deuda-tecnica.md`
+
+## Spec 43 · Confirmar las acciones que no se deshacen
+Lista: Por hacer
+
+- **Historia:** HU-4.11 · Confirmar las acciones que no se deshacen (CA-4.11.1 a CA-4.11.11). **Alcance:** 5, 16, 17, 22, 25, 33. **Reglas:** RN-16, RN-21, RN-42, RN-50. **Decisiones:** DD-05, DD-17; DD-36 (nueva).
+- **Objetivo:** que un toque equivocado en el celular no rechace una reserva, cambie su estado, quite un bloqueo o un feriado, descarte un correo ni borre lo escrito en un formulario. Antes de aplicar, la página pregunta en el mismo lugar, como ya lo hace «Cancelar reserva» (Spec 12). Pedido del cliente del 16 dic 2026 (PRD §6).
+- **Pantallas:** wireframes aprobados en `docs/specs/43-confirmaciones/wireframes/`. Su README tiene los estados y las decisiones.
+- **Sin cambios en la API ni en la base de datos:** las reglas de estado (RN-16) ya se validan en el servidor. La confirmación solo evita el toque equivocado.
+
+### Reglas
+
+**Documentos (`docs/prd/PRD.md`, `DESIGN.md`)**
+
+- **DEBE** agregar DD-36 al PRD §10 con las decisiones del README de los wireframes: la pregunta va dentro de la tarjeta o fila, reemplaza sus acciones, hay una sola abierta a la vez, nombra lo que cambia y el primario dice «Sí, …». En un formulario, la pregunta reemplaza la fila de botones.
+- **DEBE** cambiar DESIGN.md en el mismo commit: quitar «sin confirmación» de «Quitar» un feriado y de «Descartar» un correo, y agregar el componente «Confirmación» a la tabla de Componentes, con DD-36.
+
+**Componente (`client/src/pantallas/Comunes.jsx`, `client/src/App.css`)**
+
+- **DEBE** crear `Confirmacion({ pregunta, detalle, si, no, enviando, alConfirmar, alVolver })`: el recuadro gris con la pregunta en negrita, el detalle opcional en texto normal, el botón primario y el enlace. Al abrirse, el foco pasa a la pregunta (`tabIndex={-1}`) y el contenedor lleva `role="group"` y `aria-labelledby` apuntando a la pregunta. Con «No», el foco vuelve al botón que la abrió.
+- **DEBE** mientras `enviando`, mostrar el texto de carga en el primario y deshabilitar el primario y el enlace (DD-05).
+- **DEBE** generalizar la clase `.confirmar-cancelacion` de Mis reservas a `.confirmar` y usar `Confirmacion` también allí, sin cambiar cómo se ve ni sus textos (CA-4.11.8).
+- **DEBE** tener botones de al menos 44 px y caber a 360 px sin desplazamiento horizontal (CA-4.11.7). Solo valores de `tokens.css` (DD-02).
+
+**Solicitudes (`client/src/pantallas/Solicitudes.jsx`)**
+
+- **DEBE** abrir la pregunta, en vez de llamar a la API, al tocar «Rechazar», «Marcar retirada», «Marcar devuelta» y «No retirada». La pregunta reemplaza todas las acciones de esa tarjeta, o la celda «Acciones» en la tabla (CA-4.11.1, CA-4.11.4).
+- **DEBE** guardar en un solo estado de la pantalla qué pregunta está abierta (`{ id, accion }`), así abrir otra cierra la anterior sin aplicarla (CA-4.11.5).
+- **DEBE** al confirmar, llamar a `actuar(reserva, accion)` como hoy, con sus mensajes de éxito y de error, incluido el de una reserva que el estudiante canceló mientras tanto (CA-4.11.2).
+- **NO DEBE** pedir confirmación para «Aprobar» ni para «Editar unidades».
+
+**Cuentas, Horario y Correos sin enviar (`client/src/pantallas/Cuentas.jsx`, `client/src/pantallas/admin/Horario.jsx`, `client/src/pantallas/admin/Correos.jsx`)**
+
+- **DEBE** preguntar antes de «Quitar bloqueo», en la tarjeta y en la fila de la tabla (también el corto «Quitar bloq.»), y antes de «Quitar» un feriado y de «Descartar» un correo, con los textos de la tabla de abajo. La pregunta reemplaza las acciones de esa tarjeta o fila (CA-4.11.4).
+- **NO DEBE** cambiar «Bloquear», «Dar de baja», «Reintentar» ni «Agregar feriado».
+
+**Salir de un formulario con cambios (`client/src/navegacion.js` y los formularios)**
+
+- **DEBE** agregar a `navegacion.js` un guardián de salida: `protegerSalida(alIntentarSalir)` lo registra y devuelve la función que lo quita. Con un guardián registrado, `navegar(ruta)` no navega: llama a `alIntentarSalir(ruta)`. `navegar(ruta, { forzar: true })` navega igual. Solo hay un guardián a la vez.
+- **DEBE** con un guardián registrado, ante `popstate` (botón atrás), volver a poner la URL del formulario con `pushState` y llamar a `alIntentarSalir` con la ruta a la que se quería ir (CA-4.11.11).
+- **DEBE** con un guardián registrado, escuchar `beforeunload` y llamar a `preventDefault()`, para que el navegador avise al cerrar o recargar (CA-4.11.11). Al quitar el guardián, deja de escucharlo.
+- **DEBE** crear el hook `useSalidaProtegida(hayCambios)`: registra el guardián mientras `hayCambios` es verdadero y devuelve `{ preguntando, pedirSalida(ruta), salir, seguir }`. `pedirSalida` abre la pregunta si hay cambios, o navega si no (CA-4.11.10). `salir` navega con `forzar` a la ruta pedida. `seguir` cierra la pregunta y deja el formulario intacto.
+- **DEBE** usarlo en todos los formularios del panel que se editan y se guardan: producto, kit, espacio, unidad, horario especial, bloquear, registrar incidencia, editar la reserva, el perfil del estudiante, nueva cuenta de estudiante (Cuentas), los tres bloques de Horario y la reserva del admin (`CancelarReservaAdmin`, que hoy «descarta todo sin preguntar»). «Hay cambios» es: algún campo distinto del valor con que se abrió el formulario, o del último guardado.
+- **DEBE** mostrar la pregunta en el lugar de la fila «Guardar cambios / Cancelar» (o del botón principal del formulario). Si se abrió con «←», con la barra o con «atrás», la página baja hasta ella con `scrollIntoView` y el foco pasa a la pregunta (CA-4.11.9).
+- **DEBE** quitar el guardián al guardar con éxito, antes de navegar a la pantalla siguiente.
+- **NO DEBE** proteger Entrar, Recuperar, Tus fechas ni Revisar y enviar: lo del estudiante ya se guarda en `cocoa.reserva`.
+
+**Textos (`client/src/textos/es.js`, `client/src/textos/en.js`)**
+
+- **DEBE** agregar estos textos en los dos idiomas (CA-4.11.6). Los nombres de estudiantes son el nombre de pila, como en «Aprobar la de Ana». En el correo, `{tipo}` y `{nombre}` son los de `correos.enviado`:
+
+| Acción | Pregunta | Detalle | Primario |
+| --- | --- | --- | --- |
+| Rechazar | «¿Rechazar la solicitud de {nombre}?» / «Decline {nombre}’s request?» | — | «Sí, rechazar» / «Yes, decline» |
+| Marcar retirada | «¿Marcar como retirada la reserva de {nombre}?» / «Mark {nombre}’s booking as picked up?» | — | «Sí, marcar retirada» / «Yes, mark picked up» |
+| Marcar devuelta | «¿Marcar como devuelta la reserva de {nombre}?» / «Mark {nombre}’s booking as returned?» | — | «Sí, marcar devuelta» / «Yes, mark returned» |
+| No retirada | «¿Marcar como no retirada la reserva de {nombre}?» / «Mark {nombre}’s booking as not picked up?» | — | «Sí, marcar no retirada» / «Yes, mark not picked up» |
+| Quitar bloqueo | «¿Quitar el bloqueo de {nombre}?» / «Remove {nombre}’s block?» | «Va a poder entrar de inmediato.» / «They’ll be able to sign in right away.» | «Sí, quitar el bloqueo» / «Yes, remove the block» |
+| Quitar feriado | «¿Quitar el feriado del {fecha}?» / «Remove the holiday on {fecha}?» | — | «Sí, quitar» / «Yes, remove» |
+| Descartar correo | «¿Descartar el correo de {tipo} de {nombre}?» / «Discard the {tipo} email for {nombre}?» | «Ya no se va a enviar.» / «It won’t be sent.» | «Sí, descartar» / «Yes, discard» |
+| Salir sin guardar | «¿Salir sin guardar?» / «Leave without saving?» | «Se pierden los cambios.» / «Your changes will be lost.» | «Sí, salir sin guardar» / «Yes, leave without saving»; enlace «Seguir editando» / «Keep editing» |
+
+- **DEBE** usar «No» (`misReservas.no` pasa a una clave común) como enlace de todas las preguntas salvo la de salir sin guardar, y los textos de carga que ya existen: «Rechazando…», «Marcando…», «Quitando bloqueo…».
+
+### Criterios de aceptación
+
+- **CA-43.1 (CA-4.11.1):** DADO una pendiente de Ana, CUANDO el admin pulsa «Rechazar», ENTONCES en la tarjeta (o en la celda «Acciones») aparece «¿Rechazar la solicitud de Ana?» con «Sí, rechazar» y «No», no se llama a la API y la reserva sigue `pendiente`, como en `rechazar-confirmar-movil.svg` y `rechazar-confirmar-escritorio.svg`.
+- **CA-43.2 (CA-4.11.2):** DADO esa pregunta, CUANDO pulsa «Sí, rechazar», ENTONCES muestra «Rechazando…» con todo deshabilitado y después «Rechazaste la solicitud de Ana Torres.», y la reserva queda `rechazada`, como en `rechazando-movil.svg` y `rechazada-movil.svg`.
+- **CA-43.3 (CA-4.11.3):** DADO esa pregunta, CUANDO pulsa «No», ENTONCES vuelven las acciones, el foco vuelve a «Rechazar» y no se llama a la API.
+- **CA-43.4 (CA-4.11.4):** DADO «Marcar retirada», «Marcar devuelta», «No retirada», «Quitar bloqueo», «Quitar» un feriado y «Descartar» un correo, CUANDO el admin pulsa cada uno, ENTONCES pregunta con los textos de la tabla antes de llamar a la API, como en `retiro-confirmar-movil.svg`, `quitar-bloqueo-confirmar-movil.svg`, `quitar-feriado-confirmar-movil.svg` y `descartar-correo-confirmar-movil.svg`.
+- **CA-43.5 (CA-4.11.5):** DADO la pregunta abierta en la reserva de Ana, CUANDO pulsa «Marcar retirada» en la de Bruno, ENTONCES la de Ana vuelve a sus acciones sin aplicarse y se abre la de Bruno.
+- **CA-43.6 (CA-4.11.6):** DADO la página en inglés, CUANDO aparece cualquier pregunta, ENTONCES pregunta, detalle y botones salen en inglés, sin mezclar idiomas, como en `rechazar-confirmar-ingles-movil.svg`.
+- **CA-43.7 (CA-4.11.7):** DADO una pantalla de 360 px, CUANDO aparece una pregunta, ENTONCES no hay desplazamiento horizontal (`scrollWidth` igual al ancho), los botones miden al menos 44 px y el foco está en la pregunta.
+- **CA-43.8 (CA-4.11.8):** DADO «Cancelar reserva» del estudiante, «Dar de baja» una cuenta, una unidad o una estación, e «Importar el catálogo», CUANDO se usan, ENTONCES se ven y funcionan como antes, sin una segunda pregunta.
+- **CA-43.9 (CA-4.11.9):** DADO «Editar Sony FS5» con el nombre cambiado, CUANDO el admin pulsa «Cancelar», «← Sony FS5» o «Solicitudes» en la barra, ENTONCES no sale: aparece «¿Salir sin guardar?» en el lugar de los botones, la página baja hasta ella, y «Seguir editando» deja el nombre cambiado; «Sí, salir sin guardar» va a donde se pidió, como en `salir-sin-guardar-movil.svg` y `salir-sin-guardar-escritorio.svg`.
+- **CA-43.10 (CA-4.11.10):** DADO el mismo formulario sin cambios, con el campo cambiado y vuelto a su valor, o recién guardado, CUANDO el admin sale, ENTONCES sale sin preguntar.
+- **CA-43.11 (CA-4.11.11):** DADO un formulario con cambios, CUANDO el admin usa «atrás» del navegador, ENTONCES sigue en el formulario con la URL del formulario y aparece la pregunta; CUANDO recarga la pestaña, ENTONCES el navegador muestra su aviso.
+- **CA-43.12 (reserva del admin):** DADO una reserva del admin con ítems, CUANDO pulsa «Cancelar», ENTONCES pregunta «¿Salir sin guardar?» antes de descartarla.
+
+### Verificación
+
+| Criterio | Cómo se comprueba |
+| --- | --- |
+| CA-43.1 a CA-43.7, CA-43.9 | Capturas con `npm run captura` (`--simular`), en `docs/specs/43-confirmaciones/capturas/`: los 10 estados de los wireframes, a 390 px y, los de escritorio, también a 1280 px; la de inglés con `--local "cocoa.idioma=en"` |
+| CA-43.3, CA-43.5, CA-43.7 | En el navegador, con teclado y a 360 px: el foco, una sola pregunta abierta y `scrollWidth` |
+| CA-43.9 a CA-43.11 | `test/cliente/navegacion.test.js`: con guardián, `navegar` no cambia la ruta y llama al guardián; con `forzar` navega; `popstate` restaura la URL; al quitar el guardián deja de escuchar `beforeunload`. Un test de la función que decide si hay cambios: campo cambiado, cambiado y vuelto, y después de guardar |
+| CA-43.6 | `test/cliente/confirmacionesIngles.test.js`, como `reporteIngles.test.js`: cada clave nueva de `es.js` existe en `en.js` y no es igual al español |
+| CA-43.8, CA-43.12 | En el navegador: Mis reservas, Confirmar baja, Baja de unidad, Importar y la reserva del admin |
+| Todos | `npm test` en verde |
+
+### Fuera de alcance
+
+- Pedir confirmación en la API: las transiciones ya se validan en el servidor (RN-16).
+- Deshacer después de aplicar una acción.
+
+### Archivos
+
+`docs/prd/PRD.md` · `DESIGN.md` · `client/src/navegacion.js` · `client/src/pantallas/Comunes.jsx` · `client/src/App.css` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/pantallas/MisReservas.jsx` · `client/src/pantallas/Solicitudes.jsx` · `client/src/pantallas/Cuentas.jsx` · `client/src/pantallas/admin/Horario.jsx` · `client/src/pantallas/admin/Correos.jsx` · `client/src/pantallas/admin/FormularioProducto.jsx` · `client/src/pantallas/admin/FormularioKit.jsx` · `client/src/pantallas/admin/FormularioEspacio.jsx` · `client/src/pantallas/admin/Unidad.jsx` · `client/src/pantallas/admin/HorarioEspecial.jsx` · `client/src/pantallas/admin/RegistrarIncidencia.jsx` · `client/src/pantallas/Bloquear.jsx` · `client/src/pantallas/EditarReserva.jsx` · `client/src/pantallas/Perfil.jsx` · `client/src/pantallas/ParaQuien.jsx` · `test/cliente/navegacion.test.js` · `test/cliente/confirmacionesIngles.test.js` · tests de cada uno
+
+## Spec 44 · Lista completa de carreras
+Lista: Por hacer
+
+- **Historia:** HU-1.6 · Carrera y nivel del estudiante (CA-1.6.1 a CA-1.6.5). **Alcance:** 2. **Reglas:** RN-42, RN-47. **Supuestos:** S56 (desde la versión 1.41 del PRD). **Decisiones:** DD-25.
+- **Objetivo:** que «Carrera», en «Nueva cuenta de estudiante» (Cuentas), traiga la lista completa que entregó el cliente el 16 dic 2026 (PRD §6) en vez de la provisional de la Spec 28 (Cine, Periodismo, Comunicación y Otra).
+- **Sin pantallas nuevas:** el formulario no cambia, solo las opciones de la lista. Sin wireframes.
+- **Migración** `024_carreras.sql`: cambia el check de `perfiles_academicos.carrera`. Al 16 dic 2026 la tabla está vacía, así que nada queda fuera del check nuevo.
+
+### Reglas
+
+**Códigos y nombres**, en el orden en que aparecen en la lista:
+
+| Código | Español | Inglés |
+| --- | --- | --- |
+| `publicidad` | Publicidad | Advertising |
+| `periodismo` | Periodismo | Journalism |
+| `diseno_comunicacional` | Diseño Gráfico: Diseño Comunicacional | Graphic Design: Communication Design |
+| `diseno_medios_interactivos` | Diseño de Medios Interactivos | Interactive Media Design |
+| `comunicacion` | Comunicación | Communication |
+| `cine` | Cine | Film |
+| `diseno_modas` | Artes Visuales: Diseño de Modas | Visual Arts: Fashion Design |
+| `artes_visuales` | Artes Visuales | Visual Arts |
+| `animacion_digital` | Animación Digital | Digital Animation |
+
+**Base de datos (`supabase/migrations/024_carreras.sql`)**
+
+- **DEBE** quitar el check de `carrera` (`drop constraint if exists perfiles_academicos_carrera_check`) y volver a crearlo con los nueve códigos, para que se pueda volver a correr sin error.
+- **NO DEBE** tocar el check `perfiles_academicos_nivel_solo_cine`, ni las políticas, ni los permisos de la tabla.
+- **DEBE** aplicarse con la CLI de Supabase (`supabase db push` o `db query --linked -f`), no con `apply_migration`, que vuelve «declined» sin aviso en VS Code.
+
+**API (`src/dominio/cuentas.js`)**
+
+- **DEBE** cambiar `CARRERAS` y `NOMBRES_CARRERA` a los nueve códigos de la tabla. Se quita `otra`.
+- **DEBE** seguir respondiendo «Elige una carrera de la lista.» a un código que no está, incluido `otra` (RN-47).
+- **NO DEBE** cambiar la regla del nivel: solo `cine` lo pide, de 1 a 3.
+
+**Frontend (`client/src/cuentas/carrera.js`, `client/src/textos/es.js`, `client/src/textos/en.js`)**
+
+- **DEBE** cambiar `CARRERAS` a los nueve códigos, en el orden de la tabla: es el orden de la lista desplegable.
+- **DEBE** agregar `carrera.<código>` en los dos idiomas con los nombres de la tabla y quitar `carrera.otra` (RN-42).
+- **NO DEBE** cambiar `Cuentas.jsx`: la lista ya se arma desde `CARRERAS`. Si no, se ajusta lo mínimo.
+
+### Criterios de aceptación
+
+- **CA-44.1:** DADO «Nueva cuenta de estudiante», CUANDO el admin abre «Carrera», ENTONCES ve las nueve carreras en el orden de la tabla y no ve «Otra».
+- **CA-44.2:** DADO la página en inglés, CUANDO abre «Carrera», ENTONCES ve los nombres en inglés de la tabla, sin mezclar idiomas.
+- **CA-44.3:** DADO la carrera «Artes Visuales: Diseño de Modas», CUANDO crea la cuenta, ENTONCES se guarda `diseno_modas` sin nivel y el mensaje de éxito dice «(Artes Visuales: Diseño de Modas)».
+- **CA-44.4:** DADO la carrera Cine, CUANDO la elige, ENTONCES sigue apareciendo «Nivel de conocimiento» y es obligatorio, como en la Spec 28.
+- **CA-44.5:** DADO un pedido a la API con `carrera: "otra"` o un código que no está, CUANDO se crea la cuenta, ENTONCES responde 400 con «Elige una carrera de la lista.» y no crea nada.
+- **CA-44.6:** DADO la migración aplicada, CUANDO se inserta en `perfiles_academicos` un código de la tabla, ENTONCES entra; CUANDO se inserta `otra`, ENTONCES el check lo rechaza.
+- **CA-44.7:** DADO una pantalla de 360 px, CUANDO se elige la carrera más larga, ENTONCES el campo no se sale de la pantalla.
+
+### Verificación
+
+| Criterio | Cómo se comprueba |
+| --- | --- |
+| CA-44.1, CA-44.2 | `test/cliente/carrera.test.js` y `test/cliente/carreraIngles.test.js`: `CARRERAS` en el orden de la tabla, `textoCarrera` de cada código en los dos idiomas, y cada `carrera.*` de `es.js` existe en `en.js` |
+| CA-44.3 a CA-44.5 | `test/cuentas.test.js`: alta con `diseno_modas` sin nivel, Cine sin nivel da error, `otra` da 400 |
+| CA-44.6 | `supabase/verificaciones/024_carreras.sql`, dentro de una transacción con `rollback` |
+| CA-44.1, CA-44.7 | Captura con `npm run captura` (`--simular`) de la lista abierta a 390 px, en `docs/specs/44-lista-carreras/capturas/` |
+| Todos | `npm test` en verde |
+
+### Fuera de alcance
+
+- Editar la carrera de una cuenta que ya existe: sigue sin pantalla, como en la Spec 28.
+- Niveles para otras carreras: RN-47 los da solo a Cine.
+
+### Archivos
+
+`supabase/migrations/024_carreras.sql` · `supabase/verificaciones/024_carreras.sql` · `src/dominio/cuentas.js` · `client/src/cuentas/carrera.js` · `client/src/textos/es.js` · `client/src/textos/en.js` · `test/cuentas.test.js` · `test/cliente/carrera.test.js` · `test/cliente/carreraIngles.test.js`

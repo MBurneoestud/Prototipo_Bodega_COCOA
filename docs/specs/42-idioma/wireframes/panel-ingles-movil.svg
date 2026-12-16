@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 570" width="390" height="570" font-family="system-ui, sans-serif">
+  <rect width="390" height="570" fill="#FFFFFF"/>
+  <!-- Anotación -->
+  <rect width="390" height="44" fill="#F2F2F2"/>
+  <text x="16" y="27" font-size="14" fill="#212121">Panel en inglés (celular) · CA-1.8.5, CA-1.8.8</text>
+  <!-- Barra del panel en dos filas: logo, idioma y salir; abajo, los cuatro enlaces -->
+  <rect y="44" width="390" height="96" fill="#212121"/>
+  <text x="16" y="76" font-size="16" fill="#FFFFFF" font-weight="700">COCOA · USFQ</text>
+  <text x="249" y="76" font-size="14" fill="#FFFFFF" text-decoration="underline" lang="es">Español</text>
+  <rect x="241" y="56" width="67" height="28" fill="none" stroke="#9E9E9E" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="316" y="76" font-size="14" fill="#FFFFFF" text-decoration="underline">Sign out</text>
+  <text x="16" y="120" font-size="14" fill="#FFFFFF" font-weight="700" text-decoration="underline">Requests</text>
+  <text x="102" y="120" font-size="14" fill="#FFFFFF">Catalog</text>
+  <text x="181" y="120" font-size="14" fill="#FFFFFF">Accounts</text>
+  <text x="267" y="120" font-size="14" fill="#FFFFFF">Schedule</text>
+  <text x="16" y="188" font-size="24" fill="#212121" font-weight="700">REQUESTS</text>
+  <rect x="16" y="204" width="100" height="32" rx="16" fill="none" stroke="#616161"/>
+  <text x="66" y="225" font-size="14" fill="#212121" text-anchor="middle">Pending · 1</text>
+  <rect x="124" y="204" width="86" height="32" rx="16" fill="none" stroke="#616161"/>
+  <text x="167" y="225" font-size="14" fill="#212121" text-anchor="middle">Today · 2</text>
+  <rect x="218" y="204" width="115" height="32" rx="16" fill="none" stroke="#616161"/>
+  <text x="275.5" y="225" font-size="14" fill="#212121" text-anchor="middle">Picked up · 0</text>
+  <rect x="16" y="256" width="358" height="210" rx="4" fill="none" stroke="#D9D9D9"/>
+  <text x="32" y="284" font-size="16" fill="#212121" font-weight="700">Bruno Andrade</text>
+  <text x="358" y="284" font-size="14" fill="#616161" text-anchor="end">Semester 4</text>
+  <rect x="32" y="296" width="75" height="28" rx="14" fill="#F2F2F2" stroke="#9E9E9E"/>
+  <text x="69.5" y="315" font-size="14" fill="#212121" text-anchor="middle">Pending</text>
+  <text x="32" y="348" font-size="14" fill="#212121">Sony PXW-Z90V #4</text>
+  <text x="32" y="372" font-size="14" fill="#212121" font-weight="700">Thu Dec 17 · 11:00 – 13:00</text>
+  <text x="32" y="394" font-size="14" fill="#616161">Note: Entrevista para Periodismo</text>
+  <rect x="32" y="408" width="149" height="44" rx="4" fill="#616161"/>
+  <text x="106.5" y="435" font-size="16" fill="#FFFFFF" font-weight="700" text-anchor="middle">Approve Bruno’s</text>
+  <text x="205" y="435" font-size="16" fill="#212121" text-decoration="underline">Decline</text>
+  <text x="16" y="510" font-size="14" fill="#616161">La nota la escribió el estudiante: va tal cual,</text>
+  <text x="16" y="530" font-size="14" fill="#616161">en el idioma en que la escribió.</text>
+</svg>

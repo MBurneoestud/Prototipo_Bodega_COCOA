@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 968" width="1280" height="968">
+<rect width="1280" height="968" fill="#FFFFFF"/>
+<rect x="0" y="0" width="1280" height="40" fill="#F2F2F2"/>
+<text x="16" y="26" font-family="system-ui, sans-serif" font-size="14" fill="#212121" font-weight="700">Salir de un formulario sin guardar (desde 1024 px) · CA-4.11.9</text>
+<rect x="0" y="40" width="1280" height="56" fill="#212121"/>
+<rect x="40" y="56" width="112" height="24" fill="none" stroke="#FFFFFF" stroke-width="1"/>
+<text x="48" y="73" font-family="system-ui, sans-serif" font-size="14" fill="#FFFFFF">COCOA · USFQ</text>
+<text x="172" y="73" font-family="system-ui, sans-serif" font-size="14" fill="#FFFFFF" font-weight="700">Panel de la bodega</text>
+<text x="360" y="73" font-family="system-ui, sans-serif" font-size="14" fill="#FFFFFF">Solicitudes</text>
+<text x="480" y="73" font-family="system-ui, sans-serif" font-size="14" fill="#FFFFFF" font-weight="700" text-decoration="underline">Catálogo</text>
+<text x="576" y="73" font-family="system-ui, sans-serif" font-size="14" fill="#FFFFFF">Cuentas</text>
+<text x="664" y="73" font-family="system-ui, sans-serif" font-size="14" fill="#FFFFFF">Horario</text>
+<text x="1160" y="73" font-family="system-ui, sans-serif" font-size="14" fill="#FFFFFF" text-anchor="end">mié 16 dic</text>
+<text x="1240" y="73" font-family="system-ui, sans-serif" font-size="14" fill="#FFFFFF" text-anchor="end" text-decoration="underline">Salir</text>
+<text x="400" y="144" font-family="system-ui, sans-serif" font-size="16" fill="#212121" text-decoration="underline">← Sony FS5</text>
+<text x="400" y="184" font-family="system-ui, sans-serif" font-size="24" fill="#212121" font-weight="700">Editar Sony FS5</text>
+<text x="400" y="218" font-family="system-ui, sans-serif" font-size="14" fill="#212121" font-weight="700">Nombre</text>
+<rect x="400" y="226" width="480" height="44" fill="#FFFFFF" stroke="#616161" stroke-width="2"/>
+<text x="412" y="254" font-family="system-ui, sans-serif" font-size="16" fill="#212121">Sony FS5 II</text>
+<text x="400" y="288" font-family="system-ui, sans-serif" font-size="14" fill="#616161">Cambiado</text>
+<text x="400" y="316" font-family="system-ui, sans-serif" font-size="14" fill="#212121" font-weight="700">Nombre en inglés (opcional)</text>
+<rect x="400" y="324" width="480" height="44" fill="#FFFFFF" stroke="#616161" stroke-width="1"/>
+<text x="400" y="398" font-family="system-ui, sans-serif" font-size="14" fill="#212121" font-weight="700">Categoría</text>
+<rect x="400" y="406" width="480" height="44" fill="#FFFFFF" stroke="#616161" stroke-width="1"/>
+<text x="412" y="434" font-family="system-ui, sans-serif" font-size="16" fill="#212121">Cámaras</text>
+<text x="400" y="480" font-family="system-ui, sans-serif" font-size="14" fill="#212121" font-weight="700">Descripción (opcional)</text>
+<rect x="400" y="488" width="480" height="88" fill="#FFFFFF" stroke="#616161" stroke-width="1"/>
+<rect x="412" y="506" width="420" height="10" fill="#D9D9D9"/>
+<rect x="412" y="526" width="360" height="10" fill="#D9D9D9"/>
+<text x="400" y="606" font-family="system-ui, sans-serif" font-size="14" fill="#212121" font-weight="700">Fotos (máximo dos)</text>
+<rect x="400" y="616" width="96" height="96" fill="#F2F2F2" stroke="#D9D9D9" stroke-width="1"/>
+<text x="448" y="668" font-family="system-ui, sans-serif" font-size="14" fill="#616161" text-anchor="middle">Foto 1</text>
+<rect x="400" y="728" width="480" height="132" fill="#F2F2F2"/>
+<rect x="398" y="726" width="484" height="136" fill="none" stroke="#212121" stroke-width="3" stroke-dasharray="2 3"/>
+<text x="412" y="760" font-family="system-ui, sans-serif" font-size="16" fill="#212121" font-weight="700">¿Salir sin guardar?</text>
+<text x="412" y="782" font-family="system-ui, sans-serif" font-size="16" fill="#212121">Se pierden los cambios.</text>
+<rect x="412" y="800" width="200" height="44" fill="#616161"/>
+<text x="512" y="828" font-family="system-ui, sans-serif" font-size="16" fill="#FFFFFF" font-weight="700" text-anchor="middle">Sí, salir sin guardar</text>
+<text x="636" y="828" font-family="system-ui, sans-serif" font-size="16" fill="#212121" text-decoration="underline">Seguir editando</text>
+<rect x="400" y="884" width="480" height="60" fill="none" stroke="#9E9E9E" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="412" y="908" font-family="system-ui, sans-serif" font-size="14" fill="#616161">Columna de 480 px centrada. El recuadro reemplaza</text>
+<text x="412" y="928" font-family="system-ui, sans-serif" font-size="14" fill="#616161">«Guardar cambios» y «Cancelar», como en el celular.</text>
+</svg>

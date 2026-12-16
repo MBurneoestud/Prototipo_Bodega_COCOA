@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 640" width="390" height="640" font-family="system-ui, sans-serif">
+  <rect width="390" height="640" fill="#FFFFFF"/>
+  <!-- Anotación -->
+  <rect width="390" height="44" fill="#F2F2F2"/>
+  <text x="16" y="27" font-size="14" fill="#212121">Entrar en inglés · CA-1.8.4, CA-1.8.6</text>
+  <!-- Barra sin sesión: solo el logo y el idioma -->
+  <rect y="44" width="390" height="56" fill="#212121"/>
+  <text x="16" y="78" font-size="16" fill="#FFFFFF" font-weight="700">COCOA · USFQ</text>
+  <text x="323" y="78" font-size="14" fill="#FFFFFF" text-decoration="underline" lang="es">Español</text>
+  <rect x="315" y="58" width="67" height="28" fill="none" stroke="#9E9E9E" stroke-width="1" stroke-dasharray="3 3"/>
+  <text x="16" y="148" font-size="20" fill="#212121" font-weight="700">SIGN IN TO THE EQUIPMENT ROOM</text>
+  <text x="16" y="176" font-size="16" fill="#616161">Use your university email and your password.</text>
+  <text x="16" y="220" font-size="14" fill="#212121" font-weight="700">University email</text>
+  <rect x="16" y="230" width="358" height="44" rx="4" fill="#FFFFFF" stroke="#616161"/>
+  <text x="16" y="296" font-size="14" fill="#616161">Only emails ending in @estud.usfq.edu.ec.</text>
+  <text x="16" y="334" font-size="14" fill="#212121" font-weight="700">Password</text>
+  <rect x="16" y="344" width="358" height="44" rx="4" fill="#FFFFFF" stroke="#616161"/>
+  <rect x="16" y="412" width="358" height="48" rx="4" fill="#616161"/>
+  <text x="195" y="442" font-size="16" fill="#FFFFFF" font-weight="700" text-anchor="middle">Sign in</text>
+  <text x="195" y="500" font-size="16" fill="#212121" text-anchor="middle" text-decoration="underline">Forgot your password?</text>
+  <text x="16" y="560" font-size="14" fill="#616161">Después de elegir «English» y entrar, el catálogo</text>
+  <text x="16" y="580" font-size="14" fill="#616161">sale en inglés. Al tocar «Sign out» se vuelve aquí,</text>
+  <text x="16" y="600" font-size="14" fill="#616161">todavía en inglés: el idioma no se borra al salir.</text>
+</svg>

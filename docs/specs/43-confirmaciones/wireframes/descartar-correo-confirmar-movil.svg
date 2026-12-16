@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 910" width="390" height="910">
+<rect width="390" height="910" fill="#FFFFFF"/>
+<rect x="0" y="0" width="390" height="40" fill="#F2F2F2"/>
+<text x="16" y="26" font-family="system-ui, sans-serif" font-size="14" fill="#212121" font-weight="700">Descartar un correo · CA-4.11.4</text>
+<rect x="0" y="40" width="390" height="88" fill="#212121"/>
+<rect x="16" y="52" width="112" height="24" fill="none" stroke="#FFFFFF" stroke-width="1"/>
+<text x="24" y="69" font-family="system-ui, sans-serif" font-size="14" fill="#FFFFFF">COCOA · USFQ</text>
+<text x="374" y="69" font-family="system-ui, sans-serif" font-size="14" fill="#FFFFFF" text-anchor="end" text-decoration="underline">Salir</text>
+<text x="16" y="112" font-family="system-ui, sans-serif" font-size="14" fill="#FFFFFF" font-weight="700" text-decoration="underline">Solicitudes</text>
+<text x="126" y="112" font-family="system-ui, sans-serif" font-size="14" fill="#FFFFFF">Catálogo</text>
+<text x="212" y="112" font-family="system-ui, sans-serif" font-size="14" fill="#FFFFFF">Cuentas</text>
+<text x="290" y="112" font-family="system-ui, sans-serif" font-size="14" fill="#FFFFFF">Horario</text>
+<text x="16" y="164" font-family="system-ui, sans-serif" font-size="16" fill="#212121" text-decoration="underline">← Solicitudes</text>
+<text x="16" y="204" font-family="system-ui, sans-serif" font-size="24" fill="#212121" font-weight="700">Correos sin enviar (2)</text>
+<text x="16" y="228" font-family="system-ui, sans-serif" font-size="14" fill="#616161">Se reintentaron solos tres veces. Reintenta cuando el</text>
+<text x="16" y="248" font-family="system-ui, sans-serif" font-size="14" fill="#616161">correo vuelva a funcionar. El texto del correo no se</text>
+<text x="16" y="268" font-family="system-ui, sans-serif" font-size="14" fill="#616161">muestra aquí.</text>
+<rect x="16" y="304" width="358" height="280" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1"/>
+<text x="28" y="332" font-family="system-ui, sans-serif" font-size="16" fill="#212121" font-weight="700">Nueva solicitud de Bruno Andrade</text>
+<text x="28" y="354" font-family="system-ui, sans-serif" font-size="14" fill="#212121">Para: los admins</text>
+<text x="28" y="376" font-family="system-ui, sans-serif" font-size="14" fill="#212121">Reserva: vie 18 dic · 10:00 – 16:00</text>
+<text x="28" y="398" font-family="system-ui, sans-serif" font-size="14" fill="#616161">4 intentos · último mié 16 dic · 10:40</text>
+<rect x="28" y="414" width="334" height="154" fill="#F2F2F2"/>
+<rect x="26" y="412" width="338" height="158" fill="none" stroke="#212121" stroke-width="3" stroke-dasharray="2 3"/>
+<text x="40" y="446" font-family="system-ui, sans-serif" font-size="16" fill="#212121" font-weight="700">¿Descartar el correo de nueva</text>
+<text x="40" y="468" font-family="system-ui, sans-serif" font-size="16" fill="#212121" font-weight="700">solicitud de Bruno?</text>
+<text x="40" y="490" font-family="system-ui, sans-serif" font-size="16" fill="#212121">Ya no se va a enviar.</text>
+<rect x="40" y="508" width="150" height="44" fill="#616161"/>
+<text x="115" y="536" font-family="system-ui, sans-serif" font-size="16" fill="#FFFFFF" font-weight="700" text-anchor="middle">Sí, descartar</text>
+<text x="214" y="536" font-family="system-ui, sans-serif" font-size="16" fill="#212121" text-decoration="underline">No</text>
+<rect x="16" y="600" width="358" height="170" fill="#FFFFFF" stroke="#D9D9D9" stroke-width="1"/>
+<text x="28" y="628" font-family="system-ui, sans-serif" font-size="16" fill="#212121" font-weight="700">Rechazo para Carla Mena</text>
+<text x="28" y="650" font-family="system-ui, sans-serif" font-size="14" fill="#212121">Para: Carla Mena (estudiante)</text>
+<text x="28" y="672" font-family="system-ui, sans-serif" font-size="14" fill="#212121">Reserva: vie 18 dic · 10:00 – 16:00</text>
+<text x="28" y="694" font-family="system-ui, sans-serif" font-size="14" fill="#616161">4 intentos · último mié 16 dic · 10:40</text>
+<rect x="29" y="711" width="148" height="42" fill="#FFFFFF" stroke="#212121" stroke-width="2"/>
+<text x="103" y="738" font-family="system-ui, sans-serif" font-size="16" fill="#212121" text-anchor="middle">Reintentar</text>
+<text x="202" y="738" font-family="system-ui, sans-serif" font-size="16" fill="#212121" text-decoration="underline">Descartar</text>
+<rect x="16" y="786" width="358" height="100" fill="none" stroke="#9E9E9E" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="28" y="810" font-family="system-ui, sans-serif" font-size="14" fill="#616161">Hoy «Descartar» no pregunta (DESIGN.md); esta</text>
+<text x="28" y="830" font-family="system-ui, sans-serif" font-size="14" fill="#616161">spec lo cambia. La pregunta nombra el correo</text>
+<text x="28" y="850" font-family="system-ui, sans-serif" font-size="14" fill="#616161">como su título: «el correo de nueva solicitud</text>
+<text x="28" y="870" font-family="system-ui, sans-serif" font-size="14" fill="#616161">de Bruno».</text>
+</svg>

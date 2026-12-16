@@ -206,3 +206,46 @@ Como admin, quiero ver todas las acciones de cada cuenta en mi celular sin despl
   DADO Cuentas a 390 px de ancho,
   CUANDO el admin ve las tarjetas,
   ENTONCES coinciden con los wireframes de las Specs 29 y 30: «Bloquear» y «Generar reserva» lado a lado, y «Dar de baja» debajo.
+
+### HU-1.8 · Elegir el idioma de la página
+Como estudiante de intercambio, quiero cambiar la página a inglés, para reservar sin depender del español.
+
+- **Estado:** refinada; spec escrita: Spec 42 (Por hacer), con wireframes aprobados en `docs/specs/42-idioma/wireframes/`. Falta que el cliente valide S68. **Prioridad:** Should (alcance 32); después de cerrar los textos de las pantallas nuevas.
+- **Alcance:** 32. **Reglas:** RN-42. **Supuestos:** S50 (textos del catálogo en inglés), S61 (lo que se borra al salir), S68 (dónde va el selector y cómo se recuerda).
+- **Ya existe:** todos los textos de la interfaz en `client/src/textos/en.js`; hoy el inglés solo se activa a mano en el navegador (DT-12).
+- **Fuera de esta historia:** los correos en inglés (para eso hay que guardar el idioma en la cuenta) y los mensajes de error de las rutas del admin (DT-12, DT-82, DT-96, DT-103). Quedan pendientes del alcance 32. Lo que ve el estudiante en pantalla, incluidos los mensajes de error de la API, entra completo: la opción es para los estudiantes de intercambio.
+
+**Criterios de aceptación:**
+
+- **CA-1.8.1 · Español por defecto**
+  DADO un navegador en el que nunca se eligió el idioma,
+  CUANDO se abre cualquier pantalla,
+  ENTONCES se ve en español, aunque el navegador esté configurado en inglés.
+- **CA-1.8.2 · Cambiar a inglés**
+  DADO un estudiante en el catálogo, con fechas elegidas y un carrito armado,
+  CUANDO toca «English» en la barra superior,
+  ENTONCES la pantalla entera pasa a inglés, incluidas las fechas («Fri Dec 25»; las horas siguen en 24 h), sigue en la misma pantalla con sus fechas y su carrito, el enlace pasa a decir «Español» y el idioma del documento (`lang`) pasa a `en`.
+- **CA-1.8.3 · Volver al español**
+  DADO la página en inglés,
+  CUANDO toca «Español»,
+  ENTONCES todo vuelve al español, con las mismas fechas y el mismo carrito.
+- **CA-1.8.4 · Antes de entrar**
+  DADO alguien sin sesión en «Entra a la bodega», «Crea una clave nueva» o «Crea tu clave»,
+  CUANDO toca «English»,
+  ENTONCES esa pantalla y las que siguen, incluido el catálogo después de entrar, se ven en inglés.
+- **CA-1.8.5 · El admin también**
+  DADO el admin en el panel, en el celular o en la computadora,
+  CUANDO toca «English» en la barra del panel,
+  ENTONCES el panel pasa a inglés igual que la página del estudiante.
+- **CA-1.8.6 · Se recuerda en el navegador**
+  DADO que alguien eligió inglés,
+  CUANDO cierra la pestaña y vuelve otro día, o toca «Salir»,
+  ENTONCES la página sigue en inglés en ese navegador. Salir borra las fechas y el carrito (CA-1.5.3), pero no el idioma.
+- **CA-1.8.7 · Contenido del catálogo**
+  DADO la página en inglés,
+  CUANDO el estudiante ve el catálogo, el carrito o Mis reservas,
+  ENTONCES los productos, los espacios y las categorías salen con su nombre y su descripción en inglés (`name_en`, `description_en`), y los kits con su descripción en inglés y su contenido con los nombres en inglés de cada producto. Si algo no tiene traducción, sale en español (S50), y un kit sale con su nombre propio (RN-31).
+- **CA-1.8.8 · Una pantalla, un idioma**
+  DADO la página en inglés,
+  CUANDO se recorren todas las pantallas del estudiante y del admin,
+  ENTONCES ningún texto de la interfaz sale en español, salvo el enlace «Español» y lo que escribió una persona (nombres de las cuentas, notas y textos del catálogo que no tienen traducción). En las pantallas del estudiante y sin sesión, eso incluye los mensajes de error que llegan de la API; en el panel, esos mensajes siguen en español hasta que se pague DT-12.

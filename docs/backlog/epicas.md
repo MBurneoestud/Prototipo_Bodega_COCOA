@@ -8,10 +8,10 @@ Las historias de cada épica, con sus criterios, están en su archivo: [E1](E1-c
 
 **Objetivo:** que solo entren los estudiantes y admins que el admin dio de alta, con su correo institucional, y que el admin pueda bloquear o dar de baja una cuenta.
 
-- **Alcance:** 1 a 5.
-- **Reglas:** RN-01 a RN-07, RN-47.
+- **Alcance:** 1 a 5; 32, el selector de idioma (HU-1.8).
+- **Reglas:** RN-01 a RN-07, RN-42, RN-47.
 - **Requisito previo:** SMTP propio configurado en Supabase Auth (S12). Sin él, las invitaciones y la recuperación de clave solo llegan a los miembros del equipo.
-- **Supuestos:** S4 (bloqueo manual), S6 (semestre al crear la cuenta), S12 (SMTP propio), S16 y S25 (el 2 dic usa invitación y clave propia), S28 (aviso de privacidad), S42 (enlaces de un solo uso), S43 (sin carga masiva), S54 (admin = `@usfq.edu.ec`), S56 (carreras), S61 (cerrar sesión).
+- **Supuestos:** S4 (bloqueo manual), S6 (semestre al crear la cuenta), S12 (SMTP propio), S16 y S25 (el 2 dic usa invitación y clave propia), S28 (aviso de privacidad), S42 (enlaces de un solo uso), S43 (sin carga masiva), S54 (admin = `@usfq.edu.ec`), S56 (carreras), S61 (cerrar sesión), S68 (selector de idioma).
 
 ## E2 · Catálogo e inventario
 
@@ -48,7 +48,8 @@ Las historias de cada épica, con sus criterios, están en su archivo: [E1](E1-c
 ## Transversales
 
 - **Alcance 31 (celular y diseño COCOA):** se aplica en cada historia con pantallas, siguiendo [DESIGN.md](../../DESIGN.md). Entra al 2 dic.
-- **Alcance 32 (inglés completo, RN-42):** después del 2 dic (S31). Desde la primera pantalla, los textos van aparte del código (DESIGN.md, «Datos y textos») para poder traducirlos sin tocar los componentes.
+- **Alcance 32 (inglés completo, RN-42):** después del 2 dic (S31). Desde la primera pantalla, los textos van aparte del código (DESIGN.md, «Datos y textos») para poder traducirlos sin tocar los componentes. El selector de idioma es HU-1.8 (E1), con todo lo que ve el estudiante en inglés; los correos y los mensajes de error del panel en inglés siguen pendientes (DT-12).
+- **Confirmar las acciones que no se deshacen (RN-50):** HU-4.11 (E4), en la Spec 43. Pide confirmación antes de rechazar, marcar retirada, devuelta o no retirada, descartar un correo, quitar un feriado y quitar un bloqueo, y avisa al salir de un formulario sin guardar, en las pantallas de E1, E2, E4 y E5. Pedido del cliente del 16 dic 2026 (PRD §6).
 
 ## Cobertura del alcance
 
@@ -85,7 +86,7 @@ Las historias de cada épica, con sus criterios, están en su archivo: [E1](E1-c
 | 29 Resumen diario | E5 | HU-5.5 | Después |
 | 30 Reporte semestral | E5 | HU-5.6 | Después |
 | 31 Celular y diseño COCOA | Transversal | Todas las de pantalla | Must |
-| 32 Inglés completo | Transversal | Después | Después |
+| 32 Inglés completo | Transversal, E1 | HU-1.8 (selector de idioma y todo lo que ve el estudiante); correos y mensajes del panel, pendientes (DT-12) | Después |
 | 33 Horario general y especiales (incluidos los sábados con solo espacios) | E2 | HU-2.6 | En parte: horario general y feriados por migración, sin pantalla ni horarios especiales (PRD §7, «Recorte del primer avance») |
 
 Todos los puntos del alcance tienen épica. Ninguna historia agrega funciones fuera del PRD (S43): HU-1.5, HU-3.8 y HU-4.10 son decisiones del equipo registradas en S61, S59 y S60. Las historias que salen de la demo del 2 dic (HU-1.6, HU-1.7, HU-2.8, HU-4.9 y las ampliaciones de HU-2.2, HU-2.6 y HU-4.5) están en la sección 6 del PRD.
@@ -123,5 +124,7 @@ Decisión del equipo del 2 dic 2026 (S31). Criterios, en este orden: (1) lo que 
 | 23 | HU-5.5 · Resumen diario | Should | Igual que HU-5.4 | Criterios propuestos (S66); el cliente los valida |
 | 24 | HU-5.6 · Reporte semestral | Should | Necesita datos de un semestre de uso | Criterios propuestos (S67); el cliente los valida |
 | 25 | HU-1.7 · Acciones de Cuentas en celulares angostos | Baja (D6) | Solo pasa por debajo de unos 325 px | — |
+| 26 | HU-1.8 · Elegir el idioma de la página | Should | Transversal: se hace después de cerrar los textos de las pantallas nuevas | S68 tiene supuesto; el cliente lo valida |
+| 27 | HU-4.11 · Confirmar las acciones que no se deshacen (Spec 43) | Cliente (16 dic) | Pedido del cliente; transversal, reusa el patrón de la Spec 12 | — |
 
-El inglés completo (alcance 32, Should) es transversal y no tiene historia propia: se hace después de cerrar los textos de las pantallas nuevas.
+El inglés completo (alcance 32, Should) es transversal. Su primera parte es HU-1.8 (selector de idioma y todo lo que ve el estudiante); los correos y los mensajes de error del panel en inglés no tienen historia todavía (DT-12).

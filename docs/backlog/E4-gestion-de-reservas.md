@@ -313,3 +313,77 @@ Como admin, quiero buscar en Solicitudes, en el catálogo y en Cuentas, para enc
   DADO una búsqueda que no coincide con nada,
   CUANDO el admin la escribe,
   ENTONCES ve un mensaje que lo dice y cómo volver a la lista completa.
+
+### HU-4.11 · Confirmar las acciones que no se deshacen
+Como admin, quiero que la página me pregunte si estoy seguro antes de una acción que no se puede deshacer, para no rechazar una reserva ni borrar algo por un toque equivocado en el celular.
+
+- **Estado:** refinada; se implementa en la Spec 43. **Prioridad:** la pidió el cliente el 16 dic 2026 (PRD §6).
+- **Alcance:** 5, 16, 17, 22, 25, 33 (transversal: toca pantallas de E1, E2, E4 y E5). **Reglas:** RN-16, RN-21, RN-42, RN-50. **Decisiones:** DD-05; el patrón de la confirmación se registra como DD nueva con los wireframes de la Spec 43.
+- **Patrón:** el de «Cancelar reserva» de la Spec 12 (`docs/specs/12-mis-reservas/wireframes/`): el botón se reemplaza, en la misma tarjeta o fila, por un recuadro gris con la pregunta, el botón primario «Sí, …» y el enlace «No».
+- **Cambia:** CA-4.3.2 y CA-4.4.1 a CA-4.4.3 (Rechazar, Marcar retirada, Marcar devuelta y No retirada pasan por la confirmación) y DESIGN.md, que hoy dice «sin confirmación» para «Quitar» un feriado y «Descartar» un correo.
+
+**Inventario de acciones del 16 dic 2026** (todas las de la página que cambian o borran datos):
+
+| Acción | Pantalla | ¿Se deshace? | Hoy | Esta historia |
+| --- | --- | --- | --- | --- |
+| Rechazar | Solicitudes | No (RN-16); le llega un correo al estudiante | Se aplica al tocar | Confirma |
+| No retirada | Solicitudes | No (RN-16) | Se aplica al tocar | Confirma |
+| Descartar un correo | Correos sin enviar | No: el correo ya no sale | Se aplica al tocar (DESIGN.md) | Confirma |
+| Quitar un feriado | Horario | Solo volviéndolo a crear | Se aplica al tocar (DESIGN.md) | Confirma |
+| Quitar bloqueo | Cuentas | Solo volviendo a bloquear; el estudiante entra de inmediato | Se aplica al tocar | Confirma |
+| Cancelar reserva (estudiante) | Mis reservas | No | Confirma en la tarjeta (Spec 12) | Sin cambios |
+| Dar de baja una cuenta | Cuentas | No | Pantalla de confirmación | Sin cambios |
+| Dar de baja una unidad o estación | Catálogo | No | Pantalla de confirmación | Sin cambios |
+| Importar el catálogo | Catálogo | No | Revisión antes de importar (DD-31) | Sin cambios |
+| Marcar retirada, Marcar devuelta | Solicitudes | No (RN-16) | Se aplica al tocar | Confirma |
+| Quitar un ítem (editar reserva), una foto o un componente de kit | Formularios | Sí: no cambia nada hasta «Guardar» (el kit tiene «Deshacer») | — | Fuera |
+| Quitar del carrito, Borrar la búsqueda | Estudiante | Sí | — | Fuera |
+| «Cancelar» en un formulario con cambios | Formularios del panel | Se pierden los cambios sin guardar | Sale sin preguntar | Avisa antes de salir |
+
+**Criterios de aceptación:**
+
+- **CA-4.11.1 · Rechazar pregunta antes**
+  DADO una pendiente de Ana,
+  CUANDO el admin pulsa «Rechazar»,
+  ENTONCES en la misma tarjeta (o fila) aparece «¿Rechazar la solicitud de Ana?», con el botón «Sí, rechazar» y el enlace «No», y la reserva sigue `pendiente`.
+- **CA-4.11.2 · Confirmar**
+  DADO esa pregunta abierta,
+  CUANDO el admin pulsa «Sí, rechazar»,
+  ENTONCES pasa lo de CA-4.3.2: queda `rechazada`, sin motivo (RN-21). Mientras se envía, dice «Rechazando…» y nada de la tarjeta se puede tocar (DD-05).
+- **CA-4.11.3 · Arrepentirse**
+  DADO esa pregunta abierta,
+  CUANDO el admin pulsa «No»,
+  ENTONCES vuelven los botones de antes, no se envía nada a la API y la reserva sigue `pendiente`.
+- **CA-4.11.4 · Las demás acciones del inventario**
+  DADO las acciones marcadas «Confirma» en el inventario,
+  CUANDO el admin pulsa cualquiera de ellas,
+  ENTONCES pregunta igual antes de aplicarla, nombrando lo que cambia: «¿Marcar como retirada la reserva de Ana?» («Sí, marcar retirada»), «¿Marcar como devuelta la reserva de Ana?» («Sí, marcar devuelta»), «¿Marcar como no retirada la reserva de Ana?» («Sí, marcar no retirada»), «¿Descartar el correo de nueva solicitud de Bruno? Ya no se va a enviar.» («Sí, descartar»), «¿Quitar el feriado del vie 25 dic 2026?» («Sí, quitar») y «¿Quitar el bloqueo de Ana? Va a poder entrar de inmediato.» («Sí, quitar el bloqueo»).
+- **CA-4.11.5 · Una a la vez**
+  DADO una pregunta abierta en la reserva de Ana,
+  CUANDO el admin pulsa una acción en la de Bruno,
+  ENTONCES la de Ana se cierra sin aplicarse y se abre la de Bruno.
+- **CA-4.11.6 · En los dos idiomas (RN-42)**
+  DADO la página en inglés,
+  CUANDO aparece una confirmación,
+  ENTONCES la pregunta y los botones están en inglés («Decline Ana’s request?», «Yes, decline», «No»; «Decline» es el texto actual de «Rechazar»), sin mezclar idiomas.
+- **CA-4.11.7 · En el celular y con teclado**
+  DADO una pantalla de 360 px,
+  CUANDO aparece una confirmación,
+  ENTONCES cabe sin desplazamiento horizontal, sus botones miden al menos 44 px y el foco pasa a la pregunta, que el lector de pantalla anuncia.
+- **CA-4.11.8 · Lo que ya confirma no cambia**
+  DADO las acciones marcadas «Sin cambios» en el inventario,
+  CUANDO se usan,
+  ENTONCES siguen como están y no piden una segunda confirmación.
+
+- **CA-4.11.9 · Salir de un formulario sin guardar**
+  DADO un formulario de la página con cambios sin guardar (por ejemplo, «Editar producto» con el nombre cambiado),
+  CUANDO el admin pulsa «Cancelar», el enlace de volver o un enlace de la barra,
+  ENTONCES no sale: aparece «¿Salir sin guardar? Se pierden los cambios.», con el botón «Sí, salir sin guardar» y el enlace «Seguir editando», que vuelve al formulario con los cambios intactos.
+- **CA-4.11.10 · Formulario sin cambios**
+  DADO el mismo formulario sin cambios, o con cambios que ya se guardaron,
+  CUANDO el admin sale,
+  ENTONCES sale sin preguntar.
+- **CA-4.11.11 · Atrás, cerrar o recargar**
+  DADO un formulario con cambios sin guardar,
+  CUANDO el admin usa el botón atrás del navegador,
+  ENTONCES se queda en el formulario y aparece la misma pregunta de CA-4.11.9; y CUANDO cierra la pestaña o la recarga, ENTONCES el navegador muestra su propio aviso de salir sin guardar (su texto no se puede cambiar).

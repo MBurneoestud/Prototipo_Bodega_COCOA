@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 542" width="1280" height="542">
+<rect width="1280" height="542" fill="#FFFFFF"/>
+<rect x="0" y="0" width="1280" height="40" fill="#F2F2F2"/>
+<text x="16" y="26" font-family="system-ui, sans-serif" font-size="14" fill="#212121" font-weight="700">Solicitudes, pantalla base (desde 1024 px) · contexto de CA-4.11.1</text>
+<rect x="0" y="40" width="1280" height="56" fill="#212121"/>
+<rect x="40" y="56" width="112" height="24" fill="none" stroke="#FFFFFF" stroke-width="1"/>
+<text x="48" y="73" font-family="system-ui, sans-serif" font-size="14" fill="#FFFFFF">COCOA · USFQ</text>
+<text x="172" y="73" font-family="system-ui, sans-serif" font-size="14" fill="#FFFFFF" font-weight="700">Panel de la bodega</text>
+<text x="360" y="73" font-family="system-ui, sans-serif" font-size="14" fill="#FFFFFF" font-weight="700" text-decoration="underline">Solicitudes</text>
+<text x="480" y="73" font-family="system-ui, sans-serif" font-size="14" fill="#FFFFFF">Catálogo</text>
+<text x="576" y="73" font-family="system-ui, sans-serif" font-size="14" fill="#FFFFFF">Cuentas</text>
+<text x="664" y="73" font-family="system-ui, sans-serif" font-size="14" fill="#FFFFFF">Horario</text>
+<text x="1160" y="73" font-family="system-ui, sans-serif" font-size="14" fill="#FFFFFF" text-anchor="end">mié 16 dic</text>
+<text x="1240" y="73" font-family="system-ui, sans-serif" font-size="14" fill="#FFFFFF" text-anchor="end" text-decoration="underline">Salir</text>
+<text x="40" y="152" font-family="system-ui, sans-serif" font-size="24" fill="#212121" font-weight="700">Solicitudes</text>
+<rect x="40" y="172" width="127.60000000000001" height="28" fill="#FFFFFF" stroke="#616161" stroke-width="1" rx="14"/>
+<text x="52" y="191" font-family="system-ui, sans-serif" font-size="14" fill="#212121">Pendientes · 2</text>
+<rect x="175.60000000000002" y="172" width="75.80000000000001" height="28" fill="#FFFFFF" stroke="#616161" stroke-width="1" rx="14"/>
+<text x="187.60000000000002" y="191" font-family="system-ui, sans-serif" font-size="14" fill="#212121">Hoy · 1</text>
+<rect x="259.40000000000003" y="172" width="120.2" height="28" fill="#FFFFFF" stroke="#616161" stroke-width="1" rx="14"/>
+<text x="271.40000000000003" y="191" font-family="system-ui, sans-serif" font-size="14" fill="#212121">Retiradas · 1</text>
+<rect x="387.6" y="172" width="120.2" height="28" fill="#FFFFFF" stroke="#616161" stroke-width="1" rx="14"/>
+<text x="399.6" y="191" font-family="system-ui, sans-serif" font-size="14" fill="#212121">Atrasadas · 0</text>
+<text x="40" y="240" font-family="system-ui, sans-serif" font-size="20" fill="#212121" font-weight="700">Pendientes</text>
+<rect x="40" y="256" width="1200" height="44" fill="#F2F2F2"/>
+<text x="56" y="284" font-family="system-ui, sans-serif" font-size="14" fill="#212121" font-weight="700">Para</text>
+<text x="246" y="284" font-family="system-ui, sans-serif" font-size="14" fill="#212121" font-weight="700">Ítems</text>
+<text x="456" y="284" font-family="system-ui, sans-serif" font-size="14" fill="#212121" font-weight="700">Fechas</text>
+<text x="646" y="284" font-family="system-ui, sans-serif" font-size="14" fill="#212121" font-weight="700">Estado</text>
+<text x="856" y="284" font-family="system-ui, sans-serif" font-size="14" fill="#212121" font-weight="700">Acciones</text>
+<text x="56" y="330" font-family="system-ui, sans-serif" font-size="14" fill="#212121" font-weight="700" text-decoration="underline">Ana Torres</text>
+<text x="56" y="352" font-family="system-ui, sans-serif" font-size="14" fill="#616161">7.º semestre</text>
+<text x="246" y="330" font-family="system-ui, sans-serif" font-size="14" fill="#212121">Sony FS5 #2</text>
+<text x="246" y="352" font-family="system-ui, sans-serif" font-size="14" fill="#212121">Trípode Manfrotto MVH500A #1</text>
+<text x="456" y="330" font-family="system-ui, sans-serif" font-size="14" fill="#212121">jue 17 dic · 09:00 – 13:00</text>
+<rect x="646" y="312" width="194.20000000000002" height="28" fill="#FFFFFF" stroke="#616161" stroke-width="1" rx="14"/>
+<text x="658" y="331" font-family="system-ui, sans-serif" font-size="14" fill="#212121">Pendiente de aprobación</text>
+<rect x="856" y="312" width="160" height="44" fill="#616161"/>
+<text x="936" y="340" font-family="system-ui, sans-serif" font-size="16" fill="#FFFFFF" font-weight="700" text-anchor="middle">Aprobar la de Ana</text>
+<rect x="1025" y="313" width="134" height="42" fill="#FFFFFF" stroke="#212121" stroke-width="2"/>
+<text x="1092" y="340" font-family="system-ui, sans-serif" font-size="16" fill="#212121" text-anchor="middle">Editar unidades</text>
+<text x="1172" y="340" font-family="system-ui, sans-serif" font-size="16" fill="#212121" text-decoration="underline">Rechazar</text>
+<rect x="40" y="376" width="1200" height="1" fill="#D9D9D9"/>
+<text x="56" y="407" font-family="system-ui, sans-serif" font-size="14" fill="#212121" font-weight="700" text-decoration="underline">Bruno Andrade</text>
+<text x="56" y="429" font-family="system-ui, sans-serif" font-size="14" fill="#616161">4.º semestre</text>
+<text x="246" y="407" font-family="system-ui, sans-serif" font-size="14" fill="#212121">KIT Sony PXW-Z90V #1</text>
+<text x="456" y="407" font-family="system-ui, sans-serif" font-size="14" fill="#212121">vie 18 dic · 10:00 – 16:00</text>
+<rect x="646" y="389" width="194.20000000000002" height="28" fill="#FFFFFF" stroke="#616161" stroke-width="1" rx="14"/>
+<text x="658" y="408" font-family="system-ui, sans-serif" font-size="14" fill="#212121">Pendiente de aprobación</text>
+<rect x="856" y="389" width="160" height="44" fill="#616161"/>
+<text x="936" y="417" font-family="system-ui, sans-serif" font-size="16" fill="#FFFFFF" font-weight="700" text-anchor="middle">Aprobar la de Bruno</text>
+<rect x="1025" y="390" width="134" height="42" fill="#FFFFFF" stroke="#212121" stroke-width="2"/>
+<text x="1092" y="417" font-family="system-ui, sans-serif" font-size="16" fill="#212121" text-anchor="middle">Editar unidades</text>
+<text x="1172" y="417" font-family="system-ui, sans-serif" font-size="16" fill="#212121" text-decoration="underline">Rechazar</text>
+<rect x="40" y="453" width="1200" height="1" fill="#D9D9D9"/>
+<rect x="40" y="478" width="1200" height="40" fill="none" stroke="#9E9E9E" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="52" y="502" font-family="system-ui, sans-serif" font-size="14" fill="#616161">Primario, secundario «Editar unidades» y enlace «Rechazar» en una fila, a la derecha (DD-17). Hoy «Rechazar» rechaza al tocarlo.</text>
+</svg>
