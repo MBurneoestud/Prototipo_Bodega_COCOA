@@ -78,7 +78,7 @@
   - Las capturas de `docs/specs/40-reporte-uso/capturas/` se sacaron con `node docs/specs/40-reporte-uso/simulaciones/capturar.js`: `catalogo-movil`, `reporte-movil`, `reporte-escritorio`, `armando-movil`, `sin-reservas-movil` y `error-fechas-movil`, y en inglés `en-reporte-movil`, `en-reporte-escritorio` y `en-sin-reservas-movil`. La estructura, el orden y los textos coinciden con los wireframes.
   - Diferencias: el campo de fecha es el del navegador («10/06/2026», no «10 jun 2026»), y el Catálogo ya tiene «Buscar en el catálogo» (Spec 32), que el wireframe no dibuja.
   - Descarga real, con la API sobre Supabase y la cuenta de admin del equipo (`real-reporte-movil.png`): bajó `reporte-de-uso-2026-06-16-a-2026-12-16.xlsx`, con la hoja «Reporte de uso», la fila de títulos en negrita y 594 ítems. Solo uno tiene reservas, «Auray DUSM-1», porque en esas fechas hay una sola reserva devuelta (se comprobó con una consulta de lectura).
-- `npm test`: 1192 de 1192.
+- `npm test`: 1193 de 1193.
 
 ### Fuera de alcance
 
@@ -97,6 +97,9 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 - Lo que la spec deja fuera (el reporte por unidad, por estudiante o con días de uso; guardar el inicio del semestre; que el cliente valide S67): DT-115.
 - `exceljs` trae 8 avisos de `npm audit` en producción, 2 de ellos altos (DT-116). La API solo escribe con él un Excel armado con sus propios datos.
 - `products` no tiene estado de baja: un producto con todas sus unidades de baja sigue en el reporte, con 0 (DT-115). Los kits tampoco tienen estado; los espacios de baja no van.
+- **Revisión adversarial, intento 1.**
+  - Se corrigió el hallazgo de severidad alta: Supabase corta cada lectura en 1000 filas sin avisar, y `assets` ya tiene 965. `leerReporte` ahora lee por páginas de 1000, ordenadas por `id`, y busca los ítems con los ids de reserva en lotes de 200, para no alargar la URL. Lo cubre el test «lee por páginas y en lotes» de `test/admin-reporte.test.js`, con un doble que corta en 1000 filas y 1100 reservas.
+  - El de severidad baja también quedó resuelto: se quitó `Access-Control-Expose-Headers`, que no hace falta con rutas relativas.
 - Además de lo que pide la spec:
   - `armarReporte` también devuelve `id`, `nombreEn` y `categoriaEn`. Así, en inglés, la pantalla y el Excel muestran el nombre y la categoría en inglés cuando los tienen (RN-42, S50); sin ellos, los de español.
   - Con un solo ítem con reservas, el título dice «El más rentado» («Most rented»), no «Los 1 más rentados». El rango con dos años lleva el año en las dos fechas («Del 1 dic 2025 al 31 ene 2026»).

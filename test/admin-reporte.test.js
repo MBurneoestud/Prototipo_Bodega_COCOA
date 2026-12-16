@@ -1,10 +1,12 @@
-﻿const { test, describe, after } = require("node:test");
+const { test, describe, after } = require("node:test");
 const assert = require("node:assert/strict");
 const ExcelJS = require("exceljs");
 const { crearApp } = require("../src/app");
 
 // Spec 40 (CA-40.3 a CA-40.5; HU-5.6, RN-41, S51, S67): el reporte de uso en
 // JSON y en Excel, con un doble de Supabase en memoria.
+
+const MAX_FILAS = 1000; // el límite de filas por defecto de Supabase
 
 const USUARIOS = {
   "token-admin": { id: "id-admin", email: "santiago@usfq.edu.ec" },
@@ -66,6 +68,8 @@ function crearSupabaseFalso(tablas = tablasBase()) {
   function from(nombre) {
     assert.ok(nombre in tablas, `tabla inesperada: ${nombre}`);
     const filtros = [];
+    let orden = null;
+    let rango = null;
     const c = {
       select(columnas) {
         consultas.push({ tabla: nombre, columnas });
@@ -76,6 +80,7 @@ function crearSupabaseFalso(tablas = tablasBase()) {
         return c;
       },
       in(col, vs) {
+        consultas.push({ tabla: nombre, enLista: vs.length });
         filtros.push((f) => vs.includes(f[col]));
         return c;
       },
@@ -91,9 +96,21 @@ function crearSupabaseFalso(tablas = tablasBase()) {
         data: tablas[nombre].find((f) => filtros.every((x) => x(f))) ?? null,
         error: null,
       }),
+      order(col) {
+        orden = col;
+        return c;
+      },
+      range(desde, hasta) {
+        rango = [desde, hasta];
+        return c;
+      },
+      // Como PostgREST: sin `range`, corta en MAX_FILAS sin avisar.
       then(resolver, rechazar) {
-        const data = tablas[nombre]
-          .filter((f) => filtros.every((x) => x(f)))
+        const filas = tablas[nombre].filter((f) => filtros.every((x) => x(f)));
+        if (orden) filas.sort((a, b) => a[orden] - b[orden]);
+        const [desde, hasta] = rango ?? [0, MAX_FILAS - 1];
+        const data = filas
+          .slice(desde, Math.min(hasta + 1, desde + MAX_FILAS))
           .map((f) => ({ ...f }));
         return Promise.resolve({ data, error: null }).then(resolver, rechazar);
       },
@@ -241,4 +258,42 @@ describe("Solo el admin (CA-40.5)", () => {
       assert.equal((await pedir(ruta, null)).status, 401);
     });
   }
+});
+
+// Revisión adversarial de la Spec 40: Supabase corta cada lectura en 1000
+// filas sin avisar. Con 1500 unidades y 1100 reservas, todas cuentan.
+describe("Más de 1000 filas", () => {
+  test("lee por páginas y en lotes: las 1100 reservas suman", async () => {
+    const tablas = tablasBase();
+    tablas.assets = Array.from({ length: 1500 }, (_, i) => ({
+      id: 1000 + i,
+      product_id: i < 1450 ? 11 : 10,
+    }));
+    tablas.reservas = Array.from({ length: 1100 }, (_, i) => ({
+      id: i + 1,
+      estado: "devuelta",
+      inicio: "2026-12-01T15:00:00Z",
+    }));
+    // La última unidad de la lista (después de la fila 1000) es de la Sony.
+    tablas.reserva_items = tablas.reservas.map((r, i) => ({
+      id: i + 1,
+      reserva_id: r.id,
+      tipo: "unidad",
+      asset_id: i < 1000 ? 1000 + i : 2499,
+    }));
+    const supabase = crearSupabaseFalso(tablas);
+    const pedir = await levantar(supabase);
+    const r = await pedir(RANGO);
+    assert.equal(r.status, 200);
+    const { items } = await r.json();
+    const de = (nombre) => items.find((f) => f.nombre === nombre).reservas;
+    assert.equal(de("Tascam DR-40"), 1000);
+    assert.equal(de("Sony PXW-Z90V"), 100);
+    // Ninguna lista de ids pasa de 200 en la URL.
+    const listas = supabase.consultas.filter((q) => q.enLista !== undefined);
+    assert.ok(
+      listas.every((q) => q.enLista <= 200),
+      JSON.stringify(listas),
+    );
+  });
 });

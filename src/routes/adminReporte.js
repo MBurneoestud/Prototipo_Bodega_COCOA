@@ -42,49 +42,70 @@ function fechasDe(query) {
   return datos;
 }
 
+// Supabase corta cada lectura en 1000 filas sin avisar: se lee por páginas,
+// ordenadas por id, hasta recibir una página incompleta.
+const PAGINA = 1000;
+// Los ids de reserva van en la URL (`in`): en lotes, para que no crezca.
+const LOTE = 200;
+
+async function leerTodo(armar, que) {
+  const filas = [];
+  for (let desde = 0; ; desde += PAGINA) {
+    const pagina = datosDe(
+      await armar()
+        .order("id")
+        .range(desde, desde + PAGINA - 1),
+      que,
+    );
+    filas.push(...pagina);
+    if (pagina.length < PAGINA) return filas;
+  }
+}
+
 // Lecturas con `in`, ninguna por reserva. El margen de un día a cada lado
 // cubre la diferencia con UTC; armarReporte filtra por el día en Ecuador.
 async function leerReporte(supabase, { desde, hasta }) {
-  const leer = (consulta, que) => consulta.then((r) => datosDe(r, que));
+  const de = (tabla, columnas) => () => supabase.from(tabla).select(columnas);
   const [reservas, productos, unidades, kits, espacios, categorias] =
     await Promise.all([
-      leer(
-        supabase
-          .from("reservas")
-          .select("id, estado, inicio")
-          .in("estado", ESTADOS_QUE_CUENTAN)
-          .gte("inicio", `${sumarDias(desde, -1)}T00:00:00Z`)
-          .lt("inicio", `${sumarDias(hasta, 2)}T00:00:00Z`),
+      leerTodo(
+        () =>
+          supabase
+            .from("reservas")
+            .select("id, estado, inicio")
+            .in("estado", ESTADOS_QUE_CUENTAN)
+            .gte("inicio", `${sumarDias(desde, -1)}T00:00:00Z`)
+            .lt("inicio", `${sumarDias(hasta, 2)}T00:00:00Z`),
         "las reservas del reporte",
       ),
-      leer(
-        supabase
-          .from("products")
-          .select("id, name, name_en, category_id, space_id"),
+      leerTodo(
+        de("products", "id, name, name_en, category_id, space_id"),
         "los productos",
       ),
-      leer(supabase.from("assets").select("id, product_id"), "las unidades"),
-      leer(supabase.from("kits").select("id, name, name_en"), "los kits"),
-      leer(
-        supabase.from("spaces").select("id, name, name_en, status"),
-        "los espacios",
-      ),
-      leer(
-        supabase.from("categories").select("id, name, name_en"),
-        "las categorías",
-      ),
+      leerTodo(de("assets", "id, product_id"), "las unidades"),
+      leerTodo(de("kits", "id, name, name_en"), "los kits"),
+      leerTodo(de("spaces", "id, name, name_en, status"), "los espacios"),
+      leerTodo(de("categories", "id, name, name_en"), "las categorías"),
     ]);
   const ids = reservas.map((r) => r.id);
-  const items =
-    ids.length === 0
-      ? []
-      : await leer(
-          supabase
-            .from("reserva_items")
-            .select("reserva_id, tipo, asset_id, product_id, kit_id, space_id")
-            .in("reserva_id", ids),
+  const lotes = [];
+  for (let i = 0; i < ids.length; i += LOTE) lotes.push(ids.slice(i, i + LOTE));
+  const items = (
+    await Promise.all(
+      lotes.map((lote) =>
+        leerTodo(
+          () =>
+            supabase
+              .from("reserva_items")
+              .select(
+                "id, reserva_id, tipo, asset_id, product_id, kit_id, space_id",
+              )
+              .in("reserva_id", lote),
           "los ítems del reporte",
-        );
+        ),
+      ),
+    )
+  ).flat();
   return armarReporte({
     reservas,
     items,
@@ -139,7 +160,6 @@ function rutasAdminReporte() {
         "Content-Disposition",
         `attachment; filename="reporte-de-uso-${fechas.desde}-a-${fechas.hasta}.xlsx"`,
       )
-      .set("Access-Control-Expose-Headers", "Content-Disposition")
       .send(archivo);
   });
 
