@@ -76,7 +76,7 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 
 ### Resultados
 
-**Tests:** `npm test` da 1224 de 1224 en verde. Los nuevos:
+**Tests:** `npm test` da 1225 de 1225 en verde. Los nuevos:
 - `test/dominio/documento.test.js` y `test/correos/adjuntos.test.js` (con `TZ=UTC`): CA-37.2, CA-37.3 y CA-37.7. `datosDocumento` da los textos y el orden de los tres wireframes del PDF; `crearPdf` da un `%PDF` de una página; el Excel, leído de vuelta con `exceljs`, tiene la hoja «Reserva 128», títulos en negrita, 3 filas y Retiro y Devolución como fechas (`2026-12-03T09:00`, formato `dd/mm/yyyy hh:mm`).
 - `test/correos.test.js`: CA-37.1 (los adjuntos van solo a seguridad y a los admins), CA-37.5 (cancelar una aprobada avisa sin adjuntos; una pendiente, no), CA-37.6 (con `crearPdf` que lanza o con el transporte caído, la aprobación responde `ok` y los correos van a la cola, sin datos personales en la consola) y el reintento, que vuelve a armar los adjuntos o falla con `RESERVA_NO_APROBADA` si la reserva ya no está aprobada.
 - `test/admin-reservas.test.js`: CA-37.4 (modificar una aprobada: «Tu reserva cambió» al estudiante, «Reserva modificada» con los adjuntos a seguridad y a los admins; una pendiente, ningún correo).
