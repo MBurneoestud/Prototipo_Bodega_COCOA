@@ -18,6 +18,7 @@ Sistema web para que los estudiantes de la USFQ reserven equipos, kits y espacio
 - `client/`: frontend React + Vite.
 - `supabase/migrations/`: migraciones SQL propias, numeradas (`001_…`, `002_…`).
 - `catalogo_demo_estudiantes/`: catálogo demo del profesor (SQL, CSV y fotos). **Solo lectura.**
+- `catalogo_completo_estudiantes/`: catálogo completo del profesor, el que está cargado en Supabase desde el 16 dic 2026. **Solo lectura.**
 - `docs/prd/`: PRD. `docs/fuentes/`: fuentes del cliente. `docs/visitas/`: una copia por visita al cliente (`AAAA-MM-DD.md`), con sus comentarios y la transcripción. `docs/diseno/`: brand board.
 - `supabase/verificaciones/`: consultas que comprueban los criterios de cada migración (se ejecutan con el MCP de Supabase).
 - `docs/backlog/`: épicas e historias de usuario con sus criterios.
@@ -52,7 +53,8 @@ Si un documento de rango menor contradice a uno de rango mayor, se corrige el de
 - Nunca leer ni modificar `.env`, `supabase_Cred.txt` ni `Link Repo.txt`.
 - Nunca escribir credenciales en el código; usar variables de entorno.
 - La clave `service_role` / secreta de Supabase solo vive en el entorno de la API. Nunca en `client/` ni en variables `VITE_*`.
-- Nunca modificar `catalogo_demo_estudiantes/` (PRD, S48). Todo cambio de esquema va en una migración nueva en `supabase/migrations/`.
+- Nunca modificar `catalogo_demo_estudiantes/` ni `catalogo_completo_estudiantes/` (PRD, S48).
+- Si se vuelve a correr `catalogo_completo_estudiantes/catalogo.sql`, borra en cascada todo lo nuestro sobre el catálogo: después se aplican la `001` y la `021`. La `005` a la `014` ya no se pueden volver a correr tal cual. Todo cambio de esquema va en una migración nueva en `supabase/migrations/`.
 - Las migraciones se pueden volver a ejecutar sin error (`if not exists`, `create or replace`, `drop … if exists`) y se corren en orden después de `catalogo_demo.sql`.
 - Toda tabla nueva tiene RLS activado y sus políticas en la misma migración. El admin se reconoce con `public.es_admin()` (S54).
 - El estudiante solo lee el catálogo por `v_catalogo_estudiante`, `v_unidades_estudiante` y `v_kits`. Nunca `assets` ni `v_catalogo` (S51).

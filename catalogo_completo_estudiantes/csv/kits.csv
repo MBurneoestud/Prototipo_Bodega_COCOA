@@ -1,0 +1,558 @@
+﻿id,legacy_id,legacy_web_id,name,slug,description,total_count,available_count,discount_pct,legacy_carts_count,image_path,image_url,published_on_web
+1,1,169,Dolly Grua,dolly-grua,"INCLUYE:
+
+- Dos rieles.
+- Dos curvas.
+- Un riel pequeño.
+- Carro dolly grua.
+- Dos manubrios (dual e individual).
+- 4 ruedas de aire.
+- 4 ruedas para riel.
+- 1 llave ajustable.
+- 2 Bungee.
+- 6 Correas de amarre.
+- 1 Par de guantes.
+- 1 WD-40.
+- 2 Pro Clamp.
+- 22 Cuñas de madera.",1,1,0.0,12,3042947.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/3042947.jpg,True
+2,2,102,Dolly Matthews,dolly-matthews,"INCLUYE:
+
+- Dos rieles de 3.08 mts.
+- Dos curvas de 2.16mts.
+- Un riel pequeño de 1.20 mts.
+- Carro dolly.
+- Dos manubrios (dual e individual).
+- 4 ruedas de aire.
+- 4 ruedas para riel.
+- Dos llaves ajustables.
+- Un nivel de 1 mts.
+- 2 Bungee.
+- 4 Correar de amarre.
+- 2 Pares de guantes.
+- 1 WD-40.
+- 2 Pro Clamp.
+- 1 Tela para piso.
+- 20 Cuñas de madera.
+
+Observaciones: un riel cuervo tiene una abolladura.",1,1,0.0,133,173304.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/173304.jpg,True
+3,3,197,Estudio de TV,estudio-de-tv,"Estudio de TV
+- 3 Dollys de estudio
+-3 camaras Sony z1
+-Microfonia
+-Tricaster
+-Mezcladora
+-Receptores de microfonos
+- 3 luces Fluo-tec 450
+-4 luces led Fluo-tec
+-4 luces Fluo-tec 650
+-4 luces Fluo-tec 750",1,1,0.0,50,3877778.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/3877778.jpg,True
+4,4,198,Estudio Podcast,estudio-podcast,Cabina de operación y estudio de grabación de podcast,1,1,0.0,9,3877883.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/3877883.jpg,True
+5,5,136,H104,h104,Sala de cine.,1,1,0.0,307,106123.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/106123.jpg,True
+6,6,158,KIT Arri 750,kit-arri-750,,1,1,0.0,72,1622217.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/1622217.jpg,True
+7,7,157,KIT Arri mixto #1,kit-arri-mixto-1,"Maleta KIT Arri mixto #1:
+
+2 Luces 150
+1 Luz 300
+1 Luz 650
+1 Luz 750
+4 Trípodes
+5 Viseras.",1,1,0.0,93,124219.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/124219.jpg,True
+8,8,11,KIT Arri mixto #2,kit-arri-mixto-2,"Maleta KIT Arri mixto #2:
+
+2 Luces 150
+1 Luz 300
+1 Luz 650
+1 Luz 750
+4 Trípodes
+5 Viseras.",1,1,0.0,160,124219.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/124219.jpg,True
+9,9,167,KIT Asteras #1,kit-asteras-1,KIT DE LUCES TUBO,1,1,0.0,48,3042649.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/3042649.jpg,True
+10,10,168,KIT Asteras #2,kit-asteras-2,KIT DE LUCES TUBO,1,1,0.0,43,3042649.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/3042649.jpg,True
+11,11,181,KIT Audio Boom #1,kit-audio-boom-1,"Incluye:
+- Sony Boom ECM-674/9X.
+- Universal shock mount (pistola).
+- Hand Grip.
+- Windshield (peluche).
+- Caña K-Tek.
+- 1 XLR.
+- Estuche de caña.",1,1,0.0,25,3862044.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/3862044.jpg,True
+12,12,190,KIT Audio Boom #10,kit-audio-boom-10,"Incluye:
+- Sony  Boom ECM-674/9X.
+- Universal shock mount (pistola).
+- Windshield (peluche).
+- Caña K-Tek.
+- 1 XLR.",1,1,0.0,3,3862044.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/3862044.jpg,True
+13,13,182,KIT Audio Boom #2,kit-audio-boom-2,"Incluye:
+- Sony  Boom ECM-674/9X.
+- Universal shock mount (pistola).
+- Hand Grip.
+- Windshield (peluche).
+- Caña K-Tek.
+- 1 XLR.
+- Estuche de caña.",1,1,0.0,6,3862044.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/3862044.jpg,True
+14,14,183,KIT Audio Boom #3,kit-audio-boom-3,"Incluye:
+- Sony  Boom ECM-674/9X.
+- Universal shock mount (pistola).
+- Hand Grip.
+- Windshield (peluche).
+- Caña K-Tek.
+- 1 XLR.
+- Estuche de caña.",1,1,0.0,3,3862044.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/3862044.jpg,True
+15,15,184,KIT Audio Boom #4,kit-audio-boom-4,"Incluye:
+- Sony  Boom ECM-674/9X.
+- Universal shock mount (pistola).
+- Hand Grip.
+- Windshield (peluche).
+- Caña K-Tek.
+- 1 XLR.
+- Estuche de caña.",1,1,0.0,4,3862044.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/3862044.jpg,True
+16,16,185,KIT Audio Boom #5,kit-audio-boom-5,"Incluye:
+- Sony  Boom ECM-674/9X.
+- Universal shock mount (pistola).
+- Hand Grip.
+- Windshield (peluche).
+- Caña K-Tek.
+- 1 XLR.
+- Estuche de caña.",1,1,0.0,5,3862044.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/3862044.jpg,True
+17,17,186,KIT Audio Boom #6,kit-audio-boom-6,"Incluye:
+- Sony  Boom ECM-674/9X.
+- Universal shock mount (pistola).
+- Hand Grip.
+- Windshield (peluche).
+- Caña K-Tek.
+- 1 XLR.
+- Estuche de caña.",1,1,0.0,2,3862044.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/3862044.jpg,True
+18,18,187,KIT Audio Boom #7,kit-audio-boom-7,"Incluye:
+- Sony Boom ECM-674/9X.
+- Universal shock mount (pistola).
+- Hand Grip.
+- Windshield (peluche).
+- Caña K-Tek.
+- 1 XLR.
+- Estuche de caña.",1,1,0.0,3,3862044.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/3862044.jpg,True
+19,19,188,KIT Audio Boom #8,kit-audio-boom-8,"Incluye:
+- Sony  Boom ECM-674/9X.
+- Universal shock mount (pistola).
+- Hand Grip.
+- Windshield (peluche).
+- Caña K-Tek.
+- 1 XLR.
+- Estuche de caña.",1,1,0.0,1,3862044.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/3862044.jpg,True
+20,20,79,KIT Audio Boom #9,kit-audio-boom-9,"Incluye:
+- Sony  Boom ECM-674/9X.
+- Universal shock mount (pistola).
+- Windshield (peluche).
+- Caña K-Tek.
+- 1 XLR.
+- Estuche de caña.",1,1,0.0,165,220130.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/220130.jpg,True
+21,21,189,KIT Audio Boom #9 N,kit-audio-boom-9-n,"Incluye:
+- Sony  Boom ECM-674/9X.
+- Universal shock mount (pistola).
+- Windshield (peluche).
+- Caña K-Tek.
+- 1 XLR.",1,1,0.0,0,3862044.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/3862044.jpg,True
+22,22,191,KIT Audio F6 TESIS CINE,kit-audio-f6-tesis-cine,"Incluye:
+- Zoom F6 (6input / 14 tracks) Multitrack Field Recorder.
+- Sony Lavalier UWP-D21
+- Cable XLR
+- Microfono Boom Sony ECM-674/9x
+- Caña K-tek
+- universal Shockmount
+- Peluche
+- 2 audifonos Sony MDR-7506",1,1,0.0,5,3866256.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/3866256.jpg,True
+23,23,192,KIT audio F8 #1,kit-audio-f8-1,"Incluye:
+- Zoom F8.
+- 2 lavalier UWP-D.
+- Boom ECM-674.
+- Universal shock mount (pistola).
+- Hand Grip.
+- Windshield (peluche).
+- Caña K-Tek.
+- Dos XLR.
+- Dos audífonos Sony MDR-7506.
+- Estuche de caña.
+- 16 pilas recargables.",1,1,0.0,13,3866272.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/3866272.jpg,True
+24,24,193,KIT audio F8 #2,kit-audio-f8-2,"Viene con:
+- Zoom F8.
+- 2 lavalier UWP-D.
+- Boom ECM-674.
+- Universal shock mount (pistola).
+- Hand Grip.
+- Windshield (peluche).
+- Caña K-Tek.
+- Dos XLR.
+- Dos audífonos Sony MDR-7506.
+- 16 pilas recargables.
+-Accesorios guardados en 3 maletas Pelican MB50
+-Viene con estuche de Mixer marca Orca",1,1,0.0,4,3866272.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/3866272.jpg,True
+25,25,194,KIT audio F8 #3,kit-audio-f8-3,"Incluye:
+- Zoom F8.
+- 2 lavalier UWP-D.
+- Boom ECM-674.
+- Universal shock mount (pistola).
+- Hand Grip.
+- Windshield (peluche).
+- Caña K-Tek.
+- Dos XLR.
+- Dos audífonos Sony MDR-7506.
+- 16 pilas recargables.
+-Accesorios guardados en 3 maletas Pelican MB50
+-Viene con estuche de Mixer marca Orca",1,1,0.0,6,3866272.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/3866272.jpg,True
+26,26,,Kit Audio F8 #4,kit-audio-f8-4,"Viene con:
+- Zoom F8.
+- 2 lavalier UWP-D.
+- Boom ECM-674.
+- Universal shock mount (pistola).
+- Hand Grip.
+- Windshield (peluche).
+- Caña K-Tek.
+- Dos XLR.
+- Dos audífonos Sony MDR-7506.
+- Estuche de caña.",1,1,,19,,,False
+27,27,,Kit audio Producción #1,kit-audio-produccion-1,"Incluye:
+
+- Sound Devices 552.
+- Dos cables XLR.
+- Un duplex.
+- Pistola.
+- Zepellin.
+- Peluche.
+- Dos Lavalier.
+- Dos audífonos.",1,1,,1,,,False
+28,28,37,KIT Banderas,kit-banderas,"'-1 blanca
+-2 Negras traslucidas
+-2 negras gruesas
+-2 negras gruesas pequeñas
+-1 malla metálica
+-1 plancha de madera forma",1,1,0.0,120,129344.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/129344.jpg,True
+29,29,140,KIT Foto Estudio #1,kit-foto-estudio-1,"Maleta 1:
+
+1 Cuerpo de cámara con su tapa de óptica.
+1 Cargador de 7D.
+2 Baterías LP E6 Canon.",1,1,0.0,79,123454.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/123454.jpg,True
+30,30,139,KIT Foto Estudio #2,kit-foto-estudio-2,"Maleta 1:
+
+1 Cuerpo de cámara con su tapa de óptica.
+1 Cargador de 7D.
+2 Baterías LP E6 Canon.
+
+Maleta 2:
+
+Set de lentes Carl Zeiss: : 28 mm, 35mm",1,1,0.0,94,123454.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/123454.jpg,True
+31,31,130,KIT Foto Estudio #3,kit-foto-estudio-3,"Maleta 1:
+
+1 Cuerpo de cámara con su tapa de óptica.
+1 Cargador de 7D.
+2 Baterías LP E6 Canon.
+
+Maleta 2:
+
+Set de lentes Carl Zeiss: 4 lentes: 28 mm, 21mm, 35mm y 50mm",1,1,0.0,94,123454.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/123454.jpg,True
+32,32,53,KIT FS5 #1,kit-fs5-1,"Viene con:
+
+- Sony FS5.
+- Lente 18-105.
+- Hard Case.
+- Trípode ACE L.",1,1,0.0,328,219336.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/219336.jpg,True
+33,33,54,KIT FS5 #2,kit-fs5-2,"Viene con:
+
+- Sony FS5.
+- Lente 18-105.
+- Hard Case.
+- Trípode ACE L.
+Falta tapa de coneccion LAN",1,1,0.0,268,219336.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/219336.jpg,True
+34,34,55,KIT FS5 #3,kit-fs5-3,"Viene con:
+
+- Sony FS5.
+- Lente 18-105.
+- Hard Case.
+- Trípode ACE L.",1,1,0.0,246,219336.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/219336.jpg,True
+35,35,67,KIT FS5 #4,kit-fs5-4,"Incluye:
+
+- Sony FS5.
+- Lente 18-105.
+- Hard Case.
+- Trípode ACE L.",1,1,0.0,223,219336.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/219336.jpg,True
+36,36,56,KIT FS5 #5,kit-fs5-5,"Viene con:
+
+- Sony FS5.
+- Lente 18-105.
+- Hard Case.
+- Trípode ACE L.",1,1,0.0,241,219336.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/219336.jpg,True
+37,37,143,KIT FS5 Ficción #1,kit-fs5-ficcion-1,"Viene con:
+
+- Sony FS5.
+- Lente SELP 18-105.
+- Trípode Manfrotto 502.
+- Hard Case Cámara.
+
+Maleta optica:
+- 24mm.
+- 35mm.
+- 50mm.
+- 85mm.",1,1,0.0,153,219336.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/219336.jpg,True
+38,38,147,KIT FS5 Ficción #2,kit-fs5-ficcion-2,"Viene con:
+
+- Sony FS5.
+- Lente SELP 18-105.
+- Trípode Manfrotto 502.
+- Hard Case Cámara.
+
+Maleta optica:
+- 24mm.
+- 35mm.
+- 50mm.
+- 85mm.",1,1,0.0,119,219336.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/219336.jpg,True
+39,39,179,KIT FS7 #1,kit-fs7-1,"Incluye:
+a) Maleta cámara:
+- Sony FS7.
+- Lente Sony E-Mount 18-110mm.
+- Dos baterías.
+- Dos cables de energía.
+- Hard Case.
+- Manual de uso.
+
+b) Maleta óptica:
+Rokinon:
+- 14mm.
+- 24mm.
+- 35mm.
+- 50mm.
+- 85mm.
+- 135mm.
+- Hard Case.
+- 14 tapas de lentes.
+
+c) KIT Shape shoulder mount.
+
+d) KIT Ikan STR-FF Follow Focus.
+
+e) Trípode Manfrotto 504.",1,1,0.0,9,219846.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/219846.jpg,True
+40,40,180,KIT FS7 #2,kit-fs7-2,"Incluye:
+a) Maleta cámara:
+- Sony FS7.
+- Lente Sony E-Mount 18-110mm.
+- Dos baterías.
+- Dos cables de energía.
+- Hard Case.
+- Manual de uso.
+
+b) Maleta óptica:
+Rokinon:
+- 14mm.
+- 24mm.
+- 35mm.
+- 50mm.
+- 85mm.
+- 135mm.
+- Hard Case.
+- 14 tapas de lentes.
+
+c) KIT Shape shoulder mount.
+
+d) KIT Ikan STR-FF Follow Focus.
+
+e) Trípode Manfrotto 504.",1,1,0.0,2,219846.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/219846.jpg,True
+41,41,121,KIT GODOX foto estudio #1,kit-godox-foto-estudio-1,"El KIT Contiene:
+
+- Maleta de transporte.
+
+3 x Godox MS300 Monolight
+
+    Power Cable
+    Lamp Cover
+    Modeling Lamp
+    Limited 1-Year B&H Warranty
+
+Godox XT-16 Wireless Power-Control Flash Trigger 2.4G (Transmitter and Receiver)
+
+Godox CB-04 Hard Carrying Case with Wheels
+
+    Limited 1-Year B&H Warranty
+
+3 x Light Stand
+Reflector
+40"" Black and Silver Umbrella
+2 x 23.6 x 35.4"" Softbox",2,2,0.0,45,926912.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/926912.jpg,True
+42,42,122,KIT GODOX foto estudio #2,kit-godox-foto-estudio-2,"El KIT Contiene:
+
+- Maleta de transporte.
+
+3 x Godox MS300 Monolight
+
+    Power Cable
+    Lamp Cover
+    Modeling Lamp
+    Limited 1-Year B&H Warranty
+
+Godox XT-16 Wireless Power-Control Flash Trigger 2.4G (Transmitter and Receiver)
+
+Godox CB-04 Hard Carrying Case with Wheels
+
+    Limited 1-Year B&H Warranty
+
+3 x Light Stand
+Reflector
+40"" Black and Silver Umbrella
+2 x 23.6 x 35.4"" Softbox",2,2,0.0,17,926912.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/926912.jpg,True
+43,43,124,KIT Hensel (naranja) #2,kit-hensel-naranja-2,,1,1,0.0,51,931410.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/931410.jpg,True
+44,44,127,KIT Hensel (profesor) #3,kit-hensel-profesor-3,"Viene con:
+
+- 3 Luces Hensel Integra 500 con su cables.
+- 3 Trípodes.
+- Cable para Flash.
+- 1 Softbox.",1,1,0.0,5,935089.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/935089.jpg,True
+45,45,123,KIT Hensel (rosado) #1,kit-hensel-rosado-1,,1,1,0.0,30,931410.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/931410.jpg,True
+46,46,61,KIT Ikan Helia #1,kit-ikan-helia-1,"Incluye:
+- 3 luces Ikan Helia HF-40
+- 3 trípodes para luces
+- 3 barndoors
+- 3 adaptadores de batería V-mount
+- 1 maleta
+Una luz solo esta en blanco no cambia color",1,1,0.0,209,219819.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/219819.jpg,True
+47,47,64,KIT Ikan Helia #3,kit-ikan-helia-3,"Incluye:
+- 3 luces Ikan Helia HF-40
+- 3 trípodes para luces
+- 3 barndoors
+- 3 adaptadores de batería V-mount
+- 1 maleta",1,1,0.0,139,219819.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/219819.jpg,True
+48,48,74,KIT Ikan Lyra #1,kit-ikan-lyra-1,"Viena con:
+- 3 luce lyra LB10 Bi-Color Soft Panel 1 x 1 Studio and Field LED Light.
+- 3 Trípodes Ikan.
+- Maleta soft.
+- 3 Cable de poder de 110v.",1,1,0.0,465,221781.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/221781.jpg,True
+49,49,75,KIT Ikan Lyra #2,kit-ikan-lyra-2,"Incluye:
+- 3 luce lyra LB10 Bi-Color Soft Panel 1 x 1 Studio and Field LED Light.
+- 3 Trípodes Ikan.
+- Maleta soft.
+- 3 Cable de poder de 110v.",1,1,0.0,308,221781.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/221781.jpg,True
+50,50,76,KIT Ikan Lyra #3,kit-ikan-lyra-3,"Viena con:
+- 3 luces lyra LB10 Bi-Color Soft Panel 1 x 1 Studio and Field LED Light.
+- 3 Trípodes Ikan.
+- Maleta soft.
+- 3 Cable de poder de 110v.",1,1,0.0,307,221781.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/221781.jpg,True
+51,51,77,KIT Ikan Lyra #4,kit-ikan-lyra-4,"Viena con:
+- 3 luces lyra LB10 Bi-Color Soft Panel 1 x 1 Studio and Field LED Light.
+- 3 Trípodes Ikan.
+- Maleta soft.
+- 3 Cable de poder de 110v.",1,1,0.0,187,221781.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/221781.jpg,True
+52,52,134,KIT ikan Onyx-Periodismo,kit-ikan-onyx-periodismo,,1,1,0.0,117,1252603.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/1252603.jpg,True
+53,53,32,KIT Luz LED #1,kit-luz-led-1,"Actualmente un trípode esta en mantenimiento.
+
+- 4 luces led.
+- 8 baterías.
+- 4 cargadores.
+- 4 trípodes.",1,1,0.0,164,106118.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/106118.jpg,True
+54,54,73,KIT Matthews Banderas,kit-matthews-banderas,"'- 3 Black Single Scrims 18"" x 24""
+- 3 Black Double Scrims 18"" x 24""
+- 2 Artificial Silk Scrims 18"" x 24""
+- 1 Cello cucoloris
+- 6 Flags 18"" x 24""
+- 3 Black Single Scrims 24"" x 36""
+- 3 Black Double Scrims 24"" x 36
+- 2 Artificial Silk Scrims 24"" x 36""
+- 1 Wood Cucoloris 24"" x 36""
+- 6 Flags 24"" x 36""
+- 1 Carrying Case",2,2,0.0,155,220446.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/220446.jpg,True
+55,55,,KIT minor de Foto (Canon #1),kit-minor-de-foto-canon-1,"Viene con:
+
+- Cámara Canon Rebel T6.
+- Lente Canon 18-55.
+- Lente Canon 75-300.
+- Estuche Canon.
+- Cargador.
+- Una batería.",1,1,,244,,,False
+56,56,,KIT minor de Foto (Canon #2),kit-minor-de-foto-canon-2,"Incluye cámara Canon Rebel T6
+Maleta de cámara con accesorios
+Lente 75-300mm",1,1,,169,,,False
+57,57,,KIT minor de Foto (Canon #3),kit-minor-de-foto-canon-3,"Incluye cámara Canon Rebel T4i
+Maleta de cámara con accesorios
+Lente 75-300mm",1,1,,134,,,False
+58,58,126,KIT minor de Foto (NIkon) #2,kit-minor-de-foto-nikon-2,"Viene con:
+
+- Cámara Nikon D3300
+- Lente Nikon 18-55.
+- Lente Nikon 55-200.
+- Estuche.
+- Cargador.
+- Una batería.",1,1,0.0,137,937697.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/937697.jpg,True
+59,59,153,KIT Ninja Flame #1,kit-ninja-flame-1,,1,1,0.0,92,1473267.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/1473267.jpg,True
+60,60,154,KIT Ninja Flame #2,kit-ninja-flame-2,,1,0,0.0,26,1473267.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/1473267.jpg,True
+61,61,,KIT profesor MINOR FOTO,kit-profesor-minor-foto,"KIT:
+
+- Canon 6D.
+- Lente 24-105.
+- Maleta protectora.
+- Correa de cámara.
+- 2 baterías.
+- Un cargador.
+- Manual.
+- 3 tapas: dos del lente y una del sensor.",1,1,,1,,,False
+62,62,160,KIT RED Komodo 6K,kit-red-komodo-6k,,1,1,0.0,107,1771115.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/1771115.jpg,True
+63,63,172,KIT RODECASTER #1,kit-rodecaster-1,,1,1,0.0,18,3043030.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/3043030.jpg,True
+64,64,173,KIT RODECASTER #2,kit-rodecaster-2,,1,1,0.0,22,3043030.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/3043030.jpg,True
+65,65,174,KIT RODECASTER DUO,kit-rodecaster-duo,,1,1,0.0,10,3043037.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/3043037.jpg,True
+66,66,117,KIT Rokinon E-Mount,kit-rokinon-e-mount,,1,1,0.0,202,478737.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/478737.jpg,True
+67,67,176,KIT SONY FX6 #1,kit-sony-fx6-1,"KIT FICCIÓN VERANO:
+
+- Cuerpo FX6
+- Jaula Tilta
+- Dos memorias 240GB",1,1,0.0,11,3042961.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/3042961.jpg,True
+68,68,177,KIT SONY FX6 #2,kit-sony-fx6-2,"KIT FICCIÓN VERANO:
+
+- Cuerpo FX6
+- Jaula Tilta
+- Dos memorias 240GB",1,1,0.0,7,3042961.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/3042961.jpg,True
+69,69,107,KIT Sony PXW-Z90V #1,kit-sony-pxw-z90v-1,"Viene con:
+
+- Cámara Sony PXW-Z90V.
+- Trípode Manfrotto 500A.",1,1,0.0,505,478365.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/478365.jpg,True
+70,70,108,KIT Sony PXW-Z90V #2,kit-sony-pxw-z90v-2,"Viene con:
+
+- Cámara Sony PXW-Z90V.
+- Trípode Manfrotto 500A.",1,1,0.0,349,478365.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/478365.jpg,True
+71,71,109,KIT Sony PXW-Z90V #3,kit-sony-pxw-z90v-3,"Viene con:
+
+- Cámara Sony PXW-Z90V.
+- Trípode Manfrotto 500A.",1,1,0.0,387,478365.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/478365.jpg,True
+72,72,110,KIT Sony PXW-Z90V #4,kit-sony-pxw-z90v-4,"Viene con:
+
+- Cámara Sony PXW-Z90V.
+- Trípode Manfrotto 500A.",1,1,0.0,361,478365.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/478365.jpg,True
+73,73,111,KIT Sony PXW-Z90V #5,kit-sony-pxw-z90v-5,"Viene con:
+
+- Cámara Sony PXW-Z90V.
+- Trípode Manfrotto 500A.",1,1,0.0,340,478365.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/478365.jpg,True
+74,74,112,KIT Sony PXW-Z90V #6,kit-sony-pxw-z90v-6,"Viene con:
+
+- Cámara Sony PXW-Z90V.
+- Trípode Manfrotto 500A.",1,1,0.0,333,478365.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/478365.jpg,True
+75,75,144,KIT Sony PXW-Z90V #7,kit-sony-pxw-z90v-7,"Viene con:
+
+- Cámara Sony PXW-Z90V.
+- Trípode Manfrotto 500A.",1,1,0.0,233,478365.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/478365.jpg,True
+76,76,145,KIT Sony PXW-Z90V #8,kit-sony-pxw-z90v-8,"Viene con:
+
+- Cámara Sony PXW-Z90V.
+- Trípode Manfrotto 500A.",1,1,0.0,216,478365.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/478365.jpg,True
+77,77,132,KIT V-Mount Sony #1,kit-v-mount-sony-1,"Series de baterías:
+
+- BP62152170
+- BP62152047
+
+Cargador: BC6218508",2,2,0.0,140,1252534.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/1252534.jpg,True
+78,78,133,KIT V-Mount Sony #2,kit-v-mount-sony-2,"Series de baterías:
+
+- BP62152069
+- BP62152185
+
+Cargador: BC6218488",2,2,0.0,59,1252534.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/1252534.jpg,True
+79,79,200,Laboratorio MS-204,laboratorio-ms-204,,1,1,0.0,7,3878332.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/3878332.jpg,True
+80,80,199,Sala de sonido,sala-de-sonido,"Sala de posproducción de sonido de la carrera de CINE, viene con:
+
+- 15 butacas
+- Computadora IMAC
+- TV Samsung
+- TV LG
+- Equipo Foley
+- Equipo de comunicación",1,1,0.0,4,3877919.jpg,https://TU-PROYECTO.supabase.co/storage/v1/object/public/catalogo/3877919.jpg,True
+81,,201,Kit lentes Cine Alta,kit-lentes-cine-alta,Kit de lentes Sony Cine alta PL / T2: 20mm - 25mm - 35mm - 50mm - 85mm - 135mm,1,1,0.0,,,,True
