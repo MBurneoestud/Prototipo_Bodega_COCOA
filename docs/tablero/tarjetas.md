@@ -3250,7 +3250,7 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 `package.json` (`pdfkit`, `exceljs`) · `src/dominio/documento.js` · `src/correos/adjuntos.js` · `src/correos/plantillas.js` · `src/correos/avisar.js` · `src/correo.js` · `src/routes/adminReservas.js` · `src/routes/reservas.js` · `scripts/muestras-seguridad.js` · `test/dominio/documento.test.js` · `test/correos/adjuntos.test.js` · `test/correos/plantillas.test.js` · `test/admin-reservas.test.js` · `test/mis-reservas.test.js` · `docs/deuda-tecnica.md`
 
 ## Spec 42 · Elegir el idioma de la página
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-1.8 · Elegir el idioma de la página (CA-1.8.1 a CA-1.8.8). **Alcance:** 32. **Reglas:** RN-42. **Supuestos:** S50, S61, S68.
 - **Objetivo:** que un estudiante de intercambio, o un admin, cambie la página a inglés con un enlace y que la elección se recuerde en ese navegador. Todo lo que ve el estudiante queda en inglés: la interfaz, el contenido del catálogo (también los kits) y los mensajes de error de la API. Paga la parte de DT-12 que toca al estudiante.
@@ -3360,7 +3360,7 @@ Cada uno se anota en «Pendientes» y en `docs/deuda-tecnica.md`:
 `client/src/textos/index.js` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/main.jsx` · `client/src/pantallas/Comunes.jsx` · `client/src/pantallas/Catalogo.jsx` · `client/src/App.css` · `supabase/migrations/024_v_kits_ingles.sql` · `supabase/verificaciones/024_v_kits_ingles.sql` · `AGENTS.md` · `client/src/reserva/carrito.js` · `client/src/sesion/api.js` · `src/app.js` · `src/errores.js` · `src/sesion.js` · `src/routes/sesion.js` · `src/routes/catalogo.js` · `src/dominio/catalogo.js` · `src/dominio/horario.js` · `src/dominio/solicitud.js` · `src/routes/reservas.js` · `src/routes/adminReservas.js` · `src/dominio/bandeja.js` · tests de cada uno · `docs/deuda-tecnica.md`
 
 ## Spec 43 · Confirmar las acciones que no se deshacen
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-4.11 · Confirmar las acciones que no se deshacen (CA-4.11.1 a CA-4.11.11). **Alcance:** 5, 16, 17, 22, 25, 33. **Reglas:** RN-16, RN-21, RN-42, RN-50. **Decisiones:** DD-05, DD-17; DD-36 (nueva).
 - **Objetivo:** que un toque equivocado en el celular no rechace una reserva, cambie su estado, quite un bloqueo o un feriado, descarte un correo ni borre lo escrito en un formulario. Antes de aplicar, la página pregunta en el mismo lugar, como ya lo hace «Cancelar reserva» (Spec 12). Pedido del cliente del 16 dic 2026 (PRD §6).
@@ -3457,7 +3457,7 @@ Lista: Por hacer
 `docs/prd/PRD.md` · `DESIGN.md` · `client/src/navegacion.js` · `client/src/pantallas/Comunes.jsx` · `client/src/App.css` · `client/src/textos/es.js` · `client/src/textos/en.js` · `client/src/pantallas/MisReservas.jsx` · `client/src/pantallas/Solicitudes.jsx` · `client/src/pantallas/Cuentas.jsx` · `client/src/pantallas/admin/Horario.jsx` · `client/src/pantallas/admin/Correos.jsx` · `client/src/pantallas/admin/FormularioProducto.jsx` · `client/src/pantallas/admin/FormularioKit.jsx` · `client/src/pantallas/admin/FormularioEspacio.jsx` · `client/src/pantallas/admin/Unidad.jsx` · `client/src/pantallas/admin/HorarioEspecial.jsx` · `client/src/pantallas/admin/RegistrarIncidencia.jsx` · `client/src/pantallas/Bloquear.jsx` · `client/src/pantallas/EditarReserva.jsx` · `client/src/pantallas/Perfil.jsx` · `client/src/pantallas/ParaQuien.jsx` · `test/cliente/navegacion.test.js` · `test/cliente/confirmacionesIngles.test.js` · tests de cada uno
 
 ## Spec 44 · Lista completa de carreras
-Lista: Por hacer
+Lista: Hecho
 
 - **Historia:** HU-1.6 · Carrera y nivel del estudiante (CA-1.6.1 a CA-1.6.5). **Alcance:** 2. **Reglas:** RN-42, RN-47. **Supuestos:** S56 (desde la versión 1.41 del PRD). **Decisiones:** DD-25.
 - **Objetivo:** que «Carrera», en «Nueva cuenta de estudiante» (Cuentas), traiga la lista completa que entregó el cliente el 16 dic 2026 (PRD §6) en vez de la provisional de la Spec 28 (Cine, Periodismo, Comunicación y Otra).
@@ -3528,7 +3528,7 @@ Lista: Por hacer
 `supabase/migrations/024_carreras.sql` · `supabase/verificaciones/024_carreras.sql` · `src/dominio/cuentas.js` · `client/src/cuentas/carrera.js` · `client/src/textos/es.js` · `client/src/textos/en.js` · `test/cuentas.test.js` · `test/cliente/carrera.test.js` · `test/cliente/carreraIngles.test.js`
 
 ## Spec 45 · Avisar cuando no sale la invitación
-Lista: Por hacer
+Lista: En revisión
 
 - **Historia:** HU-1.2 · Crear una cuenta de estudiante (CA-1.2.1). **Alcance:** 2. **Reglas:** RN-01 a RN-03. **Supuestos:** S12. **Deuda:** DT-29.
 - **Objetivo:** que, si Supabase Auth no puede enviar la invitación, el admin lea en «Nueva cuenta de estudiante» qué pasó, en vez de «Algo salió mal. Vuelve a intentarlo en unos minutos.».
