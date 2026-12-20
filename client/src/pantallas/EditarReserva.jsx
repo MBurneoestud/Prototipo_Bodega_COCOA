@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { texto, textoCon } from "../textos/index.js";
-import { navegar } from "../navegacion.js";
+import { hayCambios, navegar, useSalidaProtegida } from "../navegacion.js";
 import {
   guardarItemsReserva,
   pedirCatalogoReserva,
@@ -37,6 +37,7 @@ import {
 } from "../reserva/edicion.js";
 import {
   BarraPanel,
+  ConfirmarSalida,
   IconoError,
   MensajeCarga,
   MensajeError,
@@ -46,8 +47,8 @@ import {
 // Un recuadro por ítem: las unidades y los kits con su selector como tallas,
 // con el primer nombre de quien tiene cada una ocupada; los ítems por cantidad
 // con «−» y «+»; los espacios solo con su nombre. Nada se guarda hasta
-// «Guardar cambios», que envía la lista completa (PUT); «Cancelar» descarta
-// sin preguntar. El borrador vive en memoria (reserva/memoria.js) para ir a
+// «Guardar cambios», que envía la lista completa (PUT); «Cancelar» con cambios
+// pregunta «¿Salir sin guardar?» (Spec 43). El borrador vive en memoria (reserva/memoria.js) para ir a
 // «Agregar un ítem» y volver. Una reserva que no está pendiente ni aprobada se
 // muestra sin controles, como «Reserva de Elena» (CA-4.2.4).
 
@@ -122,16 +123,36 @@ export function EditarReserva({ id, alGuardar }) {
     [],
   );
 
+  // Spec 43: hay cambios si lo que se guardaría no es lo que tenía la reserva.
+  const cambios =
+    Boolean(datos?.reserva?.editable !== false && datos?.borrador) &&
+    hayCambios(
+      paraGuardar(crearBorrador(datos.reserva)),
+      paraGuardar(datos.borrador),
+    );
+  const salida = useSalidaProtegida(cambios);
+
   function salir(evento) {
     evento?.preventDefault();
     if (guardando) return;
+    if (cambios) {
+      salida.pedirSalida(SOLICITUDES);
+      return;
+    }
     olvidarEdicion();
     navegar(SOLICITUDES);
   }
 
+  // «Sí, salir sin guardar»: el borrador se olvida, vaya a donde vaya.
+  function salirSinGuardar() {
+    olvidarEdicion();
+    salida.salir();
+  }
+
   function irAAgregar() {
     recordarEdicion(datos);
-    navegar(`/admin/solicitudes/${reservaId}/agregar`);
+    // «Agregar un ítem» es parte de la edición: no pregunta.
+    navegar(`/admin/solicitudes/${reservaId}/agregar`, { forzar: true });
   }
 
   async function guardar() {
@@ -183,6 +204,8 @@ export function EditarReserva({ id, alGuardar }) {
             alAgregar={irAAgregar}
             alGuardar={guardar}
             alSalir={salir}
+            salida={salida}
+            alSalirSinGuardar={salirSinGuardar}
           />
         )}
       </main>
@@ -199,6 +222,8 @@ function Edicion({
   alAgregar,
   alGuardar,
   alSalir,
+  salida,
+  alSalirSinGuardar,
 }) {
   const editable = reserva.editable !== false;
   const semestre = textoSemestre(reserva);
@@ -254,24 +279,28 @@ function Edicion({
               >
                 {texto("editar.agregar")}
               </button>
-              <div className="editar-reserva__acciones">
-                <button
-                  type="button"
-                  className="boton boton--primario editar-reserva__guardar"
-                  onClick={alGuardar}
-                >
-                  {guardando
-                    ? texto("editar.guardando")
-                    : texto("editar.guardar")}
-                </button>
-                <button
-                  type="button"
-                  className="boton-enlace enlace editar-reserva__cancelar"
-                  onClick={alSalir}
-                >
-                  {texto("editar.cancelar")}
-                </button>
-              </div>
+              {salida.preguntando ? (
+                <ConfirmarSalida salida={salida} alSalir={alSalirSinGuardar} />
+              ) : (
+                <div className="editar-reserva__acciones">
+                  <button
+                    type="button"
+                    className="boton boton--primario editar-reserva__guardar"
+                    onClick={alGuardar}
+                  >
+                    {guardando
+                      ? texto("editar.guardando")
+                      : texto("editar.guardar")}
+                  </button>
+                  <button
+                    type="button"
+                    className="boton-enlace enlace editar-reserva__cancelar"
+                    onClick={alSalir}
+                  >
+                    {texto("editar.cancelar")}
+                  </button>
+                </div>
+              )}
             </fieldset>
           ) : (
             <>

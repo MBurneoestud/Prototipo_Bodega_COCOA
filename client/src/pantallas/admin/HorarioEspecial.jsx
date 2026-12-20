@@ -6,11 +6,16 @@ import {
   quitarHorarioEspecial,
 } from "../../sesion/api.js";
 import { tokenActual } from "../../sesion/token.js";
-import { alHacerClic } from "../../navegacion.js";
+import {
+  alHacerClic,
+  hayCambios,
+  useSalidaProtegida,
+} from "../../navegacion.js";
 import { nombreDia, textoHorario, textoTramo } from "../../reserva/fechas.js";
 import {
   BarraPanel,
   Campo,
+  ConfirmarSalida,
   IconoError,
   MensajeCarga,
   MensajeError,
@@ -250,14 +255,23 @@ export function HorarioEspecial({ tipo, id, alTerminar }) {
   const [detalles, setDetalles] = useState({});
   const [error, setError] = useState(null);
   const [guardando, setGuardando] = useState(false);
+  // Spec 43: los tramos con que se abrió, para saber si hay cambios.
+  const [inicial, setInicial] = useState(null);
 
   // Los tramos se arman cuando llegan el ítem y el horario general.
   useEffect(() => {
     if (tramos || !item || general === undefined) return;
-    if (item.tramos?.length) setTramos(item.tramos.map(aTramo));
-    else if (general) setTramos([aTramo(general)]);
-    else setTramos([{ dias: [], desde: "", hasta: "" }]);
+    const abiertos = item.tramos?.length
+      ? item.tramos.map(aTramo)
+      : general
+        ? [aTramo(general)]
+        : [{ dias: [], desde: "", hasta: "" }];
+    setTramos(abiertos);
+    setInicial(abiertos);
   }, [item, general, tramos]);
+  const salida = useSalidaProtegida(
+    Boolean(tramos) && hayCambios(inicial, tramos),
+  );
 
   const volver = item ? rutaItem(tipo, item.id) : rutaItem(tipo, id);
 
@@ -387,18 +401,24 @@ export function HorarioEspecial({ tipo, id, alTerminar }) {
                 {texto("formHorario.agregarTramo")}
               </button>
             )}
-            <button
-              className="boton boton--primario"
-              type="submit"
-              disabled={guardando}
-            >
-              {guardando
-                ? texto("formHorario.guardando")
-                : texto("formHorario.guardar")}
-            </button>
-            <a className="enlace" href={volver} onClick={alHacerClic}>
-              {texto("formHorario.cancelar")}
-            </a>
+            {salida.preguntando ? (
+              <ConfirmarSalida salida={salida} />
+            ) : (
+              <>
+                <button
+                  className="boton boton--primario"
+                  type="submit"
+                  disabled={guardando}
+                >
+                  {guardando
+                    ? texto("formHorario.guardando")
+                    : texto("formHorario.guardar")}
+                </button>
+                <a className="enlace" href={volver} onClick={alHacerClic}>
+                  {texto("formHorario.cancelar")}
+                </a>
+              </>
+            )}
           </form>
         )}
       </main>

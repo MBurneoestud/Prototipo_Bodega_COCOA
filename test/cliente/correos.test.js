@@ -134,3 +134,18 @@ describe("Spec 27 · correos sin enviar en español", () => {
     );
   });
 });
+
+describe("Spec 43 · descartar un correo pregunta antes", () => {
+  test("CA-43.4: «¿Descartar el correo de nueva solicitud de Bruno?»", () => {
+    assert.equal(
+      correos.textoDescartar(BRUNO),
+      "¿Descartar el correo de nueva solicitud de Bruno?",
+    );
+  });
+  test("sin nombre, «un estudiante», como en el mensaje de éxito", () => {
+    assert.equal(
+      correos.textoDescartar({ ...BRUNO, estudianteNombre: null }),
+      "¿Descartar el correo de nueva solicitud de un estudiante?",
+    );
+  });
+});

@@ -3,7 +3,7 @@
 import { texto, textoCon } from "../textos/index.js";
 
 // «Bruno Andrade» → «Bruno».
-function primerNombre(nombre) {
+export function primerNombre(nombre) {
   if (typeof nombre !== "string") return null;
   const [primero] = nombre.trim().split(/\s+/);
   return primero || null;
@@ -15,6 +15,26 @@ const nombreDe = (reserva) =>
   (reserva.profesor ? reserva.nombre : null) ??
   primerNombre(reserva.estudiante?.nombre) ??
   texto("solicitudes.estudianteSinNombre");
+
+// Spec 43 (DD-36): las acciones que no se deshacen preguntan antes (RN-50).
+// «Aprobar» no: se puede rechazar o editar después.
+const CONFIRMAR = {
+  rechazar: "confirmar.rechazar",
+  retirada: "confirmar.retirada",
+  devuelta: "confirmar.devuelta",
+  "no-retirada": "confirmar.noRetirada",
+};
+
+export const pideConfirmacion = (accion) => accion in CONFIRMAR;
+
+// La pregunta, con el nombre de pila, y el texto del primario «Sí, …».
+export function textoConfirmar(reserva, accion) {
+  const clave = CONFIRMAR[accion];
+  return {
+    pregunta: textoCon(clave, { nombre: nombreDe(reserva) }),
+    si: texto(`${clave}Si`),
+  };
+}
 
 // El título de la tarjeta o de la fila: el estudiante o la nota del profesor.
 export const nombreCompleto = (reserva) =>

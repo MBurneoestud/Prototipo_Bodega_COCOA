@@ -9,12 +9,14 @@ import { tokenActual } from "../../sesion/token.js";
 import { formatoRango } from "../../reserva/fechas.js";
 import {
   nombrarCorreo,
+  textoDescartar,
   textoIntentos,
   textoReintentoOk,
 } from "../../reserva/correos.js";
 import { alHacerClic } from "../../navegacion.js";
 import {
   BarraPanel,
+  Confirmacion,
   MensajeCarga,
   MensajeError,
   MensajeExito,
@@ -22,7 +24,7 @@ import {
 
 // «Correos sin enviar» (Spec 27; CA-5.1.3, DD-24): los correos que agotaron
 // los reintentos automáticos, del más antiguo al más nuevo. «Reintentar» lo
-// envía otra vez; «Descartar» lo saca sin enviarlo y sin confirmación.
+// envía otra vez; «Descartar» pregunta antes y lo saca sin enviarlo (Spec 43).
 // En el celular, tarjetas; desde 1024 px, una tabla (como la bandeja).
 export function Correos() {
   // undefined = cargando; null = no se pudo cargar; [] = lista.
@@ -34,6 +36,8 @@ export function Correos() {
   const [error, setError] = useState(null);
   // Ids de los correos cuyo último reintento manual falló: el mensaje va en su fila.
   const [fallidos, setFallidos] = useState(() => new Set());
+  // Spec 43: el correo cuyo «Descartar» pregunta.
+  const [pregunta, setPregunta] = useState(null);
 
   const cargar = useCallback(async () => {
     try {
@@ -65,6 +69,7 @@ export function Correos() {
 
   async function reintentar(correo) {
     if (enviando) return;
+    setPregunta(null);
     setEnviando({ id: correo.id, accion: "reintentar" });
     setExito(null);
     setError(null);
@@ -107,6 +112,7 @@ export function Correos() {
       r = null;
     }
     setEnviando(null);
+    setPregunta(null);
     if (r?.status === 204 || r?.status === 404) {
       quitar(correo.id);
       return;
@@ -123,7 +129,7 @@ export function Correos() {
     intentos: textoIntentos(correo),
     fallo: fallidos.has(correo.id),
   }));
-  const acciones = { enviando, reintentar, descartar };
+  const acciones = { enviando, reintentar, descartar, pregunta, setPregunta };
 
   return (
     <>
@@ -202,33 +208,53 @@ export function Correos() {
 
 // «Reintentar» (secundario) y «Descartar» (enlace). Mientras se envía, nada
 // más se puede usar (DD-05). Si el reintento falla, el mensaje va encima.
-function Acciones({ fila, enviando, reintentar, descartar }) {
+// Spec 43: «Descartar» abre la pregunta, que reemplaza las dos acciones.
+function Acciones({
+  fila,
+  enviando,
+  reintentar,
+  descartar,
+  pregunta,
+  setPregunta,
+}) {
   const esta = enviando?.id === fila.correo.id;
   return (
     <>
       {fila.fallo && (
         <MensajeError>{texto("correos.sigueSinSalir")}</MensajeError>
       )}
-      <div className="acciones-correo">
-        <button
-          className="boton boton--secundario"
-          type="button"
-          disabled={Boolean(enviando)}
-          onClick={() => reintentar(fila.correo)}
-        >
-          {esta && enviando.accion === "reintentar"
-            ? texto("correos.reintentando")
-            : texto("correos.reintentar")}
-        </button>
-        <button
-          className="boton-enlace enlace"
-          type="button"
-          disabled={Boolean(enviando)}
-          onClick={() => descartar(fila.correo)}
-        >
-          {texto("correos.descartar")}
-        </button>
-      </div>
+      {pregunta === fila.correo.id ? (
+        <Confirmacion
+          pregunta={textoDescartar(fila.correo)}
+          detalle={texto("confirmar.descartarDetalle")}
+          si={texto("confirmar.descartarSi")}
+          deshabilitado={Boolean(enviando)}
+          alConfirmar={() => descartar(fila.correo)}
+          alVolver={() => setPregunta(null)}
+        />
+      ) : (
+        <div className="acciones-correo">
+          <button
+            className="boton boton--secundario"
+            type="button"
+            disabled={Boolean(enviando)}
+            onClick={() => reintentar(fila.correo)}
+          >
+            {esta && enviando.accion === "reintentar"
+              ? texto("correos.reintentando")
+              : texto("correos.reintentar")}
+          </button>
+          <button
+            className="boton-enlace enlace"
+            type="button"
+            data-origen={`descartar-${fila.correo.id}`}
+            disabled={Boolean(enviando)}
+            onClick={() => setPregunta(fila.correo.id)}
+          >
+            {texto("correos.descartar")}
+          </button>
+        </div>
+      )}
     </>
   );
 }

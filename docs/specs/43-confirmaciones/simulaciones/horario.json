@@ -1,0 +1,31 @@
+[
+  {
+    "url": "**/api/admin/horario",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "horario": {
+        "dias": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "desde": "08:30",
+        "hasta": "17:00"
+      },
+      "finSemestre": "2026-12-18",
+      "feriados": [
+        {
+          "fecha": "2026-12-25",
+          "nombre": "Navidad"
+        },
+        {
+          "fecha": "2027-01-01",
+          "nombre": "Año Nuevo"
+        }
+      ]
+    }
+  }
+]

@@ -2,12 +2,17 @@ import { useEffect, useRef, useState } from "react";
 import { texto, textoCon } from "../../textos/index.js";
 import { crearEspacio, guardarEspacio } from "../../sesion/api.js";
 import { tokenActual } from "../../sesion/token.js";
-import { alHacerClic } from "../../navegacion.js";
+import {
+  alHacerClic,
+  hayCambios,
+  useSalidaProtegida,
+} from "../../navegacion.js";
 import { cambiarFotoEspacio } from "../../catalogo/fotos.js";
 import { mensajeGuardado } from "../../catalogo/espacios.js";
 import {
   BarraPanel,
   Campo,
+  ConfirmarSalida,
   IconoError,
   MensajeCarga,
   MensajeError,
@@ -39,18 +44,22 @@ export function FormularioEspacio({ id = null, alTerminar }) {
   const [error, setError] = useState(null);
   const [enviando, setEnviando] = useState(false);
   const selectorFoto = useRef(null);
+  // Spec 43: con qué se abrió el formulario, para saber si hay cambios.
+  const [inicial, setInicial] = useState({ datos: VACIO, foto: null });
 
   // Al editar, el formulario se llena con el espacio cuando llega.
   useEffect(() => {
     if (!espacio) return;
-    setDatos({
+    const abierto = {
       nombre: espacio.nombre,
       nombreEn: espacio.nombreEn ?? "",
       descripcion: espacio.descripcion ?? "",
       descripcionEn: espacio.descripcionEn ?? "",
       soloProfesoresAdmin: espacio.soloProfesoresAdmin,
-    });
+    };
+    setDatos(abierto);
     setFoto(espacio.foto ? { url: espacio.foto } : null);
+    setInicial({ datos: abierto, foto: espacio.foto ?? null });
   }, [espacio]);
 
   const cambiar = (campo) => (evento) =>
@@ -123,6 +132,11 @@ export function FormularioEspacio({ id = null, alTerminar }) {
   const volver = crear ? rutaCatalogo("espacios") : `/admin/espacios/${id}`;
   const cargando = espacio === undefined;
   const fallo = !crear && espacio === null ? errorCarga : null;
+  const salida = useSalidaProtegida(
+    !cargando &&
+      !fallo &&
+      hayCambios(inicial, { datos, foto: foto?.url ?? null }),
+  );
 
   return (
     <>
@@ -263,34 +277,40 @@ export function FormularioEspacio({ id = null, alTerminar }) {
                   </p>
                 )}
               </div>
-              <div className="botones-pantalla">
-                <button
-                  className="boton boton--primario"
-                  type="submit"
-                  disabled={enviando}
-                >
-                  {crear
-                    ? texto(
-                        enviando ? "formEspacio.creando" : "formEspacio.crear",
-                      )
-                    : texto(
-                        enviando
-                          ? "formEspacio.guardando"
-                          : "formEspacio.guardar",
-                      )}
-                </button>
-                <a
-                  className="enlace enlace-cancelar"
-                  href={volver}
-                  onClick={(e) => {
-                    if (enviando) e.preventDefault();
-                    else alHacerClic(e);
-                  }}
-                  aria-disabled={enviando || undefined}
-                >
-                  {texto("formEspacio.cancelar")}
-                </a>
-              </div>
+              {salida.preguntando ? (
+                <ConfirmarSalida salida={salida} />
+              ) : (
+                <div className="botones-pantalla">
+                  <button
+                    className="boton boton--primario"
+                    type="submit"
+                    disabled={enviando}
+                  >
+                    {crear
+                      ? texto(
+                          enviando
+                            ? "formEspacio.creando"
+                            : "formEspacio.crear",
+                        )
+                      : texto(
+                          enviando
+                            ? "formEspacio.guardando"
+                            : "formEspacio.guardar",
+                        )}
+                  </button>
+                  <a
+                    className="enlace enlace-cancelar"
+                    href={volver}
+                    onClick={(e) => {
+                      if (enviando) e.preventDefault();
+                      else alHacerClic(e);
+                    }}
+                    aria-disabled={enviando || undefined}
+                  >
+                    {texto("formEspacio.cancelar")}
+                  </a>
+                </div>
+              )}
             </form>
           )}
         </div>

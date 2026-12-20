@@ -6,7 +6,12 @@ import {
   pedirProductosParaKit,
 } from "../../sesion/api.js";
 import { tokenActual } from "../../sesion/token.js";
-import { alHacerClic, navegar } from "../../navegacion.js";
+import {
+  alHacerClic,
+  hayCambios,
+  navegar,
+  useSalidaProtegida,
+} from "../../navegacion.js";
 import {
   agregar,
   cambiarCantidad,
@@ -20,6 +25,7 @@ import { cambiarFotoKit } from "../../catalogo/fotos.js";
 import {
   BarraPanel,
   Campo,
+  ConfirmarSalida,
   IconoError,
   MensajeCarga,
   MensajeError,
@@ -29,6 +35,16 @@ import { rutaCatalogo } from "./CatalogoAdmin.jsx";
 
 const TIPOS_FOTO = ["image/jpeg", "image/png"];
 const VACIO = { nombre: "", descripcion: "", descripcionEn: "" };
+
+// Spec 43: lo que cuenta como cambio. Los componentes, por producto, sin
+// importar el orden («Quitar» y «Deshacer» lo cambian).
+const valores = (datos, estado, foto) => ({
+  datos,
+  componentes: cuerpoKit(datos, estado).componentes.sort(
+    (a, b) => a.productoId - b.productoId,
+  ),
+  foto: foto?.url ?? null,
+});
 
 // «Nuevo kit» y «Editar <kit>» (Spec 22, CA-2.3.1 a CA-2.3.3, DD-19): el
 // mismo formulario de una columna, como el de producto. Los componentes se
@@ -49,6 +65,9 @@ export function FormularioKit({ id = null, alTerminar }) {
   const [error, setError] = useState(null);
   const [enviando, setEnviando] = useState(false);
   const selectorFoto = useRef(null);
+  const [inicial, setInicial] = useState(() =>
+    valores(VACIO, estadoInicial([]), null),
+  );
 
   useEffect(() => {
     let vigente = true;
@@ -74,13 +93,17 @@ export function FormularioKit({ id = null, alTerminar }) {
   // Al editar, el formulario se llena con el kit cuando llega.
   useEffect(() => {
     if (!kit) return;
-    setDatos({
+    const abierto = {
       nombre: kit.nombre,
       descripcion: kit.descripcion ?? "",
       descripcionEn: kit.descripcionEn ?? "",
-    });
-    setEstado(estadoInicial(kit.contenido));
-    setFoto(kit.foto ? { url: kit.foto } : null);
+    };
+    const estadoAbierto = estadoInicial(kit.contenido);
+    const fotoAbierta = kit.foto ? { url: kit.foto } : null;
+    setDatos(abierto);
+    setEstado(estadoAbierto);
+    setFoto(fotoAbierta);
+    setInicial(valores(abierto, estadoAbierto, fotoAbierta));
   }, [kit]);
 
   const cambiar = (campo) => (evento) =>
@@ -169,6 +192,9 @@ export function FormularioKit({ id = null, alTerminar }) {
   const fallo =
     productos === null ? errorCarga : !crear && kit === null ? errorKit : null;
   const { componentes, quitados } = estado;
+  const salida = useSalidaProtegida(
+    !cargando && !fallo && hayCambios(inicial, valores(datos, estado, foto)),
+  );
 
   return (
     <>
@@ -354,28 +380,34 @@ export function FormularioKit({ id = null, alTerminar }) {
                   {texto("formKit.agregarComponente")}
                 </button>
               </div>
-              <div className="botones-pantalla">
-                <button
-                  className="boton boton--primario"
-                  type="submit"
-                  disabled={enviando}
-                >
-                  {crear
-                    ? texto(enviando ? "formKit.creando" : "formKit.crear")
-                    : texto(enviando ? "formKit.guardando" : "formKit.guardar")}
-                </button>
-                <a
-                  className="enlace enlace-cancelar"
-                  href={volver}
-                  onClick={(e) => {
-                    if (enviando) e.preventDefault();
-                    else alHacerClic(e);
-                  }}
-                  aria-disabled={enviando || undefined}
-                >
-                  {texto("formKit.cancelar")}
-                </a>
-              </div>
+              {salida.preguntando ? (
+                <ConfirmarSalida salida={salida} />
+              ) : (
+                <div className="botones-pantalla">
+                  <button
+                    className="boton boton--primario"
+                    type="submit"
+                    disabled={enviando}
+                  >
+                    {crear
+                      ? texto(enviando ? "formKit.creando" : "formKit.crear")
+                      : texto(
+                          enviando ? "formKit.guardando" : "formKit.guardar",
+                        )}
+                  </button>
+                  <a
+                    className="enlace enlace-cancelar"
+                    href={volver}
+                    onClick={(e) => {
+                      if (enviando) e.preventDefault();
+                      else alHacerClic(e);
+                    }}
+                    aria-disabled={enviando || undefined}
+                  >
+                    {texto("formKit.cancelar")}
+                  </a>
+                </div>
+              )}
             </form>
           )}
         </div>

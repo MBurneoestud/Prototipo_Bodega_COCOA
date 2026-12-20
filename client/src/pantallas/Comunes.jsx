@@ -1,4 +1,11 @@
-import { createContext, useContext } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
 import { cambiarIdioma, idioma, texto, textoCon } from "../textos/index.js";
 import { alHacerClic } from "../navegacion.js";
 import { fechaCorta } from "../formato.js";
@@ -75,6 +82,88 @@ export function MensajeCarga({ children }) {
     <p className="mensaje-carga" role="status">
       {children}
     </p>
+  );
+}
+
+// Confirmación en su lugar (Spec 12; Spec 43, DD-36): reemplaza las acciones
+// de la tarjeta, fila o formulario. Al abrirse, el foco pasa a la pregunta;
+// con «No», vuelve al botón que la abrió o, si se volvió a dibujar, al visible
+// con su mismo `data-origen` (la tarjeta y la fila de la tabla repiten los
+// botones). `enviando`: el texto de carga del primario, y todo deshabilitado.
+export function Confirmacion({
+  pregunta,
+  detalle,
+  si,
+  no = texto("confirmar.no"),
+  enviando = null,
+  deshabilitado = false,
+  alConfirmar,
+  alVolver,
+}) {
+  const id = useId();
+  const refPregunta = useRef(null);
+  // En el render, el botón que la abrió todavía tiene el foco.
+  const [origen] = useState(() => globalThis.document?.activeElement);
+  useEffect(() => {
+    refPregunta.current?.scrollIntoView({ block: "nearest" });
+    refPregunta.current?.focus({ preventScroll: true });
+  }, []);
+  const volver = () => {
+    const clave = origen?.dataset?.origen;
+    alVolver();
+    setTimeout(() => {
+      const otro =
+        clave &&
+        [...document.querySelectorAll("[data-origen]")].find(
+          (e) => e.dataset.origen === clave && e.offsetParent,
+        );
+      (origen?.isConnected ? origen : otro)?.focus();
+    });
+  };
+  const bloqueado = Boolean(enviando) || deshabilitado;
+  return (
+    <div className="confirmar" role="group" aria-labelledby={id}>
+      <p
+        className="confirmar__pregunta"
+        id={id}
+        tabIndex={-1}
+        ref={refPregunta}
+      >
+        {pregunta}
+      </p>
+      {detalle && <p>{detalle}</p>}
+      <button
+        type="button"
+        className="boton boton--primario"
+        disabled={bloqueado}
+        onClick={alConfirmar}
+      >
+        {enviando || si}
+      </button>
+      <button
+        type="button"
+        className="boton-enlace enlace confirmar__no"
+        disabled={bloqueado}
+        onClick={volver}
+      >
+        {no}
+      </button>
+    </div>
+  );
+}
+
+// «¿Salir sin guardar?» de un formulario del panel (Spec 43), con lo que
+// devuelve useSalidaProtegida. Va en el lugar de la fila de botones.
+export function ConfirmarSalida({ salida, alSalir = salida.salir }) {
+  return (
+    <Confirmacion
+      pregunta={texto("confirmar.salir")}
+      detalle={texto("confirmar.salirDetalle")}
+      si={texto("confirmar.salirSi")}
+      no={texto("confirmar.seguir")}
+      alConfirmar={alSalir}
+      alVolver={salida.seguir}
+    />
   );
 }
 

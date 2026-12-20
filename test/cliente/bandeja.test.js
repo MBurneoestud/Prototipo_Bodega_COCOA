@@ -306,3 +306,32 @@ describe("Spec 25: choques cruzados y piezas (CA-25.2, CA-25.3, CA-25.5, CA-25.6
     );
   });
 });
+
+describe("Spec 43: qué acciones preguntan antes y con qué texto", () => {
+  test("CA-43.1, CA-43.4: rechazar, retirada, devuelta y no retirada preguntan; aprobar no", () => {
+    for (const accion of ["rechazar", "retirada", "devuelta", "no-retirada"]) {
+      assert.equal(bandeja.pideConfirmacion(accion), true, accion);
+    }
+    assert.equal(bandeja.pideConfirmacion("aprobar"), false);
+  });
+
+  test("la pregunta nombra al estudiante por su nombre de pila", () => {
+    const ana = { id: 7, estudiante: { nombre: "Ana Torres" } };
+    assert.deepEqual(bandeja.textoConfirmar(ana, "rechazar"), {
+      pregunta: "¿Rechazar la solicitud de Ana?",
+      si: "Sí, rechazar",
+    });
+    assert.deepEqual(bandeja.textoConfirmar(ana, "retirada"), {
+      pregunta: "¿Marcar como retirada la reserva de Ana?",
+      si: "Sí, marcar retirada",
+    });
+    assert.deepEqual(bandeja.textoConfirmar(ana, "devuelta"), {
+      pregunta: "¿Marcar como devuelta la reserva de Ana?",
+      si: "Sí, marcar devuelta",
+    });
+    assert.deepEqual(bandeja.textoConfirmar(ana, "no-retirada"), {
+      pregunta: "¿Marcar como no retirada la reserva de Ana?",
+      si: "Sí, marcar no retirada",
+    });
+  });
+});

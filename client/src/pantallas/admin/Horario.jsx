@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { texto, textoCon } from "../../textos/index.js";
+import { hayCambios, useSalidaProtegida } from "../../navegacion.js";
 import {
   agregarFeriado,
   guardarFinSemestre,
@@ -12,6 +13,8 @@ import { fechaCortaDia, fechaLargaDia, hoyEnEcuador } from "../../formato.js";
 import {
   BarraPanel,
   Campo,
+  Confirmacion,
+  ConfirmarSalida,
   MensajeCarga,
   MensajeError,
   MensajeExito,
@@ -34,11 +37,21 @@ async function llamar(funcion, ...args) {
   }
 }
 
-function BloqueGeneral({ inicial }) {
+// Spec 43: cada bloque avisa a la pantalla si tiene cambios sin guardar
+// (respecto de lo que se abrió o de lo último guardado), y muestra
+// «¿Salir sin guardar?» en el lugar de su botón cuando `salida` le toca.
+function useMarcarCambios(bloque, marcar, guardado, valores) {
+  const cambios = hayCambios(guardado, valores);
+  useEffect(() => marcar(bloque, cambios), [bloque, marcar, cambios]);
+}
+
+function BloqueGeneral({ inicial, marcar, salida }) {
   const [horario, setHorario] = useState(inicial);
+  const [guardado, setGuardado] = useState(inicial);
   const [detalles, setDetalles] = useState({});
   const [aviso, setAviso] = useState(null);
   const [guardando, setGuardando] = useState(false);
+  useMarcarCambios("general", marcar, guardado, horario);
 
   async function guardar(evento) {
     evento.preventDefault();
@@ -50,6 +63,7 @@ function BloqueGeneral({ inicial }) {
     setGuardando(false);
     if (r?.status === 200) {
       setHorario(r.cuerpo.horario);
+      setGuardado(r.cuerpo.horario);
       setAviso({ exito: texto("horario.generalGuardado") });
     } else if (r?.status === 400) {
       setDetalles(r.cuerpo?.detalles ?? {});
@@ -79,25 +93,31 @@ function BloqueGeneral({ inicial }) {
         alCambiar={(cambio) => setHorario((h) => ({ ...h, ...cambio }))}
       />
       <p className="campo__ayuda">{texto("horario.ayudaGeneral")}</p>
-      <button
-        className="boton boton--secundario"
-        type="submit"
-        disabled={guardando}
-      >
-        {guardando
-          ? texto("horario.guardando")
-          : texto("horario.guardarGeneral")}
-      </button>
+      {salida ? (
+        <ConfirmarSalida salida={salida} />
+      ) : (
+        <button
+          className="boton boton--secundario"
+          type="submit"
+          disabled={guardando}
+        >
+          {guardando
+            ? texto("horario.guardando")
+            : texto("horario.guardarGeneral")}
+        </button>
+      )}
       {aviso?.exito && <MensajeExito>{aviso.exito}</MensajeExito>}
     </form>
   );
 }
 
-function BloqueSemestre({ inicial }) {
+function BloqueSemestre({ inicial, marcar, salida }) {
   const [fecha, setFecha] = useState(inicial ?? "");
+  const [guardado, setGuardado] = useState(inicial ?? "");
   const [errorCampo, setErrorCampo] = useState(null);
   const [aviso, setAviso] = useState(null);
   const [guardando, setGuardando] = useState(false);
+  useMarcarCambios("semestre", marcar, guardado, fecha);
 
   async function guardar(evento) {
     evento.preventDefault();
@@ -108,6 +128,7 @@ function BloqueSemestre({ inicial }) {
     const r = await llamar(guardarFinSemestre, fecha);
     setGuardando(false);
     if (r?.status === 200) {
+      setGuardado(fecha);
       setAviso({
         exito: textoCon("horario.semestreGuardado", {
           fecha: fechaLargaDia(r.cuerpo.finSemestre),
@@ -135,26 +156,36 @@ function BloqueSemestre({ inicial }) {
         onChange={(e) => setFecha(e.target.value)}
         disabled={guardando}
       />
-      <button
-        className="boton boton--secundario"
-        type="submit"
-        disabled={guardando}
-      >
-        {guardando
-          ? texto("horario.guardando")
-          : texto("horario.guardarSemestre")}
-      </button>
+      {salida ? (
+        <ConfirmarSalida salida={salida} />
+      ) : (
+        <button
+          className="boton boton--secundario"
+          type="submit"
+          disabled={guardando}
+        >
+          {guardando
+            ? texto("horario.guardando")
+            : texto("horario.guardarSemestre")}
+        </button>
+      )}
       {aviso?.exito && <MensajeExito>{aviso.exito}</MensajeExito>}
     </form>
   );
 }
 
-function BloqueFeriados({ inicial }) {
+const FERIADO_VACIO = { fecha: "", nombre: "" };
+
+function BloqueFeriados({ inicial, marcar, salida }) {
   const [feriados, setFeriados] = useState(inicial);
-  const [nuevo, setNuevo] = useState({ fecha: "", nombre: "" });
+  const [nuevo, setNuevo] = useState(FERIADO_VACIO);
   const [detalles, setDetalles] = useState({});
   const [aviso, setAviso] = useState(null);
   const [agregando, setAgregando] = useState(false);
+  // Spec 43: el feriado cuyo «Quitar» pregunta, y el que se está quitando.
+  const [pregunta, setPregunta] = useState(null);
+  const [quitando, setQuitando] = useState(null);
+  useMarcarCambios("feriado", marcar, FERIADO_VACIO, nuevo);
   // El feriado recién agregado lleva un borde de 2 px hasta la siguiente acción.
   const [resaltado, setResaltado] = useState(null);
 
@@ -173,7 +204,7 @@ function BloqueFeriados({ inicial }) {
         [...lista, f].sort((a, b) => a.fecha.localeCompare(b.fecha)),
       );
       setResaltado(f.fecha);
-      setNuevo({ fecha: "", nombre: "" });
+      setNuevo(FERIADO_VACIO);
       setAviso({
         exito: textoCon("horario.feriadoAgregado", {
           fecha: fechaLargaDia(f.fecha),
@@ -186,11 +217,15 @@ function BloqueFeriados({ inicial }) {
     }
   }
 
-  // «Quitar» no pide confirmación (wireframes de la Spec 24).
+  // «Quitar» pregunta antes (Spec 43, RN-50); esto corre al confirmar.
   async function quitar(fecha) {
+    if (quitando) return;
+    setQuitando(fecha);
     setAviso(null);
     setResaltado(null);
     const r = await llamar(quitarFeriado, fecha);
+    setQuitando(null);
+    setPregunta(null);
     if (r?.status === 204 || r?.status === 404) {
       setFeriados((lista) => lista.filter((f) => f.fecha !== fecha));
       if (r.status === 204) {
@@ -205,18 +240,31 @@ function BloqueFeriados({ inicial }) {
     setAviso({ error: r?.cuerpo?.error ?? texto("conexion.error") });
   }
 
-  const botonQuitar = (f) => (
-    <button
-      type="button"
-      className="boton-enlace enlace"
-      aria-label={textoCon("horario.quitarFeriado", {
-        fecha: fechaConAnio(f.fecha),
-      })}
-      onClick={() => quitar(f.fecha)}
-    >
-      {texto("horario.quitar")}
-    </button>
-  );
+  const botonQuitar = (f) =>
+    pregunta === f.fecha ? (
+      <Confirmacion
+        pregunta={textoCon("confirmar.quitarFeriado", {
+          fecha: fechaConAnio(f.fecha),
+        })}
+        si={texto("confirmar.quitarFeriadoSi")}
+        deshabilitado={Boolean(quitando)}
+        alConfirmar={() => quitar(f.fecha)}
+        alVolver={() => setPregunta(null)}
+      />
+    ) : (
+      <button
+        type="button"
+        className="boton-enlace enlace"
+        data-origen={`quitar-feriado-${f.fecha}`}
+        aria-label={textoCon("horario.quitarFeriado", {
+          fecha: fechaConAnio(f.fecha),
+        })}
+        disabled={Boolean(quitando)}
+        onClick={() => setPregunta(f.fecha)}
+      >
+        {texto("horario.quitar")}
+      </button>
+    );
 
   return (
     <section
@@ -237,11 +285,13 @@ function BloqueFeriados({ inicial }) {
             {feriados.map((f) => (
               <li
                 key={f.fecha}
-                className={
-                  f.fecha === resaltado
-                    ? "unidad-admin unidad-admin--nueva"
-                    : "unidad-admin"
-                }
+                className={[
+                  "unidad-admin",
+                  f.fecha === resaltado && "unidad-admin--nueva",
+                  f.fecha === pregunta && "unidad-admin--confirmando",
+                ]
+                  .filter(Boolean)
+                  .join(" ")}
               >
                 <span className="unidad-admin__datos">
                   <span className="unidad-admin__numero">
@@ -307,24 +357,44 @@ function BloqueFeriados({ inicial }) {
             }
             disabled={agregando}
           />
-          <button
-            className="boton boton--secundario agregar-feriado__boton"
-            type="submit"
-            disabled={agregando}
-          >
-            {agregando
-              ? texto("horario.agregando")
-              : texto("horario.agregarFeriado")}
-          </button>
+          {salida ? (
+            <ConfirmarSalida salida={salida} />
+          ) : (
+            <button
+              className="boton boton--secundario agregar-feriado__boton"
+              type="submit"
+              disabled={agregando}
+            >
+              {agregando
+                ? texto("horario.agregando")
+                : texto("horario.agregarFeriado")}
+            </button>
+          )}
         </div>
       </form>
     </section>
   );
 }
 
+const BLOQUES = ["general", "semestre", "feriado"];
+
 export function Horario() {
   const [datos, setDatos] = useState(undefined);
   const [error, setError] = useState(null);
+  // Spec 43: un solo guardián para los tres bloques; la pregunta va en el
+  // primero que tiene cambios.
+  const [cambios, setCambios] = useState({});
+  const marcar = useCallback(
+    (bloque, valor) =>
+      setCambios((c) => (c[bloque] === valor ? c : { ...c, [bloque]: valor })),
+    [],
+  );
+  const salida = useSalidaProtegida(BLOQUES.some((b) => cambios[b]));
+  const preguntaEn = salida.preguntando && BLOQUES.find((b) => cambios[b]);
+  const props = (bloque) => ({
+    marcar,
+    salida: preguntaEn === bloque ? salida : null,
+  });
 
   useEffect(() => {
     let vigente = true;
@@ -354,10 +424,13 @@ export function Horario() {
         {datos && (
           <div className="horario-admin">
             <div className="horario-admin__columna">
-              <BloqueGeneral inicial={datos.horario} />
-              <BloqueSemestre inicial={datos.finSemestre} />
+              <BloqueGeneral inicial={datos.horario} {...props("general")} />
+              <BloqueSemestre
+                inicial={datos.finSemestre}
+                {...props("semestre")}
+              />
             </div>
-            <BloqueFeriados inicial={datos.feriados} />
+            <BloqueFeriados inicial={datos.feriados} {...props("feriado")} />
           </div>
         )}
       </main>

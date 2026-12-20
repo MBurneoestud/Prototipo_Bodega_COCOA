@@ -6,12 +6,18 @@ import {
   pedirCategoriasAdmin,
 } from "../../sesion/api.js";
 import { tokenActual } from "../../sesion/token.js";
-import { alHacerClic, navegar } from "../../navegacion.js";
+import {
+  alHacerClic,
+  hayCambios,
+  navegar,
+  useSalidaProtegida,
+} from "../../navegacion.js";
 import { cuerpoProducto } from "../../catalogo/panel.js";
 import { sincronizarFotos } from "../../catalogo/fotos.js";
 import {
   BarraPanel,
   Campo,
+  ConfirmarSalida,
   IconoError,
   MensajeCarga,
   MensajeError,
@@ -46,6 +52,8 @@ export function FormularioProducto({ id = null, alTerminar }) {
   const [error, setError] = useState(null);
   const [enviando, setEnviando] = useState(false);
   const selectorFoto = useRef(null);
+  // Spec 43: con qué se abrió el formulario, para saber si hay cambios.
+  const [inicial, setInicial] = useState({ datos: VACIO, fotos: [] });
 
   useEffect(() => {
     let vigente = true;
@@ -71,7 +79,7 @@ export function FormularioProducto({ id = null, alTerminar }) {
   // Al editar, el formulario se llena con el producto cuando llega.
   useEffect(() => {
     if (!producto) return;
-    setDatos({
+    const abierto = {
       nombre: producto.nombre,
       nombreEn: producto.nombreEn ?? "",
       descripcion: producto.descripcion ?? "",
@@ -80,8 +88,10 @@ export function FormularioProducto({ id = null, alTerminar }) {
         producto.categoriaId == null ? "" : String(producto.categoriaId),
       nivel: producto.nivel == null ? "" : String(producto.nivel),
       unidades: "",
-    });
+    };
+    setDatos(abierto);
     setFotos(producto.fotos);
+    setInicial({ datos: abierto, fotos: producto.fotos.map((f) => f.id) });
   }, [producto]);
 
   const cambiar = (campo) => (evento) =>
@@ -173,6 +183,14 @@ export function FormularioProducto({ id = null, alTerminar }) {
       : !crear && producto === null
         ? errorProducto
         : null;
+  const salida = useSalidaProtegida(
+    !cargando &&
+      !fallo &&
+      hayCambios(inicial, {
+        datos,
+        fotos: fotos.map((f) => f.id ?? f.url),
+      }),
+  );
 
   return (
     <>
@@ -355,33 +373,37 @@ export function FormularioProducto({ id = null, alTerminar }) {
                   />
                 </div>
               )}
-              <div className="botones-pantalla">
-                <button
-                  className="boton boton--primario"
-                  type="submit"
-                  disabled={enviando}
-                >
-                  {crear
-                    ? texto(
-                        enviando
-                          ? "formProducto.creando"
-                          : "formProducto.crear",
-                      )
-                    : texto(
-                        enviando
-                          ? "formProducto.guardando"
-                          : "formProducto.guardar",
-                      )}
-                </button>
-                <button
-                  className="boton boton--secundario"
-                  type="button"
-                  onClick={() => navegar(volver)}
-                  disabled={enviando}
-                >
-                  {texto("formProducto.cancelar")}
-                </button>
-              </div>
+              {salida.preguntando ? (
+                <ConfirmarSalida salida={salida} />
+              ) : (
+                <div className="botones-pantalla">
+                  <button
+                    className="boton boton--primario"
+                    type="submit"
+                    disabled={enviando}
+                  >
+                    {crear
+                      ? texto(
+                          enviando
+                            ? "formProducto.creando"
+                            : "formProducto.crear",
+                        )
+                      : texto(
+                          enviando
+                            ? "formProducto.guardando"
+                            : "formProducto.guardar",
+                        )}
+                  </button>
+                  <button
+                    className="boton boton--secundario"
+                    type="button"
+                    onClick={() => navegar(volver)}
+                    disabled={enviando}
+                  >
+                    {texto("formProducto.cancelar")}
+                  </button>
+                </div>
+              )}
             </form>
           )}
         </div>

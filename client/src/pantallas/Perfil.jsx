@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { texto, textoCon } from "../textos/index.js";
 import { guardarSemestre, pedirPerfil } from "../sesion/api.js";
 import { tokenActual } from "../sesion/token.js";
-import { alHacerClic } from "../navegacion.js";
+import { alHacerClic, useSalidaProtegida } from "../navegacion.js";
 import { formatoRango } from "../reserva/fechas.js";
 import { claseEstado, textoEstado } from "../reserva/misReservas.js";
 import {
@@ -25,6 +25,7 @@ import { CarreraCuenta, EtiquetaEstado } from "./Cuentas.jsx";
 import {
   BarraPanel,
   Campo,
+  ConfirmarSalida,
   MensajeCarga,
   MensajeError,
   MensajeExito,
@@ -148,6 +149,23 @@ function Semestre({ perfil, alGuardar }) {
   const campo = useRef(null);
   // Tras cerrar el campo, el foco vuelve a «Editar semestre».
   const volverFoco = useRef(false);
+  // Spec 43: con un semestre distinto escrito, salir de la página o
+  // «Cancelar» preguntan. `cancelando`: la pregunta la abrió «Cancelar», que
+  // solo cierra el campo.
+  const cambios = editando && valor !== String(perfil.semestre ?? "");
+  const salida = useSalidaProtegida(cambios);
+  const [cancelando, setCancelando] = useState(false);
+  const pregunta = {
+    salir: () => {
+      if (!cancelando) return salida.salir();
+      setCancelando(false);
+      cerrar();
+    },
+    seguir: () => {
+      setCancelando(false);
+      salida.seguir();
+    },
+  };
 
   useEffect(() => {
     if (editando) campo.current?.focus();
@@ -228,25 +246,29 @@ function Semestre({ perfil, alGuardar }) {
               />
             </div>
             <p className="recuadro-semestre__ahora">{textoAhora(perfil)}</p>
-            <div className="recuadro-semestre__botones">
-              <button
-                className="boton boton--primario"
-                type="submit"
-                disabled={guardando}
-              >
-                {guardando
-                  ? texto("perfil.guardando")
-                  : texto("perfil.guardar")}
-              </button>
-              <button
-                className="boton-enlace enlace"
-                type="button"
-                onClick={cerrar}
-                disabled={guardando}
-              >
-                {texto("perfil.cancelar")}
-              </button>
-            </div>
+            {salida.preguntando || cancelando ? (
+              <ConfirmarSalida salida={pregunta} />
+            ) : (
+              <div className="recuadro-semestre__botones">
+                <button
+                  className="boton boton--primario"
+                  type="submit"
+                  disabled={guardando}
+                >
+                  {guardando
+                    ? texto("perfil.guardando")
+                    : texto("perfil.guardar")}
+                </button>
+                <button
+                  className="boton-enlace enlace"
+                  type="button"
+                  onClick={() => (cambios ? setCancelando(true) : cerrar())}
+                  disabled={guardando}
+                >
+                  {texto("perfil.cancelar")}
+                </button>
+              </div>
+            )}
           </form>
         ) : (
           <>

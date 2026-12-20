@@ -395,6 +395,143 @@ describe("Spec 33: /politicas (CA-33.5)", () => {
   });
 });
 
+// Spec 43: guardián de salida. `window` falso, armado antes de importar
+// navegacion.js, que escucha `popstate` al cargarse.
+describe("Spec 43: salir de un formulario con cambios", () => {
+  const oyentes = {};
+  const evento = (type) => ({
+    type,
+    preventDefault() {
+      this.prevenido = true;
+    },
+    stopImmediatePropagation() {
+      this.detenido = true;
+    },
+  });
+  const ventana = {
+    location: { pathname: "/admin/catalogo/26/editar", search: "" },
+    history: {
+      state: null,
+      pushState(_s, _t, ruta) {
+        ventana.location.pathname = ruta;
+      },
+      replaceState(_s, _t, ruta) {
+        ventana.location.pathname = ruta;
+      },
+    },
+    addEventListener(tipo, f) {
+      (oyentes[tipo] ??= []).push(f);
+    },
+    removeEventListener(tipo, f) {
+      oyentes[tipo] = (oyentes[tipo] ?? []).filter((g) => g !== f);
+    },
+    dispatchEvent(e) {
+      for (const f of [...(oyentes[e.type] ?? [])]) {
+        f(e);
+        if (e.detenido) break;
+      }
+    },
+  };
+  const FORMULARIO = "/admin/catalogo/26/editar";
+  let nav;
+  before(async () => {
+    globalThis.window = ventana;
+    const archivo = path.join(
+      __dirname,
+      "..",
+      "..",
+      "client",
+      "src",
+      "navegacion.js",
+    );
+    nav = await import(pathToFileURL(archivo).href);
+  });
+
+  test("CA-43.9: con guardián, navegar no sale y llama al guardián con la ruta", () => {
+    ventana.location.pathname = FORMULARIO;
+    const pedidas = [];
+    const quitar = nav.protegerSalida((ruta) => pedidas.push(ruta));
+    nav.navegar("/admin/solicitudes");
+    assert.equal(ventana.location.pathname, FORMULARIO);
+    assert.deepEqual(pedidas, ["/admin/solicitudes"]);
+    quitar();
+  });
+
+  test("CA-43.9: con `forzar`, navega aunque haya guardián", () => {
+    ventana.location.pathname = FORMULARIO;
+    const pedidas = [];
+    const quitar = nav.protegerSalida((ruta) => pedidas.push(ruta));
+    nav.navegar("/admin/catalogo/26", { forzar: true });
+    assert.equal(ventana.location.pathname, "/admin/catalogo/26");
+    assert.deepEqual(pedidas, []);
+    quitar();
+  });
+
+  test("CA-43.11: «atrás» vuelve a poner la URL del formulario y pregunta", () => {
+    ventana.location.pathname = FORMULARIO;
+    const pedidas = [];
+    let otroOyente = 0;
+    const despues = () => otroOyente++; // como el de useRuta
+    ventana.addEventListener("popstate", despues);
+    const quitar = nav.protegerSalida((ruta) => pedidas.push(ruta));
+    ventana.location.pathname = "/admin/catalogo/26"; // el navegador ya retrocedió
+    ventana.dispatchEvent(evento("popstate"));
+    assert.equal(ventana.location.pathname, FORMULARIO);
+    assert.deepEqual(pedidas, ["/admin/catalogo/26"]);
+    assert.equal(otroOyente, 0, "la pantalla no cambia");
+    quitar();
+    // Sin guardián, «atrás» pasa de largo.
+    ventana.dispatchEvent(evento("popstate"));
+    assert.equal(otroOyente, 1);
+    ventana.removeEventListener("popstate", despues);
+  });
+
+  test("CA-43.11: con guardián avisa al recargar; al quitarlo deja de escuchar", () => {
+    const quitar = nav.protegerSalida(() => {});
+    const e = evento("beforeunload");
+    ventana.dispatchEvent(e);
+    assert.equal(e.prevenido, true);
+    quitar();
+    assert.equal((oyentes.beforeunload ?? []).length, 0);
+    const otro = evento("beforeunload");
+    ventana.dispatchEvent(otro);
+    assert.equal(otro.prevenido, undefined);
+    // Sin guardián, navegar navega.
+    nav.navegar("/admin/horario");
+    assert.equal(ventana.location.pathname, "/admin/horario");
+  });
+
+  test("un solo guardián a la vez: el nuevo reemplaza al anterior", () => {
+    ventana.location.pathname = FORMULARIO;
+    const a = [];
+    const b = [];
+    const quitarA = nav.protegerSalida((r) => a.push(r));
+    const quitarB = nav.protegerSalida((r) => b.push(r));
+    nav.navegar("/admin/cuentas");
+    assert.deepEqual(a, []);
+    assert.deepEqual(b, ["/admin/cuentas"]);
+    quitarA(); // quitar el viejo no quita el nuevo
+    nav.navegar("/admin/cuentas");
+    assert.deepEqual(b, ["/admin/cuentas", "/admin/cuentas"]);
+    quitarB();
+    assert.equal((oyentes.beforeunload ?? []).length, 0);
+  });
+
+  test("CA-43.10: hayCambios: cambiado, cambiado y vuelto, y después de guardar", () => {
+    const abierto = { nombre: "Sony FS5", cantidad: 2 };
+    assert.equal(nav.hayCambios(abierto, { ...abierto }), false);
+    const cambiado = { ...abierto, nombre: "Sony FS7" };
+    assert.equal(nav.hayCambios(abierto, cambiado), true);
+    assert.equal(
+      nav.hayCambios(abierto, { ...cambiado, nombre: "Sony FS5" }),
+      false,
+    );
+    // Después de guardar, lo guardado es el nuevo punto de partida.
+    const guardado = { ...cambiado };
+    assert.equal(nav.hayCambios(guardado, cambiado), false);
+  });
+});
+
 describe("Spec 12: /mis-reservas", () => {
   test("un estudiante abre /mis-reservas", () => {
     assert.deepEqual(resolverRuta("/mis-reservas", ESTUDIANTE), {
