@@ -264,6 +264,50 @@ function esCorreoRegistrado(error) {
   return /already (been )?registered/i.test(error.message ?? "");
 }
 
+// Spec 45 (DT-29): el SMTP de Auth rechazó el envío (p. ej., Resend sin dominio).
+function esCorreoNoEnviado(error) {
+  return (
+    error.status === 500 &&
+    /sending invite email/i.test(String(error.message ?? ""))
+  );
+}
+
+// Spec 45: el límite de correos de Supabase Auth.
+function esDemasiadosCorreos(error) {
+  return error.code === "over_email_send_rate_limit" || error.status === 429;
+}
+
+const MENSAJE_DEMASIADOS_CORREOS =
+  "Se enviaron demasiados correos en poco tiempo. La cuenta no se creó. Vuelve a intentarlo en una hora.";
+const mensajeCorreoNoEnviado = (correo) =>
+  `No pudimos enviar la invitación a ${correo}. La cuenta no se creó. El servicio de correo todavía no puede escribir a estudiantes: avisa a quien administra el sistema.`;
+
+// Un ErrorApi no se registra en manejarErrores: el detalle de Supabase va aquí,
+// y nunca en la respuesta.
+function errorDeInvitacion(error, correo) {
+  const aviso = esCorreoNoEnviado(error)
+    ? new ErrorApi(
+        502,
+        mensajeCorreoNoEnviado(correo),
+        null,
+        "correo_no_enviado",
+      )
+    : esDemasiadosCorreos(error)
+      ? new ErrorApi(
+          429,
+          MENSAJE_DEMASIADOS_CORREOS,
+          null,
+          "demasiados_correos",
+        )
+      : null;
+  if (aviso) {
+    console.error(
+      `Supabase Auth no envió la invitación (status ${error.status}, code ${error.code}): ${error.message}`,
+    );
+  }
+  return aviso;
+}
+
 function rutasCuentas() {
   const router = express.Router();
   router.use(requerirSesion, requerirAdmin);
@@ -294,6 +338,8 @@ function rutasCuentas() {
     });
     if (invitacion.error) {
       if (esCorreoRegistrado(invitacion.error)) throw errorRepetida(correo);
+      const aviso = errorDeInvitacion(invitacion.error, correo);
+      if (aviso) throw aviso;
       throw new Error(
         `Supabase Auth no envió la invitación: ${invitacion.error.message}`,
       );
