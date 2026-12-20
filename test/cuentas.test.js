@@ -698,6 +698,39 @@ describe("Spec 28 · carrera y nivel", () => {
     }
   });
 
+  test("CA-44.3: Diseño de Modas responde 201 y guarda diseno_modas sin nivel", async () => {
+    const doble = crearSupabaseFalso();
+    const base = await levantar(doble);
+    const r = await pedir(base, "POST", "token-admin", {
+      ...TORRES,
+      carrera: "diseno_modas",
+    });
+    assert.equal(r.status, 201);
+    assert.equal(r.cuerpo.carrera, "diseno_modas");
+    assert.equal(r.cuerpo.nivel, null);
+    assert.deepEqual(doble.llamadas.academicos, [
+      { perfil_id: "id-invitado-1", carrera: "diseno_modas", nivel: null },
+    ]);
+  });
+
+  test("CA-44.5: «otra» u otro código fuera de la lista: 400 y no crea nada", async () => {
+    for (const carrera of ["otra", "arquitectura"]) {
+      const doble = crearSupabaseFalso();
+      const base = await levantar(doble);
+      const r = await pedir(base, "POST", "token-admin", {
+        ...TORRES,
+        carrera,
+      });
+      assert.equal(r.status, 400, carrera);
+      assert.deepEqual(r.cuerpo.detalles, {
+        carrera: "Elige una carrera de la lista.",
+      });
+      assert.deepEqual(doble.llamadas.invitar, []);
+      assert.deepEqual(doble.llamadas.escrituras, []);
+      assert.deepEqual(doble.llamadas.academicos, []);
+    }
+  });
+
   test("CA-28.4: si falla guardar la carrera, borra el perfil y el usuario invitado y responde 500", async () => {
     const doble = crearSupabaseFalso({ fallaAcademico: true });
     const base = await levantar(doble);

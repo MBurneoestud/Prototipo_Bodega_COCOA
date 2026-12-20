@@ -250,12 +250,25 @@ describe("validarAlta · carrera y nivel (Spec 28, CA-28.8)", () => {
     semestre: 3,
   };
 
-  test("CARRERAS es la lista provisional de S56, como códigos", () => {
-    assert.deepEqual(CARRERAS, ["cine", "periodismo", "comunicacion", "otra"]);
+  // Spec 44: la lista completa del cliente (16 dic 2026), en su orden.
+  const NUEVE = [
+    "publicidad",
+    "periodismo",
+    "diseno_comunicacional",
+    "diseno_medios_interactivos",
+    "comunicacion",
+    "cine",
+    "diseno_modas",
+    "artes_visuales",
+    "animacion_digital",
+  ];
+
+  test("CARRERAS es la lista completa de S56 (Spec 44), como códigos", () => {
+    assert.deepEqual(CARRERAS, NUEVE);
   });
 
   test("una carrera sin nivel deja nivel en null; Cine con nivel lo guarda", () => {
-    for (const carrera of ["periodismo", "comunicacion", "otra"]) {
+    for (const carrera of NUEVE.filter((c) => c !== "cine")) {
       const r = validarAlta({ ...base, carrera });
       assert.deepEqual(r.detalles, {}, carrera);
       assert.equal(r.datos.carrera, carrera);
@@ -268,7 +281,7 @@ describe("validarAlta · carrera y nivel (Spec 28, CA-28.8)", () => {
     }
     // nivel null explícito con otra carrera también vale.
     assert.deepEqual(
-      validarAlta({ ...base, carrera: "otra", nivel: null }).detalles,
+      validarAlta({ ...base, carrera: "diseno_modas", nivel: null }).detalles,
       {},
     );
   });
@@ -284,7 +297,15 @@ describe("validarAlta · carrera y nivel (Spec 28, CA-28.8)", () => {
   });
 
   test("una carrera fuera de la lista: «Elige una carrera de la lista.»", () => {
-    for (const carrera of ["arquitectura", "Cine", "cine ", 5, ["cine"]]) {
+    // «otra» salió de la lista con la Spec 44 (CA-44.5).
+    for (const carrera of [
+      "arquitectura",
+      "otra",
+      "Cine",
+      "cine ",
+      5,
+      ["cine"],
+    ]) {
       assert.deepEqual(
         validarAlta({ ...base, carrera }).detalles,
         { carrera: MSG.carreraFuera },
@@ -331,7 +352,16 @@ describe("textoCarrera (Spec 28, CA-28.8)", () => {
       "Periodismo",
     );
     assert.equal(textoCarrera({ carrera: "comunicacion" }), "Comunicación");
-    assert.equal(textoCarrera({ carrera: "otra", nivel: null }), "Otra");
+    // Spec 44: los nombres de la lista completa; «otra» ya no tiene nombre.
+    assert.equal(
+      textoCarrera({ carrera: "diseno_modas", nivel: null }),
+      "Artes Visuales: Diseño de Modas",
+    );
+    assert.equal(
+      textoCarrera({ carrera: "diseno_comunicacional" }),
+      "Diseño Gráfico: Diseño Comunicacional",
+    );
+    assert.equal(textoCarrera({ carrera: "otra", nivel: null }), null);
   });
 
   test("sin carrera, null", () => {

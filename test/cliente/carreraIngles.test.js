@@ -34,7 +34,31 @@ describe("Spec 28 · carrera en inglés", () => {
       carrera.textoCarrera({ carrera: "comunicacion" }),
       "Communication",
     );
-    assert.equal(carrera.textoCarrera({ carrera: "otra" }), "Other");
+  });
+
+  // Spec 44 (CA-44.2): la lista completa en inglés.
+  test("CA-44.2: el nombre en inglés de cada carrera", () => {
+    const NOMBRES = {
+      publicidad: "Advertising",
+      periodismo: "Journalism",
+      diseno_comunicacional: "Graphic Design: Communication Design",
+      diseno_medios_interactivos: "Interactive Media Design",
+      comunicacion: "Communication",
+      diseno_modas: "Visual Arts: Fashion Design",
+      artes_visuales: "Visual Arts",
+      animacion_digital: "Digital Animation",
+    };
+    for (const [codigo, nombre] of Object.entries(NOMBRES)) {
+      assert.equal(carrera.textoCarrera({ carrera: codigo }), nombre);
+    }
+    for (const codigo of carrera.CARRERAS) {
+      const valor = textos.texto(`carrera.${codigo}`);
+      assert.notEqual(valor, `carrera.${codigo}`, `falta carrera.${codigo}`);
+      assert.ok(
+        !/publicidad|diseño|modas|artes|animación/i.test(valor),
+        `${codigo}: «${valor}»`,
+      );
+    }
   });
 
   test("el éxito, en inglés", () => {
@@ -81,7 +105,6 @@ describe("Spec 28 · carrera en inglés", () => {
       "carrera.cine",
       "carrera.periodismo",
       "carrera.comunicacion",
-      "carrera.otra",
     ]) {
       const valor = textos.texto(clave).replace(/\{\w+\}/g, "");
       assert.ok(!ESPANOL.test(valor), `${clave}: «${valor}»`);

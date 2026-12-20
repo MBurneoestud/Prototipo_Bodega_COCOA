@@ -1,9 +1,20 @@
 // Carrera y nivel del estudiante en el panel (Spec 28; HU-1.6, RN-47, DD-25).
 // La API guarda y devuelve códigos; aquí se nombran en el idioma de la
-// pantalla (RN-42). Lista provisional de S56.
+// pantalla (RN-42). Lista completa de S56 (Spec 44), en el orden del cliente:
+// es el orden de la lista desplegable.
 import { texto, textoCon } from "../textos/index.js";
 
-export const CARRERAS = ["cine", "periodismo", "comunicacion", "otra"];
+export const CARRERAS = [
+  "publicidad",
+  "periodismo",
+  "diseno_comunicacional",
+  "diseno_medios_interactivos",
+  "comunicacion",
+  "cine",
+  "diseno_modas",
+  "artes_visuales",
+  "animacion_digital",
+];
 export const NIVELES = [1, 2, 3];
 
 // «Cine · nivel 2», «Periodismo»…, o null sin carrera.
