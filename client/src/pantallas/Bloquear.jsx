@@ -2,10 +2,16 @@ import { useState } from "react";
 import { texto, textoCon } from "../textos/index.js";
 import { bloquearCuenta } from "../sesion/api.js";
 import { tokenActual } from "../sesion/token.js";
-import { navegar, alHacerClic } from "../navegacion.js";
+import { navegar, alHacerClic, useSalidaProtegida } from "../navegacion.js";
 import { diaSiguiente, fechaLargaDia, hoyEnEcuador } from "../formato.js";
 import { useCuenta } from "./useCuenta.js";
-import { BarraPanel, Campo, MensajeCarga, MensajeError } from "./Comunes.jsx";
+import {
+  BarraPanel,
+  Campo,
+  ConfirmarSalida,
+  MensajeCarga,
+  MensajeError,
+} from "./Comunes.jsx";
 
 // Pantalla «Bloquear la cuenta de <nombre>» (HU-1.4, Spec 06): una fecha de fin,
 // inclusive. La fecha se valida en el servidor (CA-1.4.2); con 200 vuelve a
@@ -16,6 +22,8 @@ export function Bloquear({ id, alTerminar }) {
   const [enviando, setEnviando] = useState(false);
   const [errorCampo, setErrorCampo] = useState(null);
   const [error, setError] = useState(null);
+  // Spec 43: el formulario se abre vacío; con una fecha elegida, hay cambios.
+  const salida = useSalidaProtegida(hasta !== "");
 
   async function enviar(evento) {
     evento.preventDefault();
@@ -86,25 +94,29 @@ export function Bloquear({ id, alTerminar }) {
                   disabled={enviando}
                 />
               </div>
-              <div className="botones-pantalla">
-                <button
-                  className="boton boton--primario"
-                  type="submit"
-                  disabled={enviando}
-                >
-                  {enviando
-                    ? texto("bloquear.enviando")
-                    : texto("bloquear.boton")}
-                </button>
-                <button
-                  className="boton boton--secundario"
-                  type="button"
-                  onClick={() => navegar("/admin/cuentas")}
-                  disabled={enviando}
-                >
-                  {texto("bloquear.cancelar")}
-                </button>
-              </div>
+              {salida.preguntando ? (
+                <ConfirmarSalida salida={salida} />
+              ) : (
+                <div className="botones-pantalla">
+                  <button
+                    className="boton boton--primario"
+                    type="submit"
+                    disabled={enviando}
+                  >
+                    {enviando
+                      ? texto("bloquear.enviando")
+                      : texto("bloquear.boton")}
+                  </button>
+                  <button
+                    className="boton boton--secundario"
+                    type="button"
+                    onClick={() => navegar("/admin/cuentas")}
+                    disabled={enviando}
+                  >
+                    {texto("bloquear.cancelar")}
+                  </button>
+                </div>
+              )}
             </form>
           </div>
         )}

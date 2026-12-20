@@ -2,7 +2,12 @@ import { useEffect, useState } from "react";
 import { texto, textoCon } from "../../textos/index.js";
 import { pedirPerfil, registrarIncidencia } from "../../sesion/api.js";
 import { tokenActual } from "../../sesion/token.js";
-import { navegar, alHacerClic } from "../../navegacion.js";
+import {
+  navegar,
+  alHacerClic,
+  hayCambios,
+  useSalidaProtegida,
+} from "../../navegacion.js";
 import { hoyEnEcuador } from "../../formato.js";
 import { formatoRango } from "../../reserva/fechas.js";
 import {
@@ -15,6 +20,7 @@ import {
 import {
   BarraPanel,
   Campo,
+  ConfirmarSalida,
   IconoError,
   MensajeCarga,
   MensajeError,
@@ -29,13 +35,16 @@ export function RegistrarIncidencia({ id, alTerminar }) {
   // undefined = cargando; null = no se pudo cargar; objeto = perfil.
   const [perfil, setPerfil] = useState(undefined);
   const [errorCarga, setErrorCarga] = useState(null);
-  const [datos, setDatos] = useState(() => ({
+  const [inicial] = useState(() => ({
     tipo: "",
     fecha: hoyEnEcuador(new Date()),
     reservaId: "",
     anulaId: "",
     nota: "",
   }));
+  const [datos, setDatos] = useState(inicial);
+  // Spec 43: se abre con hoy y lo demás vacío.
+  const salida = useSalidaProtegida(hayCambios(inicial, datos));
   const [enviando, setEnviando] = useState(false);
   const [detalles, setDetalles] = useState({});
   const [error, setError] = useState(null);
@@ -230,25 +239,29 @@ export function RegistrarIncidencia({ id, alTerminar }) {
                   onChange={cambiar("nota")}
                   disabled={enviando}
                 />
-                <div className="botones-pantalla">
-                  <button
-                    className="boton boton--primario"
-                    type="submit"
-                    disabled={enviando}
-                  >
-                    {enviando
-                      ? texto("incidencia.enviando")
-                      : texto("incidencia.boton")}
-                  </button>
-                  <button
-                    className="boton-enlace enlace"
-                    type="button"
-                    onClick={() => navegar(rutaPerfil)}
-                    disabled={enviando}
-                  >
-                    {texto("incidencia.cancelar")}
-                  </button>
-                </div>
+                {salida.preguntando ? (
+                  <ConfirmarSalida salida={salida} />
+                ) : (
+                  <div className="botones-pantalla">
+                    <button
+                      className="boton boton--primario"
+                      type="submit"
+                      disabled={enviando}
+                    >
+                      {enviando
+                        ? texto("incidencia.enviando")
+                        : texto("incidencia.boton")}
+                    </button>
+                    <button
+                      className="boton-enlace enlace"
+                      type="button"
+                      onClick={() => navegar(rutaPerfil)}
+                      disabled={enviando}
+                    >
+                      {texto("incidencia.cancelar")}
+                    </button>
+                  </div>
+                )}
               </form>
             </>
           )}

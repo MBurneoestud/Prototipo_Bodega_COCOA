@@ -3,8 +3,14 @@ import { filtrarCuentas } from "../catalogo/busqueda.js";
 import { texto, textoCon } from "../textos/index.js";
 import { crearCuenta, pedirCuentas, quitarBloqueo } from "../sesion/api.js";
 import { tokenActual } from "../sesion/token.js";
-import { navegar, alHacerClic } from "../navegacion.js";
+import {
+  navegar,
+  alHacerClic,
+  hayCambios,
+  useSalidaProtegida,
+} from "../navegacion.js";
 import { fechaCortaDia } from "../formato.js";
+import { primerNombre } from "../reserva/bandeja.js";
 import { RUTA_FECHAS, empezarReservaAdmin } from "../reserva/reservaAdmin.js";
 import {
   CARRERAS,
@@ -18,6 +24,8 @@ import {
   BarraPanel,
   Campo,
   CampoBusqueda,
+  Confirmacion,
+  ConfirmarSalida,
   ContadorBusqueda,
   IconoError,
   MensajeCarga,
@@ -54,6 +62,10 @@ export function Cuentas({ aviso = null, alLeerAviso }) {
   const [quitando, setQuitando] = useState(null);
   // La cuenta recién creada, con borde de 2 px hasta la siguiente acción (Spec 28).
   const [nueva, setNueva] = useState(null);
+  // Spec 43: la cuenta cuyo «Quitar bloqueo» pregunta, y la salida protegida
+  // mientras el alta tiene algo escrito.
+  const [pregunta, setPregunta] = useState(null);
+  const salida = useSalidaProtegida(hayCambios(VACIO, datos));
 
   useEffect(() => {
     if (aviso) alLeerAviso?.();
@@ -150,7 +162,7 @@ export function Cuentas({ aviso = null, alLeerAviso }) {
     setError(r?.cuerpo?.error ?? texto("conexion.error"));
   }
 
-  // Quitar el bloqueo no pide confirmación (CA-1.4.3).
+  // Quitar el bloqueo pregunta antes (Spec 43, RN-50); esto corre al confirmar.
   async function alQuitarBloqueo(cuenta) {
     if (quitando) return;
     setQuitando(cuenta.id);
@@ -164,6 +176,7 @@ export function Cuentas({ aviso = null, alLeerAviso }) {
       r = null;
     }
     setQuitando(null);
+    setPregunta(null);
     if (r?.status === 200) {
       setCuentas((lista) =>
         Array.isArray(lista)
@@ -253,13 +266,19 @@ export function Cuentas({ aviso = null, alLeerAviso }) {
                   disabled={enviando}
                 />
               )}
-              <button
-                className="boton boton--primario"
-                type="submit"
-                disabled={enviando}
-              >
-                {enviando ? texto("cuentas.enviando") : texto("cuentas.boton")}
-              </button>
+              {salida.preguntando ? (
+                <ConfirmarSalida salida={salida} />
+              ) : (
+                <button
+                  className="boton boton--primario"
+                  type="submit"
+                  disabled={enviando}
+                >
+                  {enviando
+                    ? texto("cuentas.enviando")
+                    : texto("cuentas.boton")}
+                </button>
+              )}
             </form>
           </section>
 
@@ -269,6 +288,8 @@ export function Cuentas({ aviso = null, alLeerAviso }) {
               error={errorLista}
               quitando={quitando}
               alQuitarBloqueo={alQuitarBloqueo}
+              pregunta={pregunta}
+              setPregunta={setPregunta}
               nueva={nueva}
             />
           </section>
@@ -380,24 +401,47 @@ export function EtiquetaEstado({ cuenta }) {
 // las dos con el enlace «Dar de baja». Una cuenta dada de baja no tiene acciones.
 // `corto` (Spec 29): en la tabla, «Quitar bloq.» y «Baja», para que quepa
 // «Generar reserva» (wireframe cuentas-escritorio.svg).
-function AccionesCuenta({ cuenta, quitando, alQuitarBloqueo, corto = false }) {
+// Spec 43 (DD-36): «Quitar bloqueo» abre la pregunta, que reemplaza las
+// acciones de la tarjeta o de la fila.
+function AccionesCuenta({
+  cuenta,
+  quitando,
+  alQuitarBloqueo,
+  pregunta,
+  setPregunta,
+  corto = false,
+}) {
   if (cuenta.estado === "baja") return null;
   const id = encodeURIComponent(cuenta.id);
-  const quitandoEsta = quitando === cuenta.id;
+  if (pregunta === cuenta.id) {
+    return (
+      <Confirmacion
+        pregunta={textoCon("confirmar.quitarBloqueo", {
+          nombre: primerNombre(cuenta.nombre) ?? cuenta.correo,
+        })}
+        detalle={texto("confirmar.quitarBloqueoDetalle")}
+        si={texto("confirmar.quitarBloqueoSi")}
+        enviando={
+          quitando === cuenta.id ? texto("cuentas.quitandoBloqueo") : null
+        }
+        alConfirmar={() => alQuitarBloqueo(cuenta)}
+        alVolver={() => setPregunta(null)}
+      />
+    );
+  }
   return (
     <div className="acciones-cuenta">
       {cuenta.estado === "bloqueada" ? (
         <button
           className="boton boton--secundario acciones-cuenta__boton"
           type="button"
+          data-origen={`quitar-bloqueo-${cuenta.id}`}
           disabled={Boolean(quitando)}
-          onClick={() => alQuitarBloqueo(cuenta)}
+          onClick={() => setPregunta(cuenta.id)}
         >
-          {quitandoEsta
-            ? texto("cuentas.quitandoBloqueo")
-            : texto(
-                corto ? "cuentas.quitarBloqueoCorto" : "cuentas.quitarBloqueo",
-              )}
+          {texto(
+            corto ? "cuentas.quitarBloqueoCorto" : "cuentas.quitarBloqueo",
+          )}
         </button>
       ) : (
         <>
@@ -441,7 +485,15 @@ function AccionesCuenta({ cuenta, quitando, alQuitarBloqueo, corto = false }) {
   );
 }
 
-function ListaCuentas({ cuentas, error, quitando, alQuitarBloqueo, nueva }) {
+function ListaCuentas({
+  cuentas,
+  error,
+  quitando,
+  alQuitarBloqueo,
+  pregunta,
+  setPregunta,
+  nueva,
+}) {
   // Spec 32 (CA-4.10.3): no se guarda al cambiar de sección del panel.
   const [busqueda, setBusqueda] = useState("");
   const campoRef = useRef(null);
@@ -469,7 +521,7 @@ function ListaCuentas({ cuentas, error, quitando, alQuitarBloqueo, nueva }) {
       </>
     );
   }
-  const acciones = { quitando, alQuitarBloqueo };
+  const acciones = { quitando, alQuitarBloqueo, pregunta, setPregunta };
   const visibles = filtrarCuentas(cuentas, busqueda);
   return (
     <>

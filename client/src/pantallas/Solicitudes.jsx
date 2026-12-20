@@ -14,8 +14,10 @@ import {
   conservarScore,
   nombreCompleto,
   mensajeExito,
+  pideConfirmacion,
   sePuedeAprobar,
   textoAprobar,
+  textoConfirmar,
   textoChoque,
   textoSemestre,
   etiquetaItem,
@@ -23,6 +25,7 @@ import {
 import {
   BarraPanel,
   CampoBusqueda,
+  Confirmacion,
   ContadorBusqueda,
   IconoError,
   MensajeCarga,
@@ -122,6 +125,7 @@ export function Solicitudes({ aviso = null, alLeerAviso } = {}) {
       r = null;
     }
     setEnviando(null);
+    setPregunta(null);
     if (r?.status === 200) {
       const nueva = conservarScore(r.cuerpo?.reserva ?? reserva, reserva);
       setDatos((d) => (d ? aplicarCambio(d, accion, nueva, new Date()) : d));
@@ -137,7 +141,10 @@ export function Solicitudes({ aviso = null, alLeerAviso } = {}) {
     cargar();
   }
 
-  const acciones = { enviando, actuar, resaltar };
+  // Spec 43 (CA-43.5): una sola pregunta abierta en toda la pantalla
+  // ({ id, accion }); abrir otra cierra la anterior sin aplicarla.
+  const [pregunta, setPregunta] = useState(null);
+  const acciones = { enviando, actuar, resaltar, pregunta, setPregunta };
 
   // Spec 32 (CA-4.10.1): sigue después de una acción, con la bandeja
   // recargada; no se guarda al cambiar de sección del panel.
@@ -489,12 +496,14 @@ function Choques({ reserva }) {
 }
 
 // Botón o enlace de una acción: mientras se envía cualquiera, todos quedan
-// deshabilitados (DD-05), y el que se envía cambia su texto.
+// deshabilitados (DD-05), y el que se envía cambia su texto. Las que no se
+// deshacen abren la pregunta en vez de llamar a la API (Spec 43).
 function BotonAccion({
   reserva,
   accion,
   enviando,
   actuar,
+  setPregunta,
   clase,
   normal,
   cargando,
@@ -504,11 +513,37 @@ function BotonAccion({
     <button
       className={clase}
       type="button"
+      data-origen={`${accion}-${reserva.id}`}
       disabled={Boolean(enviando)}
-      onClick={() => actuar(reserva, accion)}
+      onClick={() =>
+        pideConfirmacion(accion)
+          ? setPregunta({ id: reserva.id, accion })
+          : actuar(reserva, accion)
+      }
     >
       {esta ? cargando : normal}
     </button>
+  );
+}
+
+const CARGANDO = {
+  rechazar: "solicitudes.rechazando",
+  retirada: "solicitudes.marcando",
+  devuelta: "solicitudes.marcando",
+  "no-retirada": "solicitudes.marcando",
+};
+
+// La pregunta reemplaza todas las acciones de la tarjeta o la celda (DD-36).
+function PreguntaAccion({ reserva, accion, enviando, actuar, setPregunta }) {
+  const { pregunta, si } = textoConfirmar(reserva, accion);
+  return (
+    <Confirmacion
+      pregunta={pregunta}
+      si={si}
+      enviando={enviando ? texto(CARGANDO[accion]) : null}
+      alConfirmar={() => actuar(reserva, accion)}
+      alVolver={() => setPregunta(null)}
+    />
   );
 }
 
@@ -538,7 +573,12 @@ function EditarUnidades({ reserva }) {
 // retirada no se marca no retirada, RN-16, ni se modifica, S38).
 // En el celular, el primario va solo en su fila, a todo el ancho, y debajo,
 // «Editar unidades» y el enlace (DD-17). En la tabla, todo en una fila.
-function Acciones({ tipo, reserva, ...envio }) {
+function Acciones({ tipo, reserva, pregunta, ...envio }) {
+  if (pregunta?.id === reserva.id) {
+    return (
+      <PreguntaAccion reserva={reserva} accion={pregunta.accion} {...envio} />
+    );
+  }
   const marcando = texto("solicitudes.marcando");
   let primario = null;
   let enlace = null;

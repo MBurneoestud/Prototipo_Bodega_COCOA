@@ -2,7 +2,12 @@ import { useEffect, useState } from "react";
 import { texto, textoCon } from "../../textos/index.js";
 import { guardarUnidad, pedirUnidadAdmin } from "../../sesion/api.js";
 import { tokenActual } from "../../sesion/token.js";
-import { alHacerClic, navegar } from "../../navegacion.js";
+import {
+  alHacerClic,
+  hayCambios,
+  navegar,
+  useSalidaProtegida,
+} from "../../navegacion.js";
 import { textoReservasUnidad } from "../../catalogo/panel.js";
 import {
   nombreVolverUnidad,
@@ -12,6 +17,7 @@ import {
 import {
   BarraPanel,
   Campo,
+  ConfirmarSalida,
   IconoError,
   MensajeCarga,
   MensajeError,
@@ -99,6 +105,15 @@ export function Unidad({ id, alTerminar }) {
 
   const rutaProducto = unidad ? rutaVolverUnidad(unidad) : "/admin/catalogo";
   const deBaja = unidad?.estado === "baja";
+  // Spec 43: lo guardado está en `unidad`; al guardar se sale con el aviso.
+  const salida = useSalidaProtegida(
+    Boolean(unidad) &&
+      !deBaja &&
+      hayCambios(
+        { serie: unidad.serie ?? "", estado: unidad.estado },
+        { serie, estado },
+      ),
+  );
 
   return (
     <>
@@ -181,25 +196,29 @@ export function Unidad({ id, alTerminar }) {
                         </p>
                       )}
                     </fieldset>
-                    <div className="botones-pantalla">
-                      <button
-                        className="boton boton--primario"
-                        type="submit"
-                        disabled={enviando}
-                      >
-                        {texto(
-                          enviando ? "unidad.guardando" : "unidad.guardar",
-                        )}
-                      </button>
-                      <button
-                        className="boton boton--secundario"
-                        type="button"
-                        onClick={() => navegar(rutaProducto)}
-                        disabled={enviando}
-                      >
-                        {texto("unidad.cancelar")}
-                      </button>
-                    </div>
+                    {salida.preguntando ? (
+                      <ConfirmarSalida salida={salida} />
+                    ) : (
+                      <div className="botones-pantalla">
+                        <button
+                          className="boton boton--primario"
+                          type="submit"
+                          disabled={enviando}
+                        >
+                          {texto(
+                            enviando ? "unidad.guardando" : "unidad.guardar",
+                          )}
+                        </button>
+                        <button
+                          className="boton boton--secundario"
+                          type="button"
+                          onClick={() => navegar(rutaProducto)}
+                          disabled={enviando}
+                        >
+                          {texto("unidad.cancelar")}
+                        </button>
+                      </div>
+                    )}
                   </form>
                   <p className="unidad-baja">
                     <a

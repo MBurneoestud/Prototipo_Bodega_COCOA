@@ -54,6 +54,16 @@ export function textoReintentoOk(correo) {
   });
 }
 
+// Spec 43: «¿Descartar el correo de nueva solicitud de Bruno?», con el nombre
+// de pila (DD-36).
+export function textoDescartar(correo) {
+  const [pila] = (correo.estudianteNombre ?? "").trim().split(/\s+/);
+  return textoCon("confirmar.descartar", {
+    tipo: texto(`${claveQue(correo)}.tipo`),
+    nombre: pila || texto("correos.unEstudiante"),
+  });
+}
+
 // «4 intentos · último jue 3 dic · 10:40»
 export const textoIntentos = ({ intentos, ultimoIntento }) =>
   textoCon("correos.intentos", {

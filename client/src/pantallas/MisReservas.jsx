@@ -16,6 +16,7 @@ import {
 } from "../reserva/misReservas.js";
 import {
   BarraSuperior,
+  Confirmacion,
   MensajeCarga,
   MensajeError,
   MensajeExito,
@@ -214,29 +215,17 @@ function Cancelacion({
     <>
       <p className="tarjeta-reserva__limite">{textoLimite(reserva, ahora)}</p>
       {confirmando === reserva.id ? (
-        <div className="confirmar-cancelacion">
-          <p className="confirmar-cancelacion__pregunta">
-            {texto("misReservas.confirmar")}
-          </p>
-          <button
-            type="button"
-            className="boton boton--primario"
-            disabled={Boolean(cancelando)}
-            onClick={() => cancelar(reserva)}
-          >
-            {esta ? texto("misReservas.cancelando") : texto("misReservas.si")}
-          </button>
-          <button
-            type="button"
-            className="boton-enlace enlace confirmar-cancelacion__no"
-            disabled={Boolean(cancelando)}
-            onClick={volver}
-          >
-            {texto("misReservas.no")}
-          </button>
-        </div>
+        <Confirmacion
+          pregunta={texto("misReservas.confirmar")}
+          si={texto("misReservas.si")}
+          enviando={esta ? texto("misReservas.cancelando") : null}
+          deshabilitado={Boolean(cancelando)}
+          alConfirmar={() => cancelar(reserva)}
+          alVolver={volver}
+        />
       ) : (
         <button
+          data-origen={`cancelar-${reserva.id}`}
           type="button"
           className="boton boton--secundario tarjeta-reserva__boton"
           disabled={Boolean(cancelando)}

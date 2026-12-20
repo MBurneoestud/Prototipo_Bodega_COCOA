@@ -1,0 +1,48 @@
+[
+  {
+    "url": "**/api/admin/categorias",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "categorias": [
+        {
+          "id": 3,
+          "nombre": "Cámaras",
+          "grupo": "camaras"
+        },
+        {
+          "id": 5,
+          "nombre": "Grabadoras y Mezcladoras",
+          "grupo": "audio"
+        }
+      ]
+    }
+  },
+  {
+    "url": "**/api/admin/productos/24",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "id": 24,
+      "nombre": "Sony FS5",
+      "nombreEn": "",
+      "descripcion": "",
+      "descripcionEn": null,
+      "categoriaId": 3,
+      "categoria": "Cámaras",
+      "grupo": "camaras",
+      "nivel": 2,
+      "tipo": "unidad",
+      "cantidad": 0,
+      "fotos": [
+        {
+          "id": 21,
+          "url": "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20400%20300%22%3E%3Crect%20width%3D%22400%22%20height%3D%22300%22%20fill%3D%22%23d9d9d9%22%2F%3E%3C%2Fsvg%3E"
+        }
+      ],
+      "unidades": [],
+      "bajas": [],
+      "siguienteNumero": 1
+    }
+  }
+]

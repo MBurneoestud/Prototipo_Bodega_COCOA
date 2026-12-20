@@ -12,7 +12,7 @@ import {
   rutaOrigen,
   textoReservaPara,
 } from "../reserva/reservaAdmin.js";
-import { BarraPanel, Campo } from "./Comunes.jsx";
+import { BarraPanel, Campo, ConfirmarSalida } from "./Comunes.jsx";
 
 // Reserva hecha por el admin (Spec 29; HU-4.5, DD-26; wireframes
 // para-quien-*, para-estudiante-*, correo-no-sirve-* y nota-vacia-movil.svg).
@@ -45,17 +45,30 @@ export function VolverAlOrigen({ reserva }) {
   );
 }
 
-// «Cancelar» descarta todo sin preguntar y vuelve a donde se empezó.
+// «Cancelar» descarta todo y vuelve a donde se empezó. Con ítems elegidos,
+// antes pregunta «¿Salir sin guardar?» en su lugar (Spec 43, CA-43.12). Las
+// pantallas del flujo no protegen la salida: lo elegido vive en sessionStorage.
 export function CancelarReservaAdmin({ reserva, disabled = false }) {
+  const [preguntando, setPreguntando] = useState(false);
+  const descartar = () => {
+    borrarReservaAdmin();
+    navegar(rutaOrigen(reserva));
+  };
+  if (preguntando) {
+    return (
+      <ConfirmarSalida
+        salida={{ salir: descartar, seguir: () => setPreguntando(false) }}
+      />
+    );
+  }
   return (
     <button
       type="button"
       className="boton boton--secundario reserva-admin__cancelar"
       disabled={disabled}
-      onClick={() => {
-        borrarReservaAdmin();
-        navegar(rutaOrigen(reserva));
-      }}
+      onClick={() =>
+        leerReservaAdmin()?.items?.length ? setPreguntando(true) : descartar()
+      }
     >
       {texto("nueva.cancelar")}
     </button>

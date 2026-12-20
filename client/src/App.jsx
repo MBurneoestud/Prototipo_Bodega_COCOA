@@ -159,7 +159,7 @@ export default function App() {
 
   useEffect(() => {
     if (resultado?.redirigir)
-      navegar(resultado.redirigir, { reemplazar: true });
+      navegar(resultado.redirigir, { reemplazar: true, forzar: true });
   }, [resultado?.redirigir]);
 
   const alEntrar = useCallback((nuevaSesion, destino) => {
@@ -186,30 +186,30 @@ export default function App() {
     setAvisoProducto(null);
     setAvisoPerfil(null);
     setSesion(null);
-    navegar(destino, { reemplazar: true });
+    navegar(destino, { reemplazar: true, forzar: true });
   }, []);
 
   const volverACuentas = useCallback((mensaje) => {
     setAvisoCuentas(mensaje);
-    navegar("/admin/cuentas");
+    navegar("/admin/cuentas", { forzar: true });
   }, []);
   const leerAvisoCuentas = useCallback(() => setAvisoCuentas(null), []);
 
   const volverASolicitudes = useCallback((mensaje, resaltar = null) => {
     setAvisoSolicitudes({ mensaje, resaltar });
-    navegar("/admin/solicitudes");
+    navegar("/admin/solicitudes", { forzar: true });
   }, []);
   const leerAvisoSolicitudes = useCallback(() => setAvisoSolicitudes(null), []);
 
   const irAProducto = useCallback((ruta, aviso) => {
     setAvisoProducto(aviso);
-    navegar(ruta);
+    navegar(ruta, { forzar: true });
   }, []);
   const leerAvisoProducto = useCallback(() => setAvisoProducto(null), []);
 
   const volverAPerfil = useCallback((id, aviso) => {
     setAvisoPerfil(aviso);
-    navegar(`/admin/cuentas/${encodeURIComponent(id)}`);
+    navegar(`/admin/cuentas/${encodeURIComponent(id)}`, { forzar: true });
   }, []);
   const leerAvisoPerfil = useCallback(() => setAvisoPerfil(null), []);
 

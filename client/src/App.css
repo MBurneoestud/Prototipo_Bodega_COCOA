@@ -1688,9 +1688,10 @@
   margin-top: var(--espacio-2);
 }
 
-/* Confirmar en la misma tarjeta: recuadro gris con la pregunta, el botón
-   primario y el enlace «No». */
-.confirmar-cancelacion {
+/* Confirmación (Spec 12; Spec 43, DD-36): en la misma tarjeta, fila o
+   formulario, recuadro gris con la pregunta en negrita, el detalle, el botón
+   primario y el enlace «No». Contorno de foco mientras tiene el foco. */
+.confirmar {
   display: flex;
   flex-direction: column;
   gap: var(--espacio-3);
@@ -1698,14 +1699,48 @@
   padding: var(--espacio-4);
   background: var(--color-superficie);
   border-radius: var(--radio-tarjeta);
+  overflow-wrap: break-word;
 }
 
-.confirmar-cancelacion .confirmar-cancelacion__pregunta {
+/* En la celda «Acciones» de una tabla (de ancho mínimo), la fila crece. */
+td .confirmar {
+  min-width: 300px;
+  margin-top: 0;
+  text-align: left;
+  white-space: normal;
+}
+
+.confirmar:focus-within {
+  outline: var(--foco);
+}
+
+.confirmar p {
+  margin: 0;
+}
+
+.confirmar .confirmar__pregunta {
   font-weight: 700;
 }
 
-.confirmar-cancelacion__no {
+.confirmar__pregunta:focus {
+  outline: none; /* el contorno lo lleva el recuadro */
+}
+
+.confirmar .boton {
+  margin-top: 0;
+}
+
+.confirmar__no {
   align-self: center;
+}
+
+/* En una fila flexible (un feriado), la pregunta baja a su propia línea. */
+.unidad-admin--confirmando {
+  flex-wrap: wrap;
+}
+
+.unidad-admin--confirmando > .confirmar {
+  flex-basis: 100%;
 }
 
 /* ------------------------------------------------- Modificar una reserva (Spec 20, DD-17) */

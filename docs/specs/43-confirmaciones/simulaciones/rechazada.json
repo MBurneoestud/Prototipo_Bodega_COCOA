@@ -1,0 +1,168 @@
+[
+  {
+    "url": "**/api/admin/reservas?estado=pendiente",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 1,
+        "hoy": 1,
+        "retiradas": 0,
+        "atrasadas": 0
+      },
+      "correosSinEnviar": 0,
+      "reservas": []
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=aprobada",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 1,
+        "hoy": 1,
+        "retiradas": 0,
+        "atrasadas": 0
+      },
+      "correosSinEnviar": 0,
+      "reservas": [
+        {
+          "id": 52,
+          "estado": "aprobada",
+          "inicio": "2026-12-21T15:00:00.000Z",
+          "fin": "2026-12-21T17:00:00.000Z",
+          "nota": null,
+          "vencida": false,
+          "atrasada": false,
+          "profesor": false,
+          "nombre": "Bruno Andrade",
+          "estudiante": {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "nombre": "Bruno Andrade",
+            "correo": "bruno.andrade@estud.usfq.edu.ec",
+            "semestre": 4,
+            "score": 100
+          },
+          "items": [
+            {
+              "tipo": "unidad",
+              "etiqueta": "Tascam DR-40 #2",
+              "cantidad": 1
+            }
+          ],
+          "conflictos": [],
+          "modificada": null
+        }
+      ]
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=retirada",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 1,
+        "hoy": 1,
+        "retiradas": 0,
+        "atrasadas": 0
+      },
+      "correosSinEnviar": 0,
+      "reservas": []
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=cancelada",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 1,
+        "hoy": 1,
+        "retiradas": 0,
+        "atrasadas": 0
+      },
+      "correosSinEnviar": 0,
+      "reservas": []
+    }
+  },
+  {
+    "url": "**/api/admin/reservas?estado=pendiente",
+    "metodo": "GET",
+    "status": 200,
+    "cuerpo": {
+      "contadores": {
+        "pendientes": 1,
+        "hoy": 1,
+        "retiradas": 0,
+        "atrasadas": 0
+      },
+      "correosSinEnviar": 0,
+      "reservas": [
+        {
+          "id": 51,
+          "estado": "pendiente",
+          "inicio": "2026-12-22T14:00:00.000Z",
+          "fin": "2026-12-22T18:00:00.000Z",
+          "nota": null,
+          "vencida": false,
+          "atrasada": false,
+          "profesor": false,
+          "nombre": "Ana Torres",
+          "estudiante": {
+            "id": "00000000-0000-4000-8000-000000000001",
+            "nombre": "Ana Torres",
+            "correo": "ana.torres@estud.usfq.edu.ec",
+            "semestre": 3,
+            "score": 100
+          },
+          "items": [
+            {
+              "tipo": "unidad",
+              "etiqueta": "Sony PXW-Z90V #4",
+              "cantidad": 1
+            }
+          ],
+          "conflictos": [],
+          "modificada": null
+        }
+      ]
+    },
+    "veces": 2
+  },
+  {
+    "url": "**/api/admin/reservas/51/rechazar",
+    "metodo": "POST",
+    "status": 200,
+    "cuerpo": {
+      "reserva": {
+        "id": 51,
+        "estado": "rechazada",
+        "inicio": "2026-12-22T14:00:00.000Z",
+        "fin": "2026-12-22T18:00:00.000Z",
+        "nota": null,
+        "vencida": false,
+        "atrasada": false,
+        "profesor": false,
+        "nombre": "Ana Torres",
+        "estudiante": {
+          "id": "00000000-0000-4000-8000-000000000001",
+          "nombre": "Ana Torres",
+          "correo": "ana.torres@estud.usfq.edu.ec",
+          "semestre": 3,
+          "score": 100
+        },
+        "items": [
+          {
+            "tipo": "unidad",
+            "etiqueta": "Sony PXW-Z90V #4",
+            "cantidad": 1
+          }
+        ],
+        "conflictos": [],
+        "modificada": null
+      }
+    }
+  }
+]
