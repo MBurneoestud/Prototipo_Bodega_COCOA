@@ -17,13 +17,41 @@ before(async () => {
 });
 
 describe("Spec 28 · carrera en español", () => {
+  // Spec 44 (CA-44.1): la lista completa, en el orden de la tabla, sin «Otra».
+  const NOMBRES = {
+    publicidad: "Publicidad",
+    periodismo: "Periodismo",
+    diseno_comunicacional: "Diseño Gráfico: Diseño Comunicacional",
+    diseno_medios_interactivos: "Diseño de Medios Interactivos",
+    comunicacion: "Comunicación",
+    cine: "Cine",
+    diseno_modas: "Artes Visuales: Diseño de Modas",
+    artes_visuales: "Artes Visuales",
+    animacion_digital: "Animación Digital",
+  };
+
   test("CARRERAS, en el orden de la lista", () => {
-    assert.deepEqual(carrera.CARRERAS, [
-      "cine",
-      "periodismo",
-      "comunicacion",
-      "otra",
-    ]);
+    assert.deepEqual(carrera.CARRERAS, Object.keys(NOMBRES));
+  });
+
+  test("CA-44.1: el nombre de cada carrera; «otra» ya no está", () => {
+    for (const [codigo, nombre] of Object.entries(NOMBRES)) {
+      if (codigo === "cine") continue;
+      assert.equal(carrera.textoCarrera({ carrera: codigo }), nombre);
+    }
+    assert.equal(carrera.textoCarrera({ carrera: "otra" }), null);
+  });
+
+  test("CA-44.3: el éxito con Diseño de Modas", () => {
+    assert.equal(
+      carrera.textoExitoAlta({
+        nombre: "Ana Torres",
+        correo: "ana.torres@estud.usfq.edu.ec",
+        carrera: "diseno_modas",
+        nivel: null,
+      }),
+      "Creamos la cuenta de Ana Torres (Artes Visuales: Diseño de Modas). Le enviamos una invitación a ana.torres@estud.usfq.edu.ec para que cree su clave.",
+    );
   });
 
   test("textoCarrera: con el nivel solo en Cine; sin carrera, null", () => {
@@ -39,7 +67,6 @@ describe("Spec 28 · carrera en español", () => {
       carrera.textoCarrera({ carrera: "comunicacion" }),
       "Comunicación",
     );
-    assert.equal(carrera.textoCarrera({ carrera: "otra" }), "Otra");
     assert.equal(carrera.textoCarrera({ carrera: null, nivel: null }), null);
     assert.equal(carrera.textoCarrera({}), null);
   });

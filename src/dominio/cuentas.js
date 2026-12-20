@@ -106,15 +106,21 @@ const MENSAJES_ALTA = {
   soloCine: "Solo Cine tiene nivel.",
 };
 
-// Carreras como códigos (Spec 28; S56, lista provisional). El nombre en cada
-// idioma lo pone quien la muestra. Cambiarla pide también una migración (el check).
-const CARRERAS = ["cine", "periodismo", "comunicacion", "otra"];
+// Carreras como códigos (Spec 28; S56, lista completa del 16 dic 2026 desde la
+// Spec 44). El nombre en cada idioma lo pone quien la muestra. Cambiarla pide
+// también una migración (el check, 026_carreras).
 const NOMBRES_CARRERA = {
-  cine: "Cine",
+  publicidad: "Publicidad",
   periodismo: "Periodismo",
+  diseno_comunicacional: "Diseño Gráfico: Diseño Comunicacional",
+  diseno_medios_interactivos: "Diseño de Medios Interactivos",
   comunicacion: "Comunicación",
-  otra: "Otra",
+  cine: "Cine",
+  diseno_modas: "Artes Visuales: Diseño de Modas",
+  artes_visuales: "Artes Visuales",
+  animacion_digital: "Animación Digital",
 };
+const CARRERAS = Object.keys(NOMBRES_CARRERA);
 
 // Carrera y nivel (RN-47): Cine exige un nivel entero de 1 a 3 y las demás no
 // lo aceptan. Devuelve { carrera, nivel, detalles }.
