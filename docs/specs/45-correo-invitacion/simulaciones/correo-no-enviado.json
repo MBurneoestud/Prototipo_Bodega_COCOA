@@ -1,0 +1,11 @@
+[
+  {
+    "url": "**/api/admin/cuentas",
+    "metodo": "POST",
+    "status": 502,
+    "cuerpo": {
+      "error": "No pudimos enviar la invitación a ana.perez@estud.usfq.edu.ec. La cuenta no se creó. El servicio de correo todavía no puede escribir a estudiantes: avisa a quien administra el sistema.",
+      "codigo": "correo_no_enviado"
+    }
+  }
+]

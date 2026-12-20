@@ -456,11 +456,95 @@ describe("POST /api/admin/cuentas", () => {
     assert.ok(registrado.length > 0, "el error se escribe en la consola");
   });
 
-  test("si la invitación falla por otro motivo, responde 500 genérico y no guarda perfil", async () => {
+  // Spec 45 (DT-29): la invitación que no sale, o que choca con el límite de
+  // correos, se explica; el detalle de Supabase solo va a la consola.
+  async function invitarCon(error) {
+    const doble = crearSupabaseFalso({
+      invitar: () => ({ data: { user: null }, error }),
+    });
+    const base = await levantar(doble);
+    const consola = console.error;
+    const registrado = [];
+    console.error = (...args) => registrado.push(args.join(" "));
+    let r;
+    try {
+      r = await pedir(base, "POST", "token-admin", ANA);
+    } finally {
+      console.error = consola;
+    }
+    return { r, doble, registro: registrado.join("\n") };
+  }
+
+  test("CA-45.1: si no sale el correo, 502 con correo_no_enviado y no guarda nada", async () => {
+    const { r, doble } = await invitarCon({
+      status: 500,
+      code: "unexpected_failure",
+      message: "Error sending invite email",
+    });
+    assert.equal(r.status, 502);
+    assert.deepEqual(r.cuerpo, {
+      error:
+        "No pudimos enviar la invitación a ana.perez@estud.usfq.edu.ec. La cuenta no se creó. El servicio de correo todavía no puede escribir a estudiantes: avisa a quien administra el sistema.",
+      codigo: "correo_no_enviado",
+    });
+    assert.deepEqual(doble.llamadas.escrituras, []);
+    assert.deepEqual(doble.llamadas.academicos, []);
+  });
+
+  test("CA-45.1: reconoce el mensaje sin importar mayúsculas", async () => {
+    const { r } = await invitarCon({
+      status: 500,
+      message:
+        "error SENDING INVITE EMAIL: gomail: 550 You can only send testing emails",
+    });
+    assert.equal(r.status, 502);
+    assert.equal(r.cuerpo.codigo, "correo_no_enviado");
+  });
+
+  test("CA-45.2: demasiados correos, por code o por status 429, responde 429 y no guarda nada", async () => {
+    for (const error of [
+      { status: 429, code: "over_email_send_rate_limit" },
+      {
+        code: "over_email_send_rate_limit",
+        message: "Email rate limit exceeded",
+      },
+      { status: 429, message: "Too many requests" },
+    ]) {
+      const { r, doble } = await invitarCon(error);
+      assert.equal(r.status, 429, JSON.stringify(error));
+      assert.deepEqual(r.cuerpo, {
+        error:
+          "Se enviaron demasiados correos en poco tiempo. La cuenta no se creó. Vuelve a intentarlo en una hora.",
+        codigo: "demasiados_correos",
+      });
+      assert.deepEqual(doble.llamadas.escrituras, []);
+      assert.deepEqual(doble.llamadas.academicos, []);
+    }
+  });
+
+  test("CA-45.3: el detalle de Supabase va a la consola, no a la respuesta", async () => {
+    const original =
+      "Error sending invite email: gomail: 550 You can only send testing emails to your own email address (Resend)";
+    for (const error of [
+      { status: 500, code: "unexpected_failure", message: original },
+      { status: 429, code: "over_email_send_rate_limit", message: original },
+    ]) {
+      const { r, registro } = await invitarCon(error);
+      const cuerpo = JSON.stringify(r.cuerpo);
+      for (const prohibido of ["gomail", "550", "Resend", original]) {
+        assert.ok(!cuerpo.includes(prohibido), `${prohibido} en ${cuerpo}`);
+      }
+      assert.ok(registro.includes(String(error.status)), registro);
+      assert.ok(registro.includes(error.code), registro);
+      assert.ok(registro.includes(original), registro);
+    }
+  });
+
+  test("CA-45.4: si la invitación falla por otro motivo, responde 500 genérico y no guarda perfil", async () => {
     const doble = crearSupabaseFalso({
       invitar: () => ({
         data: { user: null },
-        error: { status: 500, message: "Error sending invite email" },
+        error: { status: 500, message: "Database error" },
       }),
     });
     const base = await levantar(doble);
